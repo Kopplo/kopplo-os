@@ -1,0 +1,42 @@
+# When the tests of a change on main have passed, its packages go to the branch "packages". The
+# hub's page reads its list from there, so new packages reach every hub without new firmware.
+name: Publish packages
+on:
+  workflow_run:
+    workflows: ["Test and build"]
+    types: [completed]
+permissions:
+  contents: write
+concurrency:
+  group: packages
+jobs:
+  publish:
+    # Only our own main, never a pull request: this job can write and may sign.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Pack (and sign, when the key is there)
+        env:
+          SIGNING_KEY: ${{ secrets.KOPPLO_SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            (umask 077; printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem")
+            set -- --key "$RUNNER_TEMP/key.pem" --key-id 1
+          fi
+          python3 tools/pack.py -o "$RUNNER_TEMP/packages" "$@"
+          rm -f "$RUNNER_TEMP/key.pem"
+      - name: Replace the branch "packages"
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/packages"
+          git init -q -b packages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Packages from ${{ github.event.workflow_run.head_sha }}"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" packages

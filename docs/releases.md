@@ -1,9 +1,9 @@
 # Releases
 
 1. Change `version.txt`, commit, and push a tag with the same number: `v0.2.0`.
-2. GitHub Actions runs the tests, builds every board, makes the release and publishes the packages on GitHub Pages.
+2. GitHub Actions runs the tests, builds every board, and makes the release.
 
-Pages must be on for the repository, with "GitHub Actions" as the source.
+Packages do not wait for a release. When a change on `main` has passed its tests, they are published on the branch `packages`, and every hub's list shows them within a few minutes. The packages that existed when the firmware was built are inside it, for hubs without internet. Raise a package's `version` when you change it, or hubs will not see the update.
 
 ## Signing packages
 
