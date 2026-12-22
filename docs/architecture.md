@@ -13,5 +13,5 @@
 
 A single call into one of Lua's built-in functions cannot be interrupted in the middle. Pattern matching has its own limit, and the memory limit stops the rest in practice. If something still hangs, the watchdog restarts the hub after 20 seconds, and after three restarts packages stay off.
 
-The web page uses plain http, like most devices on a home network. The password is stored as a slow hash (PBKDF2), but someone who can listen on your network could read it. Do not open the hub to the internet.
+The web page uses plain http, like most devices on a home network. The password is stored as a slow hash (PBKDF2), but someone who can listen on your network could read it. Do not open the hub to the internet. As in Home Assistant, the first visitor on the home network chooses the password of a new hub, so do that right after installing. Before that, the Wi-Fi can only be changed over the hub's own setup network.
 Package settings, including secrets, are stored unencrypted in the hub's flash: someone who holds the hub in their hands can read them.

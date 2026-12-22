@@ -58,6 +58,8 @@ struct Fake : Platform {
     EVP_MD_CTX_free(c);
     return ok;
   }
+  std::string shipped;
+  bool built_in(const std::string &h) override { return !shipped.empty() && h == digest(shipped); }
   void random(void *p, size_t n) override { RAND_bytes((uint8_t *) p, (int) n); }
   std::string stretch(const std::string &pw, const std::string &salt) override {
     std::string out(32, 0);
@@ -461,10 +463,24 @@ static void test_api() {
   std::string token;
   auto call = [&](const char *m, const std::string &path, const std::string &body = "", bool setup = false) { ApiRequest r; r.method = m; r.path = path; r.body = body; r.token = token; r.setup_network = setup; return a.handle(r); };
   CHECK(call("GET", "/api/hub").status == 200); CHECK_HAS(call("GET", "/api/hub").body, "\"setup\":true");
-  CHECK(call("POST", "/api/setup", R"({"password":"long enough"})").status == 403);           // only from the hub's own setup network
+  int joined = 0, reset = 0;
+  a.list_wifi = [] { return std::string(R"({"networks":[]})"); };
+  a.join_wifi = [&](const std::string &s, const std::string &, std::string &) { joined++; return s == "Home"; };
+  a.network_info = [] { return std::string("\"wifi\":\"idle\""); };
+  a.start_over = [&] { reset++; };
+  auto from = [&](const std::string &host, const std::string &origin, const std::string &path) { ApiRequest r; r.method = "POST"; r.path = path; r.body = R"({"password":"long enough"})"; r.host = host; r.origin = origin; return a.handle(r).status; };
+  CHECK(call("GET", "/api/wifi").status == 401 && call("POST", "/api/wifi", R"({"ssid":"Home"})").status == 401);   // the Wi-Fi: only over the setup network
+  CHECK(call("GET", "/api/wifi", "", true).status == 200 && call("POST", "/api/wifi", R"({"ssid":"Home"})", true).status == 200 && joined == 1);
+  CHECK_HAS(call("GET", "/api/hub").body, "\"wifi\":\"idle\"");
+  CHECK(from("evil.example", "http://evil.example", "/api/setup") == 403);                    // a website that points its name at the hub
+  CHECK(from("192.168.1.9", "http://evil.example", "/api/setup") == 403);
+  CHECK(from("kopplo.local.evil.example", "", "/api/setup") == 403);
+  CHECK(a.needs_setup());
   CHECK(call("POST", "/api/setup", R"({"password":"short"})", true).status == 400);
   CHECK(call("GET", "/api/packages").status == 401);
-  CHECK(call("POST", "/api/setup", R"({"password":"long enough"})", true).status == 200);
+  CHECK(from("kopplo.local", "http://kopplo.local", "/api/setup") == 200);
+  CHECK(call("GET", "/api/wifi", "", true).status == 401);                                   // from now on log in, also there
+  CHECK(call("GET", "/api/hub").body.find("wifi") == std::string::npos);
   CHECK(call("POST", "/api/setup", R"({"password":"another one"})", true).status == 403);     // only once
   CHECK(slurp(d.p + "/auth.json").find("long enough") == std::string::npos);
   CHECK(call("POST", "/api/login", R"({"password":"wrong"})").status == 401);
@@ -476,6 +492,11 @@ static void test_api() {
   CHECK(call("PUT", "/api/hub", R"({"time_zone":"CET-1CEST,M3.5.0,M10.5.0/3"})").status == 200);
   CHECK_HAS(call("GET", "/api/hub").body, "CET-1CEST");
   CHECK(call("PUT", "/api/hub", R"({"country":"FR","language":"fr"})").status == 200);
+  CHECK_HAS(call("GET", "/api/hub").body, "\"ready\":false");
+  CHECK(call("PUT", "/api/hub", R"({"name":"Our \"house\"","place":"Lyon","latitude":45.76404,"longitude":4.83566,"ready":true})").status == 200);
+  for (const char *x : {R"("name":"Our \"house\"")", "\"latitude\":45.76,", "\"longitude\":4.84,", "\"ready\":true"}) CHECK_HAS(call("GET", "/api/hub").body, x);
+  CHECK(call("PUT", "/api/hub", R"({"latitude":95,"longitude":4})").status == 400 && call("PUT", "/api/hub", R"({"latitude":5})").status == 400);
+  { Api b(c, d.p); b.start(); ApiRequest q; q.method = "GET"; q.path = "/api/hub"; q.token = token; CHECK_HAS(b.handle(q).body, "\"longitude\":4.84,"); }
   CHECK(call("PUT", "/api/hub", R"({"country":"fr"})").status == 400 && call("PUT", "/api/hub", R"({"language":"../x"})").status == 400);
   CHECK_HAS(call("GET", "/api/hub").body, "\"language\":\"fr\""); CHECK_HAS(call("GET", "/api/hub").body, "CET-1CEST");
   std::string own = pack(f, body_of(slurp(ROOT "/integrations/open_meteo/manifest.json"), slurp(ROOT "/integrations/open_meteo/main.lua")), false);
@@ -498,7 +519,17 @@ static void test_api() {
   for (int i = 0; i < 5; i++) call("POST", "/api/login", R"({"password":"wrong"})");
   CHECK(call("POST", "/api/login", R"({"password":"long enough"})").status == 429);           // guessing is slowed down
   f.skew += 61000;
-  CHECK(call("POST", "/api/login", R"({"password":"long enough"})").status == 200);
+  token = call("POST", "/api/login", R"({"password":"long enough"})").new_token;
+  CHECK(call("POST", "/api/password", R"({"password":"wrong","new_password":"longer than that"})").status == 400);
+  r = call("POST", "/api/password", R"({"password":"long enough","new_password":"longer than that"})");
+  CHECK(r.status == 200 && call("GET", "/api/packages").status == 401);                      // the others are logged out
+  token = r.new_token;
+  f.shipped = own;                                                                            // comes with the firmware: trusted as it is
+  CHECK(call("POST", "/api/packages", own).status == 200 && c.packages().at("open_meteo").is_signed);
+  CHECK(call("POST", "/api/start_over", R"({"password":"wrong"})").status == 400 && reset == 0);
+  CHECK(call("POST", "/api/start_over", R"({"password":"longer than that"})").status == 200 && reset == 1);
+  CHECK(a.needs_setup() && c.packages().empty() && c.language() == "en" && call("GET", "/api/packages").status == 401);
+  CHECK(slurp(d.p + "/auth.json").empty() && slurp(d.p + "/hub.json").empty() && slurp(d.p + "/set/open_meteo.json").empty());
 }
 
 int main(int argc, char **argv) {   // argument: run only the tests whose name contains it

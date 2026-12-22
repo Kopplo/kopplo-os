@@ -10,7 +10,7 @@
   "memory_kb": 192,
   "permissions": { "hosts": ["api.open-meteo.com"] },
   "settings": [
-    { "key": "latitude", "label": "Latitude", "type": "number", "min": -90, "max": 90, "required": true },
-    { "key": "longitude", "label": "Longitude", "type": "number", "min": -180, "max": 180, "required": true }
+    { "key": "latitude", "label": "Latitude", "type": "number", "min": -90, "max": 90, "suggest": "latitude", "required": true },
+    { "key": "longitude", "label": "Longitude", "type": "number", "min": -180, "max": 180, "suggest": "longitude", "required": true }
   ]
 }

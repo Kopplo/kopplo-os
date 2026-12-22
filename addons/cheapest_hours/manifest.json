@@ -9,7 +9,7 @@
   "memory_kb": 192,
   "permissions": { "read": ["*"] },
   "settings": [
-    { "key": "price", "label": "Price to follow", "type": "text", "required": true },
+    { "key": "price", "label": "Price to follow", "type": "entity", "class": "monetary", "required": true },
     { "key": "hours", "label": "Length in hours", "type": "number", "min": 1, "max": 12, "default": 3 }
   ]
 }

@@ -20,6 +20,8 @@
 
 using namespace kopplo;
 
+extern const char digests[] asm("_binary_digests_txt_start");   // one line for each package in the firmware
+
 namespace {
 
 struct Job { HttpRequest req; HttpDone done; };
@@ -107,6 +109,12 @@ class EspPlatform : public Platform {
       return ok;
     }
     return false;
+  }
+  bool built_in(const std::string &d) override {
+    std::string hex;
+    char x[3];
+    for (unsigned char c : d) { snprintf(x, sizeof(x), "%02x", c); hex += x; }
+    return hex.size() == 64 && strstr(digests, hex.c_str());
   }
   void random(void *out, size_t n) override { esp_fill_random(out, n); }
   std::string stretch(const std::string &pw, const std::string &salt) override {

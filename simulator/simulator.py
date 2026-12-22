@@ -3,13 +3,15 @@
 and the page without a board.
 
   python3 simulator/simulator.py            builds, then opens http://localhost:8080
+
+http://127.0.0.1:8080 is the same hub as seen from its setup Wi-Fi.
 """
 import base64, http.server, json, pathlib, subprocess, sys, threading, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build-simulator"
 sys.path.insert(0, str(ROOT / "tools"))
-import page
+import pack, page
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a): return None
@@ -31,7 +33,7 @@ def fetch(r):
 class Hub:
     """Talks JSON lines with the C++ program."""
     def __init__(self, data):
-        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data, pack.shipped()[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.lock, self.waiting, self.n = threading.Lock(), {}, 0
         threading.Thread(target=self.read, daemon=True).start()
 
@@ -66,13 +68,20 @@ class Web(http.server.BaseHTTPRequestHandler):
     def handle_one(self):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length).decode()
-        if not self.path.startswith("/api/"):
+        host = self.headers.get("Host") or ""
+        if self.path in ("/api/hello", "/packages.json"):
+            data = b'{"kopplo":true,"home":true}' if self.path == "/api/hello" else pack.shipped()[0]
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            if self.path == "/api/hello": self.send_header("Access-Control-Allow-Origin", "*")
+        elif not self.path.startswith("/api/"):
             data = page.build()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
         else:
             token = next((c.split("=", 1)[1] for c in (self.headers.get("Cookie") or "").split("; ") if c.startswith("kopplo=")), "")
-            a = hub.call({"method": self.command, "path": self.path, "body": body, "token": token})
+            a = hub.call({"method": self.command, "path": self.path, "body": body, "token": token, "host": host,
+                          "origin": self.headers.get("Origin") or "", "setup_network": host.startswith("127.")})
             data = a["body"].encode()
             self.send_response(a["status"])
             self.send_header("Content-Type", "application/json")

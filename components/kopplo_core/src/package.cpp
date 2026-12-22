@@ -161,11 +161,13 @@ static bool parse_manifest(JsonObjectConst j, Manifest &m, std::string &err) {
     d.type = s["type"] | "text";
     d.required = s["required"] | false;
     if (!valid_key(d.key) || d.label.empty()) { err = "a setting needs a key and a label"; return false; }
-    if (d.type != "text" && d.type != "secret" && d.type != "number" && d.type != "bool" && d.type != "select") {
+    if (d.type != "text" && d.type != "secret" && d.type != "number" && d.type != "bool" && d.type != "select" && d.type != "entity") {
       err = "unknown setting type '" + d.type + "'";
       return false;
     }
     for (auto &x : m.settings) if (x.key == d.key) { err = "setting '" + d.key + "' is there twice"; return false; }
+    d.suggest = s["suggest"] | "";
+    d.entity_class = s["class"] | "";
     if (!s["min"].isNull() && !s["max"].isNull()) { d.has_range = true; d.min = s["min"]; d.max = s["max"]; }
     if (!read_strings(s["options"], d.options, 60, "options", err)) return false;
     if (d.type == "select" && d.options.empty()) { err = "setting '" + d.key + "' needs options"; return false; }
@@ -202,6 +204,8 @@ bool parse_package(const std::string &file, Platform &platform, Package &out, st
     // A wrong signature is an error, never "treat it as unsigned".
     if (!from_hex(sig_hex, sig) || !platform.verify(body, sig, key_id)) { err = "the signature is not valid"; return false; }
     out.is_signed = true;
+  } else {
+    out.is_signed = platform.built_in(platform.digest(file));
   }
   JsonDocument doc;
   if (deserializeJson(doc, body) || !doc["manifest"].is<JsonObject>() || !doc["code"].is<const char *>()) {

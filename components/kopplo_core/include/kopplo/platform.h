@@ -37,6 +37,9 @@ class Platform {
   // ECDSA P-256 / SHA-256 signature (DER) made with the Kopplo release key `key_id`.
   virtual bool verify(const std::string &data, const std::string &signature, int key_id) = 0;
 
+  // Is this SHA-256 that of a package that was built into the firmware?
+  virtual bool built_in(const std::string &) { return false; }
+
   // For logging in: random bytes, a slow password hash (PBKDF2) and SHA-256.
   virtual void random(void *out, size_t n) = 0;
   virtual std::string stretch(const std::string &password, const std::string &salt) = 0;

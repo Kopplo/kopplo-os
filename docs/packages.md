@@ -43,7 +43,8 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
 - `memory_kb`: 48 to 1024. The simulator shows how much is really used; leave a third free.
 - `hosts`: exact names on the internet, https only. `lan`: private addresses on the home network.
 - `read` and `control`: values of other packages, as `package.key`, `package.*` or `*`. Control includes read.
-- Setting types: `text`, `secret`, `number`, `bool`, `select` (with `options`). The hub makes the form. A secret can never be read back on the page.
+- Setting types: `text`, `secret`, `number`, `bool`, `select` (with `options`) and `entity` (another package's value; `class` limits the list, such as `monetary`). The hub makes the form.
+- `suggest`: `latitude`, `longitude` or `country`. The page fills it in from the owner's home. When the hub can fill in everything, the owner is not asked at all. For a `select` with `country`, the options that contain the country's code come first. A secret can never be read back on the page.
 
 The owner sees the permissions before installing. Ask for as little as you can.
 

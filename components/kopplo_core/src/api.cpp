@@ -1,6 +1,8 @@
 #include "kopplo/api.h"
 #include <ArduinoJson.h>
+#include <unistd.h>
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -18,6 +20,13 @@ static bool same(const std::string &a, const std::string &b) {   // takes equall
   unsigned char x = 0;
   for (size_t i = 0; i < a.size(); i++) x |= a[i] ^ b[i];
   return x == 0;
+}
+// An address, "kopplo", "kopplo.local" or nothing. A website that points its own name at the hub is not.
+static bool local_name(std::string h) {
+  h = h.substr(0, h.find(':'));
+  if (std::all_of(h.begin(), h.end(), [](unsigned char c) { return isdigit(c) || c == '.'; })) return true;
+  if (h.find('.') == std::string::npos) return true;
+  return h.size() > 6 && h.compare(h.size() - 6, 6, ".local") == 0;
 }
 static ApiResponse fail(int status, const std::string &why) {
   JsonDocument d;
@@ -54,11 +63,18 @@ bool Api::set_country_(const std::string &c) {
 void Api::start() {
   std::string s;
   JsonDocument h;
+  country_.clear();
   bool ok = read_file(root_ + "/hub.json", s, 4096) && !deserializeJson(h, s);
   if (!ok || !set_time_zone_(h["time_zone"] | "")) set_time_zone_("UTC0");
   set_country_(h["country"] | "");
+  name_ = h["name"] | "";
+  place_ = h["place"] | "";
+  ready_ = h["ready"] | false;
+  has_place_ = h["latitude"].is<double>() && h["longitude"].is<double>();
+  latitude_ = json_number(h["latitude"] | 0.0);
+  longitude_ = json_number(h["longitude"] | 0.0);
   std::string language = h["language"] | "en";
-  if (valid_language(language)) core_.set_language(language);
+  core_.set_language(valid_language(language) ? language : "en");
   if (!read_file(root_ + "/auth.json", s, 4096)) return;
   JsonDocument d;
   if (deserializeJson(d, s)) return;
@@ -77,6 +93,48 @@ bool Api::save_(std::string &err) {
   return write_file(root_ + "/auth.json", s, err);
 }
 
+bool Api::save_hub_(std::string &err) {
+  JsonDocument d;
+  d["name"] = name_;
+  d["place"] = place_;
+  if (has_place_) { d["latitude"] = latitude_; d["longitude"] = longitude_; }
+  d["time_zone"] = time_zone_;
+  d["country"] = country_;
+  d["language"] = core_.language();
+  d["ready"] = ready_;
+  std::string s;
+  serializeJson(d, s);
+  return write_file(root_ + "/hub.json", s, err);
+}
+
+// What the page shows. Before logging in only what the first steps need.
+std::string Api::hub_json_(const ApiRequest &r) const {
+  bool in = logged_in_(r.token);
+  JsonDocument d;
+  d["setup"] = needs_setup();
+  d["login"] = in;
+  d["setup_network"] = r.setup_network;
+  d["language"] = core_.language();
+  if (in) {
+    d["ready"] = ready_;
+    d["name"] = name_;
+    d["place"] = place_;
+    if (has_place_) { d["latitude"] = latitude_; d["longitude"] = longitude_; }
+    d["time_zone"] = time_zone_;
+    d["country"] = country_;
+    d["safe_mode"] = core_.safe_mode();
+    d["free_memory"] = core_.platform().big_free_bytes();
+    d["uptime"] = core_.platform().micros() / 1000000;
+    d["time"] = core_.platform().now();
+  }
+  std::string s;
+  serializeJson(d, s);
+  s.pop_back();
+  if (in && hub_info) s += "," + hub_info();
+  if ((in || needs_setup()) && network_info) s += "," + network_info();
+  return s + "}";
+}
+
 // Tokens are 256 random bits, so only a plain check value is stored; the file alone lets nobody in.
 bool Api::logged_in_(const std::string &token) const {
   if (token.size() != 64) return false;
@@ -84,10 +142,21 @@ bool Api::logged_in_(const std::string &token) const {
   return std::any_of(logins_.begin(), logins_.end(), [&](const std::string &x) { return same(x, h); });
 }
 
+bool Api::right_password_(const std::string &pw) {
+  return pw.size() <= 200 && same(hex(core_.platform().stretch(pw, salt_)), hash_);
+}
+void Api::choose_password_(const std::string &pw) {
+  std::string salt(16, '\0');
+  core_.platform().random(&salt[0], salt.size());
+  salt_ = hex(salt);
+  hash_ = hex(core_.platform().stretch(pw, salt_));
+  logins_.clear();
+}
+
 ApiResponse Api::login_(const std::string &password) {
   auto &pf = core_.platform();
   if (wrong_ >= 5 && (int32_t) (pf.millis() - blocked_until_) < 0) return fail(429, "Too many attempts. Wait a minute.");
-  if (password.size() > 200 || !same(hex(pf.stretch(password, salt_)), hash_)) {
+  if (!right_password_(password)) {
     if (++wrong_ >= 5) blocked_until_ = pf.millis() + 60000;
     return fail(401, "Wrong password");
   }
@@ -110,29 +179,24 @@ ApiResponse Api::handle(const ApiRequest &r) {
   JsonDocument in;
   ApiResponse out;
 
-  if (m == "GET" && path == "/api/hub") {
-    out.body = std::string("{\"setup\":") + (needs_setup() ? "true" : "false") + ",\"login\":" + (logged_in_(r.token) ? "true" : "false") + ",\"language\":\"" + core_.language() + "\"";
-    if (logged_in_(r.token)) {
-      out.body += std::string(",\"safe_mode\":") + (core_.safe_mode() ? "true" : "false") +
-                  ",\"free_memory\":" + std::to_string(core_.platform().big_free_bytes()) +
-                  ",\"uptime\":" + std::to_string(core_.platform().micros() / 1000000) + ",\"time\":" + std::to_string(core_.platform().now());
-      out.body += ",\"time_zone\":\"" + time_zone_ + "\",\"country\":\"" + country_ + "\"";
-      if (hub_info) out.body += "," + hub_info();
-    }
-    out.body += "}";
-    return out;
-  }
+  // Another website open in the owner's browser may not press buttons here.
+  if (m != "GET" && !r.origin.empty() && r.origin != "http://" + r.host && r.origin != "https://" + r.host) return fail(403, "Open the hub's own page to do this.");
+
+  if (m == "GET" && path == "/api/hub") { out.body = hub_json_(r); return out; }
   if (m == "POST" && path == "/api/setup") {
-    // The first owner must be on the hub's own setup network, not just anywhere on the LAN.
-    if (!needs_setup() || !r.setup_network) return fail(403, "The hub is already set up, or you are not on its setup Wi-Fi.");
+    // As in Home Assistant, the first one to open a new hub becomes its owner.
+    if (!needs_setup()) return fail(403, "The hub already has an owner. Log in instead.");
+    if (!local_name(r.host)) return fail(403, "Open the hub by its address on your home network.");
     std::string pw;
     if (!deserializeJson(in, r.body)) pw = in["password"] | "";
     if (pw.size() < 8 || pw.size() > 200) return fail(400, "Choose a password with at least 8 characters.");
-    std::string salt(16, '\0');
-    core_.platform().random(&salt[0], salt.size());
-    salt_ = hex(salt);
-    hash_ = hex(core_.platform().stretch(pw, salt_));
+    choose_password_(pw);
     return login_(pw);
+  }
+  if (path == "/api/wifi" && (logged_in_(r.token) || (needs_setup() && r.setup_network))) {
+    if (m == "GET" && list_wifi) { out.body = list_wifi(); return out; }
+    if (m == "POST" && join_wifi && !deserializeJson(in, r.body)) return result(join_wifi(in["ssid"] | "", in["password"] | "", err), err);
+    return fail(400, "Bad request");
   }
   if (m == "POST" && path == "/api/login") {
     if (needs_setup()) return fail(403, "The hub is not set up yet.");
@@ -147,6 +211,31 @@ ApiResponse Api::handle(const ApiRequest &r) {
     out.clear_token = true;
     return save_(err) ? out : fail(500, err);
   }
+  if (m == "POST" && (path == "/api/password" || path == "/api/start_over")) {
+    std::string pw;
+    if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    out = login_(in["password"] | "");                 // counts wrong attempts too
+    if (out.status == 401) out.status = 400;           // the page is still logged in
+    if (out.status != 200) return out;
+    if (path == "/api/password") {
+      pw = in["new_password"] | "";
+      if (pw.size() < 8 || pw.size() > 200) return fail(400, "Choose a password with at least 8 characters.");
+      choose_password_(pw);                            // and everybody else is logged out
+      return login_(pw);
+    }
+    std::vector<std::string> ids;
+    for (auto &p : core_.packages()) ids.push_back(p.first);
+    for (auto &id : ids) if (!core_.uninstall(id, err)) return fail(500, err);
+    for (const char *f : {"/hub.json", "/state.json", "/auth.json"}) unlink((root_ + f).c_str());
+    salt_.clear();
+    hash_.clear();
+    logins_.clear();
+    start();
+    if (start_over) start_over();
+    out = ApiResponse();
+    out.clear_token = true;
+    return out;
+  }
   if (m == "PUT" && path == "/api/hub") {
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");
     if (!in["time_zone"].isNull() && !set_time_zone_(in["time_zone"] | "")) return fail(400, "Unknown time zone");
@@ -156,17 +245,19 @@ ApiResponse Api::handle(const ApiRequest &r) {
       if (!valid_language(language)) return fail(400, "Unknown language");
       core_.set_language(language);
     }
-    JsonDocument d;
-    d["time_zone"] = time_zone_;
-    d["country"] = country_;
-    d["language"] = core_.language();
-    std::string s;
-    serializeJson(d, s);
-    return result(write_file(root_ + "/hub.json", s, err), err);
-  }
-  if (m == "POST" && path == "/api/wifi") {
-    if (deserializeJson(in, r.body) || !join_wifi) return fail(400, "Bad request");
-    return result(join_wifi(in["ssid"] | "", in["password"] | "", err), err);
+    if (!in["latitude"].isNull() || !in["longitude"].isNull()) {
+      double la = in["latitude"] | 999.0, lo = in["longitude"] | 999.0;
+      if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) return fail(400, "Unknown place");
+      latitude_ = std::round(la * 100) / 100;
+      longitude_ = std::round(lo * 100) / 100;
+      has_place_ = true;
+    }
+    std::string name = in["name"] | name_, place = in["place"] | place_;
+    if (name.size() > 100 || place.size() > 100) return fail(400, "The name is too long");
+    name_ = name;
+    place_ = place;
+    if (in["ready"].is<bool>()) ready_ = in["ready"];
+    return result(save_hub_(err), err);
   }
   if (path == "/api/packages" && m == "GET") { out.body = core_.packages_json(); return out; }
   if (path == "/api/packages" && m == "POST") return result(core_.install(r.body, query == "own=1", err), err);

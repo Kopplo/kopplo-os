@@ -4,9 +4,10 @@
   pack.py                                          all of integrations/ and addons/, unsigned, to dist/
   pack.py integrations/open_meteo -o dist          one package
   pack.py --key key.pem --key-id 1                 signed (ECDSA P-256, uses openssl)
+  pack.py --bundle folder                          packages.json.gz and digests.txt for the firmware
   pack.py --check                                  only check
 """
-import argparse, json, pathlib, re, subprocess, sys
+import argparse, gzip, hashlib, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOLDERS = {"integrations": "integration", "addons": "addon"}
@@ -51,6 +52,21 @@ def pack(m, code, words, key, key_id):
         sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", key], input=body, check=True, stdout=subprocess.PIPE).stdout.hex()
     return f"KPKG1 {key_id if key else 0} {sig}\n".encode() + body
 
+def entry(m, words):
+    """What the hub's page needs to list a package."""
+    e = {k: m[k] for k in ("id", "type", "name", "version", "description", "category")} | {"countries": m.get("countries", [])}
+    texts = {l: {k: w[k] for k in (m["name"], m["description"]) if k in w} for l, w in words.items()}
+    return e | ({"translations": texts} if texts else {})
+
+def bundle(done):
+    """All packages in one JSON, and the digests by which the hub knows them again."""
+    files = [(m, words, pack(m, code, words, None, 0)) for m, code, words in done]
+    data = {"format": 1, "packages": [entry(m, words) | {"content": d.decode()} for m, words, d in files]}
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), "".join(hashlib.sha256(d).hexdigest() + "\n" for _, _, d in files)
+
+def shipped():
+    return bundle([load(p)[:3] for g in FOLDERS for p in sorted((ROOT / g).iterdir()) if p.is_dir()])
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("folders", nargs="*")
@@ -58,6 +74,7 @@ def main():
     a.add_argument("--key")
     a.add_argument("--key-id", type=int, default=1)
     a.add_argument("--check", action="store_true")
+    a.add_argument("--bundle", metavar="FOLDER")
     a = a.parse_args()
     folders = a.folders or sorted(p for g in FOLDERS for p in (ROOT / g).iterdir() if p.is_dir())
     bad, seen, done = 0, {}, []
@@ -74,16 +91,19 @@ def main():
     if bad: sys.exit(1)
     print(f"{len(done)} packages are in order")
     if a.check: return
+    if a.bundle:
+        files, digests = bundle(done)
+        out = pathlib.Path(a.bundle)
+        (out / "packages.json.gz").write_bytes(gzip.compress(files, 9, mtime=0))
+        (out / "digests.txt").write_text(digests)
+        return
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     index = []
     for m, code, words in done:
         data = pack(m, code, words, a.key, a.key_id)
         (out / f"{m['id']}.kpkg").write_bytes(data)
-        e = {k: m[k] for k in ("id", "type", "name", "version", "description", "category") } | {"countries": m.get("countries", []), "file": f"{m['id']}.kpkg", "size": len(data)}
-        texts = {l: {k: w[k] for k in (m["name"], m["description"]) if k in w} for l, w in words.items()}
-        if texts: e["translations"] = texts
-        index.append(e)
+        index.append(entry(m, words) | {"file": f"{m['id']}.kpkg", "size": len(data)})
         print(f"{m['id']} {m['version']}: {len(data)} bytes")
     if not a.folders:
         (out / "index.json").write_text(json.dumps({"format": 1, "packages": index}, ensure_ascii=False, indent=1) + "\n", "utf-8")

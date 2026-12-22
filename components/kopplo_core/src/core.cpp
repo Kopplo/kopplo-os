@@ -401,6 +401,8 @@ std::string Core::packages_json() const {
       s["label"] = translate(m.id, d.label);
       s["type"] = d.type;
       s["required"] = d.required;
+      if (!d.suggest.empty()) s["suggest"] = d.suggest;
+      if (!d.entity_class.empty()) s["class"] = d.entity_class;
       if (d.has_range) { s["min"] = d.min; s["max"] = d.max; }
       for (auto &x : d.options) s["options"].add(x);
       auto v = p.settings.find(d.key);

@@ -6,6 +6,7 @@
 #include "esp_ota_ops.h"
 #include "esp_system.h"
 #include "esp_task_wdt.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
@@ -20,10 +21,13 @@ static void core_task(void *) {
   static SemaphoreHandle_t wake = xSemaphoreCreateBinary();
   core.on_wake([] { xSemaphoreGive(wake); });
   api.join_wifi = network_join;
+  api.list_wifi = network_list;
+  api.network_info = network_info;
+  static int64_t restart_at = 0;
+  api.start_over = [] { network_forget(); restart_at = esp_timer_get_time() + 1500000; };   // after the answer
   api.hub_info = [] {
     return std::string("\"version\":\"") + esp_app_get_description()->version + "\",\"chip\":\"" CONFIG_IDF_TARGET "\",\"free_internal\":" +
-           std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) + ",\"total_memory\":" + std::to_string(heap_caps_get_total_size(MALLOC_CAP_SPIRAM)) +
-           "," + network_info();
+           std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) + ",\"total_memory\":" + std::to_string(heap_caps_get_total_size(MALLOC_CAP_SPIRAM));
   };
   std::string err;
   bool ok = storage_mount(err);
@@ -44,8 +48,9 @@ static void core_task(void *) {
   bool confirmed = false;
   for (;;) {
     esp_task_wdt_reset();
-    uint32_t wait = std::min<uint32_t>(core.loop(), 5000);
-    network_check(!api.needs_setup());
+    uint32_t wait = core.loop();
+    wait = std::min(wait, network_check());
+    if (restart_at && esp_timer_get_time() > restart_at) esp_restart();
     if (!confirmed && esp_platform().micros() > 120000000ULL) {
       confirmed = true;
       esp_ota_mark_app_valid_cancel_rollback();        // two minutes without a restart: keep this firmware

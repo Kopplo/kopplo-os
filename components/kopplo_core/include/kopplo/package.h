@@ -20,11 +20,13 @@ static constexpr int CORE_API = 1;                     // raised when packages n
 static constexpr size_t MAX_PACKAGE_BYTES = 128 * 1024;
 
 struct SettingDef {
-  std::string key, label, type{"text"};                // text, secret, number, bool, select
+  std::string key, label, type{"text"};                // text, secret, number, bool, select, entity
   bool required{false}, has_range{false};
   double min{0}, max{0};
   std::vector<std::string> options;
   Value fallback;
+  std::string suggest;                                 // what the page fills in: latitude, longitude or country
+  std::string entity_class;                            // entity: only values of this kind are offered
 };
 
 struct Permissions {
@@ -49,7 +51,7 @@ struct Package {
   Manifest manifest;
   std::string code;
   Words words;                                         // for the language that was asked for
-  bool is_signed{false};                               // by Kopplo; otherwise the owner's own
+  bool is_signed{false};                               // by Kopplo, or shipped inside the firmware
 };
 
 bool parse_package(const std::string &file, Platform &platform, Package &out, std::string &err, const std::string &language = "en");

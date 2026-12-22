@@ -1,4 +1,10 @@
+// Wi-Fi: the home network, and the hub's own "Kopplo setup" network for choosing it.
+// Events only set flags. Everything is decided in network_check(), on the core's thread.
+#include <algorithm>
+#include <atomic>
 #include <cstring>
+#include <vector>
+#include <ArduinoJson.h>
 #include "app.h"
 #include "esp_event.h"
 #include "esp_log.h"
@@ -8,31 +14,77 @@
 #include "esp_timer.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "lwip/sockets.h"
 #include "mdns.h"
 
 static const char *TAG = "network";
-static esp_netif_t *sta;
-static esp_timer_handle_t retry;
-static bool ap_on, online, have_wifi;
-static uint32_t tries;
-static int64_t online_since;
+static constexpr int64_t SECOND = 1000000;
 
-static void on_event(void *, esp_event_base_t base, int32_t id, void *) {
-  if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
-    if (have_wifi) esp_wifi_connect();
-  } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
-    online = false;
-    if (!have_wifi) return;
-    uint32_t wait = tries < 5 ? 2 : 30;
-    tries++;
-    esp_timer_stop(retry);
-    esp_timer_start_once(retry, (uint64_t) wait * 1000000);
-  } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
-    if (!online) online_since = esp_timer_get_time();
-    online = true;
-    tries = 0;
-    ESP_LOGI(TAG, "connected");
+struct Network { std::string ssid; int signal; bool secure; };
+
+static esp_netif_t *sta;
+// Set by the events
+static std::atomic<bool> online, lost, scan_done;
+static std::atomic<int> lost_reason;
+static std::atomic<bool> ap_on;
+// The core's thread only
+static wifi_config_t current, previous;                // previous: goes back to it when a new one does not work
+static bool have_wifi, have_previous, trying, scanning;   // trying: chosen on the page, never worked yet
+static const char *state = "idle";                     // idle, connecting, connected, wrong_password, not_found, failed
+static std::string wanted;                             // the name that `state` is about
+static int tries;
+static int64_t connect_at, online_since, scan_at, scan_started;
+static std::vector<Network> around;
+
+static void on_event(void *, esp_event_base_t base, int32_t id, void *data) {
+  if (base == IP_EVENT) { online = true; return; }     // only IP_EVENT_STA_GOT_IP is registered
+  switch (id) {
+    case WIFI_EVENT_STA_DISCONNECTED:
+      online = false;
+      lost_reason = ((wifi_event_sta_disconnected_t *) data)->reason;
+      lost = true;
+      break;
+    case WIFI_EVENT_SCAN_DONE: scan_done = true; break;
+    default: break;
   }
+}
+
+// Answers every name with the hub's address, so that phones open the setup page by themselves.
+static void dns_task(void *) {
+  int s = socket(AF_INET, SOCK_DGRAM, 0);
+  sockaddr_in here = {};
+  here.sin_family = AF_INET;
+  here.sin_port = htons(53);
+  here.sin_addr.s_addr = inet_addr("192.168.4.1");     // never on the home network
+  timeval wait = {1, 0};
+  setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &wait, sizeof(wait));
+  bool ok = s >= 0 && bind(s, (sockaddr *) &here, sizeof(here)) == 0;
+  if (!ok) ESP_LOGW(TAG, "no name server on the setup network");
+  while (ok && ap_on) {
+    uint8_t b[300];
+    sockaddr_in from;
+    socklen_t len = sizeof(from);
+    int n = recvfrom(s, b, 256, 0, (sockaddr *) &from, &len);
+    if (n < 17 || (b[2] & 0x80) || b[4] || b[5] != 1) continue;     // one question, not an answer
+    int q = 12;
+    while (q < n && b[q]) q += b[q] + 1;
+    if (q + 5 > n) continue;
+    bool a = b[q + 1] == 0 && b[q + 2] == 1;           // an IPv4 address; others get "none"
+    n = q + 5;
+    b[2] = 0x84 | (b[2] & 1);
+    b[3] = 0;
+    memset(b + 6, 0, 6);
+    if (a) {
+      b[7] = 1;
+      const uint8_t answer[] = {0xC0, 12, 0, 1, 0, 1, 0, 0, 0, 5, 0, 4, 192, 168, 4, 1};
+      memcpy(b + n, answer, sizeof(answer));
+      n += sizeof(answer);
+    }
+    sendto(s, b, n, 0, (sockaddr *) &from, len);
+  }
+  if (s >= 0) close(s);
+  vTaskDelete(nullptr);
 }
 
 static void open_setup_network() {
@@ -40,14 +92,45 @@ static void open_setup_network() {
   esp_wifi_get_mac(WIFI_IF_STA, mac);
   wifi_config_t ap = {};
   ap.ap.ssid_len = snprintf((char *) ap.ap.ssid, sizeof(ap.ap.ssid), "Kopplo setup %02X%02X", mac[4], mac[5]);
-  ap.ap.max_connection = 2;
+  ap.ap.max_connection = 4;
   ap.ap.channel = 1;
   ap.ap.authmode = WIFI_AUTH_OPEN;
   if (ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_set_mode(WIFI_MODE_APSTA)) != ESP_OK ||
       ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_set_config(WIFI_IF_AP, &ap)) != ESP_OK) return;
   ap_on = true;
+  xTaskCreate(dns_task, "setup_dns", 3072, nullptr, 3, nullptr);
   ESP_LOGI(TAG, "setup network \"%s\" is open: http://192.168.4.1", (char *) ap.ap.ssid);
 }
+
+static void scan() {
+  if (scanning) return;
+  wifi_scan_config_t c = {};
+  c.scan_time.active.min = 60;
+  c.scan_time.active.max = 120;                        // short, so guests on the setup network stay connected
+  scan_done = false;
+  scanning = esp_wifi_scan_start(&c, false) == ESP_OK;
+  scan_started = esp_timer_get_time();
+  if (!scanning) scan_at = scan_started + 2 * SECOND;  // busy connecting: again soon
+}
+
+static void read_scan() {
+  scanning = false;
+  uint16_t n = 40;
+  std::vector<wifi_ap_record_t> found(n);
+  if (esp_wifi_scan_get_ap_records(&n, found.data()) != ESP_OK) return;
+  std::vector<Network> list;
+  for (int i = 0; i < n; i++) {
+    std::string ssid((const char *) found[i].ssid, strnlen((const char *) found[i].ssid, 32));
+    if (ssid.empty() || ssid.rfind("Kopplo setup ", 0) == 0) continue;
+    auto same = std::find_if(list.begin(), list.end(), [&](const Network &x) { return x.ssid == ssid; });
+    if (same == list.end()) list.push_back({ssid, found[i].rssi, found[i].authmode != WIFI_AUTH_OPEN});
+    else same->signal = std::max<int>(same->signal, found[i].rssi);
+  }
+  std::sort(list.begin(), list.end(), [](const Network &a, const Network &b) { return a.signal > b.signal; });
+  if (!list.empty() || around.empty()) around = std::move(list);
+}
+
+static std::string name_of(const wifi_config_t &c) { return std::string((const char *) c.sta.ssid, strnlen((const char *) c.sta.ssid, 32)); }
 
 void network_start(bool setup_network) {
   ESP_ERROR_CHECK(esp_netif_init());
@@ -55,21 +138,19 @@ void network_start(bool setup_network) {
   sta = esp_netif_create_default_wifi_sta();
   esp_netif_set_hostname(sta, "kopplo");
   esp_netif_create_default_wifi_ap();
-  esp_timer_create_args_t ta = {};
-  ta.callback = [](void *) { esp_wifi_connect(); };
-  ta.name = "wifi_retry";
-  ESP_ERROR_CHECK(esp_timer_create(&ta, &retry));
 
   wifi_init_config_t ic = WIFI_INIT_CONFIG_DEFAULT();
   ESP_ERROR_CHECK(esp_wifi_init(&ic));                 // the driver keeps the chosen Wi-Fi in flash
   ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, nullptr));
   ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, nullptr));
   ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-  wifi_config_t saved = {};
-  have_wifi = esp_wifi_get_config(WIFI_IF_STA, &saved) == ESP_OK && saved.sta.ssid[0];
-  if (setup_network || !have_wifi) open_setup_network();
+  have_wifi = esp_wifi_get_config(WIFI_IF_STA, &current) == ESP_OK && current.sta.ssid[0];
   ESP_ERROR_CHECK(esp_wifi_start());
   esp_wifi_set_ps(WIFI_PS_NONE);                       // a hub on mains power: quick answers matter more
+  int64_t now = esp_timer_get_time();
+  if (have_wifi) { connect_at = now + SECOND / 2; wanted = name_of(current); state = "connecting"; }
+  if (setup_network || !have_wifi) open_setup_network();
+  if (!have_wifi) scan_at = now + SECOND / 2;
 
   if (mdns_init() == ESP_OK) {                         // http://kopplo.local
     mdns_hostname_set("kopplo");
@@ -81,43 +162,142 @@ void network_start(bool setup_network) {
   esp_netif_sntp_init(&sc);
 }
 
+static void use(const wifi_config_t &c) {
+  current = c;
+  tries = 0;
+  esp_wifi_disconnect();
+  esp_err_t e = esp_wifi_set_config(WIFI_IF_STA, &current);
+  if (e != ESP_OK) ESP_LOGE(TAG, "the Wi-Fi could not be saved: %s", esp_err_to_name(e));
+}
+
 bool network_join(const std::string &ssid, const std::string &password, std::string &err) {
   wifi_config_t c = {};
-  if (ssid.empty() || ssid.size() > sizeof(c.sta.ssid) || password.size() >= sizeof(c.sta.password)) { err = "Check the Wi-Fi name and password."; return false; }
+  if (ssid.empty() || ssid.size() > sizeof(c.sta.ssid) || password.size() >= sizeof(c.sta.password) || (!password.empty() && password.size() < 8)) {
+    err = "Check the Wi-Fi name and password.";
+    return false;
+  }
   memcpy(c.sta.ssid, ssid.data(), ssid.size());
   memcpy(c.sta.password, password.data(), password.size());
   c.sta.pmf_cfg.capable = true;
   c.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
-  have_wifi = false;                                   // no retry with the old one meanwhile
-  esp_timer_stop(retry);
-  esp_wifi_disconnect();
-  esp_err_t e = esp_wifi_set_config(WIFI_IF_STA, &c);
-  if (e != ESP_OK) { err = esp_err_to_name(e); return false; }
-  have_wifi = true;
-  tries = 0;
-  esp_timer_start_once(retry, 500000);                 // after the answer to the page has been sent
+  c.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;           // the strongest of several with this name
+  c.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
+  if (have_wifi && !trying) { previous = current; have_previous = true; }
+  have_wifi = trying = true;
+  wanted = ssid;
+  state = "connecting";
+  online = false;
+  online_since = 0;
+  // A second later: the page must get its answer first, over the Wi-Fi that is about to change.
+  current = c;
+  tries = -1;
+  connect_at = esp_timer_get_time() + SECOND;
   return true;
 }
 
-void network_check(bool setup_done) {
+static void joining_failed(int reason) {
+  state = reason == WIFI_REASON_NO_AP_FOUND || (reason >= WIFI_REASON_NO_AP_FOUND_W_COMPATIBLE_SECURITY && reason <= WIFI_REASON_NO_AP_FOUND_IN_RSSI_THRESHOLD) ? "not_found"
+        : reason == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT || reason == WIFI_REASON_HANDSHAKE_TIMEOUT || reason == WIFI_REASON_AUTH_FAIL || reason == WIFI_REASON_MIC_FAILURE ? "wrong_password" : "failed";
+  ESP_LOGW(TAG, "the new Wi-Fi did not work: %s (%d)", state, reason);
+  trying = false;
+  have_wifi = have_previous;
+  use(have_previous ? previous : wifi_config_t{});
+  connect_at = have_wifi ? esp_timer_get_time() + 2 * SECOND : 0;
+}
+
+uint32_t network_check() {
   int64_t now = esp_timer_get_time();
+  if (online) {
+    if (!online_since) {
+      online_since = now;
+      ESP_LOGI(TAG, "connected");
+      // Back on the previous one after a failure: `state` still tells the page what went wrong.
+      if (name_of(current) == wanted) state = "connected";
+      trying = have_previous = false;
+      tries = 0;
+    }
+    if (tries >= 0) connect_at = 0;
+    lost = false;
+  } else if (lost.exchange(false) && have_wifi && tries >= 0 && !connect_at) {
+    int reason = lost_reason;
+    ESP_LOGW(TAG, "no Wi-Fi (%d)", reason);
+    if (reason != WIFI_REASON_ASSOC_LEAVE) tries++;      // that one can be our own disconnect
+    if (trying && tries >= 3) joining_failed(reason);
+    else connect_at = now + (tries < 5 ? 2 : 30) * SECOND;
+  }
+  if (connect_at && now >= connect_at) {
+    if (scanning && now - scan_started < 5 * SECOND) return 200;    // not both at once
+    connect_at = 0;
+    if (tries < 0) use(current);
+    online_since = online ? online_since : 0;
+    lost = false;
+    esp_err_t e = esp_wifi_connect();
+    if (e != ESP_OK) { ESP_LOGW(TAG, "connect: %s", esp_err_to_name(e)); connect_at = now + 5 * SECOND; }
+  }
+
+  if (scanning && scan_done.exchange(false)) read_scan();
+  else if (scanning && now - scan_started > 15 * SECOND) scanning = false;
+  if (scan_at && now >= scan_at && !trying) { scan_at = 0; scan(); }
+
+  static int64_t offline_since;
+  if (online) offline_since = 0; else if (!offline_since) offline_since = now;
   if (ap_on) {
-    // Open for another minute after joining, so the page can show the owner the hub's new address.
-    if (!setup_done || !online || now - online_since < 60000000) return;
-    ap_on = false;
-    ESP_LOGI(TAG, "the setup network is closed");
-    esp_wifi_set_mode(WIFI_MODE_STA);
-  } else if (!online && online_since == 0 && now > 300000000) {
-    // Never online since the start: a new router, or a wrong password. The owner can log in and
-    // choose another Wi-Fi. A break in a Wi-Fi that did work opens nothing.
+    // Long enough for the page to show the hub's new address. When it closes, the phone goes back
+    // to the home network by itself and the page continues there.
+    if (online && now - online_since > 45 * SECOND) {
+      ap_on = false;
+      ESP_LOGI(TAG, "the setup network is closed");
+      esp_wifi_set_mode(WIFI_MODE_STA);
+    }
+  } else if (!online && now - offline_since > 180 * SECOND) {
+    // No Wi-Fi for three minutes: perhaps a new router. The owner can log in there and choose
+    // another; the hub keeps trying the old one too.
     open_setup_network();
   }
+  return ap_on || trying || scanning || connect_at ? 250 : 2000;
+}
+
+std::string network_list() {
+  static int64_t last;
+  int64_t now = esp_timer_get_time();
+  if (!trying && !scanning && now - last > 10 * SECOND) { last = now; scan(); }
+  JsonDocument d;
+  d["scanning"] = scanning || scan_at != 0;
+  JsonArray a = d["networks"].to<JsonArray>();
+  for (auto &n : around) {
+    JsonObject o = a.add<JsonObject>();
+    o["ssid"] = n.ssid;
+    o["signal"] = n.signal;
+    o["secure"] = n.secure;
+  }
+  std::string s;
+  serializeJson(d, s);
+  return s;
 }
 
 std::string network_info() {
-  esp_netif_ip_info_t ip = {};
-  if (online) esp_netif_get_ip_info(sta, &ip);
-  char b[64];
-  snprintf(b, sizeof(b), "\"online\":%s,\"address\":\"" IPSTR "\"", online ? "true" : "false", IP2STR(&ip.ip));
-  return b;
+  JsonDocument d;
+  d["online"] = online.load();
+  d["wifi"] = state;
+  d["ssid"] = name_of(current);
+  d["wanted"] = wanted;                                // what "wifi" is about
+  if (online) {
+    esp_netif_ip_info_t ip = {};
+    esp_netif_get_ip_info(sta, &ip);
+    char b[20];
+    snprintf(b, sizeof(b), IPSTR, IP2STR(&ip.ip));
+    d["address"] = b;
+    int signal;
+    if (esp_wifi_sta_get_rssi(&signal) == ESP_OK) d["signal"] = signal;
+  }
+  std::string s;
+  serializeJson(d, s);
+  return s.substr(1, s.size() - 2);
+}
+
+void network_forget() {
+  wifi_config_t none = {};
+  have_wifi = trying = false;
+  connect_at = 0;
+  esp_wifi_set_config(WIFI_IF_STA, &none);
 }

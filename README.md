@@ -38,7 +38,7 @@ You need CMake, a C++ compiler, OpenSSL's development files and Python 3 (Linux,
 python3 simulator/simulator.py
 ```
 
-Then open http://localhost:8080. `python3 tools/pack.py` puts all packages in `dist/`; install them with "Install from file".
+Then open http://localhost:8080. `python3 tools/pack.py` puts all packages in `dist/`; install them with "Install from a file".
 
 ## Build the firmware
 
@@ -46,10 +46,18 @@ In an [ESP-IDF 5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32p
 
 ```
 python tools/build.py m5stack_tab5
-python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.2.0-m5stack_tab5-full.bin
+python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.3.0-m5stack_tab5-full.bin
 ```
 
-This erases what was on the board. Afterwards, join the Wi-Fi network "Kopplo setup" and open http://192.168.4.1.
+This erases what was on the board.
+
+## First start
+
+1. Join the Wi-Fi network "Kopplo setup" with your phone. The page opens by itself; otherwise go to http://192.168.4.1.
+2. Choose your Wi-Fi from the list. The setup network closes, the phone goes back to your Wi-Fi and the page continues at the hub's new address, or http://kopplo.local.
+3. Choose a password, say where you live, and add your first integrations. The packages come with the firmware, so the list is there without a catalogue on the internet.
+
+If the hub is without Wi-Fi for three minutes, for example after a change of router, "Kopplo setup" opens again. A new Wi-Fi that does not work is undone.
 
 ## What is where
 

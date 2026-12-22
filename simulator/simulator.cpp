@@ -56,6 +56,12 @@ struct Pc : Platform {
   void big_free(void *p) override { used -= malloc_usable_size(p); free(p); }
   size_t big_free_bytes() override { return 28 * 1024 * 1024 - used; }        // about what a Tab5 has
   bool verify(const std::string &, const std::string &, int) override { return false; }
+  std::string digests;                                  // from simulator.py
+  bool built_in(const std::string &d) override {
+    std::string h; char x[3];
+    for (unsigned char c : d) { snprintf(x, 3, "%02x", c); h += x; }
+    return digests.find(h) != std::string::npos;
+  }
   void random(void *p, size_t n) override { RAND_bytes((uint8_t *) p, (int) n); }
   std::string stretch(const std::string &pw, const std::string &salt) override {
     std::string out(32, 0);
@@ -69,7 +75,7 @@ struct Pc : Platform {
   }
 };
 
-int main(int, char **argv) {
+int main(int argc, char **argv) {
   static Pc pc;
   static Core core(pc, argv[1]);
   static Api api(core, argv[1]);
@@ -77,7 +83,26 @@ int main(int, char **argv) {
   static std::condition_variable cv;
   static bool woken = false;
   core.on_wake([] { std::lock_guard<std::mutex> l(mu); woken = true; cv.notify_one(); });
-  api.join_wifi = [](const std::string &, const std::string &, std::string &) { return true; };
+  // A make-believe Wi-Fi: "Home" works with any password but "wrong", after three seconds.
+  static std::string ssid, state = "idle";
+  static uint64_t joined = 0;
+  if (argc > 2) pc.digests = argv[2];
+  api.join_wifi = [](const std::string &s, const std::string &p, std::string &) {
+    ssid = s; joined = pc.micros(); state = p == "wrong" ? "wrong_password" : s != "Home" ? "not_found" : "connected";
+    return true;
+  };
+  api.list_wifi = [] {
+    return std::string(R"({"scanning":false,"networks":[{"ssid":"Home","signal":-48,"secure":true},{"ssid":"Neighbour <b>5</b>","signal":-71,"secure":true},{"ssid":"Café guest","signal":-83,"secure":false}]})");
+  };
+  api.network_info = [] {
+    std::string now = joined && pc.micros() - joined < 3000000 ? "connecting" : state;
+    JsonDocument d;
+    d["online"] = now == "connected"; d["wifi"] = now; d["ssid"] = now == "connected" ? ssid : ""; d["wanted"] = ssid; d["signal"] = -48;
+    d["address"] = now == "connected" ? "localhost:8080" : "";
+    std::string s;
+    serializeJson(d, s);
+    return s.substr(1, s.size() - 2);
+  };
   std::string err;
   api.start();
   if (!core.start(err)) { std::cerr << err << std::endl; return 1; }
@@ -95,7 +120,7 @@ int main(int, char **argv) {
         return;
       }
       ApiRequest q;
-      q.method = d["method"] | ""; q.path = d["path"] | ""; q.body = d["body"] | ""; q.token = d["token"] | ""; q.setup_network = true;
+      q.method = d["method"] | ""; q.path = d["path"] | ""; q.body = d["body"] | ""; q.token = d["token"] | ""; q.setup_network = d["setup_network"] | false; q.host = d["host"] | ""; q.origin = d["origin"] | "";
       ApiResponse a = api.handle(q);
       JsonDocument o;
       o["kind"] = "api"; o["id"] = id; o["status"] = a.status; o["body"] = a.body; o["new_token"] = a.new_token; o["clear_token"] = a.clear_token;

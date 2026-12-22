@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kopplo OS</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--text:#1c1f23;--dim:#66707a;--line:#e1e4e8;--main:#0b7285;--on-main:#fff;--bad:#c92a2a;--ok:#2b8a3e;--warn:#a15c00}
 @media(prefers-color-scheme:dark){:root{--bg:#111417;--card:#1c2126;--text:#e8eaed;--dim:#9aa5b1;--line:#2d343b;--main:#3bc9db;--on-main:#06232a;--bad:#ff8787;--ok:#69db7c;--warn:#ffc078}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
 nav{display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;position:sticky;top:0;overflow-x:auto;z-index:1}
 nav b{margin-right:auto;padding:8px 16px 8px 0;white-space:nowrap}
 nav button{border:0;background:none;color:var(--dim)}nav button[aria-current]{color:var(--main);background:var(--bg)}
@@ -22,15 +22,28 @@ button.main{background:var(--main);color:var(--on-main);border-color:var(--main)
 input,select{font:inherit;width:100%;min-height:42px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);margin-top:4px}
 input[type=checkbox]{width:22px;min-height:22px}dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:20px;width:min(460px,92vw)}
 dialog::backdrop{background:#0008}dialog>*+*{margin-top:14px}progress{width:100%;height:8px;accent-color:var(--main)}ul{padding-left:20px;margin:6px 0}
-.narrow{max-width:400px;margin:8vh auto}svg{width:100%;height:56px;display:block;fill:var(--main)}
+.narrow{max-width:440px;margin:6vh auto}.narrow h1{margin:16px 0 0}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+nav button{display:flex;align-items:center;gap:8px;white-space:nowrap}
+a{color:var(--main)}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.ok{background:var(--main)}
+.list{display:flex;flex-direction:column;gap:8px}.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.item>.grow{flex:1;min-width:0;overflow-wrap:anywhere}.item b{display:block}.icon{font-size:22px;width:30px;text-align:center;flex:none}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:16px}.bars i{width:4px;background:var(--line);border-radius:1px}.bars i.on{background:var(--main)}
+.wide{width:100%}.link{border:0;background:none;color:var(--main);padding:6px 0}.pw{display:flex;gap:8px;align-items:center}.pw input{flex:1}.pw button{margin-top:4px;min-height:42px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--main);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}.chart{width:100%;height:56px;display:block;fill:var(--main)}
+dialog{max-height:88vh;overflow-y:auto}
+@media(max-width:640px){nav{top:auto;bottom:0;position:fixed;left:0;right:0;padding:6px 4px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);gap:0}
+nav b{display:none}nav button{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:4px 2px}main{padding-bottom:96px}.narrow{margin:2vh auto}
+dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}}
 </style>
-<nav id="nav" hidden><b>Kopplo OS</b><button data-p="home">Home</button><button data-p="integration">Integrations</button><button data-p="addon">Add-ons</button><button data-p="settings">Settings</button></nav>
+<nav id="nav" hidden><b>Kopplo OS</b><button data-p="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-p="integration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg><span>Integrations</span></button><button data-p="addon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v7H4zM14 14h7v7h-7zM17.5 3v8M13.5 7h8"/></svg><span>Add-ons</span></button><button data-p="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button></nav>
 <main id="main"></main><dialog id="dlg"></dialog><input type="file" id="file" accept=".kpkg" hidden>
 <script>
 'use strict';
 const CATALOG = 'https://kopplo.github.io/kopplo-os/packages/';
 const $ = id => document.getElementById(id);
-let page = 'home', hub = {}, packages = [], entities = [], catalog = null, timer, find = '', everywhere = false;
+let page = 'home', hub = {}, packages = [], entities = [], catalog = null, timer, find = '', everywhere = false, step = null;
 // Translations: the English text is the key. The build puts web/lang/*.json in here.
 const LANGUAGES = {/*LANGUAGES*/};
 let words = {};
@@ -38,14 +51,15 @@ const t = (text, ...v) => (words[text] || text).replace(/\{(\d)\}/g, (_, i) => v
 function language(code) {
   words = LANGUAGES[code] || {};
   document.documentElement.lang = LANGUAGES[code] ? code : 'en';
-  for (const b of $('nav').querySelectorAll('button')) b.textContent = t(b.dataset.t ||= b.textContent);
+  for (const b of $('nav').querySelectorAll('span')) b.textContent = t(b.dataset.t ||= b.textContent);
 }
 const languageName = c => new Intl.DisplayNames([c], {type: 'language'}).of(c);
 const countryName = c => new Intl.DisplayNames([document.documentElement.lang], {type: 'region'}).of(c);
 const myLanguage = () => navigator.languages.flatMap(l => [l, l.slice(0, 2)]).find(l => l === 'en' || LANGUAGES[l]) || 'en';
 const myCountry = () => (navigator.languages.map(l => l.match(/-([A-Z]{2})$/)).find(Boolean) || ['', ''])[1];
-const place = () => ({time_zone: timeZone(), country: myCountry(), language: myLanguage()});
 const CATEGORIES = {energy_price: 'Electricity prices', weather: 'Weather', heating: 'Heating', ventilation: 'Ventilation', charging: 'Car charging', solar_battery: 'Solar and battery', meter: 'Meters', energy: 'Energy', climate: 'Indoor climate', notification: 'Notifications', other: 'Other'};
+const ICONS = {energy_price: '⚡', weather: '⛅', heating: '🔥', ventilation: '💨', charging: '🔌', solar_battery: '☀️', meter: '📟', energy: '💡', climate: '🌡️', notification: '🔔', other: '🧩'};
+const COUNTRIES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 
 // Builds elements; text is always text, never HTML.
 function h(tag, props, ...kids) {
@@ -54,9 +68,9 @@ function h(tag, props, ...kids) {
   e.append(...kids.flat().filter(x => x != null && x !== false));
   return e;
 }
-async function api(method, path, body) {
+async function api(method, path, body, wait = 20000) {
   let r;
-  try { r = await fetch('/api' + path, {method, body: body == null || typeof body === 'string' ? body : JSON.stringify(body)}); }
+  try { r = await fetch('/api' + path, {method, signal: AbortSignal.timeout(wait), body: body == null || typeof body === 'string' ? body : JSON.stringify(body)}); }
   catch { throw Error(t('No contact with the hub')); }
   const d = await r.json().catch(() => ({error: t('The hub did not answer')}));
   if (r.status === 401 && path !== '/login') { login(); throw Error(t('Please log in')); }
@@ -77,7 +91,7 @@ function form(kids, button, fn, cancel) {
     ok.disabled = false;
   }}, kids, err, h('div', {className: 'actions', style: 'margin-top:16px'}, ok, cancel && h('button', {type: 'button', onclick: close}, t('Cancel'))));
 }
-function confirmBox(title, text, button, fn) { dialog(h('h2', {}, title), h('div', {}, text), form([], button, async () => { await fn(); close(); await refresh(); }, true)); }
+function confirmBox(title, text, button, fn, then = refresh) { dialog(h('h2', {}, title), h('div', {}, text), form([], button, async () => { await fn(); close(); await then(); }, true)); }
 
 // The browser knows the time zone by name; the hub needs the rule itself.
 function timeZone() {
@@ -97,29 +111,127 @@ function timeZone() {
   return `${name(std)}${posix(std)}${name(dst)}${posix(dst)},${rule(true)},${rule(false)}`;
 }
 
+const pause = ms => new Promise(r => setTimeout(r, ms));
+function passwordField(label, props) {
+  const i = h('input', {type: 'password', required: true, ...props});
+  const b = h('button', {type: 'button', onclick: () => { i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? t('Show') : t('Hide'); }}, t('Show'));
+  return [i, h('label', {}, label, h('div', {className: 'pw'}, i, b))];
+}
+// Lets the browser's password manager save it under a name.
+const account = () => h('input', {type: 'text', name: 'username', value: 'Kopplo OS', autocomplete: 'username', hidden: true, readOnly: true});
 function login() {
-  clearTimeout(timer); $('nav').hidden = true;
-  const pw = h('input', {type: 'password', autocomplete: 'current-password', required: true});
-  $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, 'Kopplo OS'), form([h('label', {}, t('Password'), pw)], t('Log in'), async () => { await api('POST', '/login', {password: pw.value}); start(); })));
+  clearTimeout(timer); $('nav').hidden = true; close();
+  const [pw, field] = passwordField(t('Password'), {autocomplete: 'current-password'});
+  $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, 'Kopplo OS'), form([account(), field], t('Log in'), async () => { await api('POST', '/login', {password: pw.value}); start(); })));
   pw.focus();
 }
-function setup() {
-  const pw = h('input', {type: 'password', autocomplete: 'new-password', minLength: 8, required: true}), ssid = h('input', {required: true, maxLength: 32}), wpw = h('input', {type: 'password', maxLength: 63});
-  $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, t('Welcome')), h('div', {className: 'dim'}, t('Choose a password for this hub and connect it to your Wi-Fi (2.4 GHz).')),
-    form([!hub.login && h('label', {}, t('New password for the hub'), pw), h('label', {}, t('Wi-Fi name'), ssid), h('label', {}, t('Wi-Fi password'), wpw)], t('Start'), async () => {
-      if (!hub.login) await api('POST', '/setup', {password: pw.value});
-      hub.login = true;
-      await api('PUT', '/hub', place());
-      await api('POST', '/wifi', {ssid: ssid.value, password: wpw.value});
-      const says = h('div', {role: 'status'}, t('This takes up to a minute.'));
-      $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, t('Connecting')), says));
-      for (let i = 0; i < 20; i++) {
-        await new Promise(r => setTimeout(r, 3000));
-        const d = await api('GET', '/hub').catch(() => ({}));
-        if (d.online) { says.replaceChildren(t('Done. Go back to your own Wi-Fi and open:'), h('p', {}, h('b', {}, 'http://' + d.address)), t('Or {0} on most devices.', 'http://kopplo.local')); return; }
-      }
-      says.replaceChildren(t('No contact yet. Go back to your own Wi-Fi and open {0}. If the setup Wi-Fi is still there, check the Wi-Fi password and try again.', 'http://kopplo.local'), h('p', {}, h('button', {onclick: setup}, t('Try again'))));
-    })));
+
+// The first steps, in the order that keeps the owner in touch with the hub: first the Wi-Fi, over the
+// hub's own network; everything else at the hub's address at home, where it stays.
+function wizard(n, title, text, ...kids) {
+  clearTimeout(timer); $('nav').hidden = true;
+  $('main').replaceChildren(h('div', {className: 'card narrow'}, h('div', {className: 'steps', role: 'img', 'aria-label': t('Step {0} of {1}', n, 4)}, [1, 2, 3, 4].map(i => h('i', {className: i <= n ? 'ok' : ''}))),
+    h('h1', {}, title), text && h('div', {className: 'dim'}, text), ...kids));
+  scrollTo(0, 0);
+}
+const bars = s => h('span', {className: 'bars', role: 'img', 'aria-label': t('Signal {0} dBm', s)}, [-85, -72, -62, -50].map((x, i) => h('i', {className: i === 0 || s >= x ? 'on' : '', style: `height:${4 + i * 4}px`})));
+// The networks the hub can see. Looks again until it has an answer; pick(name, secure) when one is chosen.
+function networks(pick) {
+  const box = h('div', {className: 'list'}), again = h('button', {className: 'link', onclick: () => look(6)}, t('Search again'));
+  async function look(times) {
+    again.disabled = true;
+    if (!box.children.length) box.replaceChildren(h('div', {className: 'item'}, h('div', {className: 'spin'}), t('Looking for Wi-Fi networks')));
+    for (let i = 0; i < times; i++) {
+      const d = await api('GET', '/wifi', null, 6000).catch(() => null);
+      if (i && !box.isConnected) return;
+      if (d && d.networks.length) box.replaceChildren(...d.networks.map(n => h('button', {type: 'button', className: 'item', onclick: () => pick(n.ssid, n.secure)}, h('span', {className: 'grow'}, n.ssid), !n.secure && h('span', {className: 'dim'}, t('Open')), bars(n.signal))));
+      if (d && !d.scanning && d.networks.length) break;
+      await pause(1500);
+    }
+    if (!box.querySelector('button')) box.replaceChildren(h('div', {className: 'dim'}, t('No networks found. Move the hub closer to the router, or type the name.')));
+    again.disabled = false;
+  }
+  look(8);
+  return h('div', {}, box, h('div', {className: 'row'}, again, h('button', {className: 'link', onclick: () => pick('', true)}, t('Type the name'))));
+}
+function wifiForm(ssid, secure, error, done, back) {
+  const name = h('input', {required: true, maxLength: 32, autocapitalize: 'none', autocomplete: 'off', value: ssid}), [pw, field] = passwordField(t('Wi-Fi password'), {required: false, minLength: 8, maxLength: 63, autocomplete: 'off'});
+  const f = form([error && h('div', {className: 'bad', role: 'alert', style: 'margin-bottom:12px'}, error), ssid ? h('div', {className: 'row'}, h('b', {}, ssid), h('button', {type: 'button', className: 'link', onclick: back}, t('Choose another'))) : h('label', {}, t('Wi-Fi name'), name), secure && field], t('Connect'), () => done(name.value, pw.value));
+  setTimeout(() => (ssid ? pw : name).focus());
+  return f;
+}
+const WIFI_ERRORS = {wrong_password: 'The Wi-Fi password is not right.', not_found: 'The hub cannot find this Wi-Fi. It needs one on 2.4 GHz.', failed: 'The Wi-Fi did not let the hub in. Try again.'};
+function wifiStep(ssid, secure, error) {
+  const intro = t('Choose the Wi-Fi the hub will use. It uses 2.4 GHz, like most smart home devices.');
+  if (ssid === undefined) return wizard(1, t('Connect to your Wi-Fi'), intro, networks(wifiStep));
+  wizard(1, t('Connect to your Wi-Fi'), ssid ? '' : intro, wifiForm(ssid, secure, error, async (name, password) => { await api('POST', '/wifi', {ssid: name, password}); joining(name, secure); }, () => wifiStep()));
+}
+// Is a hub answering at this address, and has this device left the setup Wi-Fi?
+const hello = address => fetch(`http://${address}/api/hello`, {signal: AbortSignal.timeout(3000)}).then(r => r.json()).then(d => d.kopplo && d.home).catch(() => false);
+async function joining(ssid, secure) {
+  const says = h('div', {role: 'status', className: 'list'});
+  wizard(1, t('Connecting to "{0}"', ssid), '', h('div', {className: 'spin'}), says);
+  const say = (...x) => says.replaceChildren(...x.map(y => typeof y === 'string' ? h('div', {}, y) : y));
+  const by = a => h('a', {href: 'http://' + a}, 'http://' + a);
+  say(t('This takes up to half a minute.'), t('If this page closes, go back to your own Wi-Fi and open:'), h('b', {}, by('kopplo.local')));
+  let address = '', silent = 0;
+  for (let i = 0; says.isConnected; i++) {
+    await pause(1500);
+    const d = await api('GET', '/hub', null, 4000).catch(() => null);
+    if (d && WIFI_ERRORS[d.wifi]) return wifiStep(ssid, secure, t(WIFI_ERRORS[d.wifi]));
+    if (d && d.wifi === 'connected' && d.address && !address) {
+      address = d.address;
+      wizard(1, t('The hub is connected'), '', says);
+      say(t('The setup Wi-Fi closes in a moment. Your phone then goes back to "{0}" and this page continues by itself.', ssid), h('button', {className: 'main wide', onclick: () => location.href = 'http://' + address}, t('Continue')),
+        h('div', {className: 'dim'}, t('From now on you find the hub here:')), h('b', {}, by(address)), h('b', {}, by('kopplo.local')));
+    }
+    if (!d && !address && ++silent === 4) say(t('Your phone has left the setup Wi-Fi. That is normal.'), t('Connect it to "{0}". This page looks for the hub and continues by itself.', ssid), t('Or open this address there:'), h('b', {}, by('kopplo.local')),
+      h('div', {className: 'dim'}, t('Is the Wi-Fi "Kopplo setup" still there after a minute? Then the hub could not connect: join it again and check the password.')));
+    for (const a of [address, 'kopplo.local']) if (a && await hello(a)) { location.href = 'http://' + a; return; }
+  }
+}
+function ownerStep() {
+  const [pw, field] = passwordField(t('Password'), {autocomplete: 'new-password', minLength: 8});
+  wizard(2, t('Welcome'), t('Choose a password for this hub. You need it to log in, and nobody can look it up for you.'),
+    form([account(), field, h('div', {className: 'dim'}, t('At least 8 characters.'))], t('Next'), async () => { await api('POST', '/setup', {password: pw.value}); start(); }));
+  pw.focus();
+}
+// Fields for the home, used here and in the settings. Finding the town is done by Open-Meteo.
+function homeFields(first) {
+  const name = h('input', {maxLength: 60, required: true, value: hub.name || t('Home')}), found = {};
+  const country = h('select', {}, h('option', {value: ''}, t('Choose')), COUNTRIES.map(c => [countryName(c), c]).sort((a, b) => a[0].localeCompare(b[0])).map(([n, c]) => h('option', {value: c, selected: c === (hub.country || first && myCountry())}, n)));
+  const lang = h('select', {}, ['en', ...Object.keys(LANGUAGES)].map(c => h('option', {value: c, selected: c === (first ? myLanguage() : hub.language)}, languageName(c))));
+  const town = h('input', {maxLength: 80, value: hub.place || '', autocomplete: 'off', placeholder: t('Search for your town')}), hits = h('div', {className: 'list', style: 'margin-top:8px'});
+  let wait, asked = 0;
+  town.oninput = () => {
+    clearTimeout(wait);
+    const q = town.value.trim(), n = ++asked;
+    if (q.length < 2) return hits.replaceChildren();
+    wait = setTimeout(async () => {
+      const d = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=5&name=${encodeURIComponent(q)}&language=${document.documentElement.lang.slice(0, 2)}`, {signal: AbortSignal.timeout(8000)}).then(r => r.json()).catch(() => null);
+      if (n !== asked) return;
+      hits.replaceChildren(...(d?.results || []).map(p => h('button', {type: 'button', className: 'item', onclick: () => {
+        Object.assign(found, {place: p.name, latitude: p.latitude, longitude: p.longitude});
+        town.value = p.name; asked++; if (COUNTRIES.includes(p.country_code)) country.value = p.country_code; hits.replaceChildren();
+      }}, h('span', {className: 'grow'}, h('b', {}, p.name), h('span', {className: 'dim'}, [p.admin1, p.country].filter(Boolean).join(', '))))));
+      if (!hits.children.length) hits.append(h('div', {className: 'dim'}, d ? t('Nothing found.') : t('The search needs internet access. You can do this later in Settings.')));
+    }, 400);
+  };
+  return [[h('label', {}, t('Name of your home'), name), h('label', {}, t('Town'), town), hits, h('div', {className: 'dim'}, t('For weather and sunrise. Rounded to about a kilometre and kept on the hub. The search is made by Open-Meteo.')),
+    h('label', {style: 'margin-top:12px'}, t('Country'), country), Object.keys(LANGUAGES).length > 0 && h('label', {}, t('Language'), lang)],
+    () => ({name: name.value, country: country.value, language: lang.value, time_zone: timeZone(), ...found})];
+}
+function homeStep() {
+  const [fields, values] = homeFields(true);
+  wizard(3, t('Your home'), t('The hub uses this to suggest what fits where you live. The time zone comes from this device.'), form(fields, t('Next'), async () => {
+    await api('PUT', '/hub', {...values(), ready: true}); step = firstStep; await refresh();
+  }), h('button', {className: 'link', onclick: async () => { await api('PUT', '/hub', {time_zone: timeZone(), ready: true}); step = firstStep; refresh(); }}, t('Skip')));
+}
+async function firstStep() {
+  await loadCatalog();
+  const fits = catalog.filter(c => c.type === 'integration' && here(c)), have = id => packages.some(p => p.id === id);
+  wizard(4, t('Add your first integrations'), t('These fit where you live. You can add and remove them at any time.'), h('div', {className: 'list'}, fits.map(c => packageItem(c, have(c.id)))),
+    h('button', {className: 'main wide', onclick: () => { step = null; go('home'); }}, packages.length ? t('Done') : t('Skip for now')));
 }
 
 function show(e) {
@@ -141,7 +253,7 @@ async function chart(e) {
   const s = await api('GET', `/entities/${e.id}/series`);
   if (!s.length) return;
   const lo = Math.min(0, ...s.map(x => x[2])), hi = Math.max(0, ...s.map(x => x[2])), t0 = s[0][0], t1 = s[s.length - 1][1], ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 300 56'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', e.name);
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'chart'); svg.setAttribute('viewBox', '0 0 300 56'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', e.name);
   const y = v => 56 - (v - lo) / (hi - lo || 1) * 56, x = t => (t - t0) / (t1 - t0) * 300, now = Date.now() / 1000;
   for (const [a, b, v] of s) {
     const r = document.createElementNS(ns, 'rect');
@@ -156,16 +268,30 @@ async function home() {
     const charts = await Promise.all(mine.filter(e => e.periods).map(e => chart(e).catch(() => null)));
     return h('div', {className: 'card'}, h('h2', {}, p.name), p.status && h('div', {className: 'warn dim'}, p.status), h('div', {}, mine.map(e => e.writable ? h('div', {className: 'row'}, h('span', {}, e.name), control(e)) : row(e.name, ...show(e)))), charts);
   }));
-  return [h('h1', {}, t('Home')), cards.length ? h('div', {className: 'grid'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => go('integration')}, t('Add integration')))];
+  return [h('h1', {}, hub.name || t('Home')), cards.length ? h('div', {className: 'grid'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))];
 }
 
 const states = {running: ['Running', 'ok'], off: ['Off', 'dim'], needs_setup: ['Needs settings', 'warn'], error: ['Error', 'bad']};
+// What the hub already knows and can fill in: the place, or the only option for the country.
+const inCountry = o => hub.country && o.split('-').some(x => x.startsWith(hub.country));
+const choices = s => entities.filter(e => !s.class || e.class === s.class);
+function suggestion(s) {
+  if (s.suggest === 'country' && s.options) { const m = s.options.filter(inCountry); return m.length === 1 ? m[0] : undefined; }
+  if (s.type === 'entity') { const c = choices(s); return c.length === 1 ? c[0].id : undefined; }
+  return s.suggest ? hub[s.suggest] : undefined;
+}
 function settingsForm(p) {
   const inputs = p.settings.map(s => {
-    const i = s.type === 'select' ? h('select', {}, h('option', {value: ''}, t('Choose')), s.options.map(o => h('option', {value: o, selected: o === s.value}, o)))
-      : s.type === 'bool' ? h('input', {type: 'checkbox', checked: !!s.value})
-      : s.type === 'secret' ? h('input', {type: 'password', autocomplete: 'off', placeholder: s.set ? 'Saved. Leave empty to keep it.' : ''})
-      : h('input', {type: s.type === 'number' ? 'number' : 'text', step: 'any', min: s.min, max: s.max, value: s.value ?? ''});
+    const now = s.value ?? suggestion(s) ?? '', option = o => h('option', {value: o, selected: o === now}, o);
+    let i;
+    if (s.type === 'select') {
+      const near = s.suggest === 'country' ? s.options.filter(inCountry) : [];
+      i = h('select', {}, h('option', {value: ''}, t('Choose')), near.length ? [h('optgroup', {label: countryName(hub.country)}, near.map(option)), h('optgroup', {label: t('Others')}, s.options.filter(o => !near.includes(o)).map(option))] : s.options.map(option));
+    } else if (s.type === 'entity') {
+      i = h('select', {}, h('option', {value: ''}, choices(s).length ? t('Choose') : t('Nothing to choose yet. Add an integration first.')), choices(s).map(e => h('option', {value: e.id, selected: e.id === now}, `${(packages.find(x => e.id.startsWith(x.id + '.')) || {}).name}: ${e.name}`)));
+    } else i = s.type === 'bool' ? h('input', {type: 'checkbox', checked: !!s.value})
+      : s.type === 'secret' ? h('input', {type: 'password', autocomplete: 'off', placeholder: s.set ? t('Saved. Leave empty to keep it.') : ''})
+      : h('input', {type: s.type === 'number' ? 'number' : 'text', step: 'any', min: s.min, max: s.max, value: now});
     if (s.required && !(s.type === 'secret' && s.set) && s.type !== 'bool') i.required = true;
     return [s, i];
   });
@@ -178,15 +304,26 @@ function settingsForm(p) {
     await api('PUT', `/packages/${p.id}/settings`, v); close(); await refresh();
   }, true));
 }
+// Straight after installing: asks only when the hub cannot fill in everything itself.
+async function firstSettings(id) {
+  await load();
+  const p = packages.find(x => x.id === id);
+  if (p && p.settings.length && p.state === 'needs_setup') {
+    const v = Object.fromEntries(p.settings.filter(s => s.value == null).map(s => [s.key, suggestion(s)]).filter(x => x[1] !== undefined));
+    if (p.settings.every(s => !s.required || s.value != null || v[s.key] !== undefined)) await api('PUT', `/packages/${id}/settings`, v);
+    else return settingsForm(p);
+  }
+  await refresh();
+}
 function packageCard(p) {
   const act = (path, method = 'POST') => async () => { try { await api(method, `/packages/${p.id}${path}`); } catch (e) { alertBox(e.message); } refresh(); };
-  const u = p.usage;
+  const u = p.usage, update = (catalog || []).find(c => c.id === p.id && newer(c.version, p.version));
   return h('div', {className: 'card'},
     h('div', {className: 'row'}, h('h2', {}, p.name), h('span', {className: states[p.state][1]}, t(states[p.state][0]))),
     h('div', {className: 'dim'}, p.description), (p.error || p.status) && h('div', {className: p.error ? 'bad' : 'warn'}, p.error || p.status),
     h('div', {className: 'dim'}, p.signed ? t('Version {0}', p.version) : t('Version {0}, not signed by Kopplo', p.version)),
     u.memory != null && h('div', {className: 'dim'}, t('Memory {0} (most {1} of {2}), processor {3} s in total, {4} requests', kb(u.memory), kb(u.memory_peak), kb(u.memory_limit), (u.cpu_ms / 1000).toFixed(1), u.http_requests), h('progress', {max: u.memory_limit, value: u.memory_peak, 'aria-label': t('Memory')})),
-    h('div', {className: 'actions'}, p.settings.length > 0 && h('button', {className: p.state === 'needs_setup' ? 'main' : '', onclick: () => settingsForm(p)}, t('Settings')),
+    h('div', {className: 'actions'}, update && h('button', {className: 'main', onclick: () => add(update)}, t('Update to {0}', update.version)), p.settings.length > 0 && h('button', {className: p.state === 'needs_setup' ? 'main' : '', onclick: () => settingsForm(p)}, t('Settings')),
       h('button', {onclick: act(p.state === 'off' ? '/enable' : '/disable')}, p.state === 'off' ? t('Turn on') : t('Turn off')),
       h('button', {className: 'bad', onclick: () => confirmBox(t('Remove {0}?', p.name), t('Its values, settings and passwords are deleted from the hub.'), t('Remove'), () => api('DELETE', '/packages/' + p.id))}, t('Remove'))));
 }
@@ -194,67 +331,111 @@ async function install(file) {
   const p = await api('POST', '/packages/inspect', file), can = [];
   for (const x of p.hosts || []) can.push(t('Contact {0}', x));
   if (p.lan) can.push(t('Talk to devices on your home network'));
-  for (const x of p.read || []) can.push(x === '*' ? 'Read all values on the hub' : t('Read {0}', x));
-  for (const x of p.control || []) can.push(x === '*' ? 'Control everything on the hub' : t('Control {0}', x));
+  for (const x of p.read || []) can.push(x === '*' ? t('Read all values on the hub') : t('Read {0}', x));
+  for (const x of p.control || []) can.push(x === '*' ? t('Control everything on the hub') : t('Control {0}', x));
   confirmBox(t('Install {0} {1}?', p.name, p.version), h('div', {}, h('div', {}, p.description), h('div', {style: 'margin-top:10px'}, t('It will be able to:')), h('ul', {}, (can.length ? can : [t('Nothing outside its own values')]).map(x => h('li', {}, x))),
-    h('div', {className: 'dim'}, t('Uses at most {0} KB of memory.', p.memory_kb)), !p.signed && h('div', {className: 'warn'}, t('This package is not signed by Kopplo. Only install it if you trust where it came from.'))), t('Install'), () => api('POST', '/packages' + (p.signed ? '' : '?own=1'), file));
+    h('div', {className: 'dim'}, t('Uses at most {0} KB of memory.', p.memory_kb)), !p.signed && h('div', {className: 'warn'}, t('This package is not signed by Kopplo. Only install it if you trust where it came from.'))), t('Install'), () => api('POST', '/packages' + (p.signed ? '' : '?own=1'), file), () => firstSettings(p.id));
 }
 $('file').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) try { await install(await f.text()); } catch (e) { alertBox(e.message); } };
-async function store(type) {
-  if (!catalog) catalog = await fetch(CATALOG + 'index.json').then(r => r.ok ? r.json() : null).then(d => d && d.packages).catch(() => null);
-  const have = Object.fromEntries(packages.map(p => [p.id, p])), mine = packages.filter(p => p.type === type);
-  const say = (c, k) => c.translations?.[hub.language]?.[c[k]] || c[k];
-  const all = (catalog || []).filter(c => c.type === type && (!have[c.id] || have[c.id].version !== c.version));
-  const cards = h('div'), search = h('input', {type: 'search', value: find, placeholder: t('Search'), 'aria-label': t('Search'), oninput: ev => { find = ev.target.value; fill(); }});
-  const card = c => h('div', {className: 'card'}, h('h2', {}, say(c, 'name')), h('div', {className: 'dim'}, say(c, 'description')),
-    c.countries.length > 0 && h('div', {className: 'dim'}, c.countries.length > 4 ? t('{0} countries', c.countries.length) : c.countries.map(countryName).join(', ')),
-    h('button', {className: 'main', onclick: async () => {
-      try { const r = await fetch(CATALOG + c.file); if (!r.ok) throw Error(t('Could not download it')); await install(await r.text()); } catch (e) { alertBox(e.message); }
-    }}, have[c.id] ? t('Update to {0}', c.version) : t('Install')));
+// The packages that came with the firmware, and newer ones from the internet when there are any.
+const newer = (a, b) => { const x = a.split('.'), y = b.split('.'); for (let i = 0; i < 3; i++) if (+x[i] !== +y[i]) return +x[i] > +y[i]; return false; };
+async function loadCatalog() {
+  if (catalog) return;
+  const get = (url, ms) => fetch(url, {signal: AbortSignal.timeout(ms)}).then(r => r.ok ? r.json() : null).then(d => d && d.packages || []).catch(() => []);
+  const inside = await get('/packages.json', 15000), all = Object.fromEntries(inside.map(p => [p.id, p]));
+  if (inside.length) catalog = Object.values(all);
+  const merge = get(CATALOG + 'index.json', 8000).then(list => { for (const p of list) if (!all[p.id] || newer(p.version, all[p.id].version)) all[p.id] = p; catalog = Object.values(all); });
+  if (!inside.length) await merge;
+}
+const say = (c, k) => c.translations?.[hub.language]?.[c[k]] || c[k];
+const here = c => !c.countries.length || !hub.country || c.countries.includes(hub.country);
+async function add(c) {
+  try {
+    let file = c.content;
+    if (!file) { const r = await fetch(CATALOG + c.file).catch(() => ({})); if (!r.ok) throw Error(t('Could not download it')); file = await r.text(); }
+    await install(file);
+  } catch (e) { alertBox(e.message); }
+}
+const packageItem = (c, have) => h('button', {type: 'button', className: 'item', disabled: have, onclick: () => add(c)}, h('span', {className: 'icon', 'aria-hidden': 'true'}, ICONS[c.category]),
+  h('span', {className: 'grow'}, h('b', {}, say(c, 'name')), h('span', {className: 'dim'}, say(c, 'description'))), h('span', {className: have ? 'ok' : ''}, have ? '✓ ' + t('Added') : '+'));
+// "Add integration": search and choose, everything in one list.
+async function picker(type) {
+  dialog(h('div', {className: 'spin'}));
+  await loadCatalog();
+  const all = (catalog || []).filter(c => c.type === type && !packages.some(p => p.id === c.id)), box = h('div');
+  const search = h('input', {type: 'search', value: find = '', placeholder: t('Search'), 'aria-label': t('Search'), oninput: ev => { find = ev.target.value; fill(); }});
   // Packages for other countries are left out until you search or ask for them.
   function fill() {
-    const q = find.trim().toLowerCase(), here = c => !c.countries.length || !hub.country || c.countries.includes(hub.country) || have[c.id];
+    const q = find.trim().toLowerCase();
     const text = c => [c.id, c.name, c.description, say(c, 'name'), say(c, 'description'), t(CATEGORIES[c.category]), ...c.countries.map(countryName)].join(' ').toLowerCase();
     const list = all.filter(c => q ? text(c).includes(q) : everywhere || here(c)), more = q || everywhere ? 0 : all.length - list.length;
     const groups = Object.keys(CATEGORIES).map(k => [k, list.filter(c => c.category === k).sort((a, b) => say(a, 'name').localeCompare(say(b, 'name')))]).filter(g => g[1].length);
-    cards.replaceChildren(...groups.flatMap(([k, l]) => [h('h2', {style: 'margin:20px 0 10px'}, t(CATEGORIES[k])), h('div', {className: 'grid'}, l.map(card))]),
-      ...(list.length ? [] : [h('div', {className: 'card dim'}, q ? t('Nothing found.') : t('Nothing more to install.'))]),
-      ...(more ? [h('button', {style: 'margin-top:16px', onclick: () => { everywhere = true; fill(); }}, t('Show {0} more for other countries', more))] : []));
+    box.replaceChildren(...groups.flatMap(([k, l]) => [h('div', {className: 'dim', style: 'margin:14px 0 6px'}, t(CATEGORIES[k])), h('div', {className: 'list'}, l.map(c => packageItem(c)))]),
+      ...(list.length ? [] : [h('div', {className: 'dim'}, q ? t('Nothing found.') : t('Nothing more to install.'))]),
+      ...(more ? [h('button', {className: 'link', onclick: () => { everywhere = true; fill(); }}, t('Show {0} more for other countries', more))] : []));
   }
-  if (catalog) fill();
-  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, type === 'addon' ? t('Add-ons') : t('Integrations')), h('button', {onclick: () => $('file').click()}, t('Install from file'))),
-    mine.length ? h('div', {className: 'grid'}, mine.map(packageCard)) : h('div', {className: 'card dim'}, t('Nothing installed.')),
-    h('h1', {style: 'margin-top:28px'}, t('Available')), catalog ? search : null, catalog ? cards : h('div', {className: 'card dim'}, t('The list could not be loaded. Is there internet access?'))].filter(Boolean);
+  fill();
+  dialog(h('div', {className: 'row'}, h('h2', {}, type === 'addon' ? t('Add add-on') : t('Add integration')), h('button', {onclick: close, 'aria-label': t('Close')}, '✕')), search, box,
+    h('button', {className: 'link', onclick: () => { close(); $('file').click(); }}, t('Install from a file')));
 }
-async function save(change) {
-  document.activeElement?.blur();
-  try { await api('PUT', '/hub', change); } catch (e) { alertBox(e.message); }
-  refresh();
+function store(type) {
+  const mine = packages.filter(p => p.type === type), addon = type === 'addon', button = h('button', {className: 'main', onclick: () => picker(type)}, '+ ' + (addon ? t('Add add-on') : t('Add integration')));
+  loadCatalog();
+  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, addon ? t('Add-ons') : t('Integrations')), mine.length > 0 && button),
+    mine.length ? h('div', {className: 'grid'}, mine.map(packageCard)) : h('div', {className: 'card'}, h('div', {}, addon ? t('Add-ons use the values from your integrations, for example to find the cheapest hours.') : t('Integrations connect the hub to your devices and to services such as weather and electricity prices.')), button)];
+}
+function wifiDialog(ssid, secure, error) {
+  const top = h('h2', {}, t('Change Wi-Fi'));
+  if (ssid === undefined) return dialog(top, networks(wifiDialog), h('button', {onclick: close}, t('Cancel')));
+  dialog(top, wifiForm(ssid, secure, error, async (name, password) => {
+    await api('POST', '/wifi', {ssid: name, password});
+    dialog(h('h2', {}, t('Connecting to "{0}"', name)), h('div', {className: 'spin'}), h('div', {}, t('If it does not work, the hub goes back to the Wi-Fi it has now.')), h('div', {className: 'dim'}, t('Its address can change. {0} always finds it.', 'http://kopplo.local')), h('button', {onclick: close}, t('Close')));
+    const spin = $('dlg').querySelector('.spin');
+    for (let i = 0; i < 40 && spin.isConnected; i++) {
+      await pause(2000);
+      const d = await api('GET', '/hub', null, 4000).catch(() => null);
+      if (!d || !spin.isConnected) continue;
+      if (WIFI_ERRORS[d.wifi] && d.online) return wifiDialog(name, secure, t(WIFI_ERRORS[d.wifi]));
+      if (d.wifi === 'connected') { close(); return refresh(); }
+    }
+  }, () => wifiDialog()));
 }
 function settings() {
-  const ssid = h('input', {required: true, maxLength: 32}), wpw = h('input', {type: 'password', maxLength: 63});
   const lua = packages.reduce((n, p) => n + (p.usage.memory || 0), 0), d = Math.floor(hub.uptime / 86400), hr = Math.floor(hub.uptime / 3600) % 24;
+  const edit = () => { const [fields, values] = homeFields(); dialog(h('h2', {}, t('Your home')), form(fields, t('Save'), async () => { await api('PUT', '/hub', values()); close(); await refresh(); }, true)); };
+  const password = () => {
+    const [old, a] = passwordField(t('Password now'), {autocomplete: 'current-password'}), [pw, b] = passwordField(t('New password'), {autocomplete: 'new-password', minLength: 8});
+    dialog(h('h2', {}, t('Change password')), form([account(), a, b, h('div', {className: 'dim'}, t('All other devices are logged out.'))], t('Save'), async () => { await api('POST', '/password', {password: old.value, new_password: pw.value}); close(); }, true));
+  };
+  const reset = () => {
+    const [pw, field] = passwordField(t('Password'), {autocomplete: 'current-password'});
+    dialog(h('h2', {}, t('Start over?')), h('div', {}, t('Everything on the hub is deleted: integrations, settings, the password and the Wi-Fi. This cannot be undone.')), form([field], t('Delete everything'), async () => {
+      await api('POST', '/start_over', {password: pw.value}); clearTimeout(timer); close();
+      wizard(1, t('The hub is starting over'), t('In half a minute the Wi-Fi "Kopplo setup" is there again. Join it to begin.'));
+    }, true));
+  };
   return [h('h1', {}, t('Settings')), h('div', {className: 'grid'},
-    h('div', {className: 'card'}, h('h2', {}, t('This hub')), h('div', {}, row(t('Version'), hub.version || t('Simulator')), hub.address && row(t('Address'), hub.address), row(t('Running for'), t('{0} d {1} h', d, hr)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString() : t('Not set'), hub.time ? '' : 'warn')),
-      h('label', {}, t('Country'), h('input', {value: hub.country, maxLength: 2, size: 2, placeholder: 'GB', onchange: ev => save({country: ev.target.value.trim().toUpperCase()})})),
-      Object.keys(LANGUAGES).length > 0 && h('label', {}, t('Language'), h('select', {onchange: ev => save({language: ev.target.value})}, ['en', ...Object.keys(LANGUAGES)].map(c => h('option', {value: c, selected: c === hub.language}, languageName(c))))),
-      h('button', {onclick: () => save({time_zone: timeZone()})}, t('Use the time zone of this device'))),
-    h('div', {className: 'card'}, h('h2', {}, t('Resources')), h('div', {}, row(t('Free memory'), kb(hub.free_memory)), hub.free_internal && row(t('Free fast memory'), kb(hub.free_internal)), row(t('Used by packages'), kb(lua))),
-      h('div', {}, [...packages].sort((a, b) => (b.usage.memory || 0) - (a.usage.memory || 0)).map(p => row(p.name, p.usage.memory == null ? 'Off' : kb(p.usage.memory))))),
-    h('div', {className: 'card'}, h('h2', {}, t('Wi-Fi')), form([h('label', {}, t('Wi-Fi name'), ssid), h('label', {}, t('Wi-Fi password'), wpw)], t('Connect'), async () => {
-      await api('POST', '/wifi', {ssid: ssid.value, password: wpw.value});
-      alertBox(t('The hub is changing Wi-Fi. If it cannot connect, restart it: after five minutes its setup Wi-Fi opens again.'));
-    })),
-    h('div', {className: 'card'}, h('h2', {}, t('Account')), h('button', {onclick: async () => { await api('POST', '/logout'); login(); }}, t('Log out'))))];
+    h('div', {className: 'card'}, h('h2', {}, t('Your home')), h('div', {}, row(t('Name'), hub.name || t('Home')), row(t('Town'), hub.place || t('Not set'), hub.place ? '' : 'dim'), row(t('Country'), hub.country ? countryName(hub.country) : t('Not set'), hub.country ? '' : 'dim'),
+      Object.keys(LANGUAGES).length > 0 && row(t('Language'), languageName(hub.language)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : t('Not set'), hub.time ? '' : 'warn')), h('button', {onclick: edit}, t('Change'))),
+    h('div', {className: 'card'}, h('h2', {}, t('Wi-Fi')), h('div', {}, row(t('Network'), hub.ssid || t('Not connected'), hub.online ? '' : 'warn'), hub.signal && row(t('Signal'), bars(hub.signal)), hub.address && row(t('Address'), hub.address)), h('button', {onclick: () => wifiDialog()}, t('Change'))),
+    h('div', {className: 'card'}, h('h2', {}, t('This hub')), h('div', {}, row(t('Version'), hub.version || t('Simulator')), row(t('Running for'), t('{0} d {1} h', d, hr)), row(t('Free memory'), kb(hub.free_memory)), hub.free_internal && row(t('Free fast memory'), kb(hub.free_internal)), row(t('Used by packages'), kb(lua)),
+      [...packages].sort((a, b) => (b.usage.memory || 0) - (a.usage.memory || 0)).map(p => row(p.name, p.usage.memory == null ? t('Off') : kb(p.usage.memory))))),
+    h('div', {className: 'card'}, h('h2', {}, t('Account')), h('div', {className: 'actions'}, h('button', {onclick: password}, t('Change password')), h('button', {onclick: async () => { await api('POST', '/logout'); login(); }}, t('Log out')), h('button', {className: 'bad', onclick: reset}, t('Start over')))))];
 }
 
 let drawing = 0;
+async function load() {
+  [hub, packages, entities] = [await api('GET', '/hub'), await api('GET', '/packages'), await api('GET', '/entities')];
+  if (hub.ready) language(hub.language);
+}
 async function refresh() {
   clearTimeout(timer);
   const n = ++drawing;
   try {
-    [hub, packages, entities] = [await api('GET', '/hub'), await api('GET', '/packages'), await api('GET', '/entities')];
-    language(hub.language);
+    await load();
+    if (n !== drawing) return;
+    if (!hub.ready) return homeStep();
+    if (step) return await step();
     const body = page === 'home' ? await home() : page === 'settings' ? settings() : await store(page);
     if (n !== drawing) return;
     $('nav').hidden = false;
@@ -267,12 +448,16 @@ async function refresh() {
   if (n === drawing) timer = setTimeout(refresh, document.hidden ? 60000 : 10000);
 }
 const go = p => { page = p; $('main').replaceChildren(); refresh(); };
-$('nav').onclick = ev => ev.target.dataset.p && go(ev.target.dataset.p);
+$('nav').onclick = ev => { const b = ev.target.closest('button'); if (b) go(b.dataset.p); };
 document.onvisibilitychange = () => { if (!document.hidden && !$('nav').hidden) refresh(); };
 async function start() {
   hub = await api('GET', '/hub').catch(e => { alertBox(e.message); return {}; });
+  if (hub.setup === undefined) return;
   language(hub.setup ? myLanguage() : hub.language);
-  hub.setup ? setup() : hub.login ? refresh() : login(); }
+  if (!hub.setup && !hub.login) return login();
+  if (hub.setup_network) return hub.wifi === 'connecting' || hub.online ? joining(hub.ssid || hub.wanted, true) : wifiStep();
+  hub.setup ? ownerStep() : refresh();
+}
 start();
 </script>
 </html>

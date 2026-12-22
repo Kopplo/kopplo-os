@@ -10,6 +10,7 @@ namespace kopplo {
 
 struct ApiRequest {
   std::string method, path, body, token;               // path with ?query, token from the cookie
+  std::string host, origin;                            // the headers, when there are any
   bool setup_network{false};                           // came in over the hub's own setup Wi-Fi
 };
 struct ApiResponse {
@@ -25,8 +26,10 @@ class Api {
   void start();
   ApiResponse handle(const ApiRequest &r);
   bool needs_setup() const { return hash_.empty(); }
-  // The board adds: extra facts for /api/hub (JSON object text without braces) and joining a Wi-Fi.
-  std::function<std::string()> hub_info;
+  // The board adds: extra facts for /api/hub, the same for the network (both JSON object text without
+  // braces), the Wi-Fi networks around (JSON), joining one, and forgetting everything and restarting.
+  std::function<std::string()> hub_info, network_info, list_wifi;
+  std::function<void()> start_over;
   std::function<bool(const std::string &ssid, const std::string &password, std::string &err)> join_wifi;
 
  private:
@@ -34,12 +37,19 @@ class Api {
   ApiResponse login_(const std::string &password);
   bool logged_in_(const std::string &token) const;
   bool save_(std::string &err);
+  bool save_hub_(std::string &err);
+  std::string hub_json_(const ApiRequest &r) const;
+  bool right_password_(const std::string &password);
+  void choose_password_(const std::string &password);
   bool set_time_zone_(const std::string &tz);
   bool set_country_(const std::string &code);
 
   Core &core_;
   std::string root_, salt_, hash_;                     // hex
-  std::string country_;                                // two letters, only used to sort the package list
+  std::string name_, place_;                           // what the owner calls the home, and the town
+  bool has_place_{false}, ready_{false};               // ready: the owner has been through the first steps
+  double latitude_{0}, longitude_{0};                  // rounded to about a kilometre
+  std::string country_;                                // two letters, sorts the package list
   std::string time_zone_{"UTC0"};                      // POSIX form, e.g. "EST5EDT,M3.2.0,M11.1.0"
   std::vector<std::string> logins_;                    // SHA-256 of the tokens, hex
   int wrong_{0};

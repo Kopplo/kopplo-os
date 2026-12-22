@@ -11,6 +11,6 @@
   "memory_kb": 256,
   "permissions": { "hosts": ["www.elprisetjustnu.se"] },
   "settings": [
-    { "key": "area", "label": "Price area", "type": "select", "options": ["SE1", "SE2", "SE3", "SE4"], "required": true }
+    { "key": "area", "label": "Price area", "type": "select", "options": ["SE1", "SE2", "SE3", "SE4"], "suggest": "country", "required": true }
   ]
 }
