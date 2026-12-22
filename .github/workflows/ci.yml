@@ -13,7 +13,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cmake -S tests -B build-tests && cmake --build build-tests -j4
       - run: ./build-tests/kopplo_tests
       - run: python3 tools/pack.py integrations/* addons/* -o dist
@@ -25,13 +25,13 @@ jobs:
       matrix:
         board: [m5stack_tab5]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build
         shell: bash
         run: |
           . $IDF_PATH/export.sh
           python tools/build.py ${{ matrix.board }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: firmware-${{ matrix.board }}
           path: dist/*.bin

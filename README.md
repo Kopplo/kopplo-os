@@ -42,7 +42,7 @@ In an [ESP-IDF 5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32p
 
 ```
 python tools/build.py m5stack_tab5
-python -m esptool --chip esp32p4 write-flash 0x0 dist/kopplo-os-0.1.0-m5stack_tab5-full.bin
+python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.1.0-m5stack_tab5-full.bin
 ```
 
 This erases what was on the board. Afterwards, join the Wi-Fi network "Kopplo setup" and open http://192.168.4.1.
