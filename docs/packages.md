@@ -1,6 +1,17 @@
 # Write a package
 
-A package is a folder with two files, in `integrations/` or `addons/`. The folder has the same name as the package's id.
+A package is a folder in `integrations/` or `addons/`, with the same name as the package's id. Nothing else in the repository has to change: the tests, the release and the list on the hub's page find it by themselves.
+
+```
+integrations/my_meter/
+  manifest.json        what it is, what it may do, its settings
+  main.lua             the code
+  test.json            how it is tested without the device
+  translations/sv.json optional, one file per language
+  README.md            optional, for the owner
+```
+
+Start one with `python3 tools/new.py integration my_meter "My meter"`.
 
 ## manifest.json
 
@@ -11,6 +22,9 @@ A package is a folder with two files, in `integrations/` or `addons/`. The folde
   "name": "My meter",
   "version": "1.0.0",
   "description": "One or two sentences for the owner.",
+  "category": "meter",
+  "countries": [],
+  "maintainers": ["github-name"],
   "license": "Apache-2.0",
   "source": "Where the protocol is described",
   "memory_kb": 128,
@@ -23,6 +37,9 @@ A package is a folder with two files, in `integrations/` or `addons/`. The folde
 }
 ```
 
+- `category`: `energy_price`, `weather`, `heating`, `ventilation`, `charging`, `solar_battery`, `meter`, `energy`, `climate`, `notification` or `other`.
+- `countries`: two letter codes when it only works in some countries. Empty means everywhere.
+- All texts are in English. `id` and `key` never change, because other packages and the owner's rules depend on them.
 - `memory_kb`: 48 to 1024. The simulator shows how much is really used; leave a third free.
 - `hosts`: exact names on the internet, https only. `lan`: private addresses on the home network.
 - `read` and `control`: values of other packages, as `package.key`, `package.*` or `*`. Control includes read.
@@ -56,7 +73,7 @@ end)
 | `update(key, value)` | Sets it: number, text, true or false. `nil` means unavailable. |
 | `series(key, {{start, end, value}, ...})` | Prices or a forecast. Times are in seconds since 1970, in order. |
 | `setting(key)` | The owner's setting, or its default |
-| `status(text)` | Shows a problem to the owner. Without text: all is well. |
+| `status(text, ...)` | Shows a problem to the owner; each `%s` is filled in with the next value. Without text: all is well. |
 | `http({url, method, headers, body, timeout, max_body}, function(res))` | `res.status`, `res.body`. Status 0 means no answer, see `res.error`. At most 2 at a time and 60 a minute. Redirects are not followed. |
 | `every(seconds, fn)`, `after(seconds, fn)`, `cancel(id)` | Timers |
 | `now()`, `time([seconds])` | The time, and as local `year, month, day, hour, min, sec, wday` (1 is Monday) with `midnight` and `tomorrow`. Both are `nil` until the clock is set. |
@@ -65,6 +82,32 @@ end)
 | `set(id, value)` | Changes it, with permission `control`. Gives `true`, or `false` and the reason. |
 
 All are in the table `kopplo`. The standard `string`, `table`, `math` and `utf8` are there; files, the operating system, `require` and `load` are not.
+
+## test.json
+
+The tests install every package, give it these settings, answer its requests and compare the result. They also check that it stays within three quarters of its memory and leaves nothing behind when removed.
+
+```json
+{
+  "now": 1798027200,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": { "address": "192.168.1.10" },
+  "answers": [ { "url": "http://192.168.1.10/status", "status": 200, "body": { "power": 350 } } ],
+  "expect": { "power": 350 }
+}
+```
+
+`url` is how the address starts. `expect_periods` gives the number of periods in a series, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
+
+## Translations
+
+`translations/<language>.json` has the English text and then the translation, for texts in the manifest, names of values and `status` texts:
+
+```json
+{ "Electricity price": "Elpris", "No prices: %s": "Inga priser: %s" }
+```
+
+A text that is missing is shown in English. The check says so when a text has changed and its translation is out of date.
 
 ## Rules of the house
 

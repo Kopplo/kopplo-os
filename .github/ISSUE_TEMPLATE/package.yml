@@ -1,0 +1,15 @@
+name: Wish for an integration or add-on
+description: A device or service that Kopplo OS should work with
+labels: [package]
+body:
+  - type: input
+    attributes: { label: Device or service, description: Brand and exact model }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Countries where it is used }
+  - type: textarea
+    attributes: { label: How it can be reached, description: "Documentation, Modbus, local API, an existing Home Assistant integration" }
+  - type: checkboxes
+    attributes:
+      label: Testing
+      options: [{ label: I have it and can test }]

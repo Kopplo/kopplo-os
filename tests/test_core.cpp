@@ -3,6 +3,7 @@
 #include <openssl/ec.h>
 #include <openssl/evp.h>
 #include <openssl/rand.h>
+#include <dirent.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <chrono>
@@ -349,6 +350,101 @@ static void test_real_packages() {
   CHECK(f.used == 0 && f.blocks == 0 && c.entities().all().empty() && d.files("pkg") == 0 && d.files("set") == 0);
 }
 
+// Every folder in integrations/ and addons/ brings its own test.json, see docs/packages.md.
+static void test_every_package() {
+  int n = 0;
+  for (const char *group : {"integrations", "addons"}) {
+    DIR *dir = opendir((std::string(ROOT "/") + group).c_str());
+    std::vector<std::string> ids;
+    while (dirent *e = readdir(dir)) if (e->d_name[0] != '.') ids.push_back(e->d_name);
+    closedir(dir);
+    for (auto &id : ids) {
+      const std::string base = std::string(ROOT "/") + group + "/" + id;
+      auto wrong = [&](const std::string &what) { failures++; printf("  FAILED %s: %s\n", id.c_str(), what.c_str()); };
+      n++; checks++;
+      JsonDocument t;
+      if (deserializeJson(t, slurp(base + "/test.json"))) { wrong("test.json is missing or damaged"); continue; }
+      Fake f; Dir d; std::string err;
+      f.epoch = t["now"] | (int64_t) 1798027200;
+      setenv("TZ", t["time_zone"] | "UTC0", 1); tzset();
+      f.net = [&](const HttpRequest &r) {
+        HttpResponse x;
+        for (JsonObject a : t["answers"].as<JsonArray>()) {
+          std::string url = a["url"] | "";
+          if (r.url.compare(0, url.size(), url) != 0 || r.method != std::string(a["method"] | "GET")) continue;
+          x.status = a["status"] | 200;
+          if (a["body"].is<const char *>()) x.body = a["body"].as<const char *>(); else serializeJson(a["body"], x.body);
+          return x;
+        }
+        wrong("unexpected request: " + r.method + " " + r.url);
+        x.error = "no answer in test.json";
+        return x;
+      };
+      Core c(f, d.p); c.start(err);
+      for (JsonPair o : t["others"].as<JsonObject>()) {               // values that other packages would have
+        Entity e;
+        e.id = o.key().c_str(); e.package = e.id.substr(0, e.id.find('.')); e.key = e.id.substr(e.package.size() + 1); e.name = e.key; e.type = "sensor";
+        std::string oid = e.id;
+        c.entities().add(std::move(e), err);
+        Entity *x = c.entities().find(oid);
+        for (JsonArray q : o.value()["periods"].as<JsonArray>()) x->series.push_back({q[0].as<int64_t>(), q[1].as<int64_t>(), q[2].as<float>()});
+        if (o.value()["value"].is<double>()) c.entities().update(*x, Value::number(o.value()["value"].as<double>()), f.epoch);
+      }
+      if (!c.install(pack_dir(f, std::string(group) + "/" + id), false, err)) { wrong(err); continue; }
+      std::map<std::string, Value> set;
+      for (JsonPair s : t["settings"].as<JsonObject>())
+        set[s.key().c_str()] = s.value().is<bool>() ? Value::boolean(s.value().as<bool>()) : s.value().is<double>() ? Value::number(json_number(s.value().as<double>())) : Value::string(s.value().as<const char *>());
+      if (!c.set_settings(id, set, err)) { wrong(err); continue; }
+      run(f, c, t["seconds"] | 40);
+      const Installed &p = c.packages().at(id);
+      if (p.state != PackageState::Running) { wrong(std::string(to_string(p.state)) + " " + p.error); continue; }
+      const Usage &u = p.script->usage();
+      if (u.errors) wrong(p.script->error());
+      if (!p.script->status().empty()) wrong("status: " + p.script->status());
+      if (u.memory_peak > u.memory_limit * 3 / 4) wrong("uses more than three quarters of memory_kb");
+      for (JsonPair x : t["expect"].as<JsonObject>()) {
+        Value v = val(c, id + "." + x.key().c_str());
+        bool ok = x.value().isNull() ? !v.available() : x.value().is<bool>() ? v.type == ValueType::Bool && (v.num != 0) == x.value().as<bool>() :
+                  x.value().is<double>() ? v.type == ValueType::Number && std::abs(v.num - x.value().as<double>()) < 1e-4 : v.type == ValueType::Text && v.text == x.value().as<const char *>();
+        checks++;
+        if (!ok) wrong(std::string("value of ") + x.key().c_str() + " is " + (v.type == ValueType::Text ? v.text : std::to_string(v.num)));
+      }
+      for (JsonPair x : t["expect_periods"].as<JsonObject>()) {
+        Entity *e = c.entities().find(id + "." + x.key().c_str());
+        checks++;
+        if (!e || e->series.size() != x.value().as<size_t>()) wrong(std::string("number of periods in ") + x.key().c_str());
+      }
+      if (!c.uninstall(id, err) || f.blocks || c.entities().count(id)) wrong("removing it left something behind");
+    }
+  }
+  CHECK(n >= 4);
+}
+
+static void test_languages() {
+  Fake f; Dir d; std::string err;
+  auto with = [&](const char *words) {
+    JsonDocument b, w;
+    deserializeJson(b, body_of(R"({"id":"demo","name":"Weather","version":"1.0.0","settings":[{"key":"a","label":"Limit","default":"x"}]})", "kopplo.entity{key='t', name='Temperature'} kopplo.status('No answer from %s', 'x.y')"));
+    deserializeJson(w, words);
+    b["translations"] = w;
+    std::string s; serializeJson(b, s); return pack(f, s);
+  };
+  {
+    Core c(f, d.p); c.start(err);
+    CHECK(c.install(with(R"({"sv":{"Weather":"Väder","Limit":"Gräns","No answer from %s":"%s svarar inte"},"de":{"Weather":"Wetter"}})"), false, err));
+    CHECK_HAS(c.packages_json(), "\"name\":\"Weather\"");
+    c.set_language("sv");
+    CHECK(c.set_enabled("demo", false, err) && c.set_enabled("demo", true, err));
+    CHECK_HAS(c.packages_json(), "Väder"); CHECK_HAS(c.packages_json(), "Gräns"); CHECK_HAS(c.packages_json(), "x.y svarar inte");
+    CHECK_HAS(c.entities_json(), "Temperature");                    // no translation: English
+    c.set_language("de");
+    CHECK_HAS(c.packages_json(), "Wetter"); CHECK_HAS(c.packages_json(), "Limit");
+    CHECK(c.entities().find("demo.t"));                             // ids never change with the language
+  }
+  for (const char *ok : {"en", "sv", "pt-BR"}) CHECK(valid_language(ok));
+  for (const char *bad : {"", "e", "EN", "eng", "pt_BR", "../x", "pt-br"}) CHECK(!valid_language(bad));
+}
+
 static void test_repeat() {
   Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
   std::string pkg = pack_dir(f, "integrations/open_meteo");
@@ -379,6 +475,9 @@ static void test_api() {
   CHECK(call("PUT", "/api/hub", R"({"time_zone":"x'; y"})").status == 400);
   CHECK(call("PUT", "/api/hub", R"({"time_zone":"CET-1CEST,M3.5.0,M10.5.0/3"})").status == 200);
   CHECK_HAS(call("GET", "/api/hub").body, "CET-1CEST");
+  CHECK(call("PUT", "/api/hub", R"({"country":"FR","language":"fr"})").status == 200);
+  CHECK(call("PUT", "/api/hub", R"({"country":"fr"})").status == 400 && call("PUT", "/api/hub", R"({"language":"../x"})").status == 400);
+  CHECK_HAS(call("GET", "/api/hub").body, "\"language\":\"fr\""); CHECK_HAS(call("GET", "/api/hub").body, "CET-1CEST");
   std::string own = pack(f, body_of(slurp(ROOT "/integrations/open_meteo/manifest.json"), slurp(ROOT "/integrations/open_meteo/main.lua")), false);
   CHECK(call("POST", "/api/packages/inspect", own).status == 200 && c.packages().empty());
   CHECK_HAS(call("POST", "/api/packages/inspect", own).body, "\"signed\":false");
@@ -406,7 +505,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

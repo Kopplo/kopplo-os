@@ -17,7 +17,7 @@ local function update()
     if j > i and today[j - 1][2] == stop and (not best or sum < best) then best, best_start = sum, today[i][1] end
   end
   if not best then
-    kopplo.status("No prices from " .. source)
+    kopplo.status("No prices from %s", source)
     kopplo.update("active", nil)
     return kopplo.update("start", nil)
   end

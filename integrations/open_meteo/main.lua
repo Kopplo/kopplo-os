@@ -25,7 +25,7 @@ local fetch
 
 local function failed(why)
   fails = fails + 1
-  kopplo.status("No weather data: " .. why)
+  kopplo.status("No weather data: %s", why)
   if fails == 4 then                      -- old weather is worse than none
     for _, k in ipairs{"temperature", "wind_speed", "weather_code"} do kopplo.update(k, nil) end
   end
@@ -34,7 +34,7 @@ end
 
 function fetch()
   kopplo.http({url = url}, function(res)
-    if res.status ~= 200 then return failed(res.error or ("answer " .. res.status)) end
+    if res.status ~= 200 then return failed(res.error or res.status) end
     local d = kopplo.json_decode(res.body)
     if type(d) ~= "table" or not d.current or not d.hourly then return failed("unexpected answer") end
     kopplo.update("temperature", d.current.temperature_2m)

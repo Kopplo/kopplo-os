@@ -35,9 +35,11 @@ class Api {
   bool logged_in_(const std::string &token) const;
   bool save_(std::string &err);
   bool set_time_zone_(const std::string &tz);
+  bool set_country_(const std::string &code);
 
   Core &core_;
   std::string root_, salt_, hash_;                     // hex
+  std::string country_;                                // two letters, only used to sort the package list
   std::string time_zone_{"UTC0"};                      // POSIX form, e.g. "EST5EDT,M3.2.0,M11.1.0"
   std::vector<std::string> logins_;                    // SHA-256 of the tokens, hex
   int wrong_{0};

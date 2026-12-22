@@ -4,6 +4,7 @@
   "name": "Open-Meteo",
   "version": "1.0.0",
   "description": "Weather now and an hourly temperature forecast for two days. No account needed.",
+  "category": "weather",
   "license": "Apache-2.0",
   "source": "https://open-meteo.com/en/docs",
   "memory_kb": 192,

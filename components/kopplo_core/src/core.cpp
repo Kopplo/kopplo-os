@@ -144,11 +144,12 @@ bool Core::load_package_(const std::string &id, std::string &err) {
   std::string file, s;
   Package pkg;
   if (!read_file(path_("pkg", id + ".kpkg"), file, MAX_PACKAGE_BYTES)) { err = "the file cannot be read"; return false; }
-  if (!parse_package(file, platform_, pkg, err)) return false;
+  if (!parse_package(file, platform_, pkg, err, language_)) return false;
   if (pkg.manifest.id != id) { err = "the file name and the package id differ"; return false; }
   Installed &p = packages_[id];
   p.manifest = std::move(pkg.manifest);
   p.is_signed = pkg.is_signed;
+  p.words = std::move(pkg.words);
   p.enabled = !disabled_.count(id);
   p.settings.clear();
   if (read_file(path_("set", id + ".json"), s, 32768)) {
@@ -326,6 +327,23 @@ bool Core::save_state_(std::string &err) {
   return write_file(root_ + "/state.json", s, err);
 }
 
+// ---------------------------------------------------------------- language
+std::string Core::translate(const std::string &package, const std::string &text) const {
+  auto p = packages_.find(package);
+  if (p == packages_.end()) return text;
+  auto w = p->second.words.find(text);
+  return w == p->second.words.end() ? text : w->second;
+}
+void Core::set_language(const std::string &code) {
+  if (code == language_) return;
+  language_ = code;
+  for (auto &kv : packages_) {
+    std::string file, err;
+    Package pkg;
+    if (read_file(path_("pkg", kv.first + ".kpkg"), file, MAX_PACKAGE_BYTES) && parse_package(file, platform_, pkg, err, language_)) kv.second.words = std::move(pkg.words);
+  }
+}
+
 // ---------------------------------------------------------------- values
 bool Core::set_value(const std::string &id, const Value &v, const std::string &source, std::string &err) {
   Entity *e = entities_.find(id);
@@ -364,9 +382,9 @@ std::string Core::packages_json() const {
     JsonObject o = a.add<JsonObject>();
     o["id"] = m.id;
     o["type"] = m.type;
-    o["name"] = m.name;
+    o["name"] = translate(m.id, m.name);
     o["version"] = m.version;
-    o["description"] = m.description;
+    o["description"] = translate(m.id, m.description);
     o["signed"] = p.is_signed;
     o["state"] = to_string(p.state);
     if (!p.error.empty()) o["error"] = p.error;
@@ -380,7 +398,7 @@ std::string Core::packages_json() const {
     for (auto &d : m.settings) {
       JsonObject s = st.add<JsonObject>();
       s["key"] = d.key;
-      s["label"] = d.label;
+      s["label"] = translate(m.id, d.label);
       s["type"] = d.type;
       s["required"] = d.required;
       if (d.has_range) { s["min"] = d.min; s["max"] = d.max; }
@@ -415,7 +433,7 @@ std::string Core::entities_json(const std::string &package) const {
     if (!package.empty() && e.package != package) continue;
     JsonObject o = a.add<JsonObject>();
     o["id"] = e.id;
-    o["name"] = e.name;
+    o["name"] = translate(e.package, e.name);
     o["type"] = e.type;
     if (!e.unit.empty()) o["unit"] = e.unit;
     if (!e.device_class.empty()) o["class"] = e.device_class;

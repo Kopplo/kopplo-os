@@ -6,6 +6,7 @@
 - **Each package has its own Lua state.** Its memory comes from a limited pool in the external RAM. An instruction counter stops code that runs too long, also when it tries to catch the error.
 - **Lua is compiled as C++**, so a Lua error is an exception and C++ objects are cleaned up. Changes to Lua itself are listed in `components/lua/README.md`.
 - **Network rights are checked by the core**, not by the package. Addresses that could be read in two ways are refused.
+- **English is the key.** Texts are looked up by their English wording, in the page and in packages, so a missing translation shows English. Ids and keys are never translated.
 - **The page** asks the browser, not the hub, to download packages. The hub checks the signature. That saves memory on the hub.
 
 ## What the limits do not cover

@@ -1,37 +1,92 @@
 #!/usr/bin/env python3
-"""Turn a package folder into one .kpkg file.
+"""Check package folders and turn each into one .kpkg file, with an index for the hub's page.
 
-  pack.py packages/open_meteo -o dist                      unsigned ("own" package)
-  pack.py packages/* -o dist --key key.pem --key-id 1      signed (ECDSA P-256, uses openssl)
+  pack.py                                          all of integrations/ and addons/, unsigned, to dist/
+  pack.py integrations/open_meteo -o dist          one package
+  pack.py --key key.pem --key-id 1                 signed (ECDSA P-256, uses openssl)
+  pack.py --check                                  only check
 """
-import argparse, json, pathlib, subprocess, sys
+import argparse, json, pathlib, re, subprocess, sys
 
-def pack(folder, key, key_id):
-    folder = pathlib.Path(folder)
-    manifest = json.loads((folder / "manifest.json").read_text("utf-8"))
-    if manifest["id"] != folder.name:
-        sys.exit(f"{folder}: the folder name and the id differ")
-    body = json.dumps({"manifest": manifest, "code": (folder / "main.lua").read_text("utf-8")},
-                      ensure_ascii=False, separators=(",", ":")).encode()
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FOLDERS = {"integrations": "integration", "addons": "addon"}
+CATEGORIES = {"energy_price", "weather", "heating", "ventilation", "charging", "solar_battery", "meter", "energy", "climate", "notification", "other"}
+MANIFEST = {"id", "type", "name", "version", "description", "category", "countries", "maintainers", "license", "source", "api", "memory_kb", "permissions", "settings"}
+FILES = {"manifest.json", "main.lua", "test.json", "README.md", "translations"}
+
+def problems(folder, m, words, code):
+    if m.get("id") != folder.name: yield "the folder name and the id differ"
+    if m.get("type") != FOLDERS.get(folder.parent.name): yield "the type does not belong in this folder"
+    for k in ("name", "version", "description", "category", "license"):
+        if not m.get(k): yield f"'{k}' is missing"
+    if m.get("category") not in CATEGORIES: yield f"category must be one of {', '.join(sorted(CATEGORIES))}"
+    if set(m) - MANIFEST: yield f"unknown in the manifest: {', '.join(sorted(set(m) - MANIFEST))}"
+    for c in m.get("countries", []):
+        if not re.fullmatch("[A-Z]{2}", c): yield f"country '{c}' is not a two letter code"
+    if not (folder / "test.json").is_file(): yield "test.json is missing"
+    extra = {p.name for p in folder.iterdir()} - FILES
+    if extra: yield f"does not belong here: {', '.join(sorted(extra))}"
+    # Everything that can be translated: manifest texts, names of values and status texts.
+    known = {m.get("name"), m.get("description")} | {s.get("label") for s in m.get("settings", [])}
+    known |= set(re.findall(r'\bname\s*=\s*"((?:[^"\\]|\\.)*)"', code)) | set(re.findall(r'\bstatus\(\s*"((?:[^"\\]|\\.)*)"', code))
+    for lang, w in words.items():
+        if not re.fullmatch("[a-z]{2}(-[A-Z]{2})?", lang): yield f"'{lang}' is not a language code"
+        for k, v in w.items():
+            if k not in known: yield f"translations/{lang}.json: this text is no longer used: {k!r}"
+            elif not isinstance(v, str) or k.count("%s") != v.count("%s"): yield f"translations/{lang}.json: %s does not match in {k!r}"
+
+def load(folder):
+    folder = pathlib.Path(folder).resolve()
+    m = json.loads((folder / "manifest.json").read_text("utf-8"))
+    code = (folder / "main.lua").read_text("utf-8")
+    words = {p.stem: json.loads(p.read_text("utf-8")) for p in sorted((folder / "translations").glob("*.json"))}
+    return m, code, words, list(problems(folder, m, words, code))
+
+def pack(m, code, words, key, key_id):
+    d = {"manifest": m, "code": code}
+    if words: d["translations"] = words
+    body = json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode()
     sig = "-"
     if key:
-        sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", key], input=body, check=True,
-                             stdout=subprocess.PIPE).stdout.hex()
-    return manifest, f"KPKG1 {key_id if key else 0} {sig}\n".encode() + body
+        sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", key], input=body, check=True, stdout=subprocess.PIPE).stdout.hex()
+    return f"KPKG1 {key_id if key else 0} {sig}\n".encode() + body
 
-if __name__ == "__main__":
-    a = argparse.ArgumentParser()
-    a.add_argument("folders", nargs="+")
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("folders", nargs="*")
     a.add_argument("-o", "--out", default="dist")
     a.add_argument("--key")
     a.add_argument("--key-id", type=int, default=1)
+    a.add_argument("--check", action="store_true")
     a = a.parse_args()
+    folders = a.folders or sorted(p for g in FOLDERS for p in (ROOT / g).iterdir() if p.is_dir())
+    bad, seen, done = 0, {}, []
+    for f in folders:
+        try:
+            m, code, words, wrong = load(f)
+        except (OSError, ValueError) as e:
+            m, wrong = {}, [str(e)]
+        if m.get("id") in seen: wrong.append(f"the id is also used by {seen[m['id']]}")
+        seen[m.get("id")] = f
+        for w in wrong: print(f"{f}: {w}", file=sys.stderr)
+        bad += len(wrong)
+        if not wrong: done.append((m, code, words))
+    if bad: sys.exit(1)
+    print(f"{len(done)} packages are in order")
+    if a.check: return
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     index = []
-    for f in a.folders:
-        m, data = pack(f, a.key, a.key_id)
+    for m, code, words in done:
+        data = pack(m, code, words, a.key, a.key_id)
         (out / f"{m['id']}.kpkg").write_bytes(data)
-        index.append({k: m[k] for k in ("id", "type", "name", "version", "description") if k in m} | {"file": f"{m['id']}.kpkg", "size": len(data)})
+        e = {k: m[k] for k in ("id", "type", "name", "version", "description", "category") } | {"countries": m.get("countries", []), "file": f"{m['id']}.kpkg", "size": len(data)}
+        texts = {l: {k: w[k] for k in (m["name"], m["description"]) if k in w} for l, w in words.items()}
+        if texts: e["translations"] = texts
+        index.append(e)
         print(f"{m['id']} {m['version']}: {len(data)} bytes")
-    (out / "index.json").write_text(json.dumps({"packages": index}, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    if not a.folders:
+        (out / "index.json").write_text(json.dumps({"format": 1, "packages": index}, ensure_ascii=False, indent=1) + "\n", "utf-8")
+
+if __name__ == "__main__":
+    main()

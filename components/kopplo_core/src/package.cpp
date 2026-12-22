@@ -15,6 +15,12 @@ double json_number(double d) {
   return strtod(b, nullptr);
 }
 
+bool valid_language(const std::string &c) {
+  auto is = [&c](size_t i, int (*f)(int)) { return f((unsigned char) c[i]) != 0; };
+  if (c.size() != 2 && c.size() != 5) return false;
+  return is(0, islower) && is(1, islower) && (c.size() == 2 || (c[2] == '-' && is(3, isupper) && is(4, isupper)));
+}
+
 bool valid_id(const std::string &id) { return id.size() >= 2 && valid_key(id); }
 bool valid_key(const std::string &id) {
   if (id.empty() || id.size() > 32 || !islower((unsigned char) id[0])) return false;
@@ -181,7 +187,7 @@ static bool from_hex(const std::string &s, std::string &out) {
   return true;
 }
 
-bool parse_package(const std::string &file, Platform &platform, Package &out, std::string &err) {
+bool parse_package(const std::string &file, Platform &platform, Package &out, std::string &err, const std::string &language) {
   if (file.size() > MAX_PACKAGE_BYTES) { err = "the package is too large"; return false; }
   size_t nl = file.find('\n');
   int key_id = 0, n = 0;
@@ -204,6 +210,8 @@ bool parse_package(const std::string &file, Platform &platform, Package &out, st
   }
   if (!parse_manifest(doc["manifest"], out.manifest, err)) return false;
   out.code = doc["code"].as<const char *>();
+  for (JsonPairConst kv : doc["translations"][language].as<JsonObjectConst>())
+    if (kv.value().is<const char *>()) out.words[kv.key().c_str()] = kv.value().as<const char *>();
   return true;
 }
 

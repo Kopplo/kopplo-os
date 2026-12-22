@@ -1,6 +1,6 @@
 # Releases
 
-1. Change `version.txt`, commit, and push a tag with the same number: `v0.1.0`.
+1. Change `version.txt`, commit, and push a tag with the same number: `v0.2.0`.
 2. GitHub Actions runs the tests, builds every board, makes the release and publishes the packages on GitHub Pages.
 
 Pages must be on for the repository, with "GitHub Actions" as the source.

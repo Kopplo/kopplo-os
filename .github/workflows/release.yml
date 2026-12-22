@@ -34,7 +34,7 @@ jobs:
             (umask 077; printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem")
             set -- --key "$RUNNER_TEMP/key.pem" --key-id 1
           fi
-          python3 tools/pack.py integrations/* addons/* -o site/packages "$@"
+          python3 tools/pack.py -o site/packages "$@"
           rm -f "$RUNNER_TEMP/key.pem"
       - name: GitHub release
         env:

@@ -278,11 +278,25 @@ int Script::l_setting_(lua_State *L) {
   return luaL_error(L, "no setting '%s' in the manifest", key);
 }
 
-// kopplo.status() = all well, kopplo.status("text") = a problem shown to the owner
+// kopplo.status() = all well. kopplo.status("No answer from %s", name) = a problem, shown to the
+// owner. The text before filling in is what translations are looked up by.
 int Script::l_status_(lua_State *L) {
-  std::string t = luaL_optstring(L, 1, "");
-  if (t.size() > 200) t.resize(200);
-  self_(L)->status_ = t;
+  auto *s = self_(L);
+  std::string t = s->core_.translate(s->manifest_.id, luaL_optstring(L, 1, "")), out;
+  int arg = 2;
+  for (size_t i = 0; i < t.size() && out.size() < 200; i++) {
+    if (t[i] == '%' && i + 1 < t.size() && t[i + 1] == 's') {
+      size_t n;
+      const char *p = luaL_tolstring(L, arg++, &n);
+      out.append(p, std::min<size_t>(n, 200));
+      lua_pop(L, 1);
+      i++;
+    } else {
+      out += t[i];
+    }
+  }
+  if (out.size() > 200) out.resize(200);
+  s->status_ = out;
   return 0;
 }
 

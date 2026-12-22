@@ -44,11 +44,21 @@ bool Api::set_time_zone_(const std::string &tz) {
   return true;
 }
 
+bool Api::set_country_(const std::string &c) {
+  if (!c.empty() && (c.size() != 2 || !isupper((unsigned char) c[0]) || !isupper((unsigned char) c[1]))) return false;
+  country_ = c;
+  return true;
+}
+
 // Call before Core::start(), so packages see the right local time from the beginning.
 void Api::start() {
   std::string s;
   JsonDocument h;
-  if (!read_file(root_ + "/hub.json", s, 4096) || deserializeJson(h, s) || !set_time_zone_(h["time_zone"] | "")) set_time_zone_("UTC0");
+  bool ok = read_file(root_ + "/hub.json", s, 4096) && !deserializeJson(h, s);
+  if (!ok || !set_time_zone_(h["time_zone"] | "")) set_time_zone_("UTC0");
+  set_country_(h["country"] | "");
+  std::string language = h["language"] | "en";
+  if (valid_language(language)) core_.set_language(language);
   if (!read_file(root_ + "/auth.json", s, 4096)) return;
   JsonDocument d;
   if (deserializeJson(d, s)) return;
@@ -101,12 +111,12 @@ ApiResponse Api::handle(const ApiRequest &r) {
   ApiResponse out;
 
   if (m == "GET" && path == "/api/hub") {
-    out.body = std::string("{\"setup\":") + (needs_setup() ? "true" : "false") + ",\"login\":" + (logged_in_(r.token) ? "true" : "false");
+    out.body = std::string("{\"setup\":") + (needs_setup() ? "true" : "false") + ",\"login\":" + (logged_in_(r.token) ? "true" : "false") + ",\"language\":\"" + core_.language() + "\"";
     if (logged_in_(r.token)) {
       out.body += std::string(",\"safe_mode\":") + (core_.safe_mode() ? "true" : "false") +
                   ",\"free_memory\":" + std::to_string(core_.platform().big_free_bytes()) +
                   ",\"uptime\":" + std::to_string(core_.platform().micros() / 1000000) + ",\"time\":" + std::to_string(core_.platform().now());
-      out.body += ",\"time_zone\":\"" + time_zone_ + "\"";
+      out.body += ",\"time_zone\":\"" + time_zone_ + "\",\"country\":\"" + country_ + "\"";
       if (hub_info) out.body += "," + hub_info();
     }
     out.body += "}";
@@ -138,9 +148,18 @@ ApiResponse Api::handle(const ApiRequest &r) {
     return save_(err) ? out : fail(500, err);
   }
   if (m == "PUT" && path == "/api/hub") {
-    if (deserializeJson(in, r.body) || !set_time_zone_(in["time_zone"] | "")) return fail(400, "Unknown time zone");
+    if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    if (!in["time_zone"].isNull() && !set_time_zone_(in["time_zone"] | "")) return fail(400, "Unknown time zone");
+    if (!in["country"].isNull() && !set_country_(in["country"] | "")) return fail(400, "Unknown country");
+    if (!in["language"].isNull()) {
+      std::string language = in["language"] | "";
+      if (!valid_language(language)) return fail(400, "Unknown language");
+      core_.set_language(language);
+    }
     JsonDocument d;
     d["time_zone"] = time_zone_;
+    d["country"] = country_;
+    d["language"] = core_.language();
     std::string s;
     serializeJson(d, s);
     return result(write_file(root_ + "/hub.json", s, err), err);
@@ -156,9 +175,10 @@ ApiResponse Api::handle(const ApiRequest &r) {
     if (!core_.inspect(r.body, p, err)) return fail(400, err);
     JsonDocument d;
     d["id"] = p.manifest.id;
-    d["name"] = p.manifest.name;
+    auto say = [&p](const std::string &t) { auto w = p.words.find(t); return w == p.words.end() ? t : w->second; };
+    d["name"] = say(p.manifest.name);
     d["version"] = p.manifest.version;
-    d["description"] = p.manifest.description;
+    d["description"] = say(p.manifest.description);
     d["signed"] = p.is_signed;
     d["memory_kb"] = p.manifest.memory_kb;
     d["lan"] = p.manifest.permissions.lan;

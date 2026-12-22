@@ -1,0 +1,15 @@
+{
+  "now": 1798027200,
+  "settings": { "latitude": 48.85, "longitude": 2.35 },
+  "answers": [
+    {
+      "url": "https://api.open-meteo.com/v1/forecast?latitude=48.8500&longitude=2.3500&",
+      "body": {
+        "current": { "temperature_2m": 6.4, "weather_code": 3, "wind_speed_10m": 2.1 },
+        "hourly": { "time": [1798027200, 1798030800], "temperature_2m": [6.4, 6.9], "shortwave_radiation": [120.0, 95.0] }
+      }
+    }
+  ],
+  "expect": { "temperature": 6.4, "weather_code": 3, "solar_forecast": 120 },
+  "expect_periods": { "temperature_forecast": 2 }
+}

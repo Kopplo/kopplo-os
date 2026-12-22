@@ -1,0 +1,13 @@
+{
+  "now": 1798027200,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": { "zone": "FR" },
+  "answers": [
+    {
+      "url": "https://api.energy-charts.info/price?bzn=FR&start=2026-12-23&end=2026-12-24",
+      "body": { "unit": "EUR / MWh", "unix_seconds": [1798020000, 1798023600, 1798027200, 1798030800], "price": [50.5, null, 81.25, 90] }
+    }
+  ],
+  "expect": { "price": 0.08125 },
+  "expect_periods": { "price": 3 }
+}

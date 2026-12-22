@@ -8,6 +8,8 @@ import base64, http.server, json, pathlib, subprocess, sys, threading, urllib.er
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build-simulator"
+sys.path.insert(0, str(ROOT / "tools"))
+import page
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a): return None
@@ -65,7 +67,7 @@ class Web(http.server.BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length).decode()
         if not self.path.startswith("/api/"):
-            data = (ROOT / "web/index.html").read_bytes()
+            data = page.build()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
         else:

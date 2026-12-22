@@ -1,0 +1,11 @@
+name: Something does not work
+description: A problem with the hub or a package
+body:
+  - type: input
+    attributes: { label: Kopplo OS version and board, placeholder: 0.2.0 on M5Stack Tab5 }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Package, placeholder: open_meteo 1.0.0 }
+  - type: textarea
+    attributes: { label: What happened, description: "What did you expect instead? Remove passwords and addresses from logs." }
+    validations: { required: true }

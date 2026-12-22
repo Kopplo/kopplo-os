@@ -9,7 +9,7 @@ The core knows no device, brand or country. Everything else is a package that yo
 
 ![The home page](docs/images/home.png)
 
-> **Early version.** The core, the web page and three packages work. Not there yet: automations, the screen, device protocols other than HTTP, access for AI assistants (MCP) and Tailscale.
+> **Early version.** The core, the web page and the first packages work. Not there yet: automations, the screen, device protocols other than HTTP, access for AI assistants (MCP) and Tailscale.
 
 ## What it promises
 
@@ -17,6 +17,10 @@ The core knows no device, brand or country. Everything else is a package that yo
 - **Removing means removed.** Values, settings, passwords and memory are all given back. The tests check this down to the last byte.
 - **You see what it costs.** Memory, processor time and requests are shown for every package.
 - **It survives mistakes.** An update that does not start is undone. After three restarts in a row the hub starts without packages, so you can remove the one that caused it.
+
+## Made for every country
+
+The hub itself is neutral: you choose country, time zone and language, and nothing is installed from the start. A package that only makes sense in some countries says so, and is offered there first. English is the base language; [the page](web/lang/README.md) and [each package](docs/packages.md#translations) can be translated by adding one file.
 
 ## Boards
 
@@ -34,7 +38,7 @@ You need CMake, a C++ compiler, OpenSSL's development files and Python 3 (Linux,
 python3 simulator/simulator.py
 ```
 
-Then open http://localhost:8080. Packages are made with `python3 tools/pack.py integrations/open_meteo` and installed with "Install from file".
+Then open http://localhost:8080. `python3 tools/pack.py` puts all packages in `dist/`; install them with "Install from file".
 
 ## Build the firmware
 
@@ -42,7 +46,7 @@ In an [ESP-IDF 5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32p
 
 ```
 python tools/build.py m5stack_tab5
-python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.1.0-m5stack_tab5-full.bin
+python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.2.0-m5stack_tab5-full.bin
 ```
 
 This erases what was on the board. Afterwards, join the Wi-Fi network "Kopplo setup" and open http://192.168.4.1.
@@ -55,8 +59,8 @@ This erases what was on the board. Afterwards, join the Wi-Fi network "Kopplo se
 | `components/lua/`, `components/arduinojson/` | Libraries the core uses |
 | `main/` | What ties the core to an ESP32: network, web server, storage |
 | `boards/` | One settings file per board |
-| `web/` | The hub's web page, one file |
-| `integrations/`, `addons/` | The packages, one folder each |
+| `web/` | The hub's web page, one file, and its languages in `web/lang/` |
+| `integrations/`, `addons/` | The packages: one folder each, with its own code, test and translations |
 | `simulator/`, `tests/`, `tools/` | For developers |
 | `docs/` | [How to write a package](docs/packages.md), [how it works inside](docs/architecture.md), [releases](docs/releases.md) |
 

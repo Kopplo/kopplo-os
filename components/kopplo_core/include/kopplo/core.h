@@ -23,6 +23,7 @@ struct Installed {
   PackageState state{PackageState::Off};
   std::string error;                                   // plain words, for the owner
   std::map<std::string, Value> settings;
+  Words words;                                         // translations into the hub's language
   std::unique_ptr<Script> script;
   uint32_t retry_at{0}, retry_delay{0};
 };
@@ -47,7 +48,7 @@ class Core {
   void on_wake(std::function<void()> fn) { wake_ = std::move(fn); }
 
   // --- packages (on the core's thread)
-  bool inspect(const std::string &file, Package &out, std::string &err) { return parse_package(file, platform_, out, err); }
+  bool inspect(const std::string &file, Package &out, std::string &err) { return parse_package(file, platform_, out, err, language_); }
   // allow_own: the owner has looked at an unsigned package and accepted it.
   bool install(const std::string &file, bool allow_own, std::string &err);
   bool uninstall(const std::string &id, std::string &err);
@@ -55,6 +56,9 @@ class Core {
   bool set_enabled(const std::string &id, bool on, std::string &err);
   bool set_settings(const std::string &id, const std::map<std::string, Value> &changes, std::string &err);
   const std::map<std::string, Installed> &packages() const { return packages_; }
+  void set_language(const std::string &code);          // before start(), or later: takes effect at once
+  const std::string &language() const { return language_; }
+  std::string translate(const std::string &package, const std::string &text) const;
   bool safe_mode() const { return safe_mode_; }
 
   // --- values
@@ -86,6 +90,7 @@ class Core {
   std::map<std::string, Installed> packages_;
   std::map<std::string, bool> disabled_;
   uint32_t generation_{0}, started_{0};
+  std::string language_{"en"};
   bool safe_mode_{false}, healthy_{false};
   std::mutex mu_;
   std::vector<std::function<void()>> queue_;

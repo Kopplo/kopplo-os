@@ -1,0 +1,21 @@
+{
+  "id": "energy_charts",
+  "type": "integration",
+  "name": "Energy-Charts",
+  "version": "1.0.0",
+  "description": "Day-ahead electricity prices for most of Europe, today and tomorrow. Excluding VAT, taxes and grid fees. No account needed.",
+  "category": "energy_price",
+  "countries": ["AT", "BE", "BG", "CH", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IT", "LT", "LU", "LV", "ME", "NL", "NO", "PL", "PT", "RO", "RS", "SE", "SI", "SK"],
+  "license": "Apache-2.0",
+  "source": "https://api.energy-charts.info",
+  "memory_kb": 256,
+  "permissions": { "hosts": ["api.energy-charts.info"] },
+  "settings": [
+    {
+      "key": "zone", "label": "Price zone", "type": "select", "required": true,
+      "options": ["AT", "BE", "BG", "CH", "CZ", "DE-LU", "DK1", "DK2", "EE", "ES", "FI", "FR", "GR", "HR", "HU",
+                  "IT-Calabria", "IT-Centre-North", "IT-Centre-South", "IT-North", "IT-Sardinia", "IT-Sicily", "IT-South",
+                  "LT", "LV", "ME", "NL", "NO1", "NO2", "NO3", "NO4", "NO5", "PL", "PT", "RO", "RS", "SE1", "SE2", "SE3", "SE4", "SI", "SK"]
+    }
+  ]
+}

@@ -2,12 +2,13 @@
 // values). It is one file, <id>.kpkg:
 //
 //   KPKG1 <key id> <signature, hex or "-">\n
-//   {"manifest": {...}, "code": "...Lua..."}
+//   {"manifest": {...}, "code": "...Lua...", "translations": {"sv": {"English text": "Svensk text"}}}
 //
 // The signature covers every byte after the first line. Because a package is a single file there
 // is nothing to unpack, and installing, updating and rolling back are plain renames.
 #pragma once
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 #include "kopplo/entity.h"
@@ -40,14 +41,20 @@ struct Manifest {
   std::vector<SettingDef> settings;
 };
 
+// Texts are written in English in the manifest and the code, and the English text is also the key
+// for its translations. A missing translation therefore shows English, never a code word.
+using Words = std::map<std::string, std::string>;
+
 struct Package {
   Manifest manifest;
   std::string code;
+  Words words;                                         // for the language that was asked for
   bool is_signed{false};                               // by Kopplo; otherwise the owner's own
 };
 
-bool parse_package(const std::string &file, Platform &platform, Package &out, std::string &err);
+bool parse_package(const std::string &file, Platform &platform, Package &out, std::string &err, const std::string &language = "en");
 bool valid_id(const std::string &id);
+bool valid_language(const std::string &code);          // "sv", "pt-BR"
 bool valid_key(const std::string &key);                // like an id, but one letter is enough
 // ArduinoJson keeps short numbers as 32-bit floats: turn 3.4000001 back into 3.4
 double json_number(double d);
