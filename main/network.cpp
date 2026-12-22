@@ -295,6 +295,8 @@ std::string network_info() {
   return s.substr(1, s.size() - 2);
 }
 
+bool network_online() { return online; }
+
 void network_forget() {
   wifi_config_t none = {};
   have_wifi = trying = false;

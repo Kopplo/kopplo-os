@@ -34,6 +34,8 @@ void http_task(void *arg) {
     xQueueReceive(queue, &raw, portMAX_DELAY);
     std::unique_ptr<Job> job(raw);
     HttpResponse res;
+    // Packages start before the Wi-Fi does. Better a late answer than an error.
+    for (int i = 0; i < 100 && !network_online(); i++) vTaskDelay(pdMS_TO_TICKS(200));
     esp_http_client_config_t cfg = {};
     cfg.url = job->req.url.c_str();
     cfg.timeout_ms = (int) job->req.timeout_ms;

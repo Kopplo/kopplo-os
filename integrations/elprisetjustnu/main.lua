@@ -50,7 +50,7 @@ local function fetch(day)
         show()
         return
       end
-      wait_until = kopplo.now() + 600
+      wait_until = kopplo.now() + (res.status == 0 and 60 or 600)   -- no contact: soon again
       if day == kopplo.time().midnight then
         kopplo.status("No prices for today: %s", res.error or res.status)
       end

@@ -2,7 +2,7 @@
   "id": "elprisetjustnu",
   "type": "integration",
   "name": "Elpriset just nu",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Electricity spot price for Sweden, today and tomorrow, per quarter of an hour. Excluding VAT, taxes and grid fees.",
   "category": "energy_price",
   "countries": ["SE"],

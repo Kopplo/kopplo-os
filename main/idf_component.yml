@@ -4,7 +4,9 @@ dependencies:
   espressif/mdns: "^1.8.0"
   # Wi-Fi on boards whose main chip has none (ESP32-P4)
   espressif/esp_hosted:
-    version: "~3.1.0"
+    # Not 3.1.0: with the firmware that boards such as the Tab5 have on their Wi-Fi chip, it stops all
+    # traffic at the first larger download ("exceeds staging target"). 3.0.10 reads any size.
+    version: "3.0.10"
     rules: [{ if: "target in [esp32p4]" }]
   espressif/esp_wifi_remote:
     version: "^1.6.0"
