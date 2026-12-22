@@ -1,6 +1,9 @@
 #include "app.h"
 #include "driver/i2c_master.h"
 #include "esp_check.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "sdkconfig.h"
 
 void board_init() {
@@ -25,7 +28,15 @@ void board_init() {
     if (ESP_ERROR_CHECK_WITHOUT_ABORT(i2c_master_bus_add_device(bus, &dc, &dev)) != ESP_OK) return;
     // level, not high impedance, direction: the level first, so nothing blinks
     const uint8_t regs[][2] = {{0x05, high}, {0x07, (uint8_t) ~pins}, {0x03, pins}};
-    for (auto &r : regs) ESP_ERROR_CHECK_WITHOUT_ABORT(i2c_master_transmit(dev, r, 2, 100));
+    for (auto &r : regs) {
+      // The bus can still be busy just after a restart.
+      esp_err_t e = ESP_FAIL;
+      for (int i = 0; i < 5 && e != ESP_OK; i++) {
+        if (i) { i2c_master_bus_reset(bus); vTaskDelay(pdMS_TO_TICKS(20)); }
+        e = i2c_master_transmit(dev, r, 2, 100);
+      }
+      if (e != ESP_OK) ESP_LOGE("board", "I/O expander 0x%02x does not answer: %s", address, esp_err_to_name(e));
+    }
     i2c_master_bus_rm_device(dev);
   };
   outputs(0x43, 1 << 0, 0);

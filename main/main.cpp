@@ -45,7 +45,7 @@ static void core_task(void *) {
   for (;;) {
     esp_task_wdt_reset();
     uint32_t wait = std::min<uint32_t>(core.loop(), 5000);
-    if (!api.needs_setup()) network_setup_done();
+    network_check(!api.needs_setup());
     if (!confirmed && esp_platform().micros() > 120000000ULL) {
       confirmed = true;
       esp_ota_mark_app_valid_cancel_rollback();        // two minutes without a restart: keep this firmware

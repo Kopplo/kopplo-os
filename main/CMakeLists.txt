@@ -7,7 +7,7 @@ endif()
 idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "board.cpp"
                        PRIV_REQUIRES kopplo_core arduinojson nvs_flash esp_http_client esp_http_server esp-tls mbedtls
                                      esp_wifi esp_netif esp_event app_update esp_timer esp_psram esp_driver_i2c spi_flash
-                                     joltwallet__littlefs ${wifi})
+                                     joltwallet__littlefs espressif__mdns ${wifi})
 target_compile_options(${COMPONENT_LIB} PRIVATE -fexceptions)
 
 # The web page is one file with all languages, stored compressed.

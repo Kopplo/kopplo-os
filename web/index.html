@@ -106,12 +106,19 @@ function login() {
 function setup() {
   const pw = h('input', {type: 'password', autocomplete: 'new-password', minLength: 8, required: true}), ssid = h('input', {required: true, maxLength: 32}), wpw = h('input', {type: 'password', maxLength: 63});
   $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, t('Welcome')), h('div', {className: 'dim'}, t('Choose a password for this hub and connect it to your Wi-Fi (2.4 GHz).')),
-    form([h('label', {}, t('New password for the hub'), pw), h('label', {}, t('Wi-Fi name'), ssid), h('label', {}, t('Wi-Fi password'), wpw)], t('Start'), async () => {
+    form([!hub.login && h('label', {}, t('New password for the hub'), pw), h('label', {}, t('Wi-Fi name'), ssid), h('label', {}, t('Wi-Fi password'), wpw)], t('Start'), async () => {
       if (!hub.login) await api('POST', '/setup', {password: pw.value});
       hub.login = true;
       await api('PUT', '/hub', place());
       await api('POST', '/wifi', {ssid: ssid.value, password: wpw.value});
-      $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, t('Connecting')), t('Go back to your own Wi-Fi and open {0}. If that name does not work, look up the address of "kopplo" in your router.', 'http://kopplo')));
+      const says = h('div', {role: 'status'}, t('This takes up to a minute.'));
+      $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, t('Connecting')), says));
+      for (let i = 0; i < 20; i++) {
+        await new Promise(r => setTimeout(r, 3000));
+        const d = await api('GET', '/hub').catch(() => ({}));
+        if (d.online) { says.replaceChildren(t('Done. Go back to your own Wi-Fi and open:'), h('p', {}, h('b', {}, 'http://' + d.address)), t('Or {0} on most devices.', 'http://kopplo.local')); return; }
+      }
+      says.replaceChildren(t('No contact yet. Go back to your own Wi-Fi and open {0}. If the setup Wi-Fi is still there, check the Wi-Fi password and try again.', 'http://kopplo.local'), h('p', {}, h('button', {onclick: setup}, t('Try again'))));
     })));
 }
 
@@ -225,6 +232,7 @@ async function save(change) {
   refresh();
 }
 function settings() {
+  const ssid = h('input', {required: true, maxLength: 32}), wpw = h('input', {type: 'password', maxLength: 63});
   const lua = packages.reduce((n, p) => n + (p.usage.memory || 0), 0), d = Math.floor(hub.uptime / 86400), hr = Math.floor(hub.uptime / 3600) % 24;
   return [h('h1', {}, t('Settings')), h('div', {className: 'grid'},
     h('div', {className: 'card'}, h('h2', {}, t('This hub')), h('div', {}, row(t('Version'), hub.version || t('Simulator')), hub.address && row(t('Address'), hub.address), row(t('Running for'), t('{0} d {1} h', d, hr)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString() : t('Not set'), hub.time ? '' : 'warn')),
@@ -233,6 +241,10 @@ function settings() {
       h('button', {onclick: () => save({time_zone: timeZone()})}, t('Use the time zone of this device'))),
     h('div', {className: 'card'}, h('h2', {}, t('Resources')), h('div', {}, row(t('Free memory'), kb(hub.free_memory)), hub.free_internal && row(t('Free fast memory'), kb(hub.free_internal)), row(t('Used by packages'), kb(lua))),
       h('div', {}, [...packages].sort((a, b) => (b.usage.memory || 0) - (a.usage.memory || 0)).map(p => row(p.name, p.usage.memory == null ? 'Off' : kb(p.usage.memory))))),
+    h('div', {className: 'card'}, h('h2', {}, t('Wi-Fi')), form([h('label', {}, t('Wi-Fi name'), ssid), h('label', {}, t('Wi-Fi password'), wpw)], t('Connect'), async () => {
+      await api('POST', '/wifi', {ssid: ssid.value, password: wpw.value});
+      alertBox(t('The hub is changing Wi-Fi. If it cannot connect, restart it: after five minutes its setup Wi-Fi opens again.'));
+    })),
     h('div', {className: 'card'}, h('h2', {}, t('Account')), h('button', {onclick: async () => { await api('POST', '/logout'); login(); }}, t('Log out'))))];
 }
 
