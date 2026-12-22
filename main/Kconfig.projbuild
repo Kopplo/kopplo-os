@@ -1,0 +1,11 @@
+menu "Kopplo OS"
+    choice KOPPLO_BOARD
+        prompt "Board"
+        default KOPPLO_BOARD_GENERIC
+        config KOPPLO_BOARD_GENERIC
+            bool "Any ESP32 board with external RAM and its own Wi-Fi"
+        config KOPPLO_BOARD_M5STACK_TAB5
+            bool "M5Stack Tab5"
+            depends on IDF_TARGET_ESP32P4
+    endchoice
+endmenu

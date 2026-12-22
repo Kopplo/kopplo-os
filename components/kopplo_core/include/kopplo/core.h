@@ -1,0 +1,95 @@
+// Kopplo OS core. Knows nothing about any device, service, country or screen: all of that is
+// packages. One thread calls start() and then loop(); other threads use call().
+#pragma once
+#include <functional>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <vector>
+#include "kopplo/entity.h"
+#include "kopplo/package.h"
+#include "kopplo/platform.h"
+#include "kopplo/script.h"
+
+namespace kopplo {
+
+enum class PackageState { Off, NeedsSetup, Running, Error };
+const char *to_string(PackageState s);
+
+struct Installed {
+  Manifest manifest;
+  bool is_signed{false}, enabled{true};
+  PackageState state{PackageState::Off};
+  std::string error;                                   // plain words, for the owner
+  std::map<std::string, Value> settings;
+  std::unique_ptr<Script> script;
+  uint32_t retry_at{0}, retry_delay{0};
+};
+
+bool read_file(const std::string &path, std::string &out, size_t max);
+// Written beside the old file and then renamed: a power cut leaves the old or the new one.
+bool write_file(const std::string &path, const std::string &data, std::string &err);
+
+class Core {
+ public:
+  static constexpr int CRASHES_BEFORE_SAFE_MODE = 3;
+  static constexpr uint32_t HEALTHY_AFTER_MS = 120000;
+  static constexpr size_t MEMORY_RESERVE = 4 * 1024 * 1024;   // never given to packages
+  static constexpr size_t MAX_PACKAGES = 40;
+
+  Core(Platform &platform, std::string root) : platform_(platform), root_(std::move(root)) {}
+  ~Core();
+
+  bool start(std::string &err);
+  uint32_t loop();                                     // returns ms until there is something to do
+  void post(std::function<void()> fn);                 // from any thread: run on the core's thread
+  void on_wake(std::function<void()> fn) { wake_ = std::move(fn); }
+
+  // --- packages (on the core's thread)
+  bool inspect(const std::string &file, Package &out, std::string &err) { return parse_package(file, platform_, out, err); }
+  // allow_own: the owner has looked at an unsigned package and accepted it.
+  bool install(const std::string &file, bool allow_own, std::string &err);
+  bool uninstall(const std::string &id, std::string &err);
+  bool rollback(const std::string &id, std::string &err);
+  bool set_enabled(const std::string &id, bool on, std::string &err);
+  bool set_settings(const std::string &id, const std::map<std::string, Value> &changes, std::string &err);
+  const std::map<std::string, Installed> &packages() const { return packages_; }
+  bool safe_mode() const { return safe_mode_; }
+
+  // --- values
+  EntityStore &entities() { return entities_; }
+  // Checks the value and passes it to the package that owns the entity.
+  bool set_value(const std::string &id, const Value &v, const std::string &source, std::string &err);
+
+  // JSON for the web page and the AI. Secrets are never included.
+  std::string packages_json() const;
+  std::string entities_json(const std::string &package = "") const;
+
+  Platform &platform() { return platform_; }
+  Script *script(const std::string &id, uint32_t generation);
+
+ private:
+  std::string path_(const char *dir, const std::string &name) const { return root_ + "/" + dir + "/" + name; }
+  void start_package_(const std::string &id);
+  void stop_package_(Installed &p);
+  void fail_(Installed &p, const std::string &err);
+  bool load_package_(const std::string &id, std::string &err);
+  bool swap_in_(const std::string &id, const std::string &file, std::string &err);
+  bool save_state_(std::string &err);
+  bool save_settings_(const Installed &p, std::string &err);
+  void changed_(const Entity &e);
+
+  Platform &platform_;
+  std::string root_;
+  EntityStore entities_;
+  std::map<std::string, Installed> packages_;
+  std::map<std::string, bool> disabled_;
+  uint32_t generation_{0}, started_{0};
+  bool safe_mode_{false}, healthy_{false};
+  std::mutex mu_;
+  std::vector<std::function<void()>> queue_;
+  std::function<void()> wake_;
+};
+
+}  // namespace kopplo

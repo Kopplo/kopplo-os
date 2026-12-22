@@ -1,0 +1,46 @@
+// Everything the core needs from the machine it runs on. The core itself is plain C++17, so the
+// same code runs on the device (main/platform_esp.cpp) and in the tests on a computer.
+#pragma once
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <string>
+
+namespace kopplo {
+
+struct HttpRequest {
+  std::string method{"GET"}, url, body;
+  std::map<std::string, std::string> headers;
+  uint32_t timeout_ms{15000};
+  size_t max_body{65536};   // the platform must stop reading above this and report an error
+};
+struct HttpResponse {
+  int status{0};            // 0 = no answer, see error
+  std::string body, error;
+};
+using HttpDone = std::function<void(HttpResponse)>;
+
+class Platform {
+ public:
+  virtual ~Platform() = default;
+  virtual uint32_t millis() = 0;
+  virtual uint64_t micros() = 0;
+  virtual int64_t now() = 0;                    // epoch seconds, 0 while the clock is not set
+  virtual void log(char level, const std::string &tag, const std::string &text) = 0;
+  // Starts the request and returns at once. `done` is called later, from any thread.
+  // Redirects must NOT be followed: the core only checked the address it was given.
+  virtual void http(HttpRequest req, HttpDone done) = 0;
+  // Memory for packages (external RAM on the device). Same contract as realloc/free.
+  virtual void *big_realloc(void *p, size_t size) = 0;
+  virtual void big_free(void *p) = 0;
+  virtual size_t big_free_bytes() = 0;          // what is left of that memory
+  // ECDSA P-256 / SHA-256 signature (DER) made with the Kopplo release key `key_id`.
+  virtual bool verify(const std::string &data, const std::string &signature, int key_id) = 0;
+
+  // For logging in: random bytes, a slow password hash (PBKDF2) and SHA-256.
+  virtual void random(void *out, size_t n) = 0;
+  virtual std::string stretch(const std::string &password, const std::string &salt) = 0;
+  virtual std::string digest(const std::string &data) = 0;
+};
+
+}  // namespace kopplo

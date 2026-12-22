@@ -1,0 +1,413 @@
+// Runs the real core and the real packages on a computer, with a fake network and clock.
+#include <ArduinoJson.h>
+#include <openssl/ec.h>
+#include <openssl/evp.h>
+#include <openssl/rand.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <functional>
+#include <map>
+#include <sstream>
+#include "kopplo/api.h"
+using namespace kopplo;
+
+static int checks = 0, failures = 0;
+#define CHECK(x) do { checks++; if (!(x)) { failures++; printf("  FAILED %s:%d  %s\n", __FILE__, __LINE__, #x); } } while (0)
+#define CHECK_HAS(s, part) do { checks++; if ((s).find(part) == std::string::npos) { failures++; printf("  FAILED %d: '%s' not in '%s'\n", __LINE__, part, (s).c_str()); } } while (0)
+
+struct Fake : Platform {
+  uint32_t skew = 0;
+  int64_t epoch = 1766404800;                           // 2025-12-22 12:00 UTC
+  size_t used = 0, blocks = 0, total = 16 * 1024 * 1024;
+  std::map<void *, size_t> sizes;
+  std::function<HttpResponse(const HttpRequest &)> net;
+  std::vector<std::pair<HttpRequest, HttpDone>> waiting;
+  bool hold = false;
+  EVP_PKEY *key = EVP_EC_gen("P-256");
+  ~Fake() override { EVP_PKEY_free(key); }
+  static uint64_t real() { return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+  uint32_t millis() override { return (uint32_t) (real() / 1000) + skew; }
+  uint64_t micros() override { return real(); }
+  int64_t now() override { return epoch; }
+  void log(char l, const std::string &w, const std::string &t) override { if (getenv("VERBOSE")) printf("    %c %s: %s\n", l, w.c_str(), t.c_str()); }
+  void http(HttpRequest r, HttpDone done) override {
+    if (hold) { waiting.emplace_back(std::move(r), std::move(done)); return; }
+    done(net ? net(r) : HttpResponse{});
+  }
+  void *big_realloc(void *p, size_t n) override {
+    size_t old = p ? sizes.at(p) : 0;
+    if (used - old + n > total) return nullptr;
+    if (p) sizes.erase(p); else blocks++;
+    void *q = realloc(p, n);
+    sizes[q] = n;
+    used += n - old;
+    return q;
+  }
+  void big_free(void *p) override { used -= sizes.at(p); sizes.erase(p); blocks--; free(p); }
+  size_t big_free_bytes() override { return total - used; }
+  bool verify(const std::string &d, const std::string &sig, int id) override {
+    EVP_MD_CTX *c = EVP_MD_CTX_new();
+    bool ok = id == 1 && EVP_DigestVerifyInit(c, nullptr, EVP_sha256(), nullptr, key) == 1 &&
+              EVP_DigestVerify(c, (const uint8_t *) sig.data(), sig.size(), (const uint8_t *) d.data(), d.size()) == 1;
+    EVP_MD_CTX_free(c);
+    return ok;
+  }
+  void random(void *p, size_t n) override { RAND_bytes((uint8_t *) p, (int) n); }
+  std::string stretch(const std::string &pw, const std::string &salt) override {
+    std::string out(32, 0);
+    PKCS5_PBKDF2_HMAC(pw.data(), pw.size(), (const uint8_t *) salt.data(), salt.size(), 1000, EVP_sha256(), 32, (uint8_t *) &out[0]);
+    return out;
+  }
+  std::string digest(const std::string &d) override { std::string o(32, 0); EVP_Digest(d.data(), d.size(), (uint8_t *) &o[0], nullptr, EVP_sha256(), nullptr); return o; }
+  std::string sign(const std::string &d) {
+    EVP_MD_CTX *c = EVP_MD_CTX_new();
+    uint8_t b[128]; size_t n = sizeof(b);
+    EVP_DigestSignInit(c, nullptr, EVP_sha256(), nullptr, key);
+    EVP_DigestSign(c, b, &n, (const uint8_t *) d.data(), d.size());
+    EVP_MD_CTX_free(c);
+    std::string h; char x[3];
+    for (size_t i = 0; i < n; i++) { snprintf(x, 3, "%02x", b[i]); h += x; }
+    return h;
+  }
+};
+
+static std::string slurp(const std::string &p) { std::ifstream f(p); std::stringstream s; s << f.rdbuf(); return s.str(); }
+static std::string body_of(const std::string &manifest, const std::string &code) {
+  JsonDocument d, m;
+  if (deserializeJson(m, manifest)) { printf("bad test manifest\n"); abort(); }
+  d["manifest"] = m; d["code"] = code;
+  std::string s; serializeJson(d, s); return s;
+}
+static std::string pack(Fake &f, const std::string &body, bool sign = true) { return sign ? "KPKG1 1 " + f.sign(body) + "\n" + body : "KPKG1 0 -\n" + body; }
+static std::string pack_dir(Fake &f, const std::string &dir) { return pack(f, body_of(slurp(ROOT "/" + dir + "/manifest.json"), slurp(ROOT "/" + dir + "/main.lua"))); }
+static std::string simple(Fake &f, const std::string &code, const std::string &extra = "", const std::string &version = "1.0.0", const std::string &id = "demo") {
+  return pack(f, body_of("{\"id\":\"" + id + "\",\"name\":\"Demo\",\"version\":\"" + version + "\"" + (extra.empty() ? "" : "," + extra) + "}", code));
+}
+struct Dir {
+  std::string p;
+  Dir() { char t[] = "/tmp/kopplo-test-XXXXXX"; p = mkdtemp(t); }
+  ~Dir() { if (system(("rm -rf " + p).c_str())) {} }
+  int files(const char *sub) { FILE *f = popen(("ls -A " + p + "/" + sub + " | wc -l").c_str(), "r"); int n = -1; if (fscanf(f, "%d", &n)) {} pclose(f); return n; }
+};
+static void run(Fake &f, Core &c, uint32_t seconds) {
+  for (uint32_t s = 0; s < seconds; s++) { f.skew += 1000; f.epoch++; for (int i = 0; i < 4; i++) c.loop(); }
+}
+static Value val(Core &c, const std::string &id) { Entity *e = c.entities().find(id); return e ? e->value : Value::string("missing entity"); }
+
+static void test_life() {
+  Fake f; Dir d; std::string err;
+  {
+    Core c(f, d.p);
+    CHECK(c.start(err));
+    CHECK(c.packages().empty() && c.entities().all().empty());      // starts empty
+    CHECK(c.install(simple(f, "kopplo.entity{key='a'} kopplo.update('a', 1)"), false, err));
+    CHECK(val(c, "demo.a").num == 1);
+    CHECK(c.install(simple(f, "kopplo.entity{key='a'} kopplo.update('a', 2)", "", "1.1.0"), false, err));
+    CHECK(val(c, "demo.a").num == 2);
+    CHECK(!c.install(simple(f, "", "", "1.0.0"), false, err)); CHECK_HAS(err, "newer version");
+    // an update that does not start is undone
+    CHECK(!c.install(simple(f, "error('broken')", "", "1.2.0"), false, err)); CHECK_HAS(err, "broken");
+    CHECK(c.packages().at("demo").manifest.version == "1.1.0" && val(c, "demo.a").num == 2);
+    CHECK(c.install(simple(f, "kopplo.entity{key='b'}", "", "2.0.0"), false, err));
+    CHECK(!c.entities().find("demo.a"));
+    CHECK(c.rollback("demo", err) && c.packages().at("demo").manifest.version == "1.1.0" && val(c, "demo.a").num == 2);
+    CHECK(c.set_enabled("demo", false, err) && !c.entities().find("demo.a"));
+  }
+  CHECK(f.used == 0 && f.blocks == 0);
+  {
+    Core c(f, d.p);                                                 // after a restart
+    CHECK(c.start(err));
+    CHECK(c.packages().at("demo").state == PackageState::Off);
+    CHECK(c.set_enabled("demo", true, err) && val(c, "demo.a").num == 2);
+    CHECK(c.uninstall("demo", err));
+    CHECK(c.packages().empty() && c.entities().all().empty());
+    CHECK(f.used == 0 && f.blocks == 0);                            // everything given back
+    CHECK(d.files("pkg") == 0 && d.files("set") == 0);
+    CHECK(!c.install(simple(f, "error('x')"), false, err));         // a failed first install leaves nothing
+    CHECK(c.packages().empty() && d.files("pkg") == 0);
+  }
+}
+
+static void test_signatures() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  std::string body = body_of(R"({"id":"demo","name":"Demo","version":"1.0.0"})", "");
+  std::string good = pack(f, body), changed = good;
+  changed[changed.size() - 3] = 'x';
+  CHECK(!c.install(changed, true, err)); CHECK_HAS(err, "signature");
+  CHECK(!c.install("KPKG1 2 " + f.sign(body) + "\n" + body, true, err));
+  CHECK(!c.install(pack(f, body, false), false, err)); CHECK_HAS(err, "not signed");
+  CHECK(c.install(pack(f, body, false), true, err) && !c.packages().at("demo").is_signed);
+  CHECK(c.install(good, false, err) && c.packages().at("demo").is_signed);
+  for (const char *bad : {"", "KPKG1", "KPKG1 1 \n{}", "KPKG1 0 -\n", "KPKG1 0 -\n{}", "KPKG1 0 -\n{\"manifest\":{},\"code\":\"\"}", "hello\nworld"}) CHECK(!c.install(bad, true, err));
+  auto manifest = [&](const char *m) { return c.install(pack(f, body_of(m, "")), false, err); };
+  CHECK(!manifest(R"({"id":"../x","name":"a","version":"1.0.0"})"));
+  CHECK(!manifest(R"({"id":"ab","name":"a","version":"1.0"})"));
+  CHECK(!manifest(R"({"id":"ab","name":"a","version":"1.0.0","api":99})")); CHECK_HAS(err, "newer Kopplo OS");
+  CHECK(!manifest(R"({"id":"ab","name":"a","version":"1.0.0","permissions":{"hosts":["a.com/@b.com"]}})"));
+  CHECK(!manifest(R"({"id":"ab","name":"a","version":"1.0.0","settings":[{"key":"x1","label":"x","type":"magic"}]})"));
+}
+
+static void test_addresses() {
+  Permissions p; std::string e;
+  p.hosts = {"api.example.com"};
+  CHECK(url_allowed("https://api.example.com/x?y=1", p, e));
+  CHECK(url_allowed("https://API.example.com:8443/", p, e));
+  for (const char *u : {"http://api.example.com/", "https://evil.com/", "https://api.example.com@evil.com/", "https://api.example.com.evil.com/",
+                        "https://evil.com#api.example.com", "https://evil.com\\@api.example.com/", "ftp://api.example.com", "https://", "https://api.example.com:0/",
+                        "http://192.168.1.5/", "https://[::1]/", "https://api.example.com%2eevil.com/", "https://api.example.com:80:90/"}) CHECK(!url_allowed(u, p, e));
+  p.lan = true;
+  CHECK(url_allowed("http://192.168.1.5:502/x", p, e) && url_allowed("http://10.0.0.1/", p, e) && url_allowed("http://172.16.0.1", p, e));
+  for (const char *u : {"http://127.0.0.1/", "http://8.8.8.8/", "http://172.32.0.1/", "http://192.168.1.256/", "http://192.168.001.5/", "http://3232235777/", "http://0xc0.168.1.1/", "http://169.254.1.1/"}) CHECK(!url_allowed(u, p, e));
+}
+
+static void test_limits() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  auto broken = [&](const std::string &code, const char *why) { if (getenv("VERBOSE")) { printf("    %s\n", code.c_str()); fflush(stdout); } bool ok = !c.install(simple(f, code), false, err); CHECK(ok); CHECK_HAS(err, why); };
+  broken("while true do end", "too long");
+  broken("while true do pcall(function() while true do end end) end", "too long");
+  broken("while true do xpcall(function() while true do end end, function() while true do end end) end", "too long");
+  CHECK(c.install(simple(f, "local ok, e = xpcall(function(a) error({a}) end, function(x) return x[1] + 1 end, 4) assert(not ok and e == 5) assert(select(2, xpcall(math.max, print, 3, 9)) == 9) assert(select('#', pcall(error)) == 2)"), false, err));
+  CHECK(c.uninstall("demo", err));
+  broken("local t = {} while true do t[#t+1] = string.rep('x', 1000) end", "memory");
+  broken("return string.rep('x', 1e9)", "memory");
+  broken("return string.find(string.rep('a', 3000), string.rep('a*', 200)..'b')", "");
+  broken("setmetatable({}, {__gc = function() end})", "__gc");
+  broken("local function f() return f() + 1 end f()", "memory");
+  broken("os.execute('x')", "os");
+  broken("io.open('x')", "io");
+  for (const char *n : {"os", "io", "debug", "package", "coroutine", "require", "load", "loadfile", "dofile", "collectgarbage"})
+    broken(std::string("assert(") + n + " ~= nil, 'gone')", "gone");
+  broken("assert(string.dump ~= nil, 'gone')", "gone");
+  broken("\x1bLuaT", "");
+  broken("kopplo.http({url='https://example.com/'}, function() end)", "may not contact");
+  broken("kopplo.get('other.x')", "may not read");
+  broken("kopplo.set('other.x', 1)", "may not control");
+  broken("kopplo.setting('zz')", "no setting");
+  broken("for i=1,1000 do kopplo.entity{key='k'..i} end", "");
+  broken("for i=1,1000 do kopplo.after(1, function() end) end", "too many timers");
+  CHECK(f.used == 0 && f.blocks == 0 && c.packages().empty());
+  // the others keep working while one runs too long, and it is started again later
+  CHECK(c.install(simple(f, "kopplo.entity{key='n'} local n=0 kopplo.every(1, function() n=n+1 kopplo.update('n', n) end)", "", "1.0.0", "good"), false, err));
+  CHECK(c.install(simple(f, "kopplo.entity{key='x'} kopplo.after(2, function() while true do end end)"), false, err));
+  run(f, c, 6);
+  CHECK(c.packages().at("demo").state == PackageState::Error && !c.entities().find("demo.x"));
+  CHECK(val(c, "good.n").num >= 5);
+  bool back = false;
+  for (int i = 0; i < 70 && !back; i++) { run(f, c, 1); back = c.entities().find("demo.x") != nullptr; }
+  CHECK(back);
+  // an ordinary mistake in one call does not stop the package
+  CHECK(c.install(simple(f, "kopplo.entity{key='n'} local n=0 kopplo.every(1, function() n=n+1 kopplo.update('n', n) error('oops') end)", "", "1.0.1"), false, err));
+  run(f, c, 5);
+  CHECK(val(c, "demo.n").num >= 4 && c.packages().at("demo").script->usage().errors >= 4);
+  // not enough memory on the hub: refused before anything changes
+  f.total = f.used + Core::MEMORY_RESERVE + 1000;
+  CHECK(!c.install(simple(f, "", "", "1.0.0", "more"), false, err)); CHECK_HAS(err, "enough free memory");
+}
+
+static void test_settings() {
+  Fake f; Dir d; std::string err;
+  std::string pkg = simple(f, "kopplo.entity{key='a'} kopplo.update('a', kopplo.setting('limit')) kopplo.entity{key='p'} kopplo.update('p', #kopplo.setting('password'))",
+    R"("settings":[{"key":"limit","label":"Limit","type":"number","min":1,"max":10,"default":5},{"key":"password","label":"Password","type":"secret","required":true}])");
+  {
+    Core c(f, d.p); c.start(err);
+    CHECK(c.install(pkg, false, err) && c.packages().at("demo").state == PackageState::NeedsSetup);
+    CHECK(!c.set_settings("demo", {{"limit", Value::number(11)}}, err)); CHECK_HAS(err, "range");
+    CHECK(!c.set_settings("demo", {{"limit", Value::string("5")}}, err));
+    CHECK(!c.set_settings("demo", {{"other", Value::number(1)}}, err));
+    CHECK(c.set_settings("demo", {{"password", Value::string("hemligt")}}, err));
+    CHECK(val(c, "demo.a").num == 5 && val(c, "demo.p").num == 7);
+    CHECK(c.set_settings("demo", {{"limit", Value::number(7)}}, err) && val(c, "demo.a").num == 7);
+    CHECK(c.packages_json().find("hemligt") == std::string::npos);
+    CHECK_HAS(c.packages_json(), "\"set\":true");
+  }
+  Core c(f, d.p); c.start(err);
+  CHECK(val(c, "demo.a").num == 7 && val(c, "demo.p").num == 7);
+}
+
+static void test_control() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  CHECK(c.install(simple(f, "kopplo.entity{key='target', type='number', min=10, max=25, on_set=function(v) kopplo.update('target', v) end} kopplo.entity{key='ro'}", "", "1.0.0", "pump"), false, err));
+  CHECK(c.install(simple(f, "kopplo.after(1, function() kopplo.set('pump.target', 21) end) kopplo.entity{key='seen'} kopplo.on_change('pump.target', function(v) kopplo.update('seen', v) end)",
+    R"("type":"addon","permissions":{"control":["pump.*"]})", "1.0.0", "helper"), false, err));
+  run(f, c, 3);
+  CHECK(val(c, "pump.target").num == 21 && val(c, "helper.seen").num == 21);
+  CHECK(!c.set_value("pump.target", Value::number(50), "test", err));
+  CHECK(!c.set_value("pump.ro", Value::number(1), "test", err));
+  CHECK(!c.set_value("pump.none", Value::number(1), "test", err));
+  CHECK(c.uninstall("pump", err));
+  run(f, c, 2);
+  CHECK(!c.set_value("pump.target", Value::number(20), "test", err));
+}
+
+static void test_network() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  std::string pkg = simple(f, "kopplo.http({url='https://a.example.com/'}, function(r) kopplo.entity{key='r'} kopplo.update('r', r.body) end)", R"("permissions":{"hosts":["a.example.com"]})");
+  f.hold = true;
+  CHECK(c.install(pkg, false, err) && f.waiting.size() == 1);
+  HttpResponse r; r.status = 200; r.body = "hello";
+  CHECK(c.uninstall("demo", err));                                  // the answer comes after it was removed
+  f.waiting[0].second(r); run(f, c, 1);
+  CHECK(c.entities().all().empty());
+  CHECK(c.install(pkg, false, err));
+  f.waiting[1].second(r); run(f, c, 1);
+  CHECK(val(c, "demo.r").text == "hello");
+  r.body.assign(200000, 'x');                                       // larger than the package's memory
+  CHECK(c.set_enabled("demo", false, err) && c.set_enabled("demo", true, err));
+  f.waiting[2].second(r); run(f, c, 1);
+  CHECK(c.packages().at("demo").script->error() == "not enough memory");
+}
+
+static void test_safe_mode() {
+  Fake f; Dir d; std::string err;
+  for (int i = 0; i < 4; i++) {
+    Core c(f, d.p); c.start(err);
+    if (i == 0) CHECK(c.install(simple(f, "kopplo.entity{key='a'}"), false, err));
+    CHECK(c.safe_mode() == (i == 3));
+    CHECK((c.packages().at("demo").state == PackageState::Running) == (i < 3));
+    if (i == 3) run(f, c, 125);                                     // healthy again
+  }
+  Core c(f, d.p); c.start(err);
+  CHECK(!c.safe_mode() && c.packages().at("demo").state == PackageState::Running);
+}
+
+static void test_power_cut() {
+  Fake f; Dir d; std::string err;
+  { Core c(f, d.p); c.start(err); c.install(simple(f, "kopplo.entity{key='a'}"), false, err); }
+  CHECK(rename((d.p + "/pkg/demo.kpkg").c_str(), (d.p + "/pkg/demo.prev").c_str()) == 0);  // between the two renames
+  { std::ofstream(d.p + "/pkg/demo.new") << "half"; std::ofstream(d.p + "/pkg/demo.new.tmp") << "h"; std::ofstream(d.p + "/pkg/zz.kpkg") << "rubbish"; }
+  Core c(f, d.p); CHECK(c.start(err));
+  CHECK(c.packages().size() == 1 && c.packages().at("demo").state == PackageState::Running);
+  CHECK(d.files("pkg") == 2);
+}
+
+static std::string prices(int64_t midnight) {
+  std::string s = "[";
+  for (int i = 0; i < 96; i++) {
+    char b[200], t1[30], t2[30];
+    for (int k = 0; k < 2; k++) { time_t t = midnight + (i + k) * 900; struct tm m; localtime_r(&t, &m); strftime(k ? t2 : t1, 30, "%Y-%m-%dT%H:%M:%S+01:00", &m); }
+    snprintf(b, sizeof(b), "%s{\"SEK_per_kWh\":%.5f,\"EUR_per_kWh\":0.1,\"EXR\":10.9,\"time_start\":\"%s\",\"time_end\":\"%s\"}", i ? "," : "", i >= 8 && i < 20 ? 0.1 : 1 + i * 0.01, t1, t2);
+    s += b;
+  }
+  return s + "]";
+}
+static std::string weather(int64_t t) {
+  t -= t % 3600;
+  std::string a, b, c;
+  for (int i = 0; i < 48; i++) { a += (i ? "," : "") + std::to_string(t + i * 3600); b += (i ? ",-" : "-") + std::to_string(i % 9) + ".5"; c += i ? ",120.0" : "0.0"; }
+  return "{\"current\":{\"time\":1,\"temperature_2m\":-3.4,\"weather_code\":71,\"wind_speed_10m\":4.2},\"hourly\":{\"time\":[" + a + "],\"temperature_2m\":[" + b + "],\"shortwave_radiation\":[" + c + "]}}";
+}
+
+static void test_real_packages() {
+  setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1); tzset();
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  int asked = 0; std::vector<std::string> urls;
+  f.net = [&](const HttpRequest &r) {
+    HttpResponse x; asked++; urls.push_back(r.url);
+    x.status = 200;
+    if (r.url.find("open-meteo") != std::string::npos) x.body = weather(f.epoch);
+    else if (r.url.find("/2025/12-22_SE3") != std::string::npos) x.body = prices(1766358000);
+    else if (r.url.find("/2025/12-23_SE3") != std::string::npos && f.epoch > 1766405700) x.body = prices(1766358000 + 86400);
+    else x.status = 404;
+    return x;
+  };
+  CHECK(c.install(pack_dir(f, "integrations/elprisetjustnu"), false, err));
+  CHECK(c.install(pack_dir(f, "integrations/open_meteo"), false, err));
+  CHECK(c.install(pack_dir(f, "addons/cheapest_hours"), false, err));
+  CHECK(c.packages().at("open_meteo").state == PackageState::NeedsSetup);
+  CHECK(c.set_settings("elprisetjustnu", {{"area", Value::string("SE3")}}, err));
+  CHECK(c.set_settings("open_meteo", {{"latitude", Value::number(59.33)}, {"longitude", Value::number(18.07)}}, err));
+  CHECK(c.set_settings("cheapest_hours", {{"price", Value::string("elprisetjustnu.price")}}, err));
+  run(f, c, 100);
+  Entity *p = c.entities().find("elprisetjustnu.price");
+  CHECK(p && p->value.available() && p->series.size() == 96 && p->series[0].start == 1766358000);
+  CHECK(p && std::abs(p->value.num - 1.52) < 1e-4);                 // 13:00 local is period 52
+  CHECK(val(c, "open_meteo.temperature").num == -3.4 && c.entities().find("open_meteo.temperature_forecast")->series.size() == 48);
+  CHECK(val(c, "cheapest_hours.start").num == 1766358000 + 7200);   // cheap from 02:00 to 05:00
+  CHECK(val(c, "cheapest_hours.active").num == 0);
+  run(f, c, 1500);                                                  // tomorrow is published after a while
+  CHECK(c.entities().find("elprisetjustnu.price")->series.size() == 192);
+  CHECK(asked < 12);
+  int64_t before = f.epoch;
+  f.epoch = 1766358000 + 86400 + 3 * 3600;                          // next night, 03:00
+  run(f, c, 90);
+  CHECK(val(c, "cheapest_hours.active").num == 1 && std::abs(val(c, "elprisetjustnu.price").num - 0.1) < 1e-4);
+  f.epoch = before;
+  f.net = [](const HttpRequest &) { HttpResponse x; x.error = "timeout"; return x; };
+  run(f, c, 9000);
+  CHECK(!val(c, "open_meteo.temperature").available());             // old weather is not shown for ever
+  for (auto &kv : c.packages()) {
+    auto &u = kv.second.script->usage();
+    printf("  %-16s memory %3zu KB, peak %3zu of %zu KB, longest run %.1f ms on this computer\n", kv.first.c_str(), u.memory / 1024, u.memory_peak / 1024, u.memory_limit / 1024, u.longest_us / 1000.0);
+    CHECK(u.errors == 0 && u.memory_peak < u.memory_limit * 3 / 4);
+  }
+  for (const char *id : {"elprisetjustnu", "open_meteo", "cheapest_hours"}) CHECK(c.uninstall(id, err));
+  CHECK(f.used == 0 && f.blocks == 0 && c.entities().all().empty() && d.files("pkg") == 0 && d.files("set") == 0);
+}
+
+static void test_repeat() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  std::string pkg = pack_dir(f, "integrations/open_meteo");
+  for (int i = 0; i < 200; i++) {
+    CHECK(c.install(pkg, false, err) && c.set_settings("open_meteo", {{"latitude", Value::number(1)}, {"longitude", Value::number(1)}}, err));
+    run(f, c, 3);
+    CHECK(c.uninstall("open_meteo", err) && f.used == 0 && f.blocks == 0);
+  }
+}
+
+static void test_api() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  Api a(c, d.p); a.start();
+  std::string token;
+  auto call = [&](const char *m, const std::string &path, const std::string &body = "", bool setup = false) { ApiRequest r; r.method = m; r.path = path; r.body = body; r.token = token; r.setup_network = setup; return a.handle(r); };
+  CHECK(call("GET", "/api/hub").status == 200); CHECK_HAS(call("GET", "/api/hub").body, "\"setup\":true");
+  CHECK(call("POST", "/api/setup", R"({"password":"long enough"})").status == 403);           // only from the hub's own setup network
+  CHECK(call("POST", "/api/setup", R"({"password":"short"})", true).status == 400);
+  CHECK(call("GET", "/api/packages").status == 401);
+  CHECK(call("POST", "/api/setup", R"({"password":"long enough"})", true).status == 200);
+  CHECK(call("POST", "/api/setup", R"({"password":"another one"})", true).status == 403);     // only once
+  CHECK(slurp(d.p + "/auth.json").find("long enough") == std::string::npos);
+  CHECK(call("POST", "/api/login", R"({"password":"wrong"})").status == 401);
+  ApiResponse r = call("POST", "/api/login", R"({"password":"long enough"})");
+  CHECK(r.status == 200 && r.new_token.size() == 64);
+  token = r.new_token;
+  CHECK(call("GET", "/api/packages").body == "[]");
+  CHECK(call("PUT", "/api/hub", R"({"time_zone":"x'; y"})").status == 400);
+  CHECK(call("PUT", "/api/hub", R"({"time_zone":"CET-1CEST,M3.5.0,M10.5.0/3"})").status == 200);
+  CHECK_HAS(call("GET", "/api/hub").body, "CET-1CEST");
+  std::string own = pack(f, body_of(slurp(ROOT "/integrations/open_meteo/manifest.json"), slurp(ROOT "/integrations/open_meteo/main.lua")), false);
+  CHECK(call("POST", "/api/packages/inspect", own).status == 200 && c.packages().empty());
+  CHECK_HAS(call("POST", "/api/packages/inspect", own).body, "\"signed\":false");
+  CHECK(call("POST", "/api/packages", own).status == 400);
+  CHECK(call("POST", "/api/packages?own=1", own).status == 200 && c.packages().size() == 1);
+  CHECK(call("PUT", "/api/packages/open_meteo/settings", R"({"latitude":59.3,"longitude":18})").status == 200);
+  CHECK(c.packages().at("open_meteo").state == PackageState::Running);
+  CHECK(call("PUT", "/api/packages/open_meteo/settings", R"({"latitude":590})").status == 400);
+  CHECK_HAS(call("GET", "/api/entities").body, "open_meteo.temperature");
+  CHECK(call("GET", "/api/entities/open_meteo.temperature_forecast/series").status == 200);
+  CHECK(call("POST", "/api/packages/open_meteo/disable").status == 200 && c.packages().at("open_meteo").state == PackageState::Off);
+  CHECK(call("POST", "/api/packages/open_meteo/enable").status == 200);
+  CHECK(call("DELETE", "/api/packages/open_meteo").status == 200 && c.packages().empty());
+  CHECK(call("GET", "/api/nothing").status == 404 && call("DELETE", "/api/packages/../x").status == 404);
+  { Api b(c, d.p); b.start(); ApiRequest q; q.method = "GET"; q.path = "/api/packages"; q.token = token; CHECK(b.handle(q).status == 200); q.token[0] ^= 1; CHECK(b.handle(q).status == 401); }  // still logged in after a restart
+  CHECK(call("POST", "/api/logout").status == 200 && call("GET", "/api/packages").status == 401);
+  token.clear();
+  for (int i = 0; i < 5; i++) call("POST", "/api/login", R"({"password":"wrong"})");
+  CHECK(call("POST", "/api/login", R"({"password":"long enough"})").status == 429);           // guessing is slowed down
+  f.skew += 61000;
+  CHECK(call("POST", "/api/login", R"({"password":"long enough"})").status == 200);
+}
+
+int main(int argc, char **argv) {   // argument: run only the tests whose name contains it
+  struct { const char *name; void (*fn)(); } tests[] = {
+    {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
+    {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"200 installs and uninstalls", test_repeat}};
+  for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
+  printf("%d checks, %d failed\n", checks, failures);
+  return failures != 0;
+}

@@ -1,0 +1,15 @@
+# M5Stack Tab5: ESP32-P4 with 16 MB flash and 32 MB RAM, Wi-Fi through an ESP32-C6
+CONFIG_IDF_TARGET="esp32p4"
+CONFIG_KOPPLO_BOARD_M5STACK_TAB5=y
+
+# Units sold so far have early chips (v1.x). They cannot run a build for v3 and the other way round.
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y
+CONFIG_ESP32P4_REV_MIN_100=y
+
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_SPIRAM_MODE_HEX=y
+CONFIG_SPIRAM_SPEED_200M=y
+
+# The Wi-Fi chip: esp_hosted knows this board and its pins
+CONFIG_SLAVE_IDF_TARGET_ESP32C6=y
+CONFIG_ESP32P4_TAB5_C6_BOARD=y

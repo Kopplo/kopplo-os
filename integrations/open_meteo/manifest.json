@@ -1,0 +1,15 @@
+{
+  "id": "open_meteo",
+  "type": "integration",
+  "name": "Open-Meteo",
+  "version": "1.0.0",
+  "description": "Weather now and an hourly temperature forecast for two days. No account needed.",
+  "license": "Apache-2.0",
+  "source": "https://open-meteo.com/en/docs",
+  "memory_kb": 192,
+  "permissions": { "hosts": ["api.open-meteo.com"] },
+  "settings": [
+    { "key": "latitude", "label": "Latitude", "type": "number", "min": -90, "max": 90, "required": true },
+    { "key": "longitude", "label": "Longitude", "type": "number", "min": -180, "max": 180, "required": true }
+  ]
+}

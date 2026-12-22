@@ -1,0 +1,608 @@
+#include "kopplo/script.h"
+#include <ArduinoJson.h>
+#include <algorithm>
+#include <cmath>
+#include <ctime>
+#include "kopplo/core.h"
+#include "lauxlib.h"
+#include "lua.h"
+#include "lualib.h"
+
+// Lua is compiled as C++ here: an error in Lua is a C++ exception, so destructors run and it is
+// safe to keep std::string and friends on the stack in the functions below.
+
+namespace kopplo {
+
+static constexpr int HOOK_EVERY = 1000;                // instructions between time checks
+
+Script::Script(Core &core, const Package &pkg, std::map<std::string, Value> settings, uint32_t generation)
+    : core_(core), manifest_(pkg.manifest), code_(pkg.code), settings_(std::move(settings)), generation_(generation) {
+  usage_.memory_limit = manifest_.memory_kb * 1024;
+}
+
+Script::~Script() {
+  if (L_) lua_close(L_);
+}
+
+Script *Script::self_(lua_State *L) { return *static_cast<Script **>(lua_getextraspace(L)); }
+
+void *Script::alloc_(void *ud, void *p, size_t osize, size_t nsize) {
+  auto *s = static_cast<Script *>(ud);
+  size_t old = p ? osize : 0;                          // for a new block Lua passes a type here
+  if (nsize == 0) {
+    if (p) s->core_.platform().big_free(p);
+    s->usage_.memory -= old;
+    return nullptr;
+  }
+  if (nsize > old && s->usage_.memory - old + nsize > s->usage_.memory_limit) return nullptr;
+  void *q = s->core_.platform().big_realloc(p, nsize);
+  if (q) {
+    s->usage_.memory = s->usage_.memory - old + nsize;
+    s->usage_.memory_peak = std::max(s->usage_.memory_peak, s->usage_.memory);
+  }
+  return q;
+}
+
+void Script::hook_(lua_State *L, lua_Debug *) {
+  auto *s = self_(L);
+  if ((int32_t) (s->core_.platform().millis() - s->deadline_) < 0) return;
+  s->killed_ = true;
+  luaL_error(L, "ran for too long");
+}
+
+bool Script::call_(int nargs, uint32_t limit_ms) {
+  auto &pf = core_.platform();
+  deadline_ = pf.millis() + limit_ms;
+  uint64_t t0 = pf.micros();
+  int r = lua_pcall(L_, nargs, 0, 0);
+  uint32_t us = (uint32_t) (pf.micros() - t0);
+  usage_.cpu_us += us;
+  usage_.calls++;
+  usage_.longest_us = std::max(usage_.longest_us, us);
+  if (r == LUA_OK) return true;
+  // The error may be any value; only read it when it is already a string (no allocation).
+  error_ = r == LUA_ERRMEM ? "not enough memory" : lua_type(L_, -1) == LUA_TSTRING ? lua_tostring(L_, -1) : "unknown error";
+  if (error_.size() > 300) error_.resize(300);
+  lua_settop(L_, 0);
+  usage_.errors++;
+  pf.log('E', manifest_.id, error_);
+  return false;
+}
+
+// ---------------------------------------------------------------- what the code can use
+int Script::setup_(lua_State *L) {
+  static const luaL_Reg libs[] = {{"_G", luaopen_base}, {"table", luaopen_table}, {"string", luaopen_string},
+                                  {"math", luaopen_math}, {"utf8", luaopen_utf8}};
+  for (auto &l : libs) { luaL_requiref(L, l.name, l.func, 1); lua_pop(L, 1); }
+  for (const char *n : {"dofile", "loadfile", "load", "collectgarbage", "warn"}) { lua_pushnil(L); lua_setglobal(L, n); }
+  auto drop = [L](const char *lib, const char *fn) { lua_getglobal(L, lib); lua_pushnil(L); lua_setfield(L, -2, fn); lua_pop(L, 1); };
+  drop("string", "dump");
+  drop("table", "move");                               // loops in C, where the time limit cannot reach
+  static const luaL_Reg base[] = {{"pcall", l_pcall_}, {"xpcall", l_xpcall_}, {"setmetatable", l_setmetatable_}, {"print", l_print_}};
+  for (auto &f : base) lua_register(L, f.name, f.func);
+  static const luaL_Reg api[] = {
+      {"entity", l_entity_}, {"update", l_update_}, {"series", l_series_}, {"setting", l_setting_}, {"status", l_status_},
+      {"http", l_http_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
+      {"json_decode", l_json_decode_}, {"json_encode", l_json_encode_}, {"log", l_print_}, {"get", l_get_},
+      {"get_series", l_get_series_}, {"set", l_set_}, {"on_change", l_on_change_}, {nullptr, nullptr}};
+  luaL_newlib(L, api);
+  lua_setglobal(L, "kopplo");
+  auto *s = self_(L);
+  // "t": text only, never bytecode
+  if (luaL_loadbufferx(L, s->code_.data(), s->code_.size(), ("=" + s->manifest_.id).c_str(), "t") != LUA_OK) return lua_error(L);
+  lua_call(L, 0, 0);
+  return 0;
+}
+
+bool Script::start(std::string &err) {
+  L_ = lua_newstate(&alloc_, this);
+  if (!L_) { err = "not enough memory"; return false; }
+  *static_cast<Script **>(lua_getextraspace(L_)) = this;
+  lua_sethook(L_, &hook_, LUA_MASKCOUNT, HOOK_EVERY);
+  lua_pushcfunction(L_, &setup_);
+  bool ok = call_(0, START_MS);
+  code_.clear();
+  code_.shrink_to_fit();
+  if (!ok) err = error_;
+  return ok;
+}
+
+// pcall and xpcall must not be able to catch the time limit.
+int Script::l_pcall_(lua_State *L) {
+  luaL_checkany(L, 1);
+  lua_pushboolean(L, 1);
+  lua_insert(L, 1);
+  int r = lua_pcall(L, lua_gettop(L) - 2, LUA_MULTRET, 0);
+  if (self_(L)->killed_) return luaL_error(L, "ran for too long");
+  if (r != LUA_OK) { lua_pushboolean(L, 0); lua_pushvalue(L, -2); return 2; }
+  return lua_gettop(L);
+}
+// The handler runs after the error has unwound, not on top of it: Lua would run it with the time
+// check switched off, and a handler that never ends could then not be stopped.
+int Script::l_xpcall_(lua_State *L) {
+  int n = lua_gettop(L);
+  luaL_checktype(L, 2, LUA_TFUNCTION);
+  lua_pushboolean(L, 1);
+  lua_pushvalue(L, 1);
+  lua_rotate(L, 3, 2);                                 // f, handler, true, f, arguments
+  int r = lua_pcall(L, n - 2, LUA_MULTRET, 0);
+  if (self_(L)->killed_) return luaL_error(L, "ran for too long");
+  if (r == LUA_OK) return lua_gettop(L) - 2;
+  lua_pushboolean(L, 0);
+  lua_pushvalue(L, 2);
+  lua_pushvalue(L, -3);
+  lua_call(L, 1, 1);
+  return 2;
+}
+// Finalizers run with the time check switched off, so they are not allowed.
+int Script::l_setmetatable_(lua_State *L) {
+  luaL_checktype(L, 1, LUA_TTABLE);
+  luaL_argexpected(L, lua_isnil(L, 2) || lua_istable(L, 2), 2, "nil or table");
+  if (luaL_getmetafield(L, 1, "__metatable") != LUA_TNIL) return luaL_error(L, "cannot change a protected metatable");
+  if (lua_istable(L, 2)) {
+    lua_pushstring(L, "__gc");
+    if (lua_rawget(L, 2) != LUA_TNIL) return luaL_error(L, "__gc is not available");
+    lua_pop(L, 1);
+  }
+  lua_settop(L, 2);
+  lua_setmetatable(L, 1);
+  return 1;
+}
+
+int Script::l_print_(lua_State *L) {
+  std::string s;
+  for (int i = 1, n = lua_gettop(L); i <= n; i++) {
+    size_t len;
+    const char *p = luaL_tolstring(L, i, &len);
+    if (i > 1) s += ' ';
+    s.append(p, std::min<size_t>(len, 300));
+    lua_pop(L, 1);
+    if (s.size() > 300) { s.resize(300); break; }
+  }
+  self_(L)->core_.platform().log('I', self_(L)->manifest_.id, s);
+  return 0;
+}
+
+// ---------------------------------------------------------------- values in and out
+static Value to_value(lua_State *L, int i) {
+  switch (lua_type(L, i)) {
+    case LUA_TNIL: case LUA_TNONE: return Value();
+    case LUA_TNUMBER: return Value::number(lua_tonumber(L, i));
+    case LUA_TBOOLEAN: return Value::boolean(lua_toboolean(L, i));
+    case LUA_TSTRING: {
+      size_t n;
+      const char *p = lua_tolstring(L, i, &n);
+      return Value::string(std::string(p, std::min<size_t>(n, 1024)));
+    }
+    default: luaL_error(L, "a value must be a number, text, true, false or nil"); return Value();
+  }
+}
+static void push_value(lua_State *L, const Value &v) {
+  switch (v.type) {
+    case ValueType::Number: lua_pushnumber(L, v.num); break;
+    case ValueType::Bool: lua_pushboolean(L, v.num != 0); break;
+    case ValueType::Text: lua_pushlstring(L, v.text.data(), v.text.size()); break;
+    default: lua_pushnil(L);
+  }
+}
+static std::string field(lua_State *L, int t, const char *name, const char *def = "") {
+  lua_getfield(L, t, name);
+  std::string s = lua_type(L, -1) == LUA_TSTRING ? lua_tostring(L, -1) : def;
+  lua_pop(L, 1);
+  if (s.size() > 4096) luaL_error(L, "'%s' is too long", name);
+  return s;
+}
+
+Entity &Script::own_entity_(lua_State *L, int arg) {
+  Entity *e = core_.entities().find(manifest_.id + "." + luaL_checkstring(L, arg));
+  if (!e) luaL_error(L, "no entity '%s'", lua_tostring(L, arg));
+  return *e;
+}
+
+// kopplo.entity{key=, name=, type=, unit=, class=, min=, max=, step=, options=, on_set=function(value) end}
+int Script::l_entity_(lua_State *L) {
+  auto *s = self_(L);
+  luaL_checktype(L, 1, LUA_TTABLE);
+  Entity e;
+  e.package = s->manifest_.id;
+  e.key = field(L, 1, "key");
+  if (!valid_key(e.key)) return luaL_error(L, "invalid entity key '%s'", e.key.c_str());
+  e.id = e.package + "." + e.key;
+  e.name = field(L, 1, "name", e.key.c_str());
+  e.type = field(L, 1, "type", "sensor");
+  e.unit = field(L, 1, "unit");
+  e.device_class = field(L, 1, "class");
+  bool has_min = lua_getfield(L, 1, "min") == LUA_TNUMBER;
+  e.min = lua_tonumber(L, -1);
+  bool has_max = lua_getfield(L, 1, "max") == LUA_TNUMBER;
+  e.max = lua_tonumber(L, -1);
+  lua_getfield(L, 1, "step");
+  e.step = lua_tonumber(L, -1);
+  e.has_range = has_min && has_max;
+  if (lua_getfield(L, 1, "options") == LUA_TTABLE) {
+    int n = std::min<lua_Unsigned>(lua_rawlen(L, -1), 60);
+    for (int i = 1; i <= n; i++) {
+      lua_rawgeti(L, -1, i);
+      e.options.push_back(luaL_checkstring(L, -1));
+      lua_pop(L, 1);
+    }
+  }
+  e.writable = lua_getfield(L, 1, "on_set") == LUA_TFUNCTION;
+  std::string err, key = e.key;
+  bool writable = e.writable;
+  if (!s->core_.entities().add(std::move(e), err)) return luaL_error(L, "%s: %s", key.c_str(), err.c_str());
+  if (writable) s->setters_[key] = luaL_ref(L, LUA_REGISTRYINDEX);
+  return 0;
+}
+
+// kopplo.update(key, value)   nil = not available
+int Script::l_update_(lua_State *L) {
+  auto *s = self_(L);
+  Entity &e = s->own_entity_(L, 1);
+  s->core_.entities().update(e, to_value(L, 2), s->core_.platform().now());
+  return 0;
+}
+
+// kopplo.series(key, {{start, end, value}, ...})   prices or a forecast, times in epoch seconds
+int Script::l_series_(lua_State *L) {
+  auto *s = self_(L);
+  Entity &e = s->own_entity_(L, 1);
+  luaL_checktype(L, 2, LUA_TTABLE);
+  size_t n = lua_rawlen(L, 2);
+  if (n > EntityStore::MAX_SERIES) return luaL_error(L, "too many periods");
+  std::vector<Slot> v;
+  v.reserve(n);
+  for (size_t i = 1; i <= n; i++) {
+    if (lua_rawgeti(L, 2, i) != LUA_TTABLE) return luaL_error(L, "a period must be {start, end, value}");
+    lua_rawgeti(L, -1, 1);
+    lua_rawgeti(L, -2, 2);
+    lua_rawgeti(L, -3, 3);
+    Slot x{(int64_t) luaL_checknumber(L, -3), (int64_t) luaL_checknumber(L, -2), (float) luaL_checknumber(L, -1)};
+    if (x.end <= x.start || (!v.empty() && x.start < v.back().end)) return luaL_error(L, "the periods must follow each other");
+    v.push_back(x);
+    lua_pop(L, 4);
+  }
+  e.series.swap(v);
+  return 0;
+}
+
+int Script::l_setting_(lua_State *L) {
+  auto *s = self_(L);
+  const char *key = luaL_checkstring(L, 1);
+  for (auto &d : s->manifest_.settings) {
+    if (d.key != key) continue;
+    auto it = s->settings_.find(d.key);
+    push_value(L, it == s->settings_.end() ? d.fallback : it->second);
+    return 1;
+  }
+  return luaL_error(L, "no setting '%s' in the manifest", key);
+}
+
+// kopplo.status() = all well, kopplo.status("text") = a problem shown to the owner
+int Script::l_status_(lua_State *L) {
+  std::string t = luaL_optstring(L, 1, "");
+  if (t.size() > 200) t.resize(200);
+  self_(L)->status_ = t;
+  return 0;
+}
+
+// Another package's value: needs permission. Own values are always allowed.
+static bool may(const Manifest &m, const std::string &id, bool control) {
+  if (id.compare(0, m.id.size() + 1, m.id + ".") == 0) return true;
+  return matches(m.permissions.control, id) || (!control && matches(m.permissions.read, id));
+}
+int Script::l_get_(lua_State *L) {
+  auto *s = self_(L);
+  std::string id = luaL_checkstring(L, 1);
+  if (!may(s->manifest_, id, false)) return luaL_error(L, "this package may not read %s", id.c_str());
+  Entity *e = s->core_.entities().find(id);
+  if (e) push_value(L, e->value); else lua_pushnil(L);
+  return 1;
+}
+int Script::l_get_series_(lua_State *L) {
+  auto *s = self_(L);
+  std::string id = luaL_checkstring(L, 1);
+  if (!may(s->manifest_, id, false)) return luaL_error(L, "this package may not read %s", id.c_str());
+  Entity *e = s->core_.entities().find(id);
+  lua_createtable(L, e ? e->series.size() : 0, 0);
+  for (size_t i = 0; e && i < e->series.size(); i++) {
+    lua_createtable(L, 3, 0);
+    lua_pushinteger(L, e->series[i].start);
+    lua_rawseti(L, -2, 1);
+    lua_pushinteger(L, e->series[i].end);
+    lua_rawseti(L, -2, 2);
+    lua_pushnumber(L, e->series[i].value);
+    lua_rawseti(L, -2, 3);
+    lua_rawseti(L, -2, i + 1);
+  }
+  return 1;
+}
+// kopplo.set(id, value) -> true, or false and why
+int Script::l_set_(lua_State *L) {
+  auto *s = self_(L);
+  std::string id = luaL_checkstring(L, 1), err;
+  Value v = to_value(L, 2);
+  if (!may(s->manifest_, id, true)) return luaL_error(L, "this package may not control %s", id.c_str());
+  bool ok = s->core_.set_value(id, v, s->manifest_.id, err);
+  lua_pushboolean(L, ok);
+  if (ok) return 1;
+  lua_pushlstring(L, err.data(), err.size());
+  return 2;
+}
+int Script::l_on_change_(lua_State *L) {
+  auto *s = self_(L);
+  std::string id = luaL_checkstring(L, 1);
+  luaL_checktype(L, 2, LUA_TFUNCTION);
+  if (!may(s->manifest_, id, false)) return luaL_error(L, "this package may not read %s", id.c_str());
+  if (s->watches_.size() >= 32) return luaL_error(L, "too many on_change");
+  lua_settop(L, 2);
+  s->watches_.push_back({id, luaL_ref(L, LUA_REGISTRYINDEX)});
+  return 0;
+}
+
+// ---------------------------------------------------------------- time
+int Script::add_timer_(lua_State *L, bool repeat) {
+  double sec = luaL_checknumber(L, 1);
+  luaL_checktype(L, 2, LUA_TFUNCTION);
+  if (!(sec >= (repeat ? 1 : 0) && sec <= 7 * 86400)) return luaL_error(L, "the time must be 1 second to 7 days");
+  if (timers_.size() >= (size_t) MAX_TIMERS) return luaL_error(L, "too many timers");
+  lua_settop(L, 2);
+  int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+  uint32_t ms = (uint32_t) (sec * 1000);
+  timers_.push_back({next_timer_, ref, core_.platform().millis() + ms, repeat ? ms : 0});
+  lua_pushinteger(L, next_timer_++);
+  return 1;
+}
+int Script::l_every_(lua_State *L) { return self_(L)->add_timer_(L, true); }
+int Script::l_after_(lua_State *L) { return self_(L)->add_timer_(L, false); }
+int Script::l_cancel_(lua_State *L) {
+  auto *s = self_(L);
+  int id = (int) luaL_checkinteger(L, 1);
+  for (auto it = s->timers_.begin(); it != s->timers_.end(); ++it) {
+    if (it->id != id) continue;
+    luaL_unref(L, LUA_REGISTRYINDEX, it->ref);
+    s->timers_.erase(it);
+    break;
+  }
+  return 0;
+}
+int Script::l_now_(lua_State *L) {
+  int64_t t = self_(L)->core_.platform().now();
+  if (t > 0) lua_pushinteger(L, t); else lua_pushnil(L);   // nil until the clock is set
+  return 1;
+}
+// kopplo.time([epoch]) -> {year, month, day, hour, min, sec, wday (1 = Monday), midnight, tomorrow}
+int Script::l_time_(lua_State *L) {
+  int64_t now = self_(L)->core_.platform().now();
+  time_t t = (time_t) luaL_optnumber(L, 1, (lua_Number) now);
+  if (t <= 0) { lua_pushnil(L); return 1; }
+  struct tm lt;
+  localtime_r(&t, &lt);
+  auto day = [&lt](int add) {                          // right also on 23 and 25 hour days
+    struct tm m = {};
+    m.tm_year = lt.tm_year; m.tm_mon = lt.tm_mon; m.tm_mday = lt.tm_mday + add; m.tm_isdst = -1;
+    return (lua_Integer) mktime(&m);
+  };
+  lua_createtable(L, 0, 9);
+  auto put = [L](const char *k, lua_Integer v) { lua_pushinteger(L, v); lua_setfield(L, -2, k); };
+  put("year", lt.tm_year + 1900); put("month", lt.tm_mon + 1); put("day", lt.tm_mday);
+  put("hour", lt.tm_hour); put("min", lt.tm_min); put("sec", lt.tm_sec);
+  put("wday", lt.tm_wday == 0 ? 7 : lt.tm_wday);
+  put("midnight", day(0)); put("tomorrow", day(1));
+  return 1;
+}
+
+void Script::run_due() {
+  uint32_t now = core_.platform().millis();
+  std::vector<int> due;
+  for (auto &t : timers_) if ((int32_t) (now - t.due) >= 0) due.push_back(t.id);
+  for (int id : due) {
+    if (killed_) return;
+    auto it = std::find_if(timers_.begin(), timers_.end(), [id](const Timer &t) { return t.id == id; });
+    if (it == timers_.end()) continue;                 // cancelled by an earlier one
+    lua_rawgeti(L_, LUA_REGISTRYINDEX, it->ref);
+    if (it->every) {
+      it->due = now + it->every;
+    } else {
+      luaL_unref(L_, LUA_REGISTRYINDEX, it->ref);
+      timers_.erase(it);
+    }
+    call_(0, CALL_MS);
+  }
+}
+uint32_t Script::next_due_ms() const {
+  uint32_t now = core_.platform().millis(), best = 60000;
+  for (auto &t : timers_) best = std::min<uint32_t>(best, std::max<int32_t>(0, (int32_t) (t.due - now)));
+  return best;
+}
+
+// ---------------------------------------------------------------- network
+// kopplo.http({url=, method=, headers=, body=, timeout=, max_body=}, function(res) end)
+// res.status (0 = no answer), res.body, res.error
+int Script::l_http_(lua_State *L) {
+  auto *s = self_(L);
+  luaL_checktype(L, 1, LUA_TTABLE);
+  luaL_checktype(L, 2, LUA_TFUNCTION);
+  HttpRequest r;
+  r.url = field(L, 1, "url");
+  r.method = field(L, 1, "method", "GET");
+  std::string err;
+  if (r.url.size() > 1000) return luaL_error(L, "the address is too long");
+  if (!url_allowed(r.url, s->manifest_.permissions, err)) return luaL_error(L, "%s", err.c_str());
+  if (r.method != "GET" && r.method != "POST" && r.method != "PUT" && r.method != "PATCH" && r.method != "DELETE") return luaL_error(L, "unknown method");
+  if (lua_getfield(L, 1, "headers") == LUA_TTABLE) {
+    lua_pushnil(L);
+    while (lua_next(L, -2)) {
+      if (lua_type(L, -2) != LUA_TSTRING || lua_type(L, -1) != LUA_TSTRING) return luaL_error(L, "headers must be texts");
+      std::string k = lua_tostring(L, -2), v = lua_tostring(L, -1);
+      if (k.empty() || k.size() + v.size() > 4096 || r.headers.size() >= 16 || (k + v).find_first_of("\r\n") != std::string::npos)
+        return luaL_error(L, "invalid header");
+      r.headers[k] = v;
+      lua_pop(L, 1);
+    }
+  }
+  if (lua_getfield(L, 1, "body") == LUA_TSTRING) {
+    size_t n;
+    const char *p = lua_tolstring(L, -1, &n);
+    if (n > 32768) return luaL_error(L, "the body is too long");
+    r.body.assign(p, n);
+  }
+  if (lua_getfield(L, 1, "timeout") == LUA_TNUMBER) r.timeout_ms = (uint32_t) (std::min(60.0, std::max(1.0, (double) lua_tonumber(L, -1))) * 1000);
+  if (lua_getfield(L, 1, "max_body") == LUA_TNUMBER) r.max_body = (size_t) std::min(262144.0, std::max(256.0, (double) lua_tonumber(L, -1)));
+
+  uint32_t now = s->core_.platform().millis();
+  while (!s->http_times_.empty() && now - s->http_times_.front() > 60000) s->http_times_.pop_front();
+  if (s->http_open_ >= MAX_HTTP || s->http_times_.size() >= (size_t) HTTP_PER_MINUTE) return luaL_error(L, "too many requests at once");
+  lua_settop(L, 2);
+  int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+  s->http_times_.push_back(now);
+  s->http_open_++;
+  s->usage_.http_requests++;
+  // The answer finds the package by id and generation: it may be gone or restarted by then.
+  Core *core = &s->core_;
+  std::string id = s->manifest_.id;
+  uint32_t gen = s->generation_;
+  core->platform().http(std::move(r), [core, id, gen, ref](HttpResponse res) {
+    auto shared = std::make_shared<HttpResponse>(std::move(res));
+    core->post([core, id, gen, ref, shared]() {
+      if (Script *x = core->script(id, gen)) x->on_http(ref, *shared);
+    });
+  });
+  return 0;
+}
+
+void Script::on_http(int ref, const HttpResponse &res) {
+  http_open_--;
+  // Making the table can run out of the package's memory, so it happens inside a protected call.
+  struct Arg { int ref; const HttpResponse *res; } arg{ref, &res};
+  lua_pushcfunction(L_, [](lua_State *L) -> int {
+    auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
+    lua_rawgeti(L, LUA_REGISTRYINDEX, a->ref);
+    luaL_unref(L, LUA_REGISTRYINDEX, a->ref);
+    lua_createtable(L, 0, 3);
+    lua_pushinteger(L, a->res->status);
+    lua_setfield(L, -2, "status");
+    lua_pushlstring(L, a->res->body.data(), a->res->body.size());
+    lua_setfield(L, -2, "body");
+    if (!a->res->error.empty()) { lua_pushstring(L, a->res->error.c_str()); lua_setfield(L, -2, "error"); }
+    lua_call(L, 1, 0);
+    return 0;
+  });
+  lua_pushlightuserdata(L_, &arg);
+  call_(1, CALL_MS);
+}
+
+void Script::on_set(const std::string &key, const Value &v) {
+  auto it = setters_.find(key);
+  if (it == setters_.end()) return;
+  struct Arg { int ref; const Value *v; } arg{it->second, &v};
+  lua_pushcfunction(L_, [](lua_State *L) -> int {
+    auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
+    lua_rawgeti(L, LUA_REGISTRYINDEX, a->ref);
+    push_value(L, *a->v);
+    lua_call(L, 1, 0);
+    return 0;
+  });
+  lua_pushlightuserdata(L_, &arg);
+  call_(1, CALL_MS);
+}
+
+bool Script::wants(const std::string &id) const {
+  return std::any_of(watches_.begin(), watches_.end(), [&](const Watch &w) { return w.id == id; });
+}
+void Script::on_change(const Entity &e) {
+  auto watches = watches_;                             // the code may add more while it runs
+  for (auto &w : watches) {
+    if (w.id != e.id || killed_) continue;
+    struct Arg { int ref; const Value *v; } arg{w.ref, &e.value};
+    lua_pushcfunction(L_, [](lua_State *L) -> int {
+      auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
+      lua_rawgeti(L, LUA_REGISTRYINDEX, a->ref);
+      push_value(L, *a->v);
+      lua_call(L, 1, 0);
+      return 0;
+    });
+    lua_pushlightuserdata(L_, &arg);
+    call_(1, CALL_MS);
+  }
+}
+
+// ---------------------------------------------------------------- JSON
+struct BigAllocator : ArduinoJson::Allocator {
+  explicit BigAllocator(Platform &p) : pf(p) {}
+  void *allocate(size_t n) override { return pf.big_realloc(nullptr, n); }
+  void deallocate(void *p) override { if (p) pf.big_free(p); }
+  void *reallocate(void *p, size_t n) override { return pf.big_realloc(p, n); }
+  Platform &pf;
+};
+static void push_json(lua_State *L, JsonVariantConst v) {
+  luaL_checkstack(L, 4, "json");
+  if (v.is<JsonObjectConst>()) {
+    lua_newtable(L);
+    for (JsonPairConst kv : v.as<JsonObjectConst>()) {
+      lua_pushlstring(L, kv.key().c_str(), kv.key().size());
+      push_json(L, kv.value());
+      lua_rawset(L, -3);
+    }
+  } else if (v.is<JsonArrayConst>()) {
+    lua_newtable(L);
+    lua_Integer i = 1;
+    for (JsonVariantConst x : v.as<JsonArrayConst>()) { push_json(L, x); lua_rawseti(L, -2, i++); }
+  } else if (v.is<bool>()) lua_pushboolean(L, v.as<bool>());
+  else if (v.is<int64_t>()) lua_pushinteger(L, v.as<int64_t>());
+  else if (v.is<double>()) lua_pushnumber(L, json_number(v.as<double>()));
+  else if (v.is<JsonString>()) { auto s = v.as<JsonString>(); lua_pushlstring(L, s.c_str(), s.size()); }
+  else lua_pushnil(L);
+}
+// kopplo.json_decode(text) -> value, or nil and why
+int Script::l_json_decode_(lua_State *L) {
+  size_t n;
+  const char *p = luaL_checklstring(L, 1, &n);
+  BigAllocator a(self_(L)->core_.platform());
+  JsonDocument doc(&a);
+  auto e = deserializeJson(doc, p, n);
+  if (e) { lua_pushnil(L); lua_pushstring(L, e.c_str()); return 2; }
+  push_json(L, doc.as<JsonVariantConst>());
+  return 1;
+}
+static void to_json(lua_State *L, int i, JsonVariant out, int depth) {
+  if (depth > 10) luaL_error(L, "too many levels");
+  luaL_checkstack(L, 4, "json");
+  i = lua_absindex(L, i);
+  switch (lua_type(L, i)) {
+    case LUA_TNIL: out.set(nullptr); break;
+    case LUA_TBOOLEAN: out.set((bool) lua_toboolean(L, i)); break;
+    case LUA_TNUMBER: if (lua_isinteger(L, i)) out.set((int64_t) lua_tointeger(L, i)); else out.set((double) lua_tonumber(L, i)); break;
+    case LUA_TSTRING: { size_t n; const char *p = lua_tolstring(L, i, &n); out.set(std::string(p, n)); break; }
+    case LUA_TTABLE: {
+      lua_Unsigned len = lua_rawlen(L, i);
+      if (len > 0) {
+        JsonArray a = out.to<JsonArray>();
+        for (lua_Unsigned k = 1; k <= len; k++) { lua_rawgeti(L, i, k); to_json(L, -1, a.add<JsonVariant>(), depth + 1); lua_pop(L, 1); }
+      } else {
+        JsonObject o = out.to<JsonObject>();
+        lua_pushnil(L);
+        while (lua_next(L, i)) {
+          if (lua_type(L, -2) != LUA_TSTRING) luaL_error(L, "keys must be texts");
+          to_json(L, -1, o[std::string(lua_tostring(L, -2))].to<JsonVariant>(), depth + 1);
+          lua_pop(L, 1);
+        }
+      }
+      break;
+    }
+    default: luaL_error(L, "cannot turn a %s into JSON", luaL_typename(L, i));
+  }
+}
+int Script::l_json_encode_(lua_State *L) {
+  luaL_checkany(L, 1);
+  BigAllocator a(self_(L)->core_.platform());
+  JsonDocument doc(&a);
+  to_json(L, 1, doc.to<JsonVariant>(), 0);
+  if (doc.overflowed()) return luaL_error(L, "not enough memory");
+  std::string s;
+  serializeJson(doc, s);
+  lua_pushlstring(L, s.data(), s.size());
+  return 1;
+}
+
+}  // namespace kopplo

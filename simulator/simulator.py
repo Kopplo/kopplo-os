@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Runs the real core on your computer, with the real web page: for developing packages
+and the page without a board.
+
+  python3 simulator/simulator.py            builds, then opens http://localhost:8080
+"""
+import base64, http.server, json, pathlib, subprocess, sys, threading, urllib.error, urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+BUILD = ROOT / "build-simulator"
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a): return None
+
+def fetch(r):
+    req = urllib.request.Request(r["url"], method=r["method"], headers={"User-Agent": "KopploOS", **r["headers"]},
+                                 data=base64.b64decode(r["body"]) or None)
+    try:
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=r["timeout"]) as a:
+            status, body = a.status, a.read(r["max_body"] + 1)
+    except urllib.error.HTTPError as e:
+        status, body = e.code, e.read(r["max_body"] + 1)
+    except Exception as e:
+        return {"status": 0, "body": "", "error": str(e)}
+    if len(body) > r["max_body"]:
+        return {"status": 0, "body": "", "error": "the answer is too large"}
+    return {"status": status, "body": base64.b64encode(body).decode(), "error": ""}
+
+class Hub:
+    """Talks JSON lines with the C++ program."""
+    def __init__(self, data):
+        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.lock, self.waiting, self.n = threading.Lock(), {}, 0
+        threading.Thread(target=self.read, daemon=True).start()
+
+    def send(self, d):
+        with self.lock:
+            self.p.stdin.write(json.dumps(d) + "\n")
+            self.p.stdin.flush()
+
+    def read(self):
+        for line in self.p.stdout:
+            d = json.loads(line)
+            if d["kind"] == "http":
+                threading.Thread(target=lambda d=d: self.send({"kind": "http", "id": d["id"], **fetch(d)}), daemon=True).start()
+            else:
+                w = self.waiting.pop(d["id"])
+                w[1] = d
+                w[0].set()
+
+    def call(self, d):
+        with self.lock:
+            self.n += 1
+            n = self.n
+        w = self.waiting[n] = [threading.Event(), None]
+        self.send({"kind": "api", "id": n, **d})
+        if not w[0].wait(20):
+            raise TimeoutError
+        return w[1]
+
+class Web(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def handle_one(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length).decode()
+        if not self.path.startswith("/api/"):
+            data = (ROOT / "web/index.html").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+        else:
+            token = next((c.split("=", 1)[1] for c in (self.headers.get("Cookie") or "").split("; ") if c.startswith("kopplo=")), "")
+            a = hub.call({"method": self.command, "path": self.path, "body": body, "token": token})
+            data = a["body"].encode()
+            self.send_response(a["status"])
+            self.send_header("Content-Type", "application/json")
+            if a["new_token"] or a["clear_token"]:
+                self.send_header("Set-Cookie", f"kopplo={a['new_token']}; Path=/; HttpOnly; SameSite=Strict")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+    do_GET = do_POST = do_PUT = do_DELETE = handle_one
+
+if __name__ == "__main__":
+    data = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else BUILD / "data")
+    subprocess.run(["cmake", "-S", ROOT / "simulator", "-B", BUILD, "-DCMAKE_BUILD_TYPE=Release"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["cmake", "--build", BUILD, "-j"], check=True, stdout=subprocess.DEVNULL)
+    data.mkdir(parents=True, exist_ok=True)
+    hub = Hub(data)
+    print("Kopplo OS simulator: http://localhost:8080", flush=True)
+    http.server.ThreadingHTTPServer(("127.0.0.1", 8080), Web).serve_forever()

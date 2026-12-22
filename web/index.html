@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kopplo OS</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#1c1f23;--dim:#66707a;--line:#e1e4e8;--main:#0b7285;--on-main:#fff;--bad:#c92a2a;--ok:#2b8a3e;--warn:#a15c00}
+@media(prefers-color-scheme:dark){:root{--bg:#111417;--card:#1c2126;--text:#e8eaed;--dim:#9aa5b1;--line:#2d343b;--main:#3bc9db;--on-main:#06232a;--bad:#ff8787;--ok:#69db7c;--warn:#ffc078}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+nav{display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;position:sticky;top:0;overflow-x:auto;z-index:1}
+nav b{margin-right:auto;padding:8px 16px 8px 0;white-space:nowrap}
+nav button{border:0;background:none;color:var(--dim)}nav button[aria-current]{color:var(--main);background:var(--bg)}
+main{max-width:960px;margin:0 auto;padding:16px}h1{font-size:22px;margin:8px 0 16px}h2{font-size:17px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.card>*+*{margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.row span:last-child{font-weight:600;text-align:right}.dim{color:var(--dim);font-size:14px}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+button,.button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+button.main{background:var(--main);color:var(--on-main);border-color:var(--main)}button.bad{color:var(--bad)}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}label{display:block;font-size:14px;color:var(--dim)}label+label{margin-top:12px}
+input,select{font:inherit;width:100%;min-height:42px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);margin-top:4px}
+input[type=checkbox]{width:22px;min-height:22px}dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:20px;width:min(460px,92vw)}
+dialog::backdrop{background:#0008}dialog>*+*{margin-top:14px}progress{width:100%;height:8px;accent-color:var(--main)}ul{padding-left:20px;margin:6px 0}
+.narrow{max-width:400px;margin:8vh auto}svg{width:100%;height:56px;display:block;fill:var(--main)}
+</style>
+<nav id="nav" hidden><b>Kopplo OS</b><button data-p="home">Home</button><button data-p="integration">Integrations</button><button data-p="addon">Add-ons</button><button data-p="settings">Settings</button></nav>
+<main id="main"></main><dialog id="dlg"></dialog><input type="file" id="file" accept=".kpkg" hidden>
+<script>
+'use strict';
+const CATALOG = 'https://kopplo.github.io/kopplo-os/packages/';
+const $ = id => document.getElementById(id);
+let page = 'home', hub = {}, packages = [], entities = [], catalog = null, timer;
+
+// Builds elements; text is always text, never HTML.
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k in e && k !== 'list' ? e[k] = v : v != null && v !== false && e.setAttribute(k, v);
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+}
+async function api(method, path, body) {
+  let r;
+  try { r = await fetch('/api' + path, {method, body: body == null || typeof body === 'string' ? body : JSON.stringify(body)}); }
+  catch { throw Error('No contact with the hub'); }
+  const d = await r.json().catch(() => ({error: 'The hub did not answer'}));
+  if (r.status === 401 && path !== '/login') { login(); throw Error('Please log in'); }
+  if (!r.ok) throw Error(d.error || 'Something went wrong');
+  return d;
+}
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+const row = (a, b, c) => h('div', {className: 'row'}, h('span', {}, a), h('span', {className: c || ''}, b));
+
+function dialog(...kids) { $('dlg').replaceChildren(...kids); if (!$('dlg').open) $('dlg').showModal(); }
+const close = () => $('dlg').close();
+// A form with one submit button that shows its own error.
+function form(kids, button, fn, cancel) {
+  const err = h('div', {className: 'bad', role: 'alert'}), ok = h('button', {className: 'main'}, button);
+  return h('form', {onsubmit: async ev => {
+    ev.preventDefault(); err.textContent = ''; ok.disabled = true;
+    try { await fn(); } catch (e) { err.textContent = e.message; }
+    ok.disabled = false;
+  }}, kids, err, h('div', {className: 'actions', style: 'margin-top:16px'}, ok, cancel && h('button', {type: 'button', onclick: close}, 'Cancel')));
+}
+function confirmBox(title, text, button, fn) { dialog(h('h2', {}, title), h('div', {}, text), form([], button, async () => { await fn(); close(); await refresh(); }, true)); }
+
+// The browser knows the time zone by name; the hub needs the rule itself.
+function timeZone() {
+  const off = d => -new Date(d).getTimezoneOffset(), y = new Date().getFullYear(), H = 3600e3;
+  const name = (o) => `<${o < 0 ? '-' : '+'}${String(Math.abs(o) / 60 | 0).padStart(2, '0')}${Math.abs(o) % 60 ? String(Math.abs(o) % 60).padStart(2, '0') : ''}>`;
+  const posix = o => (o > 0 ? '-' : '') + (Math.abs(o) / 60 | 0) + (o % 60 ? ':' + String(Math.abs(o) % 60).padStart(2, '0') : '');
+  const change = year => { const c = []; for (let t = Date.UTC(year, 0, 2); t < Date.UTC(year, 11, 30); t += H) if (off(t) !== off(t - H)) c.push({t, from: off(t - H), to: off(t)}); return c; };
+  const c = change(y), std = Math.min(off(Date.UTC(y, 0, 1)), off(Date.UTC(y, 6, 1)));
+  if (c.length !== 2) return name(off(Date.now())) + posix(off(Date.now()));
+  const years = [0, 1, 2, 3, 4, 5].map(i => change(y + i));
+  const rule = up => {
+    const local = years.map(v => { const x = v.find(k => k.to > k.from === up); return x && new Date(x.t + x.from * 60e3); }).filter(Boolean), d = local[0];
+    const last = local.every(d => new Date(d.getTime() + 7 * 864e5).getUTCMonth() !== d.getUTCMonth());
+    return `M${d.getUTCMonth() + 1}.${last ? 5 : Math.ceil(d.getUTCDate() / 7)}.${d.getUTCDay()}/${d.getUTCHours()}`;
+  };
+  const dst = Math.max(c[0].to, c[1].to);
+  return `${name(std)}${posix(std)}${name(dst)}${posix(dst)},${rule(true)},${rule(false)}`;
+}
+
+function login() {
+  clearTimeout(timer); $('nav').hidden = true;
+  const pw = h('input', {type: 'password', autocomplete: 'current-password', required: true});
+  $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, 'Kopplo OS'), form([h('label', {}, 'Password', pw)], 'Log in', async () => { await api('POST', '/login', {password: pw.value}); start(); })));
+  pw.focus();
+}
+function setup() {
+  const pw = h('input', {type: 'password', autocomplete: 'new-password', minLength: 8, required: true}), ssid = h('input', {required: true, maxLength: 32}), wpw = h('input', {type: 'password', maxLength: 63});
+  $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, 'Welcome'), h('div', {className: 'dim'}, 'Choose a password for this hub and connect it to your Wi-Fi (2.4 GHz).'),
+    form([h('label', {}, 'New password for the hub', pw), h('label', {}, 'Wi-Fi name', ssid), h('label', {}, 'Wi-Fi password', wpw)], 'Start', async () => {
+      if (!hub.login) await api('POST', '/setup', {password: pw.value});
+      hub.login = true;
+      await api('PUT', '/hub', {time_zone: timeZone()});
+      await api('POST', '/wifi', {ssid: ssid.value, password: wpw.value});
+      $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, 'Connecting'), 'Go back to your own Wi-Fi and open ', h('b', {}, 'http://kopplo'), '. If that name does not work, look up the address of "kopplo" in your router.'));
+    })));
+}
+
+function show(e) {
+  const v = e.value;
+  if (v == null) return ['Unavailable', 'dim'];
+  if (e.class === 'timestamp') return [new Date(v * 1000).toLocaleString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'})];
+  if (typeof v === 'boolean') return [v ? 'On' : 'Off', v ? 'ok' : ''];
+  return [(typeof v === 'number' ? +v.toFixed(2) : v) + (e.unit ? ' ' + e.unit : '')];
+}
+function control(e) {
+  const set = async v => { try { await api('PUT', '/entities/' + e.id, {value: v}); } catch (x) { alertBox(x.message); } setTimeout(refresh, 500); };
+  if (typeof e.value === 'boolean' || e.type === 'switch') return h('input', {type: 'checkbox', checked: !!e.value, 'aria-label': e.name, onchange: ev => set(ev.target.checked)});
+  if (e.options) return h('select', {'aria-label': e.name, onchange: ev => set(ev.target.value)}, e.options.map(o => h('option', {selected: o === e.value}, o)));
+  return h('input', {type: typeof e.value === 'string' ? 'text' : 'number', step: 'any', min: e.min, max: e.max, value: e.value ?? '', style: 'max-width:110px', 'aria-label': e.name, onchange: ev => set(ev.target.type === 'number' ? +ev.target.value : ev.target.value)});
+}
+const alertBox = t => dialog(h('div', {}, t), h('button', {onclick: close}, 'OK'));
+
+async function chart(e) {
+  const s = await api('GET', `/entities/${e.id}/series`);
+  if (!s.length) return;
+  const lo = Math.min(0, ...s.map(x => x[2])), hi = Math.max(0, ...s.map(x => x[2])), t0 = s[0][0], t1 = s[s.length - 1][1], ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 300 56'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', e.name);
+  const y = v => 56 - (v - lo) / (hi - lo || 1) * 56, x = t => (t - t0) / (t1 - t0) * 300, now = Date.now() / 1000;
+  for (const [a, b, v] of s) {
+    const r = document.createElementNS(ns, 'rect');
+    for (const [k, w] of Object.entries({x: x(a), width: Math.max(.5, x(b) - x(a) - .4), y: Math.min(y(v), y(0)), height: Math.max(.6, Math.abs(y(v) - y(0))), opacity: now >= a && now < b ? 1 : .45})) r.setAttribute(k, w);
+    const t = document.createElementNS(ns, 'title'); t.textContent = `${new Date(a * 1000).toLocaleString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'})}: ${+v.toFixed(2)} ${e.unit || ''}`; r.append(t); svg.append(r);
+  }
+  return h('div', {}, h('div', {className: 'dim'}, `${e.name}, ${+lo.toFixed(2)} to ${+hi.toFixed(2)} ${e.unit || ''}`), svg);
+}
+async function home() {
+  const cards = await Promise.all(packages.filter(p => entities.some(e => e.id.startsWith(p.id + '.'))).map(async p => {
+    const mine = entities.filter(e => e.id.startsWith(p.id + '.'));
+    const charts = await Promise.all(mine.filter(e => e.periods).map(e => chart(e).catch(() => null)));
+    return h('div', {className: 'card'}, h('h2', {}, p.name), p.status && h('div', {className: 'warn dim'}, p.status), h('div', {}, mine.map(e => e.writable ? h('div', {className: 'row'}, h('span', {}, e.name), control(e)) : row(e.name, ...show(e)))), charts);
+  }));
+  return [h('h1', {}, 'Home'), cards.length ? h('div', {className: 'grid'}, cards) : h('div', {className: 'card'}, h('div', {}, 'Nothing here yet. Add your first integration to get started.'), h('button', {className: 'main', onclick: () => go('integration')}, 'Add integration'))];
+}
+
+const states = {running: ['Running', 'ok'], off: ['Off', 'dim'], needs_setup: ['Needs settings', 'warn'], error: ['Error', 'bad']};
+function settingsForm(p) {
+  const inputs = p.settings.map(s => {
+    const i = s.type === 'select' ? h('select', {}, h('option', {value: ''}, 'Choose'), s.options.map(o => h('option', {value: o, selected: o === s.value}, o)))
+      : s.type === 'bool' ? h('input', {type: 'checkbox', checked: !!s.value})
+      : s.type === 'secret' ? h('input', {type: 'password', autocomplete: 'off', placeholder: s.set ? 'Saved. Leave empty to keep it.' : ''})
+      : h('input', {type: s.type === 'number' ? 'number' : 'text', step: 'any', min: s.min, max: s.max, value: s.value ?? ''});
+    if (s.required && !(s.type === 'secret' && s.set) && s.type !== 'bool') i.required = true;
+    return [s, i];
+  });
+  dialog(h('h2', {}, p.name), form(inputs.map(([s, i]) => h('label', {}, s.label, i)), 'Save', async () => {
+    const v = {};
+    for (const [s, i] of inputs) {
+      if (s.type === 'secret') { if (i.value) v[s.key] = i.value; }
+      else v[s.key] = s.type === 'bool' ? i.checked : i.value === '' ? null : s.type === 'number' ? +i.value : i.value;
+    }
+    await api('PUT', `/packages/${p.id}/settings`, v); close(); await refresh();
+  }, true));
+}
+function packageCard(p) {
+  const act = (path, method = 'POST') => async () => { try { await api(method, `/packages/${p.id}${path}`); } catch (e) { alertBox(e.message); } refresh(); };
+  const u = p.usage;
+  return h('div', {className: 'card'},
+    h('div', {className: 'row'}, h('h2', {}, p.name), h('span', {className: states[p.state][1]}, states[p.state][0])),
+    h('div', {className: 'dim'}, p.description), (p.error || p.status) && h('div', {className: p.error ? 'bad' : 'warn'}, p.error || p.status),
+    h('div', {className: 'dim'}, `Version ${p.version}${p.signed ? '' : ', not signed by Kopplo'}`),
+    u.memory != null && h('div', {className: 'dim'}, `Memory ${kb(u.memory)} (most ${kb(u.memory_peak)} of ${kb(u.memory_limit)}), processor ${(u.cpu_ms / 1000).toFixed(1)} s in total, ${u.http_requests} requests`, h('progress', {max: u.memory_limit, value: u.memory_peak, 'aria-label': 'Memory'})),
+    h('div', {className: 'actions'}, p.settings.length > 0 && h('button', {className: p.state === 'needs_setup' ? 'main' : '', onclick: () => settingsForm(p)}, 'Settings'),
+      h('button', {onclick: act(p.state === 'off' ? '/enable' : '/disable')}, p.state === 'off' ? 'Turn on' : 'Turn off'),
+      h('button', {className: 'bad', onclick: () => confirmBox(`Remove ${p.name}?`, 'Its values, settings and passwords are deleted from the hub.', 'Remove', () => api('DELETE', '/packages/' + p.id))}, 'Remove')));
+}
+async function install(file) {
+  const p = await api('POST', '/packages/inspect', file), can = [];
+  for (const x of p.hosts || []) can.push('Contact ' + x);
+  if (p.lan) can.push('Talk to devices on your home network');
+  for (const x of p.read || []) can.push(x === '*' ? 'Read all values on the hub' : 'Read ' + x);
+  for (const x of p.control || []) can.push(x === '*' ? 'Control everything on the hub' : 'Control ' + x);
+  confirmBox(`Install ${p.name} ${p.version}?`, h('div', {}, h('div', {}, p.description), h('div', {style: 'margin-top:10px'}, 'It will be able to:'), h('ul', {}, (can.length ? can : ['Nothing outside its own values']).map(x => h('li', {}, x))),
+    h('div', {className: 'dim'}, `Uses at most ${p.memory_kb} KB of memory.`), !p.signed && h('div', {className: 'warn'}, 'This package is not signed by Kopplo. Only install it if you trust where it came from.')), 'Install', () => api('POST', '/packages' + (p.signed ? '' : '?own=1'), file));
+}
+$('file').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) try { await install(await f.text()); } catch (e) { alertBox(e.message); } };
+async function store(type) {
+  const word = type === 'addon' ? 'Add-ons' : 'Integrations';
+  if (!catalog) catalog = await fetch(CATALOG + 'index.json').then(r => r.ok ? r.json() : null).then(d => d && d.packages).catch(() => null);
+  const have = Object.fromEntries(packages.map(p => [p.id, p]));
+  const list = (catalog || []).filter(c => c.type === type && (!have[c.id] || have[c.id].version !== c.version));
+  const mine = packages.filter(p => p.type === type);
+  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, word), h('button', {onclick: () => $('file').click()}, 'Install from file')),
+    mine.length ? h('div', {className: 'grid'}, mine.map(packageCard)) : h('div', {className: 'card dim'}, 'Nothing installed.'),
+    h('h1', {style: 'margin-top:28px'}, 'Available'), !catalog ? h('div', {className: 'card dim'}, 'The list could not be loaded. Is there internet access?') :
+    list.length ? h('div', {className: 'grid'}, list.map(c => h('div', {className: 'card'}, h('h2', {}, c.name), h('div', {className: 'dim'}, c.description), h('button', {className: 'main', onclick: async () => {
+      try { const r = await fetch(CATALOG + c.file); if (!r.ok) throw Error('Could not download it'); await install(await r.text()); } catch (e) { alertBox(e.message); }
+    }}, have[c.id] ? 'Update to ' + c.version : 'Install')))) : h('div', {className: 'card dim'}, 'You have them all.')];
+}
+function settings() {
+  const lua = packages.reduce((n, p) => n + (p.usage.memory || 0), 0), d = Math.floor(hub.uptime / 86400), hr = Math.floor(hub.uptime / 3600) % 24;
+  return [h('h1', {}, 'Settings'), h('div', {className: 'grid'},
+    h('div', {className: 'card'}, h('h2', {}, 'This hub'), h('div', {}, row('Version', hub.version || 'Simulator'), hub.address && row('Address', hub.address), row('Running for', `${d} d ${hr} h`), row('Clock', hub.time ? new Date(hub.time * 1000).toLocaleString() : 'Not set', hub.time ? '' : 'warn')),
+      h('button', {onclick: async () => { try { await api('PUT', '/hub', {time_zone: timeZone()}); } catch (e) { alertBox(e.message); } refresh(); }}, 'Use the time zone of this device')),
+    h('div', {className: 'card'}, h('h2', {}, 'Resources'), h('div', {}, row('Free memory', kb(hub.free_memory)), hub.free_internal && row('Free fast memory', kb(hub.free_internal)), row('Used by packages', kb(lua))),
+      h('div', {}, [...packages].sort((a, b) => (b.usage.memory || 0) - (a.usage.memory || 0)).map(p => row(p.name, p.usage.memory == null ? 'Off' : kb(p.usage.memory))))),
+    h('div', {className: 'card'}, h('h2', {}, 'Account'), h('button', {onclick: async () => { await api('POST', '/logout'); login(); }}, 'Log out')))];
+}
+
+let drawing = 0;
+async function refresh() {
+  clearTimeout(timer);
+  const n = ++drawing;
+  try {
+    [hub, packages, entities] = [await api('GET', '/hub'), await api('GET', '/packages'), await api('GET', '/entities')];
+    const body = page === 'home' ? await home() : page === 'settings' ? settings() : await store(page);
+    if (n !== drawing) return;
+    $('nav').hidden = false;
+    for (const b of $('nav').querySelectorAll('button')) b.toggleAttribute('aria-current', b.dataset.p === page);
+    // Not under somebody who is typing.
+    if (!$('main').contains(document.activeElement) || !/INPUT|SELECT/.test(document.activeElement.tagName))
+      $('main').replaceChildren(...(hub.safe_mode ? [h('div', {className: 'card bad', style: 'margin-bottom:12px'}, 'Safe mode: the hub restarted several times, so packages are not running. Remove the one you added last, then restart the hub.')] : []), ...body);
+  } catch (e) { if ($("nav").hidden || n !== drawing) return; document.title = "No contact, Kopplo OS"; timer = setTimeout(refresh, 10000); return; }
+  document.title = 'Kopplo OS';
+  if (n === drawing) timer = setTimeout(refresh, document.hidden ? 60000 : 10000);
+}
+const go = p => { page = p; $('main').replaceChildren(); refresh(); };
+$('nav').onclick = ev => ev.target.dataset.p && go(ev.target.dataset.p);
+document.onvisibilitychange = () => { if (!document.hidden && !$('nav').hidden) refresh(); };
+async function start() { hub = await api('GET', '/hub').catch(e => { alertBox(e.message); return {}; }); hub.setup ? setup() : hub.login ? refresh() : login(); }
+start();
+</script>
+</html>

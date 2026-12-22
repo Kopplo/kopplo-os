@@ -1,0 +1,434 @@
+#include "kopplo/core.h"
+#include <ArduinoJson.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+
+namespace kopplo {
+
+const char *to_string(PackageState s) {
+  switch (s) {
+    case PackageState::Off: return "off";
+    case PackageState::NeedsSetup: return "needs_setup";
+    case PackageState::Running: return "running";
+    default: return "error";
+  }
+}
+
+// ---------------------------------------------------------------- files
+static bool exists(const std::string &p) { struct stat st; return stat(p.c_str(), &st) == 0; }
+bool read_file(const std::string &p, std::string &out, size_t max) {
+  FILE *f = fopen(p.c_str(), "rb");
+  if (!f) return false;
+  out.clear();
+  char b[1024];
+  size_t n;
+  while ((n = fread(b, 1, sizeof(b), f)) > 0 && out.size() <= max) out.append(b, n);
+  bool ok = !ferror(f) && out.size() <= max;
+  fclose(f);
+  return ok;
+}
+bool write_file(const std::string &p, const std::string &data, std::string &err) {
+  std::string tmp = p + ".tmp";
+  FILE *f = fopen(tmp.c_str(), "wb");
+  bool ok = f && fwrite(data.data(), 1, data.size(), f) == data.size() && fflush(f) == 0 && fsync(fileno(f)) == 0;
+  if (f && fclose(f) != 0) ok = false;
+  if (ok) ok = rename(tmp.c_str(), p.c_str()) == 0;
+  if (!ok) { unlink(tmp.c_str()); err = "could not save (storage full?)"; }
+  return ok;
+}
+
+static Value json_value(JsonVariantConst v) {
+  if (v.is<bool>()) return Value::boolean(v.as<bool>());
+  if (v.is<double>()) return Value::number(json_number(v.as<double>()));
+  if (v.is<const char *>()) return Value::string(v.as<const char *>());
+  return Value();
+}
+static void put_value(JsonVariant out, const Value &v) {
+  switch (v.type) {
+    case ValueType::Number: out.set(v.num); break;
+    case ValueType::Bool: out.set(v.num != 0); break;
+    case ValueType::Text: out.set(v.text); break;
+    default: out.set(nullptr);
+  }
+}
+
+// ---------------------------------------------------------------- start and loop
+Core::~Core() { for (auto &p : packages_) stop_package_(p.second); }
+
+bool Core::start(std::string &err) {
+  for (const char *d : {"", "/pkg", "/set"}) mkdir((root_ + d).c_str(), 0755);
+  started_ = platform_.millis();
+  entities_.on_change([this](const Entity &e) { changed_(e); });
+
+  std::string s;
+  int boots = read_file(root_ + "/boot", s, 16) ? atoi(s.c_str()) : 0;
+  safe_mode_ = boots >= CRASHES_BEFORE_SAFE_MODE;
+  if (!write_file(root_ + "/boot", std::to_string(boots + 1), err)) return false;
+  if (safe_mode_) platform_.log('W', "core", "safe mode: packages are not started");
+
+  if (read_file(root_ + "/state.json", s, 8192)) {
+    JsonDocument doc;
+    if (!deserializeJson(doc, s)) for (JsonVariantConst v : doc["off"].as<JsonArrayConst>()) if (v.is<const char *>()) disabled_[v.as<const char *>()] = true;
+  }
+
+  std::vector<std::string> ids;
+  if (DIR *d = opendir((root_ + "/pkg").c_str())) {
+    while (dirent *e = readdir(d)) {
+      std::string n = e->d_name;
+      size_t dot = n.find('.');
+      if (dot == std::string::npos || !valid_id(n.substr(0, dot))) continue;
+      std::string id = n.substr(0, dot), ext = n.substr(dot);
+      if (ext == ".new" || (ext.size() > 4 && ext.compare(ext.size() - 4, 4, ".tmp") == 0)) { unlink(path_("pkg", n).c_str()); continue; }
+      if (ext == ".kpkg" || ext == ".prev") ids.push_back(id);
+    }
+    closedir(d);
+  }
+  std::sort(ids.begin(), ids.end());
+  ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+  for (auto &id : ids) {
+    // The power went between the two renames of an update: the previous version is still there.
+    if (!exists(path_("pkg", id + ".kpkg"))) rename(path_("pkg", id + ".prev").c_str(), path_("pkg", id + ".kpkg").c_str());
+    std::string e;
+    if (!load_package_(id, e)) platform_.log('E', id, "could not be loaded: " + e);
+  }
+  for (auto &id : ids) start_package_(id);
+  return true;
+}
+
+void Core::post(std::function<void()> fn) {
+  { std::lock_guard<std::mutex> l(mu_); queue_.push_back(std::move(fn)); }
+  if (wake_) wake_();
+}
+
+uint32_t Core::loop() {
+  std::vector<std::function<void()>> todo;
+  { std::lock_guard<std::mutex> l(mu_); todo.swap(queue_); }
+  for (auto &f : todo) f();
+
+  uint32_t now = platform_.millis();
+  if (!healthy_ && now - started_ > HEALTHY_AFTER_MS) {
+    healthy_ = true;
+    std::string err;
+    write_file(root_ + "/boot", "0", err);
+  }
+  uint32_t next = healthy_ ? 60000 : 5000;
+  std::vector<std::string> restart;
+  for (auto &kv : packages_) {
+    Installed &p = kv.second;
+    if (p.script) {
+      p.script->run_due();
+      if (p.script->dead()) { fail_(p, p.script->error()); continue; }
+      next = std::min(next, p.script->next_due_ms());
+    } else if (p.state == PackageState::Error && p.retry_at) {
+      int32_t left = (int32_t) (p.retry_at - now);
+      if (left <= 0) restart.push_back(kv.first); else next = std::min<uint32_t>(next, left);
+    }
+  }
+  for (auto &id : restart) { start_package_(id); next = 0; }
+  std::lock_guard<std::mutex> l(mu_);
+  return queue_.empty() ? next : 0;
+}
+
+Script *Core::script(const std::string &id, uint32_t generation) {
+  auto it = packages_.find(id);
+  if (it == packages_.end() || !it->second.script || it->second.script->generation() != generation || it->second.script->dead()) return nullptr;
+  return it->second.script.get();
+}
+
+// ---------------------------------------------------------------- one package
+bool Core::load_package_(const std::string &id, std::string &err) {
+  std::string file, s;
+  Package pkg;
+  if (!read_file(path_("pkg", id + ".kpkg"), file, MAX_PACKAGE_BYTES)) { err = "the file cannot be read"; return false; }
+  if (!parse_package(file, platform_, pkg, err)) return false;
+  if (pkg.manifest.id != id) { err = "the file name and the package id differ"; return false; }
+  Installed &p = packages_[id];
+  p.manifest = std::move(pkg.manifest);
+  p.is_signed = pkg.is_signed;
+  p.enabled = !disabled_.count(id);
+  p.settings.clear();
+  if (read_file(path_("set", id + ".json"), s, 32768)) {
+    JsonDocument doc;
+    if (!deserializeJson(doc, s)) {
+      for (auto &d : p.manifest.settings) {            // settings the new version does not know are dropped
+        Value v = json_value(doc[d.key]);
+        std::string e;
+        if (v.available() && check_setting(d, v, e)) p.settings[d.key] = v;
+      }
+    }
+  }
+  return true;
+}
+
+void Core::fail_(Installed &p, const std::string &err) {
+  std::string e = err;                                 // may live in the script that is closed below
+  stop_package_(p);
+  p.state = PackageState::Error;
+  p.error = e;
+  p.retry_delay = p.retry_delay ? std::min<uint32_t>(p.retry_delay * 2, 3600000) : 60000;
+  p.retry_at = platform_.millis() + p.retry_delay;
+  if (!p.retry_at) p.retry_at = 1;
+}
+
+void Core::start_package_(const std::string &id) {
+  auto it = packages_.find(id);
+  if (it == packages_.end()) return;
+  Installed &p = it->second;
+  stop_package_(p);
+  p.error.clear();
+  p.retry_at = 0;
+  if (!p.enabled || safe_mode_) { p.state = PackageState::Off; return; }
+  for (auto &d : p.manifest.settings) {
+    if (d.required && !p.settings.count(d.key) && !d.fallback.available()) { p.state = PackageState::NeedsSetup; return; }
+  }
+  if (platform_.big_free_bytes() < MEMORY_RESERVE + p.manifest.memory_kb * 1024) { fail_(p, "not enough free memory on the hub"); return; }
+  // The code is read from storage only while starting, so it takes no memory twice.
+  std::string file, err;
+  Package pkg;
+  if (!read_file(path_("pkg", id + ".kpkg"), file, MAX_PACKAGE_BYTES) || !parse_package(file, platform_, pkg, err)) {
+    fail_(p, err.empty() ? "the file cannot be read" : err);
+    return;
+  }
+  file.clear();
+  file.shrink_to_fit();
+  p.script = std::make_unique<Script>(*this, pkg, p.settings, ++generation_);
+  if (!p.script->start(err)) { fail_(p, err); return; }
+  p.state = PackageState::Running;
+}
+
+void Core::stop_package_(Installed &p) {
+  p.script.reset();
+  entities_.remove_package(p.manifest.id);
+  if (p.state == PackageState::Running) p.state = PackageState::Off;
+}
+
+bool Core::swap_in_(const std::string &id, const std::string &file, std::string &err) {
+  std::string cur = path_("pkg", id + ".kpkg"), prev = path_("pkg", id + ".prev");
+  if (!write_file(path_("pkg", id + ".new"), file, err)) return false;
+  bool had = exists(cur);
+  if (had && rename(cur.c_str(), prev.c_str()) != 0) { err = "could not save"; return false; }
+  if (rename(path_("pkg", id + ".new").c_str(), cur.c_str()) != 0) {
+    if (had) rename(prev.c_str(), cur.c_str());
+    err = "could not save";
+    return false;
+  }
+  return true;
+}
+
+bool Core::install(const std::string &file, bool allow_own, std::string &err) {
+  Package pkg;
+  if (!parse_package(file, platform_, pkg, err)) return false;
+  const std::string id = pkg.manifest.id;
+  auto it = packages_.find(id);
+  bool update = it != packages_.end();
+  if (!pkg.is_signed && !allow_own) { err = "this package is not signed by Kopplo"; return false; }
+  if (!update && packages_.size() >= MAX_PACKAGES) { err = "too many packages"; return false; }
+  if (update && pkg.is_signed && it->second.is_signed && compare_versions(pkg.manifest.version, it->second.manifest.version) < 0) {
+    err = "a newer version is already installed";
+    return false;
+  }
+  if (platform_.big_free_bytes() < MEMORY_RESERVE + pkg.manifest.memory_kb * 1024) {
+    err = "the hub does not have enough free memory: remove something first";
+    return false;
+  }
+  if (update) stop_package_(it->second);
+  if (!swap_in_(id, file, err) || !load_package_(id, err)) { if (update) start_package_(id); return false; }
+  packages_[id].retry_delay = 0;
+  start_package_(id);
+  Installed &p = packages_[id];
+  if (p.state != PackageState::Error) return true;
+  // It does not even start: put things back as they were.
+  std::string why = p.error, e;
+  if (update) {
+    rename(path_("pkg", id + ".prev").c_str(), path_("pkg", id + ".kpkg").c_str());
+    if (load_package_(id, e)) { packages_[id].retry_delay = 0; start_package_(id); }
+  } else {
+    uninstall(id, e);
+  }
+  err = "the package did not start: " + why;
+  return false;
+}
+
+bool Core::uninstall(const std::string &id, std::string &err) {
+  auto it = packages_.find(id);
+  if (it == packages_.end()) { err = "not installed"; return false; }
+  stop_package_(it->second);
+  // The current version goes last: if the power goes in between, the package is simply still there.
+  unlink(path_("set", id + ".json").c_str());
+  unlink(path_("pkg", id + ".prev").c_str());
+  if (unlink(path_("pkg", id + ".kpkg").c_str()) != 0) { err = "could not remove the file"; return false; }
+  packages_.erase(it);
+  if (disabled_.erase(id)) return save_state_(err);
+  return true;
+}
+
+bool Core::rollback(const std::string &id, std::string &err) {
+  auto it = packages_.find(id);
+  if (it == packages_.end()) { err = "not installed"; return false; }
+  std::string old;
+  if (!read_file(path_("pkg", id + ".prev"), old, MAX_PACKAGE_BYTES)) { err = "there is no earlier version"; return false; }
+  Package pkg;
+  if (!parse_package(old, platform_, pkg, err)) return false;
+  stop_package_(it->second);
+  bool ok = swap_in_(id, old, err) && load_package_(id, err);
+  packages_[id].retry_delay = 0;
+  start_package_(id);
+  return ok;
+}
+
+bool Core::set_enabled(const std::string &id, bool on, std::string &err) {
+  auto it = packages_.find(id);
+  if (it == packages_.end()) { err = "not installed"; return false; }
+  if (on) disabled_.erase(id); else disabled_[id] = true;
+  it->second.enabled = on;
+  it->second.retry_delay = 0;
+  start_package_(id);
+  return save_state_(err);
+}
+
+bool Core::set_settings(const std::string &id, const std::map<std::string, Value> &changes, std::string &err) {
+  auto it = packages_.find(id);
+  if (it == packages_.end()) { err = "not installed"; return false; }
+  Installed &p = it->second;
+  auto next = p.settings;
+  for (auto &c : changes) {
+    auto d = std::find_if(p.manifest.settings.begin(), p.manifest.settings.end(), [&](const SettingDef &x) { return x.key == c.first; });
+    if (d == p.manifest.settings.end()) { err = "no setting '" + c.first + "'"; return false; }
+    if (!c.second.available()) { next.erase(c.first); continue; }   // back to the default
+    if (!check_setting(*d, c.second, err)) return false;
+    next[c.first] = c.second;
+  }
+  std::swap(p.settings, next);
+  if (!save_settings_(p, err)) { std::swap(p.settings, next); return false; }
+  p.retry_delay = 0;
+  start_package_(id);
+  return true;
+}
+
+bool Core::save_settings_(const Installed &p, std::string &err) {
+  JsonDocument doc;
+  doc.to<JsonObject>();
+  for (auto &s : p.settings) put_value(doc[s.first].to<JsonVariant>(), s.second);
+  std::string s;
+  serializeJson(doc, s);
+  return write_file(path_("set", p.manifest.id + ".json"), s, err);
+}
+bool Core::save_state_(std::string &err) {
+  JsonDocument doc;
+  JsonArray a = doc["off"].to<JsonArray>();
+  for (auto &d : disabled_) a.add(d.first);
+  std::string s;
+  serializeJson(doc, s);
+  return write_file(root_ + "/state.json", s, err);
+}
+
+// ---------------------------------------------------------------- values
+bool Core::set_value(const std::string &id, const Value &v, const std::string &source, std::string &err) {
+  Entity *e = entities_.find(id);
+  if (!e) { err = "no such value"; return false; }
+  if (!EntityStore::check(*e, v, err)) return false;
+  auto it = packages_.find(e->package);
+  if (it == packages_.end() || !it->second.script) { err = "the package is not running"; return false; }
+  platform_.log('I', "control", id + " set by " + source);
+  // Later, not now: the caller can be another package in the middle of its own code.
+  std::string pkg = e->package, key = e->key;
+  uint32_t gen = it->second.script->generation();
+  post([this, pkg, key, gen, v]() { if (Script *s = script(pkg, gen)) s->on_set(key, v); });
+  return true;
+}
+
+void Core::changed_(const Entity &e) {
+  for (auto &kv : packages_) {
+    if (!kv.second.script || !kv.second.script->wants(e.id)) continue;
+    std::string pkg = kv.first, id = e.id;
+    uint32_t gen = kv.second.script->generation();
+    post([this, pkg, id, gen]() {
+      Script *s = script(pkg, gen);
+      Entity *x = entities_.find(id);
+      if (s && x) s->on_change(*x);
+    });
+  }
+}
+
+// ---------------------------------------------------------------- JSON
+std::string Core::packages_json() const {
+  JsonDocument doc;
+  JsonArray a = doc.to<JsonArray>();
+  for (auto &kv : packages_) {
+    const Installed &p = kv.second;
+    const Manifest &m = p.manifest;
+    JsonObject o = a.add<JsonObject>();
+    o["id"] = m.id;
+    o["type"] = m.type;
+    o["name"] = m.name;
+    o["version"] = m.version;
+    o["description"] = m.description;
+    o["signed"] = p.is_signed;
+    o["state"] = to_string(p.state);
+    if (!p.error.empty()) o["error"] = p.error;
+    if (p.script && !p.script->status().empty()) o["status"] = p.script->status();
+    JsonObject perm = o["permissions"].to<JsonObject>();
+    for (auto &h : m.permissions.hosts) perm["hosts"].add(h);
+    perm["lan"] = m.permissions.lan;
+    for (auto &h : m.permissions.read) perm["read"].add(h);
+    for (auto &h : m.permissions.control) perm["control"].add(h);
+    JsonArray st = o["settings"].to<JsonArray>();
+    for (auto &d : m.settings) {
+      JsonObject s = st.add<JsonObject>();
+      s["key"] = d.key;
+      s["label"] = d.label;
+      s["type"] = d.type;
+      s["required"] = d.required;
+      if (d.has_range) { s["min"] = d.min; s["max"] = d.max; }
+      for (auto &x : d.options) s["options"].add(x);
+      auto v = p.settings.find(d.key);
+      if (d.type == "secret") s["set"] = v != p.settings.end();
+      else put_value(s["value"].to<JsonVariant>(), v == p.settings.end() ? d.fallback : v->second);
+    }
+    JsonObject u = o["usage"].to<JsonObject>();
+    u["entities"] = entities_.count(m.id);
+    u["memory_limit"] = m.memory_kb * 1024;
+    if (p.script) {
+      const Usage &x = p.script->usage();
+      u["memory"] = x.memory;
+      u["memory_peak"] = x.memory_peak;
+      u["cpu_ms"] = x.cpu_us / 1000;
+      u["longest_ms"] = x.longest_us / 1000;
+      u["http_requests"] = x.http_requests;
+      u["errors"] = x.errors;
+    }
+  }
+  std::string s;
+  serializeJson(doc, s);
+  return s;
+}
+
+std::string Core::entities_json(const std::string &package) const {
+  JsonDocument doc;
+  JsonArray a = doc.to<JsonArray>();
+  for (auto &kv : entities_.all()) {
+    const Entity &e = kv.second;
+    if (!package.empty() && e.package != package) continue;
+    JsonObject o = a.add<JsonObject>();
+    o["id"] = e.id;
+    o["name"] = e.name;
+    o["type"] = e.type;
+    if (!e.unit.empty()) o["unit"] = e.unit;
+    if (!e.device_class.empty()) o["class"] = e.device_class;
+    put_value(o["value"].to<JsonVariant>(), e.value);
+    o["updated"] = e.updated;
+    if (e.writable) o["writable"] = true;
+    if (e.has_range) { o["min"] = e.min; o["max"] = e.max; }
+    for (auto &x : e.options) o["options"].add(x);
+    if (!e.series.empty()) o["periods"] = e.series.size();
+  }
+  std::string s;
+  serializeJson(doc, s);
+  return s;
+}
+
+}  // namespace kopplo

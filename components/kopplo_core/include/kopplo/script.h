@@ -1,0 +1,100 @@
+// Runs one package: its own Lua state with its own memory limit, time limit and permissions.
+// Everything here happens on the core's thread.
+#pragma once
+#include <deque>
+#include <memory>
+#include <string>
+#include <vector>
+#include "kopplo/package.h"
+
+struct lua_State;
+struct lua_Debug;
+
+namespace kopplo {
+
+class Core;
+
+struct Usage {
+  size_t memory{0}, memory_peak{0}, memory_limit{0};
+  uint64_t cpu_us{0};
+  uint32_t longest_us{0}, calls{0}, http_requests{0}, errors{0};
+};
+
+class Script {
+ public:
+  static constexpr uint32_t CALL_MS = 400;             // longest single run
+  static constexpr uint32_t START_MS = 2000;           // loading the code
+  static constexpr int MAX_TIMERS = 32, MAX_HTTP = 2, HTTP_PER_MINUTE = 60;
+
+  Script(Core &core, const Package &pkg, std::map<std::string, Value> settings, uint32_t generation);
+  ~Script();
+  Script(const Script &) = delete;
+  Script &operator=(const Script &) = delete;
+
+  bool start(std::string &err);
+  void run_due();                                      // timers that are due
+  uint32_t next_due_ms() const;                        // ms until the next timer
+  void on_http(int ref, const HttpResponse &res);
+  void on_set(const std::string &key, const Value &v);
+  void on_change(const Entity &e);
+  bool wants(const std::string &id) const;
+  bool dead() const { return killed_; }                // ran too long: must be stopped
+
+  const Manifest &manifest() const { return manifest_; }
+  const Usage &usage() const { return usage_; }
+  const std::string &error() const { return error_; }
+  const std::string &status() const { return status_; }
+  uint32_t generation() const { return generation_; }
+
+ private:
+  struct Timer { int id; int ref; uint32_t due, every; };
+  struct Watch { std::string id; int ref; };
+
+  static void *alloc_(void *ud, void *p, size_t osize, size_t nsize);
+  static void hook_(lua_State *L, lua_Debug *);
+  static Script *self_(lua_State *L);
+  static int setup_(lua_State *L);
+  static int l_pcall_(lua_State *L);
+  static int l_xpcall_(lua_State *L);
+  static int l_setmetatable_(lua_State *L);
+  static int l_print_(lua_State *L);
+  static int l_entity_(lua_State *L);
+  static int l_update_(lua_State *L);
+  static int l_series_(lua_State *L);
+  static int l_setting_(lua_State *L);
+  static int l_status_(lua_State *L);
+  static int l_http_(lua_State *L);
+  static int l_every_(lua_State *L);
+  static int l_after_(lua_State *L);
+  static int l_cancel_(lua_State *L);
+  static int l_now_(lua_State *L);
+  static int l_time_(lua_State *L);
+  static int l_json_decode_(lua_State *L);
+  static int l_json_encode_(lua_State *L);
+  static int l_get_(lua_State *L);
+  static int l_get_series_(lua_State *L);
+  static int l_set_(lua_State *L);
+  static int l_on_change_(lua_State *L);
+
+  int add_timer_(lua_State *L, bool repeat);
+  Entity &own_entity_(lua_State *L, int arg);
+  bool call_(int nargs, uint32_t limit_ms);            // function and arguments are on the stack
+
+  Core &core_;
+  Manifest manifest_;
+  std::string code_;
+  std::map<std::string, Value> settings_;
+  uint32_t generation_;
+  lua_State *L_{nullptr};
+  Usage usage_;
+  uint32_t deadline_{0};
+  bool killed_{false};
+  std::string error_, status_;
+  std::vector<Timer> timers_;
+  std::vector<Watch> watches_;
+  std::map<std::string, int> setters_;
+  int next_timer_{1}, http_open_{0};
+  std::deque<uint32_t> http_times_;
+};
+
+}  // namespace kopplo

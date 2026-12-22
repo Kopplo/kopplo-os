@@ -1,0 +1,46 @@
+# A tag such as v0.1.0 makes a GitHub release with the firmware, and publishes the packages that
+# the hub's page lists (GitHub Pages, https://kopplo.github.io/kopplo-os/packages/).
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: github-pages
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag and version.txt must agree
+        run: test "$GITHUB_REF_NAME" = "v$(cat version.txt)"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: firmware-*
+          path: firmware
+          merge-multiple: true
+      - name: Pack (and sign, when the key is there)
+        env:
+          SIGNING_KEY: ${{ secrets.KOPPLO_SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            (umask 077; printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem")
+            set -- --key "$RUNNER_TEMP/key.pem" --key-id 1
+          fi
+          python3 tools/pack.py integrations/* addons/* -o site/packages "$@"
+          rm -f "$RUNNER_TEMP/key.pem"
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" firmware/*.bin --generate-notes
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
