@@ -23,5 +23,5 @@ name = f"kopplo-os-{(root / 'version.txt').read_text().strip()}-{board}"
 shutil.copy(build / "kopplo-os.bin", dist / f"{name}.bin")
 flash = json.loads((build / "flasher_args.json").read_text())
 files = [x for addr, f in sorted(flash["flash_files"].items(), key=lambda t: int(t[0], 16)) for x in (addr, str(build / f))]
-subprocess.run([sys.executable, "-m", "esptool", "--chip", target, "merge-bin", "-o", str(dist / f"{name}-full.bin"), *flash["write_flash_args"], *files], check=True)
+subprocess.run([sys.executable, "-m", "esptool", "--chip", target, "merge_bin", "-o", str(dist / f"{name}-full.bin"), *flash["write_flash_args"], *files], check=True)
 print("Done:", dist / f"{name}.bin")
