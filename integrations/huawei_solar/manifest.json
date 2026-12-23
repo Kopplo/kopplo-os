@@ -1,0 +1,39 @@
+{
+  "id": "huawei_solar",
+  "type": "integration",
+  "name": "Huawei SUN2000 and LUNA2000",
+  "version": "1.0.0",
+  "description": "Solar, battery, grid and house power from a Huawei inverter, read directly over the home network.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Huawei Solar Inverter Modbus Interface Definitions, checked against a SUN2000 with LUNA2000 and SDongle",
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the inverter's dongle",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Unit number",
+      "type": "number",
+      "min": 0,
+      "max": 247,
+      "default": 1
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 600,
+      "default": 30
+    }
+  ]
+}

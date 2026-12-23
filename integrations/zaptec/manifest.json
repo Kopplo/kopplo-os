@@ -1,0 +1,44 @@
+{
+  "id": "zaptec",
+  "type": "integration",
+  "name": "Zaptec",
+  "version": "1.0.0",
+  "description": "Status, power and energy from a Zaptec charger. Uses Zaptec's cloud service.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://docs.zaptec.com/docs/state-observation-reference",
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.zaptec.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "User name (e-mail)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "charger",
+      "label": "Name or serial number, if you have more than one charger",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 600,
+      "default": 60
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "shelly",
+  "type": "integration",
+  "name": "Shelly",
+  "version": "1.0.0",
+  "description": "Switches, dimmers, covers, meters and sensors from Shelly, all generations, read directly over the home network. No cloud.",
+  "category": "energy",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://shelly-api-docs.shelly.cloud",
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "addresses",
+      "label": "Addresses, with commas between them (at most 8)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "control",
+      "label": "Allow switching on and off from the hub",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

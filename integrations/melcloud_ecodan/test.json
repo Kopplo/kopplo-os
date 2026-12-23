@@ -1,0 +1,62 @@
+{
+  "settings": {
+    "user": "someone@example.com",
+    "password": "example"
+  },
+  "answers": [
+    {
+      "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Login/ClientLogin",
+      "method": "POST",
+      "body": {
+        "ErrorId": null,
+        "LoginData": {
+          "ContextKey": "example"
+        }
+      }
+    },
+    {
+      "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/User/ListDevices",
+      "body": [
+        {
+          "Structure": {
+            "Devices": [],
+            "Areas": [],
+            "Floors": [
+              {
+                "Areas": [
+                  {
+                    "Devices": [
+                      {
+                        "DeviceName": "Pump",
+                        "Device": {
+                          "DeviceType": 1,
+                          "Power": true,
+                          "OperationMode": 2,
+                          "OutdoorTemperature": -4,
+                          "FlowTemperature": 34.5,
+                          "ReturnTemperature": 30,
+                          "TankWaterTemperature": 49.5,
+                          "SetTankWaterTemperature": 50,
+                          "RoomTemperatureZone1": -39,
+                          "SetTemperatureZone1": 20
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "Devices": []
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "mode": "Heating",
+    "outdoor": -4,
+    "supply": 34.5,
+    "hot_water": 49.5,
+    "room": null
+  }
+}

@@ -9,7 +9,7 @@ The core knows no device, brand or country. Everything else is a package that yo
 
 ![The home page](docs/images/home.png)
 
-> **Early version.** The core, the web page and the first packages work. Not there yet: automations, the screen, device protocols other than HTTP, access for AI assistants (MCP) and Tailscale.
+> **Early version.** The core, the web page and the first packages work. Several integrations were written from the manufacturers' descriptions and not yet tried on a real device; see the list. Not there yet: automations and the screen.
 
 ## What it promises
 
@@ -17,6 +17,26 @@ The core knows no device, brand or country. Everything else is a package that yo
 - **Removing means removed.** Values, settings, passwords and memory are all given back. The tests check this down to the last byte.
 - **You see what it costs.** Memory, processor time and requests are shown for every package.
 - **It survives mistakes.** An update that does not start is undone. After three restarts in a row the hub starts without packages, so you can remove the one that caused it.
+
+- **Your own AI can help.** Claude, Gemini and others on your computer can read the hub through MCP and write a package for you. It runs only after you have approved it on the hub's page. See [AI access](docs/ai.md).
+- **Reach it from outside** through your own [Tailscale](https://tailscale.com) network. Nothing goes through Kopplo.
+
+## What it works with
+
+| Package | How | Tried on a real device |
+|---|---|---|
+| Huawei SUN2000, LUNA2000 | home network | the same reading in an earlier version of Kopplo OS |
+| LK floor heating (ICS.2) | home network | the same reading in an earlier version |
+| Östberg HERU (IQC) | home network | the same reading in an earlier version |
+| Shelly, all generations | home network | generation 1 in an earlier version |
+| NIBE S series | home network | not yet |
+| Mitsubishi Ecodan (MELCloud) | cloud | the same reading in an earlier version |
+| Easee with Equalizer | cloud | the same reading in an earlier version |
+| Zaptec | cloud | not yet |
+| Energy-Charts, Elpriset just nu, Open-Meteo | internet | yes |
+| Cheapest hours | add-on | yes |
+
+All of them only read, except Shelly, which can switch when you allow it in its settings.
 
 ## Made for every country
 
@@ -46,7 +66,7 @@ In an [ESP-IDF 5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32p
 
 ```
 python tools/build.py m5stack_tab5
-python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.3.1-m5stack_tab5-full.bin
+python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.4.0-m5stack_tab5-full.bin
 ```
 
 This erases what was on the board.
@@ -70,10 +90,10 @@ If the hub is without Wi-Fi for three minutes, for example after a change of rou
 | `web/` | The hub's web page, one file, and its languages in `web/lang/` |
 | `integrations/`, `addons/` | The packages: one folder each, with its own code, test and translations |
 | `simulator/`, `tests/`, `tools/` | For developers |
-| `docs/` | [How to write a package](docs/packages.md), [how it works inside](docs/architecture.md), [releases](docs/releases.md) |
+| `docs/` | [How to write a package](docs/packages.md), [how it works inside](docs/architecture.md), [AI access](docs/ai.md), [releases](docs/releases.md) |
 
 ## License
 
-[Apache 2.0](LICENSE). Lua and ArduinoJson are under the MIT license. Kopplo is a name of Mexior AB. Kopplo OS is not affiliated with the brands its packages work with.
+[Apache 2.0](LICENSE). Lua and ArduinoJson are under the MIT license. Tailscale access uses [microlink](https://github.com/Csontikka/esphome-tailscale) (MIT) and wireguard-lwip (BSD). Tailscale is a trademark of Tailscale Inc. Kopplo is a name of Mexior AB. Kopplo OS is not affiliated with the brands its packages work with.
 
 Kopplo OS is provided as is. Never let it be the only thing between you and a frozen house: keep your equipment's own controls and protections on.

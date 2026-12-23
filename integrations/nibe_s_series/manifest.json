@@ -1,0 +1,31 @@
+{
+  "id": "nibe_s_series",
+  "type": "integration",
+  "name": "NIBE S series",
+  "version": "1.0.0",
+  "description": "Temperatures, compressor, hot water, power and alarms from a NIBE S-series heat pump, read directly over the home network.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "NIBE S-series Modbus registers (as exported from the pump, menu 7.5.9)",
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the heat pump",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

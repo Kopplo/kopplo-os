@@ -65,7 +65,7 @@ bool Script::call_(int nargs, uint32_t limit_ms) {
   if (error_.size() > 300) error_.resize(300);
   lua_settop(L_, 0);
   usage_.errors++;
-  pf.log('E', manifest_.id, error_);
+  core_.log('E', manifest_.id, error_);
   return false;
 }
 
@@ -82,7 +82,7 @@ int Script::setup_(lua_State *L) {
   for (auto &f : base) lua_register(L, f.name, f.func);
   static const luaL_Reg api[] = {
       {"entity", l_entity_}, {"update", l_update_}, {"series", l_series_}, {"setting", l_setting_}, {"status", l_status_},
-      {"http", l_http_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
+      {"http", l_http_}, {"modbus", l_modbus_}, {"base64", l_base64_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
       {"json_decode", l_json_decode_}, {"json_encode", l_json_encode_}, {"log", l_print_}, {"get", l_get_},
       {"get_series", l_get_series_}, {"set", l_set_}, {"on_change", l_on_change_}, {nullptr, nullptr}};
   luaL_newlib(L, api);
@@ -104,6 +104,20 @@ bool Script::start(std::string &err) {
   code_.clear();
   code_.shrink_to_fit();
   if (!ok) err = error_;
+  return ok;
+}
+
+bool Script::check_syntax(Platform &pf, const std::string &code, std::string &err) {
+  lua_State *L = lua_newstate([](void *ud, void *p, size_t, size_t n) -> void * {
+    auto *pf = static_cast<Platform *>(ud);
+    if (n) return pf->big_realloc(p, n);
+    if (p) pf->big_free(p);
+    return nullptr;
+  }, &pf);
+  if (!L) { err = "not enough memory"; return false; }
+  bool ok = luaL_loadbufferx(L, code.data(), code.size(), "=main.lua", "t") == LUA_OK;
+  if (!ok) err = lua_tostring(L, -1);
+  lua_close(L);
   return ok;
 }
 
@@ -159,7 +173,7 @@ int Script::l_print_(lua_State *L) {
     lua_pop(L, 1);
     if (s.size() > 300) { s.resize(300); break; }
   }
-  self_(L)->core_.platform().log('I', self_(L)->manifest_.id, s);
+  self_(L)->core_.log('I', self_(L)->manifest_.id, s);
   return 0;
 }
 
@@ -506,6 +520,100 @@ void Script::on_http(int ref, const HttpResponse &res) {
   call_(1, CALL_MS);
 }
 
+int Script::l_base64_(lua_State *L) {
+  static const char d[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  size_t n;
+  auto *p = reinterpret_cast<const unsigned char *>(luaL_checklstring(L, 1, &n));
+  if (n > 4096) return luaL_error(L, "the text is too long");
+  std::string o;
+  for (size_t i = 0; i < n; i += 3) {
+    uint32_t v = p[i] << 16 | (i + 1 < n ? p[i + 1] << 8 : 0) | (i + 2 < n ? p[i + 2] : 0);
+    o += d[v >> 18];
+    o += d[v >> 12 & 63];
+    o += i + 1 < n ? d[v >> 6 & 63] : '=';
+    o += i + 2 < n ? d[v & 63] : '=';
+  }
+  lua_pushlstring(L, o.data(), o.size());
+  return 1;
+}
+
+// kopplo.modbus({host=, port=, unit=, input=, bits=, start=, count=, write=, timeout=, settle=}, function(res) end)
+// res.data: the registers as text, for string.unpack; res.error when it did not work
+int Script::l_modbus_(lua_State *L) {
+  auto *s = self_(L);
+  luaL_checktype(L, 1, LUA_TTABLE);
+  if (!lua_isnoneornil(L, 2)) luaL_checktype(L, 2, LUA_TFUNCTION);
+  auto number = [L](const char *key, int fallback, int min, int max) {
+    int t = lua_getfield(L, 1, key), ok = 1;
+    lua_Integer v = t == LUA_TNIL ? fallback : lua_tointegerx(L, -1, &ok);
+    lua_pop(L, 1);
+    if (!ok || v < min || v > max) luaL_error(L, "%s must be a whole number from %d to %d", key, min, max);
+    return (int) v;
+  };
+  ModbusRequest r;
+  r.port = (uint16_t) number("port", 502, 1, 65535);
+  r.unit = (uint8_t) number("unit", 1, 0, 255);
+  r.start = (uint16_t) number("start", 0, 0, 65535);
+  r.count = (uint16_t) number("count", 1, 1, 125);
+  r.timeout_ms = number("timeout", 5, 1, 20) * 1000;
+  r.settle_ms = number("settle", 0, 0, 5) * 1000;
+  lua_getfield(L, 1, "input");
+  r.function = lua_toboolean(L, -1) ? 4 : 3;
+  std::string bits = field(L, 1, "bits");              // "coil" or "input": single bits, eight in each byte of the answer
+  if (!bits.empty()) r.function = bits == "input" ? 2 : 1;
+  if (lua_getfield(L, 1, "write") == LUA_TTABLE) {     // a list of whole numbers, 0 to 65535
+    size_t n = lua_rawlen(L, -1);
+    if (n < 1 || n > 100) return luaL_error(L, "write needs 1 to 100 values");
+    for (size_t i = 1; i <= n; i++) {
+      lua_rawgeti(L, -1, (lua_Integer) i);
+      int ok = 0;
+      lua_Integer v = lua_tointegerx(L, -1, &ok);
+      if (!ok || v < -32768 || v > 65535) return luaL_error(L, "a register holds -32768 to 65535");
+      r.values.push_back((uint16_t) v);
+      lua_pop(L, 1);
+    }
+    r.function = n == 1 ? 6 : 16;
+  }
+  r.host = field(L, 1, "host");
+  std::string err;
+  if (!url_allowed("http://" + r.host + "/", s->manifest_.permissions, err)) return luaL_error(L, "%s", err.c_str());
+  if (r.host.find_first_not_of("0123456789.") != std::string::npos) return luaL_error(L, "the address must be like 192.168.1.20");
+  if (s->modbus_open_ >= MAX_MODBUS) return luaL_error(L, "too many requests at once");
+  lua_settop(L, 2);
+  int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+  s->modbus_open_++;
+  s->usage_.http_requests++;
+  Core *core = &s->core_;
+  std::string id = s->manifest_.id;
+  uint32_t gen = s->generation_;
+  core->platform().modbus(std::move(r), [core, id, gen, ref](ModbusResponse res) {
+    auto shared = std::make_shared<ModbusResponse>(std::move(res));
+    core->post([core, id, gen, ref, shared]() {
+      if (Script *x = core->script(id, gen)) x->on_modbus(ref, *shared);
+    });
+  });
+  return 0;
+}
+
+void Script::on_modbus(int ref, const ModbusResponse &res) {
+  modbus_open_--;
+  if (ref == LUA_REFNIL) return;
+  struct Arg { int ref; const ModbusResponse *res; } arg{ref, &res};
+  lua_pushcfunction(L_, [](lua_State *L) -> int {
+    auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
+    lua_rawgeti(L, LUA_REGISTRYINDEX, a->ref);
+    luaL_unref(L, LUA_REGISTRYINDEX, a->ref);
+    lua_createtable(L, 0, 2);
+    if (a->res->error.empty()) lua_pushlstring(L, a->res->data.data(), a->res->data.size()); else lua_pushstring(L, a->res->error.c_str());
+    lua_setfield(L, -2, a->res->error.empty() ? "data" : "error");
+    if (a->res->exception) { lua_pushinteger(L, a->res->exception); lua_setfield(L, -2, "exception"); }
+    lua_call(L, 1, 0);
+    return 0;
+  });
+  lua_pushlightuserdata(L_, &arg);
+  call_(1, CALL_MS);
+}
+
 void Script::on_set(const std::string &key, const Value &v) {
   auto it = setters_.find(key);
   if (it == setters_.end()) return;
@@ -574,13 +682,13 @@ int Script::l_json_decode_(lua_State *L) {
   const char *p = luaL_checklstring(L, 1, &n);
   BigAllocator a(self_(L)->core_.platform());
   JsonDocument doc(&a);
-  auto e = deserializeJson(doc, p, n);
+  auto e = deserializeJson(doc, p, n, DeserializationOption::NestingLimit(20));
   if (e) { lua_pushnil(L); lua_pushstring(L, e.c_str()); return 2; }
   push_json(L, doc.as<JsonVariantConst>());
   return 1;
 }
 static void to_json(lua_State *L, int i, JsonVariant out, int depth) {
-  if (depth > 10) luaL_error(L, "too many levels");
+  if (depth > 20) luaL_error(L, "too many levels");
   luaL_checkstack(L, 4, "json");
   i = lua_absindex(L, i);
   switch (lua_type(L, i)) {

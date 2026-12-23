@@ -11,3 +11,12 @@ dependencies:
   espressif/esp_wifi_remote:
     version: "^1.6.0"
     rules: [{ if: "target in [esp32p4]" }]
+  # Tailscale (MIT and BSD licences). One repository, two components.
+  microlink:
+    git: https://github.com/Csontikka/esphome-tailscale.git
+    path: microlink/components/microlink
+    version: v0.5.38
+  wireguard_lwip:
+    git: https://github.com/Csontikka/esphome-tailscale.git
+    path: microlink/components/microlink/components/wireguard_lwip
+    version: v0.5.38

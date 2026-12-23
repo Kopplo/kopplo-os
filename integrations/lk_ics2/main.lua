@@ -1,0 +1,66 @@
+-- LK Systems ICS.2 has a small web page with everything in one answer: lists with one place per thermostat.
+local host = kopplo.setting("address"):match("^%s*(.-)%s*$")
+local login = "Basic " .. kopplo.base64("lk:" .. (kopplo.setting("password") or ""))
+local known, failures = {}, 0
+
+kopplo.entity{key = "average_temperature", name = "Average room temperature", unit = "°C", class = "temperature"}
+kopplo.entity{key = "rooms_heating", name = "Rooms that are being heated"}
+
+local function text(hex)                                -- "4BF66B" is "Kök", in Latin-1
+  local out = {}
+  for h in tostring(hex or ""):gmatch("%x%x") do
+    local c = tonumber(h, 16)
+    if c == 0 then break end
+    out[#out + 1] = utf8.char(c)
+  end
+  return table.concat(out)
+end
+local function degrees(v) v = tonumber(v) return v and v ~= 0 and v / 100 or nil end
+
+local function show(d)
+  local sum, n, heating = 0, 0, 0
+  for i, on in ipairs(d.active) do
+    if tonumber(on) == 1 then
+      local key = "room" .. i
+      if not known[i] then
+        known[i] = true
+        local name = text(d.name[i])
+        if name == "" then name = "Room " .. i end
+        kopplo.entity{key = key .. "_temperature", name = name, unit = "°C", class = "temperature"}
+        kopplo.entity{key = key .. "_target", name = name .. ", set to", unit = "°C", class = "temperature"}
+        kopplo.entity{key = key .. "_heating", name = name .. ", heating", type = "binary_sensor", class = "heat"}
+      end
+      local t = degrees(d.get_room_deg[i])
+      kopplo.update(key .. "_temperature", t)
+      kopplo.update(key .. "_target", degrees(d.set_room_deg[i]))
+      kopplo.update(key .. "_heating", tonumber(d.heat_status[i]) == 1)
+      if t then sum, n = sum + t, n + 1 end
+      if tonumber(d.heat_status[i]) == 1 then heating = heating + 1 end
+    end
+  end
+  if n == 0 then return false end                       -- while it starts it knows the rooms but no temperatures
+  kopplo.update("average_temperature", math.floor(sum / n * 10 + 0.5) / 10)
+  kopplo.update("rooms_heating", heating)
+  return true
+end
+
+local function poll()
+  kopplo.http({url = "http://" .. host .. "/main.json", headers = {Authorization = login}, timeout = 15}, function(res)
+    if res.status == 401 or res.status == 403 then return kopplo.status("The password is wrong") end
+    local d = res.status == 200 and kopplo.json_decode(res.body)
+    local ok = type(d) == "table"
+    for _, k in ipairs{"active", "name", "get_room_deg", "set_room_deg", "heat_status"} do ok = ok and type(d[k]) == "table" end
+    if ok and show(d) then
+      failures = 0
+      return kopplo.status()
+    end
+    failures = failures + 1
+    if failures < 3 then return end
+    for i in pairs(known) do for _, k in ipairs{"temperature", "target", "heating"} do kopplo.update("room" .. i .. "_" .. k, nil) end end
+    kopplo.update("average_temperature", nil)
+    kopplo.update("rooms_heating", nil)
+    kopplo.status("The floor heating does not answer: %s", res.error or res.status)
+  end)
+end
+kopplo.after(2, poll)
+kopplo.every(kopplo.setting("interval"), poll)

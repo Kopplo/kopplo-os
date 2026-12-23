@@ -1,0 +1,44 @@
+{
+  "id": "easee",
+  "type": "integration",
+  "name": "Easee",
+  "version": "1.0.0",
+  "description": "Status, power and energy from an Easee charger, and the house current from its Equalizer. Uses Easee's cloud service.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://developer.easee.com",
+  "memory_kb": 384,
+  "permissions": {
+    "hosts": [
+      "api.easee.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail or phone number",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "charger",
+      "label": "Serial number, if you have more than one charger",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 600,
+      "default": 60
+    }
+  ]
+}

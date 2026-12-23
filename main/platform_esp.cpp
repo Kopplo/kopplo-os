@@ -65,13 +65,29 @@ void http_task(void *arg) {
           if (esp_timer_get_time() > give_up) { res.error = "the answer took too long"; break; }
           res.body.append(buf, n);
         }
-        if (n < 0 || (res.error.empty() && !esp_http_client_is_complete_data_received(c))) res.error = "the connection was lost";
+        // Simple devices give no length and just hang up at the end.
+        const bool open_ended = !esp_http_client_is_chunked_response(c) && esp_http_client_get_content_length(c) <= 0;
+        if (open_ended ? n == -ESP_ERR_HTTP_EAGAIN : n < 0 || (res.error.empty() && !esp_http_client_is_complete_data_received(c))) res.error = "the connection was lost";
         if (res.error.empty()) res.status = esp_http_client_get_status_code(c); else res.body.clear();
       } else {
         res.error = "no connection";
       }
       esp_http_client_cleanup(c);
     }
+    job->done(std::move(res));
+  }
+}
+
+struct ModbusJob { ModbusRequest req; ModbusDone done; };
+void modbus_task(void *arg) {
+  auto queue = static_cast<QueueHandle_t>(arg);
+  static ModbusTcp client([] { return (uint32_t) (esp_timer_get_time() / 1000); }, [](uint32_t ms) { vTaskDelay(pdMS_TO_TICKS(ms)); });
+  for (;;) {
+    ModbusJob *raw;
+    if (xQueueReceive(queue, &raw, pdMS_TO_TICKS(30000)) != pdTRUE) { client.close_idle(); continue; }
+    std::unique_ptr<ModbusJob> job(raw);
+    ModbusResponse res;
+    if (network_online()) res = client.transact(job->req); else res.error = "no connection";
     job->done(std::move(res));
   }
 }
@@ -92,6 +108,18 @@ class EspPlatform : public Platform {
     auto *job = new Job{std::move(req), std::move(done)};
     if (xQueueSend(queue_, &job, 0) == pdTRUE) return;
     HttpResponse r;
+    r.error = "too many requests";
+    job->done(std::move(r));
+    delete job;
+  }
+  void modbus(ModbusRequest req, ModbusDone done) override {
+    if (!modbus_queue_) {                              // only on hubs that use it
+      modbus_queue_ = xQueueCreate(32, sizeof(ModbusJob *));
+      xTaskCreate(modbus_task, "modbus", 4096, modbus_queue_, 4, nullptr);
+    }
+    auto *job = new ModbusJob{std::move(req), std::move(done)};
+    if (xQueueSend(modbus_queue_, &job, 0) == pdTRUE) return;
+    ModbusResponse r;
     r.error = "too many requests";
     job->done(std::move(r));
     delete job;
@@ -131,7 +159,7 @@ class EspPlatform : public Platform {
   }
 
  private:
-  QueueHandle_t queue_{nullptr};
+  QueueHandle_t queue_{nullptr}, modbus_queue_{nullptr};
 };
 
 }  // namespace

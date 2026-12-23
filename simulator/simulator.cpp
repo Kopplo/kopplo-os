@@ -47,6 +47,14 @@ struct Pc : Platform {
     for (auto &h : r.headers) d["headers"][h.first] = h.second;
     send(d);
   }
+  std::mutex modbus_mu;
+  void modbus(ModbusRequest r, ModbusDone done) override {
+    std::thread([this, r, done] {
+      static ModbusTcp client([] { return (uint32_t) (clock_us() / 1000); }, [](uint32_t ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); });
+      std::lock_guard<std::mutex> l(modbus_mu);
+      done(client.transact(r));
+    }).detach();
+  }
   void *big_realloc(void *p, size_t n) override {
     size_t old = p ? malloc_usable_size(p) : 0;
     void *q = realloc(p, n);
@@ -104,6 +112,18 @@ int main(int argc, char **argv) {
     return s.substr(1, s.size() - 2);
   };
   std::string err;
+  static std::string guide;
+  const std::string here = __FILE__;
+  read_file(here.substr(0, here.rfind("/simulator")) + "/../docs/packages.md", guide, 65536);
+  api.mcp.guide = guide.c_str();
+  api.restart = [] {};
+  static bool tailscale = false;
+  api.set_tailscale = [](bool on, const std::string &key, std::string &err) {
+    if (on && key.compare(0, 11, "tskey-auth-") != 0) { err = "That is not a Tailscale auth key. It begins with tskey-auth-"; return false; }
+    tailscale = on;
+    return true;
+  };
+  api.hub_info = [] { return std::string(tailscale ? R"("tailscale":{"on":true,"state":"connected","address":"100.64.0.5","expires":1813900000})" : R"("tailscale":{"on":false})"); };
   api.start();
   if (!core.start(err)) { std::cerr << err << std::endl; return 1; }
   std::thread([] {
@@ -121,6 +141,7 @@ int main(int argc, char **argv) {
       }
       ApiRequest q;
       q.method = d["method"] | ""; q.path = d["path"] | ""; q.body = d["body"] | ""; q.token = d["token"] | ""; q.setup_network = d["setup_network"] | false; q.host = d["host"] | ""; q.origin = d["origin"] | "";
+      q.authorization = d["authorization"] | ""; q.mcp_version = d["mcp_version"] | ""; q.mcp_method = d["mcp_method"] | ""; q.mcp_name = d["mcp_name"] | "";
       ApiResponse a = api.handle(q);
       JsonDocument o;
       o["kind"] = "api"; o["id"] = id; o["status"] = a.status; o["body"] = a.body; o["new_token"] = a.new_token; o["clear_token"] = a.clear_token;

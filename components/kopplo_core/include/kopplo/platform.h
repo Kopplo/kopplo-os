@@ -5,6 +5,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include "kopplo/modbus.h"
 
 namespace kopplo {
 
@@ -30,6 +31,7 @@ class Platform {
   // Starts the request and returns at once. `done` is called later, from any thread.
   // Redirects must NOT be followed: the core only checked the address it was given.
   virtual void http(HttpRequest req, HttpDone done) = 0;
+  virtual void modbus(ModbusRequest req, ModbusDone done) = 0;      // the same way
   // Memory for packages (external RAM on the device). Same contract as realloc/free.
   virtual void *big_realloc(void *p, size_t size) = 0;
   virtual void big_free(void *p) = 0;

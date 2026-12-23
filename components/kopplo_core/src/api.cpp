@@ -61,6 +61,16 @@ bool Api::set_country_(const std::string &c) {
 
 // Call before Core::start(), so packages see the right local time from the beginning.
 void Api::start() {
+  mcp.hub = [this] {
+    JsonDocument d;
+    d["name"] = name_; d["country"] = country_; d["time_zone"] = time_zone_; d["language"] = core_.language(); d["time"] = core_.platform().now();
+    d["free_memory"] = core_.platform().big_free_bytes(); d["safe_mode"] = core_.safe_mode();
+    std::string s;
+    serializeJson(d, s);
+    s.pop_back();
+    return s + (hub_info ? "," + hub_info() : "") + "}";
+  };
+  mcp.start();
   std::string s;
   JsonDocument h;
   country_.clear();
@@ -81,6 +91,7 @@ void Api::start() {
   salt_ = d["salt"] | "";
   hash_ = d["hash"] | "";
   for (JsonVariantConst v : d["logins"].as<JsonArrayConst>()) logins_.push_back(v | "");
+  for (JsonVariantConst v : d["ai"].as<JsonArrayConst>()) ai_access_.push_back({v["name"] | "", v["hash"] | "", v["change"] | false, 0});
 }
 
 bool Api::save_(std::string &err) {
@@ -88,6 +99,7 @@ bool Api::save_(std::string &err) {
   d["salt"] = salt_;
   d["hash"] = hash_;
   for (auto &t : logins_) d["logins"].add(t);
+  for (auto &a : ai_access_) { JsonObject o = d["ai"].add<JsonObject>(); o["name"] = a.name; o["hash"] = a.hash; o["change"] = a.may_change; }
   std::string s;
   serializeJson(d, s);
   return write_file(root_ + "/auth.json", s, err);
@@ -126,6 +138,7 @@ std::string Api::hub_json_(const ApiRequest &r) const {
     d["free_memory"] = core_.platform().big_free_bytes();
     d["uptime"] = core_.platform().micros() / 1000000;
     d["time"] = core_.platform().now();
+    d["proposals"] = mcp.proposals().size();
   }
   std::string s;
   serializeJson(d, s);
@@ -171,6 +184,54 @@ ApiResponse Api::login_(const std::string &password) {
   return r;
 }
 
+// The owner's AI programs. Each has a key of its own, shown once, that can be taken back.
+ApiResponse Api::ai_(const std::string &m, const std::string &id, const std::string &body) {
+  std::string err;
+  JsonDocument d;
+  ApiResponse out;
+  if (m == "GET" && id.empty()) {
+    d["access"].to<JsonArray>();
+    d["proposals"].to<JsonArray>();
+    for (auto &a : ai_access_) { JsonObject o = d["access"].add<JsonObject>(); o["id"] = a.hash.substr(0, 16); o["name"] = a.name; o["change"] = a.may_change; o["used"] = a.used; }
+    for (auto &p : mcp.proposals()) { JsonObject o = d["proposals"].add<JsonObject>(); o["id"] = p.first; o["file"] = p.second; }
+  } else if (m == "POST" && id.empty()) {
+    JsonDocument in;
+    if (deserializeJson(in, body)) return fail(400, "Bad request");
+    std::string name = in["name"] | "", raw(32, '\0');
+    if (name.empty() || name.size() > 60) return fail(400, "Give it a name");
+    if (ai_access_.size() >= MAX_AI) return fail(400, "Remove one first");
+    core_.platform().random(&raw[0], raw.size());
+    std::string key = "kopplo_" + hex(raw);
+    ai_access_.push_back({name, hex(core_.platform().digest(key)), in["change"] | false, 0});
+    if (!save_(err)) { ai_access_.pop_back(); return fail(500, err); }
+    d["key"] = key;
+  } else if (m == "DELETE" && id.size() == 16) {
+    ai_access_.erase(std::remove_if(ai_access_.begin(), ai_access_.end(), [&](const AiAccess &a) { return a.hash.compare(0, 16, id) == 0; }), ai_access_.end());
+    return save_(err) ? out : fail(500, err);
+  } else {
+    return fail(404, "Not found");
+  }
+  out.body.clear();
+  serializeJson(d, out.body);
+  return out;
+}
+
+ApiResponse Api::mcp_(const ApiRequest &r) {
+  ApiResponse out;
+  if (r.method != "POST") return fail(405, "Only POST");
+  std::string key = r.authorization.compare(0, 7, "Bearer ") == 0 ? hex(core_.platform().digest(r.authorization.substr(7))) : "";
+  auto a = std::find_if(ai_access_.begin(), ai_access_.end(), [&](const AiAccess &x) { return same(x.hash, key); });
+  if (a == ai_access_.end()) return fail(401, "This needs a key from the hub's page: Settings, AI access.");
+  a->used = core_.platform().now();
+  McpRequest q;
+  q.body = r.body; q.version = r.mcp_version; q.method = r.mcp_method; q.name = r.mcp_name;
+  q.client = a->name; q.may_change = a->may_change;
+  McpResponse x = mcp.handle(q);
+  out.status = x.status;
+  out.body = x.body;
+  return out;
+}
+
 ApiResponse Api::handle(const ApiRequest &r) {
   std::string path = r.path, query, err;
   size_t q = path.find('?');
@@ -182,6 +243,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
   // Another website open in the owner's browser may not press buttons here.
   if (m != "GET" && !r.origin.empty() && r.origin != "http://" + r.host && r.origin != "https://" + r.host) return fail(403, "Open the hub's own page to do this.");
 
+  if (path == "/mcp") return mcp_(r);
   if (m == "GET" && path == "/api/hub") { out.body = hub_json_(r); return out; }
   if (m == "POST" && path == "/api/setup") {
     // As in Home Assistant, the first one to open a new hub becomes its owner.
@@ -230,6 +292,8 @@ ApiResponse Api::handle(const ApiRequest &r) {
     salt_.clear();
     hash_.clear();
     logins_.clear();
+    ai_access_.clear();
+    while (!mcp.proposals().empty()) mcp.forget(std::string(mcp.proposals().begin()->first));
     start();
     if (start_over) start_over();
     out = ApiResponse();
@@ -259,6 +323,16 @@ ApiResponse Api::handle(const ApiRequest &r) {
     if (in["ready"].is<bool>()) ready_ = in["ready"];
     return result(save_hub_(err), err);
   }
+  if (path == "/api/restart" && m == "POST" && restart) { restart(); return out; }
+  if (path == "/api/tailscale" && m == "PUT" && set_tailscale) {
+    if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    if (!set_tailscale(in["on"] | false, in["key"] | "", err)) return fail(400, err);
+    if (restart) restart();
+    return out;
+  }
+  if (path == "/api/log" && m == "GET") { out.body = core_.log_json(); return out; }
+  if (path == "/api/ai" || path.compare(0, 8, "/api/ai/") == 0) return ai_(m, path.size() > 8 ? path.substr(8) : "", r.body);
+  if (path.compare(0, 15, "/api/proposals/") == 0 && m == "DELETE") { mcp.forget(path.substr(15)); return out; }
   if (path == "/api/packages" && m == "GET") { out.body = core_.packages_json(); return out; }
   if (path == "/api/packages" && m == "POST") return result(core_.install(r.body, query == "own=1", err), err);
   if (path == "/api/packages/inspect" && m == "POST") {
@@ -273,6 +347,8 @@ ApiResponse Api::handle(const ApiRequest &r) {
     d["signed"] = p.is_signed;
     d["memory_kb"] = p.manifest.memory_kb;
     d["lan"] = p.manifest.permissions.lan;
+    auto have = core_.packages().find(p.manifest.id);
+    if (have != core_.packages().end()) d["installed"] = have->second.manifest.version;
     for (auto &h : p.manifest.permissions.hosts) d["hosts"].add(h);
     for (auto &h : p.manifest.permissions.read) d["read"].add(h);
     for (auto &h : p.manifest.permissions.control) d["control"].add(h);
@@ -285,6 +361,15 @@ ApiResponse Api::handle(const ApiRequest &r) {
     size_t s = id.find('/');
     if (s != std::string::npos) { action = id.substr(s + 1); id.resize(s); }
     if (!core_.packages().count(id)) return fail(404, "Not installed");
+    if (m == "GET" && action == "file") {              // for a backup; settings and passwords are not in it
+      JsonDocument d;
+      std::string file;
+      if (!core_.package_file(id, file)) return fail(500, "The file cannot be read");
+      d["file"] = file;
+      out.body.clear();
+      serializeJson(d, out.body);
+      return out;
+    }
     if (m == "DELETE" && action.empty()) return result(core_.uninstall(id, err), err);
     if (m == "POST" && action == "enable") return result(core_.set_enabled(id, true, err), err);
     if (m == "POST" && action == "disable") return result(core_.set_enabled(id, false, err), err);

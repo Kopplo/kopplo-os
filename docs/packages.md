@@ -76,6 +76,8 @@ end)
 | `setting(key)` | The owner's setting, or its default |
 | `status(text, ...)` | Shows a problem to the owner; each `%s` is filled in with the next value. Without text: all is well. |
 | `http({url, method, headers, body, timeout, max_body}, function(res))` | `res.status`, `res.body`. Status 0 means no answer, see `res.error`. At most 2 at a time and 60 a minute. Redirects are not followed. |
+| `modbus({host, port, unit, start, count, input, bits, timeout, settle}, function(res))` | Reads registers with Modbus TCP, with permission `lan`. `res.data` is a text for `string.unpack`, two bytes for each register; otherwise `res.error`, and `res.exception` when the device refused. `input = true` reads input registers, `bits = "coil"` or `"input"` single bits. `write = {1, 2}` writes from `start`. The connection stays open and is shared. `settle` is a pause after connecting. |
+| `base64(text)` | For a login with `Authorization: Basic` |
 | `every(seconds, fn)`, `after(seconds, fn)`, `cancel(id)` | Timers |
 | `now()`, `time([seconds])` | The time, and as local `year, month, day, hour, min, sec, wday` (1 is Monday) with `midnight` and `tomorrow`. Both are `nil` until the clock is set. |
 | `json_decode(text)`, `json_encode(value)`, `log(...)` | |
@@ -98,7 +100,7 @@ The tests install every package, give it these settings, answer its requests and
 }
 ```
 
-`url` is how the address starts. `expect_periods` gives the number of periods in a series, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
+`url` is how the address starts. A Modbus device is described by `registers`, `input_registers`, `coils` and `discrete_inputs`, such as `{ "100": [231, 5] }` for registers 100 and 101; asking for others is refused, as a real device does. `expect_periods` gives the number of periods in a series, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
 
 ## Translations
 

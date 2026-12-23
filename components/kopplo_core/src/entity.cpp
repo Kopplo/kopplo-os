@@ -17,6 +17,7 @@ bool EntityStore::add(Entity e, std::string &err) {
   if (items_.count(e.id)) { err = "entity '" + e.key + "' already exists"; return false; }
   if (count(e.package) >= MAX_PER_PACKAGE) { err = "too many entities"; return false; }
   std::string id = e.id;
+  e.order = next_++;
   items_.emplace(std::move(id), std::move(e));
   return true;
 }

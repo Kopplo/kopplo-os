@@ -16,4 +16,11 @@ bool network_online();                                 // from any thread
 void network_forget();
 uint32_t network_check();                              // does what is due; call again within this many ms
 
+// Access from outside, through the owner's Tailscale network. On the core's thread.
+void tailscale_start();
+void tailscale_check();
+bool tailscale_set(bool on, const std::string &key, std::string &err);      // takes effect after a restart
+void tailscale_forget();
+std::string tailscale_info();                          // JSON members
+
 void web_start(kopplo::Core &core, kopplo::Api &api);

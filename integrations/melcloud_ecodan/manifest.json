@@ -1,0 +1,39 @@
+{
+  "id": "melcloud_ecodan",
+  "type": "integration",
+  "name": "Mitsubishi Ecodan (MELCloud)",
+  "version": "1.0.0",
+  "description": "Temperatures, hot water and what the heat pump is working on. Uses Mitsubishi's cloud service MELCloud.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "The MELCloud app's own service, checked against a real heat pump",
+  "memory_kb": 1024,
+  "permissions": {
+    "hosts": [
+      "app.melcloud.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (minutes)",
+      "type": "number",
+      "min": 5,
+      "max": 60,
+      "default": 10
+    }
+  ]
+}

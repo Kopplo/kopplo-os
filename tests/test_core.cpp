@@ -3,9 +3,13 @@
 #include <openssl/ec.h>
 #include <openssl/evp.h>
 #include <openssl/rand.h>
+#include <arpa/inet.h>
 #include <dirent.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +18,7 @@
 #include <functional>
 #include <map>
 #include <sstream>
+#include <thread>
 #include "kopplo/api.h"
 using namespace kopplo;
 
@@ -39,6 +44,12 @@ struct Fake : Platform {
   void http(HttpRequest r, HttpDone done) override {
     if (hold) { waiting.emplace_back(std::move(r), std::move(done)); return; }
     done(net ? net(r) : HttpResponse{});
+  }
+  std::function<ModbusResponse(const ModbusRequest &)> bus;
+  void modbus(ModbusRequest r, ModbusDone done) override {
+    ModbusResponse none;
+    none.error = "no connection";
+    done(bus ? bus(r) : none);
   }
   void *big_realloc(void *p, size_t n) override {
     size_t old = p ? sizes.at(p) : 0;
@@ -365,7 +376,7 @@ static void test_every_package() {
       auto wrong = [&](const std::string &what) { failures++; printf("  FAILED %s: %s\n", id.c_str(), what.c_str()); };
       n++; checks++;
       JsonDocument t;
-      if (deserializeJson(t, slurp(base + "/test.json"))) { wrong("test.json is missing or damaged"); continue; }
+      if (deserializeJson(t, slurp(base + "/test.json"), DeserializationOption::NestingLimit(20))) { wrong("test.json is missing or damaged"); continue; }
       Fake f; Dir d; std::string err;
       f.epoch = t["now"] | (int64_t) 1798027200;
       setenv("TZ", t["time_zone"] | "UTC0", 1); tzset();
@@ -380,6 +391,32 @@ static void test_every_package() {
         }
         wrong("unexpected request: " + r.method + " " + r.url);
         x.error = "no answer in test.json";
+        return x;
+      };
+      // "registers": {"40001": [1, 2]} are the device's holding registers, "input_registers" the others.
+      f.bus = [&](const ModbusRequest &r) {
+        ModbusResponse x;
+        if (r.function > 4) { wrong("wrote to the device"); return x; }
+        std::map<int, int> regs;
+        for (JsonPair p : t[r.function == 1 ? "coils" : r.function == 2 ? "discrete_inputs" : r.function == 4 ? "input_registers" : "registers"].as<JsonObject>()) {
+          int at = atoi(p.key().c_str());
+          for (int v : p.value().as<JsonArray>()) regs[at++] = v;
+        }
+        if (!t["unit"].isNull() && r.unit != t["unit"].as<int>()) { wrong("another unit"); x.error = "no answer"; return x; }
+        bool any = false;
+        for (int i = r.start; i < r.start + r.count; i++) {
+          int v = regs.count(i) ? regs[i] : 0;
+          any |= regs.count(i) > 0;
+          if (r.function <= 2) {
+            int n = i - r.start;
+            if (n % 8 == 0) x.data += '\0';
+            if (v) x.data.back() |= 1 << (n % 8);
+            continue;
+          }
+          x.data += (char) (v >> 8);
+          x.data += (char) v;
+        }
+        if (!any) { x.data.clear(); x.exception = 2; x.error = "the device refused it (2)"; }
         return x;
       };
       Core c(f, d.p); c.start(err);
@@ -532,11 +569,133 @@ static void test_api() {
   CHECK(slurp(d.p + "/auth.json").empty() && slurp(d.p + "/hub.json").empty() && slurp(d.p + "/set/open_meteo.json").empty());
 }
 
+// A small Modbus device on a real socket, to test the client against.
+static void test_modbus() {
+  int server = socket(AF_INET, SOCK_STREAM, 0);
+  sockaddr_in a = {};
+  a.sin_family = AF_INET;
+  a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  socklen_t n = sizeof(a);
+  CHECK(bind(server, (sockaddr *) &a, n) == 0 && listen(server, 4) == 0 && getsockname(server, (sockaddr *) &a, &n) == 0);
+  std::atomic<int> accepted{0}, writes{0};
+  std::thread device([&] {
+    for (;;) {
+      int fd = accept(server, nullptr, nullptr);
+      if (fd < 0) return;
+      accepted++;
+      uint8_t q[300];
+      for (;;) {
+        ssize_t k = recv(fd, q, 6, MSG_WAITALL);
+        if (k != 6 || recv(fd, q + 6, q[5], MSG_WAITALL) != q[5]) break;
+        int start = q[8] << 8 | q[9], count = q[10] << 8 | q[11];
+        std::vector<uint8_t> r = {q[0], q[1], 0, 0, 0, 0, q[6], q[7]};
+        if (start == 1) break;                                                                // hangs up
+        if (start == 2) continue;                                                             // says nothing
+        if (start == 3) { r[7] |= 0x80; r.push_back(2); }                                     // refuses
+        else if (q[7] == 6 || q[7] == 16) { writes++; r.insert(r.end(), q + 8, q + 12); }
+        else { r.push_back(count * 2); for (int i = 0; i < count; i++) { r.push_back((start + i) >> 8); r.push_back(start + i); } }
+        r[5] = r.size() - 6;
+        if (start == 4) { auto old = r; old[1]--; send(fd, old.data(), old.size(), MSG_NOSIGNAL); }   // first an answer to an older question
+        for (size_t i = 0; i < r.size(); i += 5) send(fd, r.data() + i, std::min<size_t>(5, r.size() - i), MSG_NOSIGNAL);
+      }
+      close(fd);
+    }
+  });
+  uint32_t skew = 0;
+  {
+    ModbusTcp c([&] { return (uint32_t) (Fake::real() / 1000) + skew; }, [](uint32_t) {});
+    auto ask = [&](int start, int count, int function = 3, std::vector<uint16_t> values = {}) {
+      ModbusRequest r; r.host = "127.0.0.1"; r.port = ntohs(a.sin_port); r.start = start; r.count = count; r.function = function; r.values = values; r.timeout_ms = 300;
+      return c.transact(r);
+    };
+    ModbusResponse r = ask(1000, 3);
+    CHECK(r.error.empty() && r.data == std::string("\x03\xe8\x03\xe9\x03\xea", 6));
+    CHECK(ask(100, 125).data.size() == 250 && accepted == 1);                                 // the same connection
+    CHECK(ask(4, 2).data == std::string("\0\4\0\5", 4));
+    r = ask(3, 1); CHECK(r.exception == 2 && !r.error.empty() && accepted == 1);
+    CHECK(ask(50, 1, 6, {7}).error.empty() && ask(50, 2, 16, {7, 8}).error.empty() && writes == 2);
+    CHECK(!ask(1, 1).error.empty());                                                          // tried on a new connection, too
+    CHECK(accepted == 2 && ask(9, 1).error.empty() && accepted == 3);
+    CHECK(ask(1, 1, 6, {1}).error == "the connection was lost" && accepted == 3);             // a write is never repeated
+    CHECK(ask(2, 1).error == "no answer" && ask(9, 1).error.empty());
+    skew += ModbusTcp::IDLE_MS + 1; c.close_idle(); CHECK(c.open() == 0);
+    shutdown(server, SHUT_RDWR); close(server);
+    CHECK(ask(9, 1).error == "no connection" && ask(9, 1).error == "no connection");
+  }
+  device.join();
+}
+
+static void test_mcp() {
+  Fake f; Dir d; std::string err;
+  Core c(f, d.p);
+  Api api(c, d.p);
+  api.mcp.guide = "the guide";
+  api.start(); c.start(err);
+  std::string cookie, key;
+  auto web = [&](const char *m, const std::string &path, const std::string &body = "") { ApiRequest r; r.method = m; r.path = path; r.body = body; r.token = cookie; r.host = "192.168.1.5"; return api.handle(r); };
+  cookie = web("POST", "/api/setup", R"({"password":"correct horse"})").new_token;
+  auto make = [&](const char *change) {
+    JsonDocument j; deserializeJson(j, web("POST", "/api/ai", std::string(R"({"name":"My AI","change":)") + change + "}").body);
+    return std::string(j["key"] | "");
+  };
+  key = make("false");
+  CHECK(key.size() == 71 && slurp(d.p + "/auth.json").find(key) == std::string::npos);
+  auto ask = [&](const std::string &body, const std::string &version = "", const std::string &method = "", const std::string &name = "") {
+    ApiRequest r; r.method = "POST"; r.path = "/mcp"; r.body = body; r.host = "192.168.1.5"; r.authorization = "Bearer " + key; r.mcp_version = version; r.mcp_method = method; r.mcp_name = name;
+    return api.handle(r);
+  };
+  auto tool = [&](const std::string &name, const std::string &args) { return ask(R"({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":")" + name + R"(","arguments":)" + args + "}}").body; };
+  // the earlier protocol
+  ApiResponse r = ask(R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"x","version":"1"}}})");
+  CHECK(r.status == 200); CHECK_HAS(r.body, "\"protocolVersion\":\"2025-06-18\""); CHECK_HAS(r.body, "\"id\":1");
+  r = ask(R"({"jsonrpc":"2.0","method":"notifications/initialized"})"); CHECK(r.status == 202 && r.body.empty());
+  r = ask(R"({"jsonrpc":"2.0","id":2,"method":"tools/list"})", "2025-06-18"); CHECK_HAS(r.body, "propose_package"); CHECK(r.body.find("set_value") == std::string::npos && r.body.find("ttlMs") == std::string::npos);
+  JsonDocument listed; CHECK(!deserializeJson(listed, r.body)); CHECK(listed["result"]["tools"][1]["inputSchema"]["properties"]["search"]["type"] == "string");
+  // the new one
+  const std::string meta = R"("_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}})";
+  r = ask(R"({"jsonrpc":"2.0","id":"a","method":"server/discover","params":{)" + meta + "}}", "2026-07-28", "server/discover");
+  CHECK(r.status == 200); CHECK_HAS(r.body, "\"supportedVersions\":[\"2026-07-28\""); CHECK_HAS(r.body, "\"resultType\":\"complete\""); CHECK_HAS(r.body, "ttlMs");
+  r = ask(R"({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_home",)" + meta + "}}", "2026-07-28", "tools/call", "get_home"); CHECK(r.status == 200); CHECK_HAS(r.body, "time_zone");
+  r = ask(R"({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_home",)" + meta + "}}", "2026-07-28", "tools/call", "other"); CHECK(r.status == 400); CHECK_HAS(r.body, "-32020");
+  r = ask(R"({"jsonrpc":"2.0","id":3,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2030-01-01"}}})", "2030-01-01", "tools/list"); CHECK(r.status == 400); CHECK_HAS(r.body, "-32022");
+  r = ask(R"({"jsonrpc":"2.0","id":3,"method":"nothing","params":{)" + meta + "}}", "2026-07-28", "nothing"); CHECK(r.status == 404); CHECK_HAS(r.body, "-32601");
+  CHECK(ask("{").status == 400);
+  // who gets in, and how far
+  std::string good = key;
+  key = "kopplo_x"; CHECK(ask(R"({"jsonrpc":"2.0","id":2,"method":"tools/list"})").status == 401); key = ""; CHECK(ask("{}").status == 401); key = good;
+  { ApiRequest q; q.method = "GET"; q.path = "/api/packages"; q.authorization = "Bearer " + key; q.token = key; CHECK(api.handle(q).status == 401); q.path = "/mcp"; CHECK(api.handle(q).status == 405); }
+  { ApiRequest q; q.method = "POST"; q.path = "/mcp"; q.authorization = "Bearer " + key; q.host = "192.168.1.5"; q.origin = "http://evil.example"; CHECK(api.handle(q).status == 403); }
+  // a proposal does nothing until the owner installs it
+  CHECK_HAS(tool("package_guide", "{}"), "the guide");
+  CHECK_HAS(tool("propose_package", R"({"manifest":{"id":"lamp","name":"Lamp","version":"1.0.0"},"code":"local x = = 1"})"), "main.lua:1:");
+  CHECK_HAS(tool("propose_package", R"-({"manifest":{"id":"lamp","version":"1.0.0"},"code":"x()"})-"), "needs a name");
+  const std::string lamp = R"lua({"manifest":{"id":"lamp","name":"Lamp","version":"1.0.0","settings":[{"key":"code","label":"Code","type":"secret"},{"key":"level","label":"Level","type":"number","default":1}]},"code":"kopplo.entity{key='on', name='On', type='switch', on_set=function(v) kopplo.update('on', v) end} kopplo.update('on', false) kopplo.log('hello')"})lua";
+  CHECK_HAS(tool("propose_package", lamp), "Handed in"); CHECK(c.packages().empty() && api.mcp.proposals().size() == 1);
+  { Mcp again(c, d.p); again.start(); CHECK(again.proposals().count("lamp") == 1); }
+  CHECK_HAS(web("GET", "/api/hub").body, "\"proposals\":1");
+  std::string file = api.mcp.proposals().count("lamp") ? api.mcp.proposals().at("lamp") : "";
+  CHECK(web("POST", "/api/packages", file).status == 400 && web("POST", "/api/packages?own=1", file).status == 200 && web("DELETE", "/api/proposals/lamp").status == 200 && api.mcp.proposals().empty());
+  run(f, c, 2);
+  CHECK_HAS(tool("propose_package", lamp), "version must be higher");
+  CHECK_HAS(tool("list_values", R"({"search":"ON"})"), "lamp.on"); CHECK_HAS(tool("get_log", R"({"package":"lamp"})"), "hello"); CHECK_HAS(tool("read_package", R"({"package":"lamp"})"), "on_set");
+  CHECK_HAS(tool("set_value", R"({"id":"lamp.on","value":true})"), "-32602");
+  std::string first = key;
+  key = make("true");
+  CHECK_HAS(tool("set_value", R"({"id":"lamp.on","value":true})"), "Sent"); run(f, c, 2); CHECK(val(c, "lamp.on").num == 1);
+  CHECK_HAS(tool("set_settings", R"({"package":"lamp","settings":{"code":"1234"}})"), "types passwords"); CHECK_HAS(tool("set_settings", R"({"package":"lamp","settings":{"level":3}})"), "Saved");
+  CHECK_HAS(web("GET", "/api/log").body, "set by My AI"); CHECK_HAS(web("GET", "/api/packages/lamp/file").body, "KPKG1");
+  // taken back, and still there after a restart
+  JsonDocument all; deserializeJson(all, web("GET", "/api/ai").body); CHECK(all["access"].size() == 2);
+  CHECK(web("DELETE", std::string("/api/ai/") + (all["access"][1]["id"] | "")).status == 200 && ask("{}").status == 401);
+  key = first;
+  { Api later(c, d.p); later.start(); ApiRequest q; q.method = "POST"; q.path = "/mcp"; q.authorization = "Bearer " + key; q.body = R"({"jsonrpc":"2.0","id":2,"method":"ping"})"; CHECK(later.handle(q).status == 200); }
+}
+
 int main(int argc, char **argv) {   // argument: run only the tests whose name contains it
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

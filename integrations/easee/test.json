@@ -1,0 +1,120 @@
+{
+  "settings": {
+    "user": "someone@example.com",
+    "password": "example"
+  },
+  "seconds": 65,
+  "answers": [
+    {
+      "url": "https://api.easee.com/api/accounts/login",
+      "method": "POST",
+      "body": {
+        "accessToken": "example",
+        "refreshToken": "example",
+        "expiresIn": 3600
+      }
+    },
+    {
+      "url": "https://api.easee.com/api/chargers",
+      "body": [
+        {
+          "id": "EXAMPLE1",
+          "name": "Garage"
+        }
+      ]
+    },
+    {
+      "url": "https://api.easee.com/api/sites/7/state",
+      "body": {
+        "circuitStates": [
+          {
+            "chargerStates": [
+              {
+                "chargerID": "EXAMPLE1",
+                "chargerState": {
+                  "isOnline": true,
+                  "chargerOpMode": 3,
+                  "totalPower": 7.36,
+                  "sessionEnergy": 4.2,
+                  "lifetimeEnergy": 1234.5,
+                  "outputCurrent": 16,
+                  "inCurrentT3": 10.6,
+                  "inCurrentT4": 10.5,
+                  "inCurrentT5": 10.7,
+                  "reasonForNoCurrent": 0
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.easee.com/api/sites/7?detailed=true",
+      "body": {
+        "id": 7,
+        "circuits": [
+          {
+            "id": 1,
+            "chargers": [
+              {
+                "id": "EXAMPLE1"
+              }
+            ]
+          }
+        ],
+        "equalizers": [
+          {
+            "id": "EXAMPLE2"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.easee.com/api/sites",
+      "body": [
+        {
+          "id": 7
+        }
+      ]
+    },
+    {
+      "url": "https://api.easee.com/state/EXAMPLE2/observations",
+      "body": {
+        "observations": [
+          {
+            "id": 31,
+            "value": 12.5
+          },
+          {
+            "id": 40,
+            "value": "8.1"
+          },
+          {
+            "id": 41,
+            "value": 0
+          },
+          {
+            "id": 45,
+            "value": 5000.5
+          },
+          {
+            "id": 46,
+            "value": 100
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "status": "Charging",
+    "power": 7360,
+    "online": true,
+    "allowed_current": 16,
+    "current_l3": 10.7,
+    "limit_reason": "Nothing",
+    "grid_power": 8100,
+    "grid_current_l1": 12.5,
+    "bought_total": 5000.5
+  }
+}

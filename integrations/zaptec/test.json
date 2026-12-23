@@ -1,0 +1,77 @@
+{
+  "settings": {
+    "user": "someone@example.com",
+    "password": "ex&mple"
+  },
+  "answers": [
+    {
+      "url": "https://api.zaptec.com/oauth/token",
+      "method": "POST",
+      "body": {
+        "access_token": "example",
+        "expires_in": 86400
+      }
+    },
+    {
+      "url": "https://api.zaptec.com/api/chargers/00000000-0000-0000-0000-000000000001/state",
+      "body": [
+        {
+          "StateId": -2,
+          "ValueAsString": "1"
+        },
+        {
+          "StateId": 710,
+          "ValueAsString": "3"
+        },
+        {
+          "StateId": 513,
+          "ValueAsString": "3680.5"
+        },
+        {
+          "StateId": 553,
+          "ValueAsString": "2.75"
+        },
+        {
+          "StateId": 501,
+          "ValueAsString": "231.4"
+        },
+        {
+          "StateId": 507,
+          "ValueAsString": "15.9"
+        },
+        {
+          "StateId": 708,
+          "ValueAsString": "16"
+        },
+        {
+          "StateId": 554,
+          "ValueAsString": "OCMF|{\"RD\":[{\"RV\":1520.25,\"RU\":\"kWh\"}]}"
+        }
+      ]
+    },
+    {
+      "url": "https://api.zaptec.com/api/chargers",
+      "body": {
+        "Pages": 1,
+        "Data": [
+          {
+            "Id": "00000000-0000-0000-0000-000000000001",
+            "Name": "Garage",
+            "DeviceId": "ZAP000001"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "status": "Charging",
+    "power": 3680.5,
+    "online": true,
+    "session_energy": 2.75,
+    "total_energy": 1520.25,
+    "voltage_l1": 231.4,
+    "current_l1": 15.9,
+    "current_l2": null,
+    "allowed_current": 16
+  }
+}

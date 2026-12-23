@@ -1,0 +1,89 @@
+{
+  "settings": {
+    "addresses": "192.168.1.31, 192.168.1.32",
+    "control": true
+  },
+  "answers": [
+    {
+      "url": "http://192.168.1.31/shelly",
+      "body": {
+        "name": "Fan",
+        "mac": "AABBCC010203",
+        "model": "SNSW-001P16EU",
+        "gen": 2,
+        "auth_en": false
+      }
+    },
+    {
+      "url": "http://192.168.1.31/rpc/Shelly.GetStatus",
+      "body": {
+        "switch:0": {
+          "id": 0,
+          "output": true,
+          "apower": 42.5,
+          "voltage": 231.2,
+          "aenergy": {
+            "total": 12500
+          }
+        },
+        "em:0": {
+          "id": 0,
+          "total_act_power": 900,
+          "a_act_power": 300
+        },
+        "emdata:0": {
+          "id": 0,
+          "total_act": 5000
+        },
+        "wifi": {
+          "rssi": -60
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.32/shelly",
+      "body": {
+        "type": "SHSW-25",
+        "mac": "AABBCC040506",
+        "auth": false
+      }
+    },
+    {
+      "url": "http://192.168.1.32/status",
+      "body": {
+        "relays": [
+          {
+            "ison": false
+          },
+          {
+            "ison": true
+          }
+        ],
+        "meters": [
+          {
+            "power": 0,
+            "total": 0
+          },
+          {
+            "power": 60.5,
+            "total": 120000
+          }
+        ],
+        "tmp": {
+          "tC": 48.1
+        }
+      }
+    }
+  ],
+  "expect": {
+    "s010203_switch0": true,
+    "s010203_switch0_power": 42.5,
+    "s010203_switch0_energy": 12.5,
+    "s010203_em0_power": 900,
+    "s010203_em0_energy": 5,
+    "s040506_switch1": true,
+    "s040506_meter1_power": 60.5,
+    "s040506_meter1_energy": 2,
+    "s040506_temperature": 48.1
+  }
+}

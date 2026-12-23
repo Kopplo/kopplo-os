@@ -1,0 +1,36 @@
+{
+  "id": "lk_ics2",
+  "type": "integration",
+  "name": "LK floor heating",
+  "version": "1.0.0",
+  "description": "Room temperatures and heating for each room from LK Systems ICS.2, read directly over the home network.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "The ICS.2 unit's own web page, checked against a real unit",
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the ICS.2 unit",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password of its web page",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

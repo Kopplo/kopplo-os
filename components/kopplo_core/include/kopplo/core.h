@@ -1,6 +1,7 @@
 // Kopplo OS core. Knows nothing about any device, service, country or screen: all of that is
 // packages. One thread calls start() and then loop(); other threads use call().
 #pragma once
+#include <deque>
 #include <functional>
 #include <map>
 #include <memory>
@@ -69,6 +70,10 @@ class Core {
   // JSON for the web page and the AI. Secrets are never included.
   std::string packages_json() const;
   std::string entities_json(const std::string &package = "") const;
+  // The latest messages, [[time, level, package, text], ...]. In memory only.
+  std::string log_json(const std::string &package = "") const;
+  void log(char level, const std::string &tag, const std::string &text);
+  bool package_file(const std::string &id, std::string &out) const { return packages_.count(id) && read_file(path_("pkg", id + ".kpkg"), out, MAX_PACKAGE_BYTES); }
 
   Platform &platform() { return platform_; }
   Script *script(const std::string &id, uint32_t generation);
@@ -84,6 +89,9 @@ class Core {
   bool save_settings_(const Installed &p, std::string &err);
   void changed_(const Entity &e);
 
+  struct LogLine { int64_t time; char level; std::string tag, text; };
+  static constexpr size_t MAX_LOG = 150;
+  std::deque<LogLine> log_;
   Platform &platform_;
   std::string root_;
   EntityStore entities_;

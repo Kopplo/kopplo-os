@@ -13,6 +13,8 @@ BUILD = ROOT / "build-simulator"
 sys.path.insert(0, str(ROOT / "tools"))
 import pack, page
 
+MCP_HEADERS = {"authorization": "Authorization", "mcp_version": "MCP-Protocol-Version", "mcp_method": "Mcp-Method", "mcp_name": "Mcp-Name"}
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a): return None
 
@@ -74,14 +76,14 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             if self.path == "/api/hello": self.send_header("Access-Control-Allow-Origin", "*")
-        elif not self.path.startswith("/api/"):
+        elif not self.path.startswith(("/api/", "/mcp")):
             data = page.build()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
         else:
             token = next((c.split("=", 1)[1] for c in (self.headers.get("Cookie") or "").split("; ") if c.startswith("kopplo=")), "")
             a = hub.call({"method": self.command, "path": self.path, "body": body, "token": token, "host": host,
-                          "origin": self.headers.get("Origin") or "", "setup_network": host.startswith("127.")})
+                          "origin": self.headers.get("Origin") or "", **{k: self.headers.get(h) or "" for k, h in MCP_HEADERS.items()}, "setup_network": host.startswith("127.")})
             data = a["body"].encode()
             self.send_response(a["status"])
             self.send_header("Content-Type", "application/json")

@@ -1,0 +1,49 @@
+{
+  "settings": {
+    "address": "192.168.1.23",
+    "password": "example"
+  },
+  "answers": [
+    {
+      "url": "http://192.168.1.23/main.json",
+      "body": {
+        "name": [
+          "4BF66B",
+          "48616C6C",
+          ""
+        ],
+        "active": [
+          "1",
+          "1",
+          "0"
+        ],
+        "get_room_deg": [
+          "2140",
+          "2085",
+          "0"
+        ],
+        "set_room_deg": [
+          "2100",
+          "2100",
+          "0"
+        ],
+        "heat_status": [
+          "0",
+          "1",
+          "0"
+        ],
+        "sect_name": [
+          "456E747265"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "room1_temperature": 21.4,
+    "room2_temperature": 20.85,
+    "room2_heating": true,
+    "room1_target": 21,
+    "average_temperature": 21.1,
+    "rooms_heating": 1
+  }
+}

@@ -4,11 +4,12 @@ if(target STREQUAL "esp32p4")                           # its Wi-Fi is on a seco
   set(wifi espressif__esp_hosted espressif__esp_wifi_remote)
 endif()
 
-idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "board.cpp"
+idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "tailscale.cpp" "board.cpp"
                        PRIV_REQUIRES kopplo_core arduinojson nvs_flash esp_http_client esp_http_server esp-tls mbedtls
                                      esp_wifi esp_netif lwip esp_event app_update esp_timer esp_psram esp_driver_i2c spi_flash
-                                     joltwallet__littlefs espressif__mdns ${wifi})
+                                     joltwallet__littlefs espressif__mdns microlink ${wifi})
 target_compile_options(${COMPONENT_LIB} PRIVATE -fexceptions)
+target_add_binary_data(${COMPONENT_LIB} ${CMAKE_CURRENT_LIST_DIR}/../docs/packages.md TEXT)       # the AI reads it
 
 # The web page is one file with all languages, stored compressed.
 set(root ${CMAKE_CURRENT_LIST_DIR}/..)

@@ -68,7 +68,7 @@ bool Core::start(std::string &err) {
   int boots = read_file(root_ + "/boot", s, 16) ? atoi(s.c_str()) : 0;
   safe_mode_ = boots >= CRASHES_BEFORE_SAFE_MODE;
   if (!write_file(root_ + "/boot", std::to_string(boots + 1), err)) return false;
-  if (safe_mode_) platform_.log('W', "core", "safe mode: packages are not started");
+  if (safe_mode_) log('W', "core", "safe mode: packages are not started");
 
   if (read_file(root_ + "/state.json", s, 8192)) {
     JsonDocument doc;
@@ -93,7 +93,7 @@ bool Core::start(std::string &err) {
     // The power went between the two renames of an update: the previous version is still there.
     if (!exists(path_("pkg", id + ".kpkg"))) rename(path_("pkg", id + ".prev").c_str(), path_("pkg", id + ".kpkg").c_str());
     std::string e;
-    if (!load_package_(id, e)) platform_.log('E', id, "could not be loaded: " + e);
+    if (!load_package_(id, e)) log('E', id, "could not be loaded: " + e);
   }
   for (auto &id : ids) start_package_(id);
   return true;
@@ -241,7 +241,7 @@ bool Core::install(const std::string &file, bool allow_own, std::string &err) {
   packages_[id].retry_delay = 0;
   start_package_(id);
   Installed &p = packages_[id];
-  if (p.state != PackageState::Error) return true;
+  if (p.state != PackageState::Error) { log('I', id, "version " + p.manifest.version + " installed"); return true; }
   // It does not even start: put things back as they were.
   std::string why = p.error, e;
   if (update) {
@@ -263,6 +263,7 @@ bool Core::uninstall(const std::string &id, std::string &err) {
   unlink(path_("pkg", id + ".prev").c_str());
   if (unlink(path_("pkg", id + ".kpkg").c_str()) != 0) { err = "could not remove the file"; return false; }
   packages_.erase(it);
+  log('I', id, "removed");
   if (disabled_.erase(id)) return save_state_(err);
   return true;
 }
@@ -351,7 +352,7 @@ bool Core::set_value(const std::string &id, const Value &v, const std::string &s
   if (!EntityStore::check(*e, v, err)) return false;
   auto it = packages_.find(e->package);
   if (it == packages_.end() || !it->second.script) { err = "the package is not running"; return false; }
-  platform_.log('I', "control", id + " set by " + source);
+  log('I', "control", id + " set by " + source);
   // Later, not now: the caller can be another package in the middle of its own code.
   std::string pkg = e->package, key = e->key;
   uint32_t gen = it->second.script->generation();
@@ -373,6 +374,28 @@ void Core::changed_(const Entity &e) {
 }
 
 // ---------------------------------------------------------------- JSON
+void Core::log(char level, const std::string &tag, const std::string &text) {
+  platform_.log(level, tag, text);
+  if (!log_.empty() && log_.back().tag == tag && log_.back().text == text.substr(0, 300)) { log_.back().time = platform_.now(); return; }
+  if (log_.size() >= MAX_LOG) log_.pop_front();
+  log_.push_back({platform_.now(), level, tag, text.substr(0, 300)});
+}
+std::string Core::log_json(const std::string &package) const {
+  JsonDocument doc;
+  JsonArray a = doc.to<JsonArray>();
+  for (auto &l : log_) {
+    if (!package.empty() && l.tag != package) continue;
+    JsonArray x = a.add<JsonArray>();
+    x.add(l.time);
+    x.add(std::string(1, l.level));
+    x.add(l.tag);
+    x.add(l.text);
+  }
+  std::string s;
+  serializeJson(doc, s);
+  return s;
+}
+
 std::string Core::packages_json() const {
   JsonDocument doc;
   JsonArray a = doc.to<JsonArray>();
@@ -441,6 +464,7 @@ std::string Core::entities_json(const std::string &package) const {
     if (!e.device_class.empty()) o["class"] = e.device_class;
     put_value(o["value"].to<JsonVariant>(), e.value);
     o["updated"] = e.updated;
+    o["order"] = e.order;
     if (e.writable) o["writable"] = true;
     if (e.has_range) { o["min"] = e.min; o["max"] = e.max; }
     for (auto &x : e.options) o["options"].add(x);

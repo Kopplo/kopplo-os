@@ -31,6 +31,7 @@ struct Entity {
   std::string unit, device_class;   // same words as Home Assistant
   double min{0}, max{0}, step{0};
   bool has_range{false}, writable{false};
+  uint32_t order{0};                // as the package declared them: the most important first
   std::vector<std::string> options;
   Value value;
   int64_t changed{0}, updated{0};
@@ -58,6 +59,7 @@ class EntityStore {
  private:
   std::map<std::string, Entity> items_;
   Listener listener_;
+  uint32_t next_{0};
 };
 
 }  // namespace kopplo

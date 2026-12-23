@@ -14,6 +14,8 @@
 
 using namespace kopplo;
 
+extern const char guide[] asm("_binary_packages_md_start");
+
 // The core's thread. Its stack holds Lua, JSON and the package code, so it is generous.
 static void core_task(void *) {
   static Core core(esp_platform(), "/data");
@@ -23,16 +25,20 @@ static void core_task(void *) {
   api.join_wifi = network_join;
   api.list_wifi = network_list;
   api.network_info = network_info;
+  api.set_tailscale = tailscale_set;
   static int64_t restart_at = 0;
-  api.start_over = [] { network_forget(); restart_at = esp_timer_get_time() + 1500000; };   // after the answer
+  api.start_over = [] { network_forget(); tailscale_forget(); restart_at = esp_timer_get_time() + 1500000; };   // after the answer
+  api.restart = [] { restart_at = esp_timer_get_time() + 1500000; };
+  api.mcp.guide = guide;
   api.hub_info = [] {
     return std::string("\"version\":\"") + esp_app_get_description()->version + "\",\"chip\":\"" CONFIG_IDF_TARGET "\",\"free_internal\":" +
-           std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) + ",\"total_memory\":" + std::to_string(heap_caps_get_total_size(MALLOC_CAP_SPIRAM));
+           std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) + ",\"total_memory\":" + std::to_string(heap_caps_get_total_size(MALLOC_CAP_SPIRAM)) + "," + tailscale_info();
   };
   std::string err;
   bool ok = storage_mount(err);
   if (ok) {
     api.start();
+    tailscale_start();
     ok = core.start(err);
   }
   if (!ok) {
@@ -50,6 +56,7 @@ static void core_task(void *) {
     esp_task_wdt_reset();
     uint32_t wait = core.loop();
     wait = std::min(wait, network_check());
+    tailscale_check();
     if (restart_at && esp_timer_get_time() > restart_at) esp_restart();
     if (!confirmed && esp_platform().micros() > 120000000ULL) {
       confirmed = true;

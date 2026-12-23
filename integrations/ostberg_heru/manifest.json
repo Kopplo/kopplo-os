@@ -1,0 +1,37 @@
+{
+  "id": "ostberg_heru",
+  "type": "integration",
+  "name": "Östberg HERU",
+  "version": "1.0.0",
+  "description": "Temperatures, fans, heat recovery, filter and alarms from a HERU ventilation unit with IQC control, read directly over the home network.",
+  "category": "ventilation",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Östberg HERU IQC Modbus register list, checked against a real unit",
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the ventilation unit",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "real_temperature",
+      "label": "Show temperatures without the unit's own correction",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

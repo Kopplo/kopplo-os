@@ -77,6 +77,12 @@ static esp_err_t api_call(httpd_req_t *r) {
   q->setup_network = from_setup_network(r);
   q->host = header(r, "Host");
   q->origin = header(r, "Origin");
+  if (q->path == "/mcp") {
+    q->authorization = header(r, "Authorization");
+    q->mcp_version = header(r, "MCP-Protocol-Version");
+    q->mcp_method = header(r, "Mcp-Method");
+    q->mcp_name = header(r, "Mcp-Name");
+  }
   char token[65];
   size_t n = sizeof(token);
   if (httpd_req_get_cookie_val(r, "kopplo", token, &n) == ESP_OK) q->token = token;
@@ -92,7 +98,7 @@ static esp_err_t api_call(httpd_req_t *r) {
   if (xSemaphoreTake(w->done, pdMS_TO_TICKS(15000)) != pdTRUE) return httpd_resp_send_err(r, HTTPD_500_INTERNAL_SERVER_ERROR, "busy");
 
   const ApiResponse &a = w->res;
-  const char *status = a.status == 200 ? "200 OK" : a.status == 400 ? "400 Bad Request" : a.status == 401 ? "401 Unauthorized" : a.status == 403 ? "403 Forbidden" :
+  const char *status = a.status == 200 ? "200 OK" : a.status == 202 ? "202 Accepted" : a.status == 405 ? "405 Method Not Allowed" : a.status == 400 ? "400 Bad Request" : a.status == 401 ? "401 Unauthorized" : a.status == 403 ? "403 Forbidden" :
                        a.status == 404 ? "404 Not Found" : a.status == 429 ? "429 Too Many Requests" : "500 Internal Server Error";
   httpd_resp_set_status(r, status);
   httpd_resp_set_type(r, "application/json");
@@ -128,6 +134,9 @@ void web_start(Core &c, Api &a) {
     u.uri = "/api/*";
     u.method = m;
     u.handler = api_call;
+    httpd_register_uri_handler(h, &u);
+    if (m == HTTP_PUT) continue;
+    u.uri = "/mcp";                                    // for the owner's AI, with a key
     httpd_register_uri_handler(h, &u);
   }
   get("/*", page);
