@@ -34,7 +34,7 @@ local function put(d, part, name, unit, class, value, switch)
   local key = d.key .. "_" .. part
   if not d.known[key] then
     d.known[key] = true
-    local e = {key = key, name = d.name .. ", " .. name, unit = unit, class = class}
+    local e = {key = key, name = name, device = {id = d.key, name = d.name, model = d.model}, unit = unit, class = class}
     if type(value) == "boolean" then e.type = "binary_sensor" end
     if switch then
       e.type = "switch"
@@ -140,7 +140,7 @@ poll = function(d)
     local mac = s and tostring(s.mac or ""):lower():match("^%x+$")
     if not mac then return failed(res) end
     d.gen = tonumber(s.gen) or 1
-    d.key = "s" .. mac:sub(-6)
+    d.key, d.model = "s" .. mac:sub(-6), s.model or s.type
     d.name = type(s.name) == "string" and s.name ~= "" and s.name or "Shelly " .. tostring(s.model or s.type or mac:sub(-6))
     status()
   end)

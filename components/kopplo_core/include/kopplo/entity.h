@@ -26,6 +26,7 @@ struct Slot { int64_t start, end; float value; };   // one period of a forecast 
 
 struct Entity {
   std::string id, package, key;
+  std::string device;               // key of the device it belongs to; empty: the package itself
   std::string name;                 // from the package
   std::string type{"sensor"};       // sensor, binary_sensor, text, switch, number, select, button
   std::string unit, device_class;   // same words as Home Assistant
@@ -39,11 +40,15 @@ struct Entity {
   std::vector<Slot> series;
 };
 
+struct Device { std::string package, key, name, model; };
+
 class EntityStore {
  public:
   using Listener = std::function<void(const Entity &)>;
 
   bool add(Entity e, std::string &err);
+  void add(Device d) { devices_[d.package + "/" + d.key] = std::move(d); }
+  const std::map<std::string, Device> &devices() const { return devices_; }      // by "<package>/<key>"
   Entity *find(const std::string &id);
   const std::map<std::string, Entity> &all() const { return items_; }
   void update(Entity &e, Value v, int64_t now);
@@ -61,6 +66,7 @@ class EntityStore {
 
  private:
   std::map<std::string, Entity> items_;
+  std::map<std::string, Device> devices_;
   Listener listener_;
   uint32_t next_{0}, rev_{1};
 };

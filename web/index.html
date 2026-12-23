@@ -298,14 +298,37 @@ async function chart(e) {
   return h('div', {'data-s': e.id}, h('div', {className: 'dim'}, t('{0}, {1} to {2} {3}', e.name, +min.toFixed(2), +max.toFixed(2), e.unit || '')), svg, h('div', {className: 'hours dim'}, [0, 1, 2, 3].map(i => h('span', {}, new Date((t0 + (t1 - t0) * i / 4) * 1000).toLocaleTimeString(region(), {hour: '2-digit', minute: '2-digit'})))));
 }
 const open = new Set();                                 // the packages of which all values are shown
+// A card for every device, and one for what belongs to the package itself, as [{p, key, name, room, values}].
+const devices = () => packages.flatMap(p => {
+  const mine = entities.filter(e => e.id.startsWith(p.id + '.')).sort((a, b) => a.order - b.order), known = Object.fromEntries((p.devices || []).map(d => [d.id, d]));
+  return [...new Set(mine.map(e => e.device || ''))].map(k => ({p, key: '/' + k, name: k ? known[k]?.name || p.name : p.title || p.name, model: known[k]?.model, room: (k ? known[k]?.room : p.room) || '', values: mine.filter(e => (e.device || '') === k)}));
+});
+const rooms = () => [...new Set(devices().map(d => d.room).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const short = e => e.short || e.name;
+async function deviceCard(d, first) {
+  const id = d.p.id + d.key, mine = d.values.filter(e => !e.hidden), all = open.has(id) || mine.length <= 7;
+  const charts = await Promise.all(mine.filter(e => e.periods).map(e => chart(e).catch(() => null)));
+  return h('div', {className: 'card'}, h('div', {className: 'row'}, h('h2', {}, d.name), h('button', {className: 'link', title: t('Names and room'), 'aria-label': t('Names and room'), onclick: () => editDevice(d)}, '✎')),
+    first && d.p.status && h('div', {className: 'warn dim'}, d.p.status), h('div', {}, (all ? mine : mine.slice(0, 6)).map(e => h('div', {className: 'row'}, h('span', {}, drawable(e) ? h('button', {className: 'name', title: t('History'), onclick: () => moreInfo(e)}, short(e)) : short(e)), cell(e)))), charts,
+    mine.length > 7 && h('button', {className: 'link', onclick: () => { all ? open.delete(id) : open.add(id); refresh(); }}, all ? t('Show less') : t('Show all {0}', mine.length)));
+}
+// The owner's own names, the room, and which values the home page shows.
+function editDevice(d) {
+  const name = h('input', {value: d.name, maxLength: 60}), room = h('input', {value: d.room, maxLength: 40, list: 'rooms', placeholder: t('For example: Kitchen')});
+  const rows = d.values.map(e => [e, h('input', {type: 'checkbox', style: 'flex:none', checked: !e.hidden, 'aria-label': t('Show {0}', short(e))}), h('input', {value: short(e), maxLength: 60, 'aria-label': t('Name')})]);
+  dialog(h('h2', {}, t('Names and room')), form([d.model && h('div', {className: 'dim'}, d.model), h('label', {}, t('Name'), name), h('label', {}, t('Room'), room), h('datalist', {id: 'rooms'}, rooms().map(r => h('option', {value: r}))),
+    h('div', {className: 'dim', style: 'margin-top:12px'}, t('Values on the home page. An empty name gives the original one back.')), rows.map(([, tick, text]) => h('div', {className: 'pw', style: 'margin-top:8px;align-items:center'}, tick, text))], t('Save'), async () => {
+    const changes = {[d.key]: {room: room.value.trim(), ...(name.value.trim() !== d.name && {name: name.value.trim()})}};
+    for (const [e, tick, text] of rows) if (tick.checked === !!e.hidden || text.value.trim() !== short(e)) changes[e.id.slice(d.p.id.length + 1)] = {hidden: !tick.checked, ...(text.value.trim() !== short(e) && {name: text.value.trim()})};
+    await api('PUT', '/looks/' + d.p.id, changes); close(); await refresh();
+  }, true));
+}
 async function home() {
-  const cards = await Promise.all(packages.filter(p => entities.some(e => e.id.startsWith(p.id + '.'))).map(async p => {
-    const mine = entities.filter(e => e.id.startsWith(p.id + '.')).sort((a, b) => a.order - b.order), all = open.has(p.id) || mine.length <= 7;
-    const charts = await Promise.all(mine.filter(e => e.periods).map(e => chart(e).catch(() => null)));
-    return h('div', {className: 'card'}, h('h2', {}, p.name), p.status && h('div', {className: 'warn dim'}, p.status), h('div', {}, (all ? mine : mine.slice(0, 6)).map(e => h('div', {className: 'row'}, h('span', {}, drawable(e) ? h('button', {className: 'name', title: t('History'), onclick: () => moreInfo(e)}, e.name) : e.name), cell(e)))), charts,
-      mine.length > 7 && h('button', {className: 'link', onclick: () => { all ? open.delete(p.id) : open.add(p.id); refresh(); }}, all ? t('Show less') : t('Show all {0}', mine.length)));
-  }));
-  return [h('h1', {}, hub.name || t('Home')), hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'), cards.length ? h('div', {className: 'grid'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))];
+  const all = devices().filter(d => d.values.some(e => !e.hidden)), seen = new Set(), list = rooms().filter(r => all.some(d => d.room === r));
+  const cards = await Promise.all(all.map(d => { const first = !seen.has(d.p); seen.add(d.p); return deviceCard(d, first); }));
+  const inside = r => h('div', {className: 'grid'}, cards.filter((_, i) => all[i].room === r));
+  const body = list.length ? [...list, ''].filter(r => all.some(d => d.room === r)).flatMap(r => [h('h2', {style: 'margin:18px 0 10px'}, r || t('Everything else')), inside(r)]) : [inside('')];
+  return [h('h1', {}, hub.name || t('Home')), hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'), ...cards.length ? body : [h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))]];
 }
 
 const states = {running: ['Running', 'ok'], off: ['Off', 'dim'], needs_setup: ['Needs settings', 'warn'], error: ['Error', 'bad']};
@@ -754,7 +777,7 @@ function newKey() {
 async function backup() {
   dialog(h('div', {className: 'spin'}));
   try {
-    const list = await Promise.all(packages.map(async p => ({id: p.id, on: p.state !== 'off', settings: Object.fromEntries(p.settings.filter(s => s.value != null).map(s => [s.key, s.value])), secrets: p.settings.some(s => s.type === 'secret' && s.set), file: (await api('GET', `/packages/${p.id}/file`)).file})));
+    const list = await Promise.all(packages.map(async p => ({id: p.id, on: p.state !== 'off', settings: Object.fromEntries(p.settings.filter(s => s.value != null).map(s => [s.key, s.value])), secrets: p.settings.some(s => s.type === 'secret' && s.set), looks: await api('GET', '/looks/' + p.id), file: (await api('GET', `/packages/${p.id}/file`)).file})));
     const home = Object.fromEntries(['name', 'place', 'latitude', 'longitude', 'country', 'time_zone', 'language', 'screen'].filter(k => hub[k] != null).map(k => [k, hub[k]]));
     const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify({kopplo_backup: 1, made: new Date().toISOString(), version: hub.version || '', home, packages: list})], {type: 'application/json'})), download: `kopplo-backup-${new Date().toISOString().slice(0, 10)}.json`});
     a.click();
@@ -772,6 +795,7 @@ $('restore').onchange = async ev => {
     for (const p of b.packages) {
       await api('POST', '/packages?own=1', p.file);
       await api('PUT', `/packages/${p.id}/settings`, p.settings);
+      if (p.looks) await api('PUT', '/looks/' + p.id, p.looks);
       if (!p.on) await api('POST', `/packages/${p.id}/disable`);
       if (p.secrets) ask.push(p.id);
     }

@@ -100,7 +100,7 @@ std::string Screen::value_rows_(const std::function<bool(const Entity &)> &fits)
     std::vector<const Entity *> mine;
     for (auto it = core_.entities().all().lower_bound(kv.first + "."); it != core_.entities().all().end() && it->second.package == kv.first; ++it) if (fits(it->second)) mine.push_back(&it->second);
     std::sort(mine.begin(), mine.end(), [](const Entity *a, const Entity *b) { return a->order < b->order; });
-    for (const Entity *e : mine) rows += row_text(e->id, kv.second.manifest.name, core_.translate(kv.first, e->name), value_(*e).text, "");
+    for (const Entity *e : mine) rows += row_text(e->id, kv.second.manifest.name, core_.full_name(*e), value_(*e).text, "");
   }
   return rows;
 }

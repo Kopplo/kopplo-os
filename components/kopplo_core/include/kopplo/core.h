@@ -22,12 +22,16 @@ namespace kopplo {
 enum class PackageState { Off, NeedsSetup, Running, Error };
 const char *to_string(PackageState s);
 
+// What the owner has chosen for a value ("key") or a device ("/id", "/" for the package itself).
+struct Look { std::string name, room; bool hidden{false}; };
+
 struct Installed {
   Manifest manifest;
   bool is_signed{false}, enabled{true};
   PackageState state{PackageState::Off};
   std::string error;                                   // plain words, for the owner
   std::map<std::string, Value> settings;
+  std::map<std::string, Look> looks;
   Words words;                                         // translations into the hub's language
   std::unique_ptr<Script> script;
   uint32_t retry_at{0}, retry_delay{0};
@@ -74,6 +78,13 @@ class Core {
 
   // --- values
   EntityStore &entities() { return entities_; }
+  // As the owner sees them: with the names and rooms of their own choice.
+  std::string value_name(const Entity &e) const;       // "Power", under the heading of its device
+  std::string full_name(const Entity &e) const;        // "Kitchen, Power", anywhere else
+  std::string device_name(const std::string &package, const std::string &device) const;
+  const Look &look(const std::string &package, const std::string &key) const;
+  std::string looks_json(const std::string &package) const;
+  bool set_looks(const std::string &package, const std::string &json, std::string &err);   // changes only what is in it
   // Checks the value and passes it to the package that owns the entity.
   bool set_value(const std::string &id, const Value &v, const std::string &source, std::string &err);
 

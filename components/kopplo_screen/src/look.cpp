@@ -21,7 +21,7 @@ static std::string number(double v) {
 ScreenValue Screen::value_(const Entity &e) {
   ScreenValue v;
   v.id = e.id;
-  v.name = core_.translate(e.package, e.name);
+  v.name = core_.value_name(e);
   v.value = e.value;
   v.unit = e.unit;
   v.kind = e.value.type == ValueType::Bool || e.type == "switch" || e.type == "binary_sensor" ? 'b' : !e.options.empty() ? 'o' : e.value.type == ValueType::Text || e.type == "text" ? 't' : 'n';
@@ -212,7 +212,7 @@ std::vector<ScreenCurves> Screen::curves_of_the_(const History::Chosen &chosen, 
       l.at = at;
       l.mean = v;
     }
-    ScreenCurves::Line x{core_.translate(e->package, e->name), c.second, {}, NAN, NAN, 0};
+    ScreenCurves::Line x{core_.full_name(*e), c.second, {}, NAN, NAN, 0};
     int n = 0;
     for (size_t i = 0; i < l.mean.size(); i++) {
       if (std::isnan(l.mean[i])) continue;

@@ -170,11 +170,13 @@ McpResponse Mcp::handle(const McpRequest &r) {
       JsonArray list = d.to<JsonArray>();
       for (auto &kv : core_.entities().all()) {
         const Entity &e = kv.second;
-        std::string name = core_.translate(e.package, e.name);
-        if ((!package.empty() && e.package != package) || (!search.empty() && lower(e.id + " " + name).find(search) == std::string::npos)) continue;
+        std::string name = core_.full_name(e);
+        const std::string &room = core_.look(e.package, "/" + e.device).room;
+        if ((!package.empty() && e.package != package) || (!search.empty() && lower(e.id + " " + name + " " + room).find(search) == std::string::npos)) continue;
         JsonObject o = list.add<JsonObject>();
         o["id"] = e.id;
         o["name"] = name;
+        if (!room.empty()) o["room"] = room;
         put(o["value"].to<JsonVariant>(), e.value);
         if (!e.unit.empty()) o["unit"] = e.unit;
         if (e.changed) o["changed"] = e.changed;

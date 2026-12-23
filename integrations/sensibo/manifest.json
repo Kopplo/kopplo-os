@@ -2,12 +2,13 @@
   "id": "sensibo",
   "type": "integration",
   "name": "Sensibo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Air conditioners and air heat pumps with Sensibo: room temperature, humidity and what the unit does, and if you want also on, off and temperature.",
   "category": "climate",
   "countries": [],
   "license": "Apache-2.0",
   "source": "https://sensibo.github.io",
+  "api": 3,
   "memory_kb": 192,
   "permissions": {
     "hosts": [

@@ -49,6 +49,7 @@ void EntityStore::remove_package(const std::string &package) {
   const std::string from = package + ".";
   auto it = items_.lower_bound(from);
   while (it != items_.end() && it->first.compare(0, from.size(), from) == 0) it = items_.erase(it);
+  for (auto d = devices_.begin(); d != devices_.end(); ) d = d->second.package == package ? devices_.erase(d) : std::next(d);
 }
 
 void EntityStore::set_unavailable(const std::string &package, int64_t now) {

@@ -216,7 +216,7 @@ Entity &Script::own_entity_(lua_State *L, int arg) {
   return *e;
 }
 
-// kopplo.entity{key=, name=, type=, unit=, class=, min=, max=, step=, options=, on_set=function(value) end}
+// kopplo.entity{key=, name=, device={id=, name=, model=}, type=, unit=, class=, min=, max=, step=, options=, on_set=function(value) end}
 int Script::l_entity_(lua_State *L) {
   auto *s = self_(L);
   luaL_checktype(L, 1, LUA_TTABLE);
@@ -243,6 +243,14 @@ int Script::l_entity_(lua_State *L) {
       e.options.push_back(luaL_checkstring(L, -1));
       lua_pop(L, 1);
     }
+  }
+  if (lua_getfield(L, 1, "device") == LUA_TTABLE) {
+    int t = lua_gettop(L);
+    Device d{e.package, field(L, t, "id"), field(L, t, "name"), field(L, t, "model")};
+    if (!valid_key(d.key)) return luaL_error(L, "invalid device id '%s'", d.key.c_str());
+    e.device = d.key;
+    if (d.name.empty()) d.name = s->manifest_.name;
+    s->core_.entities().add(std::move(d));
   }
   e.writable = lua_getfield(L, 1, "on_set") == LUA_TFUNCTION;
   std::string err, key = e.key;

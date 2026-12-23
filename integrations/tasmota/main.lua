@@ -28,7 +28,7 @@ local function put(d, part, name, unit, class, value, relay)
   local key = d.key .. "_" .. part
   if not d.known[key] then
     d.known[key] = true
-    local e = {key = key, name = d.name .. ", " .. name, unit = unit, class = class}
+    local e = {key = key, name = name, device = {id = d.key, name = d.name}, unit = unit, class = class}
     if relay then
       e.type = "switch"
       e.on_set = function(on) ask(d.host, relay .. (on and " On" or " Off"), function() poll(d) end) end

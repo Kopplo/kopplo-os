@@ -7,11 +7,11 @@ local function ask(path, method, body, done)
     done(res.status == 200 and kopplo.json_decode(res.body) or nil, res)
   end)
 end
-local function put(id, name, value, extra)
+local function put(id, device, name, value, extra)
   if value == nil then return end
   if not known[id] then
     known[id] = true
-    extra.key, extra.name = id, name
+    extra.key, extra.name, extra.device = id, name, {id = id:match("^%a+%d+"), name = device.name, model = device.productname or device.modelid}
     kopplo.entity(extra)
   end
   kopplo.update(id, value)
@@ -24,9 +24,9 @@ local function lights(d)
     if type(s) == "table" then
       local id, there = "light" .. n, s.reachable ~= false
       if known[id] or there then
-        put(id, l.name, s.on == true and there, {type = "switch", on_set = function(v) light(n, {on = v}) end})
+        put(id, l, "light", s.on == true and there, {type = "switch", on_set = function(v) light(n, {on = v}) end})
         if s.bri then
-          put(id .. "_level", l.name .. ", brightness", math.floor(s.bri / 2.54 + 0.5), {type = "number", unit = "%", min = 1, max = 100, step = 1,
+          put(id .. "_level", l, "brightness", math.floor(s.bri / 2.54 + 0.5), {type = "number", unit = "%", min = 1, max = 100, step = 1,
             on_set = function(v) light(n, {on = true, bri = math.max(1, math.floor(v * 2.54 + 0.5))}) end})
         end
       end
@@ -36,11 +36,11 @@ end
 local function sensors(d)
   for n, x in pairs(d) do
     local s, c = type(x) == "table" and x.state or {}, type(x) == "table" and x.config or {}
-    if x.type == "ZLLTemperature" and s.temperature then put("sensor" .. n, x.name, s.temperature / 100, {unit = "°C", class = "temperature"})
+    if x.type == "ZLLTemperature" and s.temperature then put("sensor" .. n, x, "temperature", s.temperature / 100, {unit = "°C", class = "temperature"})
     elseif x.type == "ZLLPresence" then
-      put("sensor" .. n, x.name, s.presence, {type = "binary_sensor", class = "motion"})
-      put("sensor" .. n .. "_battery", x.name .. ", battery", c.battery, {unit = "%", class = "battery"})
-    elseif x.type == "ZLLSwitch" then put("sensor" .. n .. "_battery", x.name .. ", battery", c.battery, {unit = "%", class = "battery"}) end
+      put("sensor" .. n, x, "motion", s.presence, {type = "binary_sensor", class = "motion"})
+      put("sensor" .. n .. "_battery", x, "battery", c.battery, {unit = "%", class = "battery"})
+    elseif x.type == "ZLLSwitch" then put("sensor" .. n .. "_battery", x, "battery", c.battery, {unit = "%", class = "battery"}) end
   end
 end
 

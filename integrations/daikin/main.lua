@@ -41,7 +41,7 @@ local function put(d, part, name, value, unit, class, extra)
   if not known[key] then
     known[key] = d
     local e = extra or {}
-    e.key, e.name, e.unit, e.class = key, d.name .. ", " .. name, unit, class
+    e.key, e.name, e.unit, e.class, e.device = key, name, unit, class, {id = d.key, name = d.name}
     kopplo.entity(e)
   end
   kopplo.update(key, value)

@@ -21,7 +21,7 @@ std::vector<std::string> Screen::week_(bool core) const {
 // ---------------------------------------------------------------- in words, for the card
 std::string Screen::story_(const Automation &a) {
   auto t = [this](const char *s) { return tc_(s); };
-  auto name = [this](const std::string &id) { const Entity *e = core_.entities().find(id); return e ? core_.translate(e->package, e->name) : id; };
+  auto name = [this](const std::string &id) { const Entity *e = core_.entities().find(id); return e ? core_.full_name(*e) : id; };
   auto say = [&](const std::string &id, const Value &v) {
     const Entity *e = core_.entities().find(id);
     return v.type == ValueType::Bool ? (v.num ? tc_("on") : tc_("off")) : v.type == ValueType::Number ? plain_number(v.num) + (e && !e->unit.empty() ? "\u00A0" + e->unit : "") : v.text;

@@ -2,12 +2,13 @@
   "id": "tasmota",
   "type": "integration",
   "name": "Tasmota",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Plugs, switches and sensors with Tasmota firmware, read directly over the home network. No broker is needed.",
   "category": "energy",
   "countries": [],
   "license": "Apache-2.0",
   "source": "https://tasmota.github.io/docs/Commands",
+  "api": 3,
   "memory_kb": 192,
   "permissions": {
     "lan": true

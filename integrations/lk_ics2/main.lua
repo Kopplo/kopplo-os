@@ -34,10 +34,11 @@ local function show(d)
         known[i] = true
         local name = text(d.name[i])
         if name == "" then name = "Room " .. i end
-        kopplo.entity{key = key .. "_temperature", name = name, unit = "°C", class = "temperature"}
-        kopplo.entity{key = key .. "_target", name = name .. ", set to", unit = "°C", class = "temperature",
+        local room = {id = key, name = name}
+        kopplo.entity{key = key .. "_temperature", name = "temperature", device = room, unit = "°C", class = "temperature"}
+        kopplo.entity{key = key .. "_target", name = "set to", device = room, unit = "°C", class = "temperature",
           type = "number", min = 5, max = 30, step = 0.5, on_set = function(v) set_room(i, v) end}
-        kopplo.entity{key = key .. "_heating", name = name .. ", heating", type = "binary_sensor", class = "heat"}
+        kopplo.entity{key = key .. "_heating", name = "heating", device = room, type = "binary_sensor", class = "heat"}
       end
       local t = degrees(d.get_room_deg[i])
       kopplo.update(key .. "_temperature", t)

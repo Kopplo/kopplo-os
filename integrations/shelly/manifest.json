@@ -2,12 +2,13 @@
   "id": "shelly",
   "type": "integration",
   "name": "Shelly",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Switches, dimmers, covers, meters and sensors from Shelly, all generations, read directly over the home network. No cloud.",
   "category": "energy",
   "countries": [],
   "license": "Apache-2.0",
   "source": "https://shelly-api-docs.shelly.cloud",
+  "api": 3,
   "memory_kb": 256,
   "permissions": {
     "lan": true

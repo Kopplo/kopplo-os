@@ -514,6 +514,13 @@ ApiResponse Api::handle(const ApiRequest &r) {
     }
     return fail(404, "Not found");
   }
+  if (path.compare(0, 11, "/api/looks/") == 0) {        // the owner's names, rooms and what is not shown
+    std::string id = path.substr(11);
+    if (!core_.packages().count(id)) return fail(404, "Not installed");
+    if (m == "PUT") return result(core_.set_looks(id, r.body, err), err);
+    out.body = core_.looks_json(id);
+    return out;
+  }
   if (path == "/api/found" && m == "GET") {
     JsonDocument d;
     JsonArray a = d["found"].to<JsonArray>();

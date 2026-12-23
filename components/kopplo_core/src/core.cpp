@@ -145,6 +145,71 @@ Script *Core::script(const std::string &id, uint32_t generation) {
 }
 
 // ---------------------------------------------------------------- one package
+static bool read_looks(std::map<std::string, Look> &to, const std::string &json) {
+  JsonDocument d;
+  if (deserializeJson(d, json) || !d.is<JsonObject>()) return false;
+  for (JsonPairConst kv : d.as<JsonObjectConst>()) {
+    std::string key = kv.key().c_str();
+    if (!valid_key(key[0] == '/' ? key.substr(1) : key) && key != "/") return false;
+    Look l = to[key];
+    if (kv.value()["name"].is<const char *>()) l.name = kv.value()["name"].as<std::string>();
+    if (kv.value()["room"].is<const char *>()) l.room = kv.value()["room"].as<std::string>();
+    if (kv.value()["hidden"].is<bool>()) l.hidden = kv.value()["hidden"];
+    if (l.name.size() > 60 || l.room.size() > 40) return false;
+    if (l.name.empty() && l.room.empty() && !l.hidden) to.erase(key); else to[key] = std::move(l);
+  }
+  return to.size() <= 400;
+}
+std::string Core::looks_json(const std::string &package) const {
+  JsonDocument d;
+  d.to<JsonObject>();
+  auto p = packages_.find(package);
+  if (p != packages_.end()) for (auto &kv : p->second.looks) {
+    JsonObject o = d[kv.first].to<JsonObject>();
+    if (!kv.second.name.empty()) o["name"] = kv.second.name;
+    if (!kv.second.room.empty()) o["room"] = kv.second.room;
+    if (kv.second.hidden) o["hidden"] = true;
+  }
+  std::string s;
+  serializeJson(d, s);
+  return s;
+}
+bool Core::set_looks(const std::string &package, const std::string &json, std::string &err) {
+  auto p = packages_.find(package);
+  if (p == packages_.end()) { err = "not installed"; return false; }
+  auto next = p->second.looks;
+  if (!read_looks(next, json)) { err = "Names can have at most 60 characters"; return false; }
+  std::swap(p->second.looks, next);
+  if (!write_file(path_("set", package + ".look"), looks_json(package), err)) { std::swap(p->second.looks, next); return false; }
+  touch();
+  return true;
+}
+const Look &Core::look(const std::string &package, const std::string &key) const {
+  static const Look none;
+  auto p = packages_.find(package);
+  if (p == packages_.end()) return none;
+  auto l = p->second.looks.find(key);
+  return l == p->second.looks.end() ? none : l->second;
+}
+std::string Core::value_name(const Entity &e) const {
+  const std::string &own = look(e.package, e.key).name;
+  if (!own.empty()) return own;
+  std::string s = translate(e.package, e.name);
+  if (!e.device.empty() && !s.empty()) s[0] = toupper((unsigned char) s[0]);
+  return s;
+}
+std::string Core::device_name(const std::string &package, const std::string &device) const {
+  const std::string &own = look(package, "/" + device).name;
+  if (!own.empty()) return own;
+  auto d = entities_.devices().find(package + "/" + device);
+  if (d != entities_.devices().end()) return d->second.name;
+  auto p = packages_.find(package);
+  return p == packages_.end() ? package : translate(package, p->second.manifest.name);
+}
+std::string Core::full_name(const Entity &e) const {
+  return (e.device.empty() ? "" : device_name(e.package, e.device) + ", ") + value_name(e);
+}
+
 bool Core::load_package_(const std::string &id, std::string &err) {
   std::string file, s;
   Package pkg;
@@ -167,6 +232,8 @@ bool Core::load_package_(const std::string &id, std::string &err) {
       }
     }
   }
+  p.looks.clear();
+  if (read_file(path_("set", id + ".look"), s, 65536)) read_looks(p.looks, s);
   return true;
 }
 
@@ -271,6 +338,7 @@ bool Core::uninstall(const std::string &id, std::string &err) {
   // The current version goes last: if the power goes in between, the package is simply still there.
   unlink(path_("set", id + ".json").c_str());
   unlink(path_("set", id + ".kept").c_str());
+  unlink(path_("set", id + ".look").c_str());
   unlink(path_("pkg", id + ".prev").c_str());
   if (unlink(path_("pkg", id + ".kpkg").c_str()) != 0) { err = "could not remove the file"; return false; }
   packages_.erase(it);
@@ -526,6 +594,16 @@ std::string Core::packages_json(const std::string &only) const {
         if (known.available()) put_value(s["suggested"].to<JsonVariant>(), known);
       }
     }
+    for (auto &x : entities_.devices()) if (x.second.package == m.id) {
+      JsonObject v = o["devices"].add<JsonObject>();
+      v["id"] = x.second.key;
+      v["name"] = device_name(m.id, x.second.key);
+      if (!x.second.model.empty()) v["model"] = x.second.model;
+      const std::string &room = look(m.id, "/" + x.second.key).room;
+      if (!room.empty()) v["room"] = room;
+    }
+    if (!look(m.id, "/").name.empty()) o["title"] = look(m.id, "/").name;
+    if (!look(m.id, "/").room.empty()) o["room"] = look(m.id, "/").room;
     JsonObject u = o["usage"].to<JsonObject>();
     u["entities"] = entities_.count(m.id);
     u["memory_limit"] = m.memory_kb * 1024;
@@ -552,7 +630,9 @@ std::string Core::entities_json(const std::string &package) const {
     if (!package.empty() && e.package != package) continue;
     JsonObject o = a.add<JsonObject>();
     o["id"] = e.id;
-    o["name"] = translate(e.package, e.name);
+    o["name"] = full_name(e);
+    if (!e.device.empty()) { o["device"] = e.device; o["short"] = value_name(e); }
+    if (look(e.package, e.key).hidden) o["hidden"] = true;
     o["type"] = e.type;
     if (!e.unit.empty()) o["unit"] = e.unit;
     if (!e.device_class.empty()) o["class"] = e.device_class;

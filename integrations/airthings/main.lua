@@ -19,7 +19,7 @@ local function put(device, part, name, unit, class, value)
   local key = "a" .. device .. "_" .. part
   if not known[key] then
     known[key] = true
-    kopplo.entity{key = key, name = (names[device] or "Airthings") .. ", " .. name, unit = unit, class = class}
+    kopplo.entity{key = key, name = name, device = {id = "a" .. device, name = names[device] or "Airthings"}, unit = unit, class = class}
   end
   kopplo.update(key, value)
 end

@@ -712,6 +712,30 @@ static void test_finder() {
   CHECK(c2.finder.ignored.count("one") == 1);
 }
 
+// Devices of a package, and the owner's own names, rooms and what is not shown.
+static void test_looks() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
+  auto call = [&](const char *m, const std::string &path, const std::string &body = "") { ApiRequest r; r.method = m; r.path = path; r.body = body; r.on_screen = true; return api.handle(r); };
+  const std::string code = "local k = {id='k1', name='Kitchen', model='Plus 1'} kopplo.entity{key='power', name='power', device=k} kopplo.entity{key='on', name='switch', device=k} kopplo.entity{key='sum', name='all'}";
+  CHECK(c.install(simple(f, code), true, err));
+  CHECK_HAS(call("GET", "/api/packages/demo").body, R"("devices":[{"id":"k1","name":"Kitchen","model":"Plus 1"}])");
+  std::string all = c.entities_json();
+  CHECK_HAS(all, R"("name":"Kitchen, Power")"); CHECK_HAS(all, R"("device":"k1","short":"Power")"); CHECK_HAS(all, R"("name":"all")");
+  uint32_t shape = c.shape();
+  CHECK(call("PUT", "/api/looks/demo", R"({"/k1":{"name":"Köket","room":"Downstairs"},"power":{"name":"Effekt"},"on":{"hidden":true},"/":{"room":"Roof"}})").status == 200 && c.shape() != shape);
+  all = c.entities_json();
+  CHECK_HAS(all, R"("name":"Köket, Effekt")"); CHECK_HAS(all, R"("hidden":true)");
+  CHECK_HAS(call("GET", "/api/packages/demo").body, R"({"id":"k1","name":"Köket","model":"Plus 1","room":"Downstairs"})"); CHECK_HAS(call("GET", "/api/packages/demo").body, R"("room":"Roof")");
+  CHECK(call("PUT", "/api/looks/demo", R"({"../x":{"name":"a"}})").status == 400 && call("PUT", "/api/looks/demo", "[]").status == 400 && call("PUT", "/api/looks/none", "{}").status == 404);
+  CHECK(call("PUT", "/api/looks/demo", R"({"power":{"name":""}})").status == 200);
+  CHECK(call("GET", "/api/looks/demo").body == R"({"/":{"room":"Roof"},"/k1":{"name":"Köket","room":"Downstairs"},"on":{"hidden":true}})");
+  // It outlives an update and a restart, and goes with the package.
+  CHECK(c.install(simple(f, code, "", "1.1.0"), true, err));
+  { Core c2(f, d.p); c2.start(err); CHECK(c2.device_name("demo", "k1") == "Köket" && c2.look("demo", "on").hidden); }
+  CHECK(c.uninstall("demo", err) && c.entities().devices().empty() && !std::ifstream(d.p + "/set/demo.look").good());
+  CHECK(c.install(simple(f, code), true, err) && c.device_name("demo", "k1") == "Kitchen");
+}
+
 // A small Modbus device on a real socket, to test the client against.
 static void test_modbus() {
   int server = socket(AF_INET, SOCK_STREAM, 0);
@@ -979,7 +1003,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;
