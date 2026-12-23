@@ -11,9 +11,13 @@ The core knows no device, brand or country. Everything else is a package that yo
 
 ![The home page](docs/images/home.png)
 
+![The hub's own screen](docs/images/screen.png)
+
+The M5Stack Tab5 shows the same on its own screen, with touch: values, charts, switches, a clock as screen saver and the settings.
+
 ![An automation, the Lab and the use of resources, on a phone](docs/images/automations.png)
 
-> **Early version.** The core, the web page and the first packages work. Several integrations were written from the manufacturers' descriptions and not yet tried on a real device; see the list. Not there yet: the hub's own screen.
+> **Early version.** The core, the web page and the first packages work. Several integrations were written from the manufacturers' descriptions and not yet tried on a real device; see the list.
 
 ## What it promises
 
