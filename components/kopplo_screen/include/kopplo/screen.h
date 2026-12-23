@@ -99,6 +99,7 @@ class Screen {
   bool look_only{false};                               // nothing is switched, set or run: for tests with a pretended finger
   void start(lv_display_t *display);                   // LVGL is running and the display exists
   uint32_t loop();
+  uint32_t spent[3]{};                                 // ms of the last loop(): asking, building the page, drawing it
   bool moving() const { return moving_; }              // a finger is down, or the page glides                                     // ms until it wants to be called again
   void use(const ScreenSettings &s);                   // from any thread
   enum class State { Awake, Clock, Off };

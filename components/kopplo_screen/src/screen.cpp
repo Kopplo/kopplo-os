@@ -130,20 +130,23 @@ uint32_t Screen::loop() {
   if (!moving_ || state_ != State::Awake) still_at_ = now;
   // New values can wait while the page is in motion: building it anew takes several pictures' time. A finger
   // that just rests there does not hold them back for ever.
+  spent[0] = spent[1] = 0;
   if (now - still_at_ < 10000 && now != still_at_) return move_();
   take_();
   do_inbox_();
   uint32_t pace = state_ == State::Clock ? 5000 : 1000;
   if (!waiting_ && (!asked_ || now - asked_ >= pace)) { asked_ = now | 1; ask_(); }
   tell_time_();
+  spent[0] = lv_tick_get() - now;
   if (redraw_ && data_ && state_ == State::Awake && panels_.empty()) {
     // The answer comes in an instant. Until then the page stays, and only the menu shows that the finger was felt.
     if (data_->page != wanted_() && now - went_ < 400 && body_) light_menu_(); else { redraw_ = false; draw_(); }
   }
+  spent[1] = lv_tick_get() - now - spent[0];
   uint32_t wait = move_(idle >= 3 ? 40 : 8);
   if (moving_ && state_ == State::Awake) return wait;
   if (state_ == State::Clock) return 60;
-  return std::min<uint32_t>(std::max<uint32_t>(wait, 1), idle >= 3 ? 40 : 10);
+  return wait >= 10 && idle >= 3 ? 40 : wait;
 }
 
 uint32_t Screen::move_(uint32_t pace_of_touch) {
@@ -154,8 +157,9 @@ uint32_t Screen::move_(uint32_t pace_of_touch) {
     lv_indev_read(finger_);
     moving_ = glide_.step();
   }
-  uint32_t wait = lv_timer_handler();
-  if (!moving_) return wait;
+  uint32_t begin = lv_tick_get(), wait = lv_timer_handler();                  // "never" when LVGL has nothing to do, but a finger can come
+  spent[2] = lv_tick_get() - begin;
+  if (!moving_) return std::clamp<uint32_t>(wait, 1, 10);
   felt = lv_tick_get() - felt_at_;
   return felt >= 7 ? 1 : 8 - felt;
 }

@@ -491,12 +491,12 @@ void Tab5Screen::try_touch() {
 }
 
 // Only in a build for measuring: moves the page up and down for some seconds and tells how it went.
-static void measure(Screen &screen, Tab5Screen &board) {
+static bool measure(Screen &screen, Tab5Screen &board) {
   static int64_t begin = 0, told = 0, drawing = 0, longest = 0;
   static int part = -1;
   int64_t now = esp_timer_get_time();
   if (!begin) begin = told = now;
-  if (part >= 10) return;
+  if (part >= 10) return false;
   static bool tried = false;
   if (!tried && now - begin > 15000000) { tried = true; board.try_parts(); told = esp_timer_get_time(); }
   lv_display_trigger_activity(board.display);
@@ -517,6 +517,7 @@ static void measure(Screen &screen, Tab5Screen &board) {
     seen = 0;
   }
   last = now;
+  if (t > 100000) ESP_LOGI(TAG, "measured: held up for %d ms: %u asking, %u building the page, %u drawing it", (int) (t / 1000), (unsigned) screen.spent[0], (unsigned) screen.spent[1], (unsigned) screen.spent[2]);
   if (tried && now - told > 5000000) {
     static const char *const pages[] = {"home", "history", "integrations", "settings", "adding one"}, *const speeds[] = {"slow", "fast"};
     if (part >= 0) {
@@ -536,6 +537,7 @@ static void measure(Screen &screen, Tab5Screen &board) {
     told = now;
   }
   vTaskDelay(pdMS_TO_TICKS(std::max<uint32_t>(wait, 1)));   // as the real loop does
+  return true;
 }
 #endif
 
@@ -566,10 +568,10 @@ static void screen_task(void *p) {
 #if KOPPLO_SCREEN_TEST == 2
     board.try_touch();
 #elif KOPPLO_SCREEN_TEST
-    measure(screen, board);
+    if (measure(screen, board)) continue;
 #endif
     if (board.spoilt()) lv_obj_invalidate(lv_screen_active());
-    vTaskDelay(std::max<TickType_t>(1, pdMS_TO_TICKS(screen.loop())));
+    vTaskDelay(pdMS_TO_TICKS(std::clamp<uint32_t>(screen.loop(), 1, 100)));   // whatever it says, a finger is noticed
   }
 }
 void screen_start(Core &core, Api &api) {

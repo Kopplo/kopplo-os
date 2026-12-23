@@ -324,7 +324,7 @@ int Script::l_status_(lua_State *L) {
   if (out.size() > 200) out.resize(200);
   if (out == s->status_) return 0;
   s->status_ = out;
-  if (!out.empty()) s->core_.log('W', s->manifest_.id, out);
+  if (out.empty()) s->core_.log('I', s->manifest_.id, "works again"); else s->core_.log('W', s->manifest_.id, out);
   s->core_.touch();
   return 0;
 }
