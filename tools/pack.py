@@ -25,7 +25,7 @@ def problems(folder, m, words, code):
     for c in m.get("countries", []):
         if not re.fullmatch("[A-Z]{2}", c): yield f"country '{c}' is not a two letter code"
     for x in m.get("discover", []):
-        if not re.fullmatch(r"_[\w-]+\._(tcp|udp)(:.+)?", x): yield f"discover: '{x}' is not like _name._tcp or _name._tcp:beginning"
+        if not re.fullmatch(r"_[\w-]+\._(tcp|udp)(:.+)?|GET /\S* \S+", x): yield f"discover: '{x}' is not like _name._tcp, _name._tcp:beginning or GET /path key"
     if m.get("discover") and not any(s.get("suggest") in ("address", "addresses") for s in m.get("settings", [])): yield "discover needs a setting with suggest: address or addresses"
     if not (folder / "test.json").is_file(): yield "test.json is missing"
     extra = {p.name for p in folder.iterdir()} - FILES
@@ -59,7 +59,8 @@ def entry(m, words):
     """What the hub's page needs to list a package."""
     e = {k: m[k] for k in ("id", "type", "name", "version", "description", "category")} | {"countries": m.get("countries", [])}
     texts = {l: {k: w[k] for k in (m["name"], m["description"]) if k in w} for l, w in words.items()}
-    if m.get("discover"): e["discover"] = m["discover"]
+    for k in ("discover", "permissions", "api"):
+        if m.get(k): e[k] = m[k]
     return e | ({"translations": texts} if texts else {})
 
 def bundle(done):

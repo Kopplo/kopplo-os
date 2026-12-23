@@ -11,6 +11,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <ArduinoJson.h>
 #include "kopplo/entity.h"
 #include "kopplo/platform.h"
 
@@ -64,6 +65,9 @@ double json_number(double d);
 int compare_versions(const std::string &a, const std::string &b);
 // "*", "nibe.*" or an exact id
 bool matches(const std::vector<std::string> &patterns, const std::string &id);
+// What `now` allows and `before` did not: "host:x.com", "lan", "read:x.*", "control:x.y"
+std::vector<std::string> more_than(const Permissions &now, const Permissions &before);
+void read_permissions(JsonVariantConst p, Permissions &out);
 // Is this package allowed to open this address?
 bool url_allowed(const std::string &url, const Permissions &p, std::string &err);
 bool check_setting(const SettingDef &d, const Value &v, std::string &err);

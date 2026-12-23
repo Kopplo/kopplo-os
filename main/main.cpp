@@ -26,6 +26,7 @@ static void core_task(void *) {
   api.list_wifi = network_list;
   api.network_info = network_info;
   core.finder.look = [](const std::vector<std::string> &services) { network_look(core, services); };
+  core.finder.ask_all = [](const std::vector<std::string> &questions) { network_search(core, questions); };
   api.set_tailscale = tailscale_set;
   static int64_t restart_at = 0;
   api.start_over = [] { network_forget(); tailscale_forget(); restart_at = esp_timer_get_time() + 1500000; };   // after the answer
@@ -73,6 +74,11 @@ static void core_task(void *) {
       confirmed = true;
       esp_ota_mark_app_valid_cancel_rollback();        // two minutes without a restart: keep this firmware
     }
+#if KOPPLO_SCREEN_TEST
+    static bool searched = false;
+    std::string none;
+    if (!searched && esp_platform().micros() > 80000000ULL) searched = core.finder.search(none);
+#endif
     if (wait) xSemaphoreTake(wake, pdMS_TO_TICKS(wait));
   }
 }

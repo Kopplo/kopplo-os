@@ -4,6 +4,7 @@
 #include <ArduinoJson.h>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 #include "kopplo/entity.h"
@@ -29,6 +30,7 @@ struct Action {
 };
 struct Automation {
   std::string id, name, by;                            // by: the AI that suggested it, until the owner has turned it on
+  std::string replaces;                                // the id of the one that goes when the owner turns this one on
   bool on{true};
   std::vector<Rule> when, only_if;
   std::vector<Action> then, after;                     // after: when no value in `when` is so any more
@@ -62,6 +64,8 @@ class Automations {
   bool run(const std::string &id, std::string &err);   // does `then` now, whatever the conditions say
   void clear();
   std::string json() const;
+  // The names of others that also set what this one sets.
+  std::set<std::string> others(const Automation &a) const;
   const std::map<std::string, Automation> &all() const { return items_; }
 
  private:

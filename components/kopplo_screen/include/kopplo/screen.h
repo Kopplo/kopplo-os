@@ -47,6 +47,7 @@ struct ScreenItem {                                    // a card in the list of 
   bool package{false}, on{false}, settings{false}, needs_settings{false}, active{false}, by_ai{false};
 };
 struct ScreenFound { std::string id, name, devices; bool installed; };       // on the home network, not set up yet
+struct ScreenUpdate { std::string id, name, text, error; std::vector<std::string> more; bool busy, skipped; };
 struct ScreenFact {                                    // something on the settings page
   std::string key, text;
   char look{0};
@@ -71,6 +72,10 @@ struct ScreenData {                                    // one look at the hub, n
   std::string page;                                    // what was asked for
   std::vector<ScreenItem> items;
   std::vector<ScreenFound> found;
+  int searched{-1};                                    // devices that answered; -1: not searched, -2: searching, -3: cannot
+  std::vector<ScreenUpdate> updates;
+  bool update_alone{false};
+  int new_versions{0};
   std::vector<ScreenFact> facts;
   std::string shape;                                   // decides which facts and buttons there are
   std::shared_ptr<const std::vector<ScreenCurves>> curves;
@@ -125,6 +130,7 @@ class Screen {
   ScreenValue value_(const Entity &e);
   std::string tc_(const char *text) const;             // t_ for the core's thread
   std::string story_(const Automation &a);
+  std::string clash_(const Core::Clash &c, const std::string &who) const;
   std::string category_(const std::string &c) const;
   std::string value_rows_(const std::function<bool(const Entity &)> &fits);
   void facts_on_the_core_(ScreenData &d);
@@ -165,6 +171,7 @@ class Screen {
   // What is done on panels, see tasks.cpp and rules.cpp
   void add_(const std::string &type);
   void install_(const std::string &id);
+  void update_(const std::vector<ScreenUpdate> &list);
   void remove_(const std::string &id, const std::string &name);
   void package_settings_(const std::string &id, bool first);
   void settings_form_(const std::string &id, std::shared_ptr<JsonDocument> d, std::shared_ptr<std::map<std::string, std::string>> rows);
@@ -252,7 +259,7 @@ class Screen {
   std::map<std::string, Shown> shown_;
   std::map<std::string, lv_obj_t *> charts_;
   std::map<std::string, uint32_t> held_;               // just changed here: the hub's old value is not shown meanwhile
-  lv_obj_t *body_{nullptr}, *clock_{nullptr}, *clock_time_{nullptr}, *clock_date_{nullptr}, *clock_values_{nullptr};
+  lv_obj_t *body_{nullptr}, *clock_{nullptr}, *clock_box_{nullptr}, *clock_time_{nullptr}, *clock_date_{nullptr}, *clock_values_{nullptr};
   lv_obj_t *header_time_{nullptr}, *header_state_{nullptr};
   uint32_t asked_{0};
   int64_t minute_{-1};

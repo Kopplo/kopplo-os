@@ -28,7 +28,7 @@ static void each(const std::string &json, const JsonDocument *filter, const std:
 
 void Catalog::add_(const std::string &json, bool inside) {
   JsonDocument filter;
-  for (const char *k : {"id", "type", "name", "description", "category", "version", "countries", "file", "discover"}) filter[k] = true;
+  for (const char *k : {"id", "type", "name", "description", "category", "version", "countries", "file", "discover", "permissions", "api"}) filter[k] = true;
   filter["translations"][language_] = true;
   each(json, &filter, [&](JsonObjectConst p) {
     Entry e;
@@ -51,6 +51,8 @@ void Catalog::add_(const std::string &json, bool inside) {
     e.name = say("name");
     e.description = say("description");
     e.category = p["category"] | "";
+    e.api = p["api"] | 0;
+    read_permissions(p["permissions"], e.permissions);
     for (JsonVariantConst c : p["countries"].as<JsonArrayConst>()) e.countries.push_back(c | "");
     finds_.erase(e.id);
     for (JsonVariantConst x : p["discover"].as<JsonArrayConst>()) if (Finder::valid(x | "")) { Finds &f = finds_[e.id]; f.name = e.name; f.patterns.push_back(x | ""); }
@@ -79,7 +81,8 @@ const std::map<std::string, Catalog::Entry> &Catalog::all() {
         asking_ = false;
         if (r.status != 200 || r.body == net_) return;
         net_ = r.body;
-        add_(net_, false);
+        edition_++;
+        if (all_.empty()) read_ = false; else add_(net_, false);   // nobody needs it now: both lists are read when somebody does
         core_.touch();
       });
     });

@@ -24,7 +24,9 @@ input[type=checkbox]{width:22px;min-height:22px;flex:none;margin:0}.tick{display
 dialog::backdrop{background:#0008}dialog>*+*{margin-top:14px}progress{width:100%;height:8px;accent-color:var(--main)}ul{padding-left:20px;margin:6px 0}
 .narrow{max-width:440px;margin:6vh auto}.narrow h1{margin:16px 0 0}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-nav button{display:flex;align-items:center;gap:8px;white-space:nowrap}
+nav button{display:flex;align-items:center;gap:8px;white-space:nowrap;position:relative}
+nav button[data-new]::after{content:"";position:absolute;top:5px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--main)}@media(min-width:641px){nav button[data-new]::after{left:30px}}
+.stack{display:flex;flex-direction:column;gap:12px}.stack .item{flex-wrap:wrap}.stack .item>.grow{flex:1 1 150px}.spin.small{width:22px;height:22px;margin:0;border-width:3px;flex:none}
 a{color:var(--main)}
 .steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.ok{background:var(--main)}
 .list{display:flex;flex-direction:column;gap:8px}.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
@@ -434,22 +436,48 @@ async function picker(type) {
 }
 // What the hub has seen on the home network and is not set up yet. Adding it needs no typing.
 async function foundCard() {
-  const {found, looking} = await api('GET', '/found').catch(() => ({found: []}));
-  if (looking && step) setTimeout(() => step === firstStep && !$('dlg').open && step(), 3500);
+  const {found, looking, searching, searched} = await api('GET', '/found').catch(() => ({found: []}));
+  if ((looking || searching) && step) setTimeout(() => step === firstStep && !$('dlg').open && step(), 3500);
   await loadCatalog();
-  if (!found.length) return null;
   const change = body => async () => { try { await api('POST', '/found', body); } catch (e) { alertBox(e.message); } refresh(); };
-  return h('div', {className: 'card', style: 'margin-bottom:12px'}, h('h2', {}, t('Found on your network')), h('div', {className: 'list'}, found.map(f => {
+  const more = searching ? h('div', {className: 'row'}, h('div', {className: 'dim'}, t('Asking every address on your network. This takes up to a minute.')), h('div', {className: 'spin small'}))
+    : searching === false && h('div', {className: 'row'}, h('div', {className: 'dim'}, searched >= 0 ? (searched === 1 ? t('1 device answered.') : t('{0} devices answered.', searched)) + ' ' + t('Those with a battery sleep most of the time: press their button, then search again. Devices on a guest network cannot be seen.') : t('Is something missing? Not every device makes itself known.')), h('button', {onclick: change({search: true})}, searched >= 0 ? t('Search again') : t('Search the network')));
+  if (!found.length && !more) return null;
+  return h('div', {className: 'card', style: 'margin-bottom:12px'}, found.length > 0 && h('h2', {}, t('Found on your network')), found.length > 0 && h('div', {className: 'list'}, found.map(f => {
     const c = catalog.find(c => c.id === f.id) || {category: 'other'};
     return h('div', {className: 'item'}, h('span', {className: 'icon', 'aria-hidden': 'true'}, ICONS[c.category]), h('span', {className: 'grow'}, h('b', {}, f.name), h('div', {className: 'dim'}, f.devices.map(d => d.name).join(', '))),
       h('button', {onclick: change({id: f.id, ignore: true})}, t('Ignore')), h('button', {className: 'main', onclick: f.installed ? change({id: f.id}) : () => add(c)}, t('Add')));
-  })));
+  })), more);
 }
+// Newer versions, as on Home Assistant's page for updates: one, all, or not this one.
+function right(x) {
+  const [kind, what] = [x.split(':')[0], x.slice(x.indexOf(':') + 1)];
+  return kind === 'lan' ? t('Talk to devices on your home network') : kind === 'host' ? t('Contact {0}', what) : kind === 'read' ? (what === '*' ? t('Read all values on the hub') : t('Read {0}', what)) : what === '*' ? t('Control everything on the hub') : t('Control {0}', what);
+}
+async function updatesCard(box) {
+  const d = await api('GET', '/updates'), send = async body => { try { await api('POST', '/updates', body); } catch (e) { alertBox(e.message); } updatesCard(box); };
+  if (!box.isConnected && box.dataset.drawn) return;
+  box.dataset.drawn = 1;
+  const install = list => () => {
+    const more = list.filter(u => u.more), go = () => send({install: list.map(u => u.id), agreed: more.length > 0});
+    if (!more.length) return go();
+    confirmBox(t('Allow more than before?'), h('div', {}, more.map(u => h('div', {}, h('b', {}, u.name), h('ul', {}, u.more.map(x => h('li', {}, right(x))))))), t('Update'), go);
+  };
+  const list = d.updates.filter(u => !u.skipped), skipped = d.updates.filter(u => u.skipped);
+  const line = u => h('div', {className: 'item'}, h('span', {className: 'grow'}, h('b', {}, u.name), h('div', {className: 'dim'}, t('{0} is installed, {1} is new', u.have, u.version)), u.error && h('div', {className: 'bad'}, t(u.error))),
+    u.busy ? h('div', {className: 'spin small'}) : u.skipped ? h('button', {onclick: () => send({skip: u.id, on: false})}, t('Show again')) : [h('button', {onclick: () => send({skip: u.id, on: true})}, t('Skip')), h('button', {className: 'main', onclick: install([u])}, t('Update'))]);
+  box.replaceChildren(...[list.length ? h('div', {className: 'list'}, list.map(line)) : h('div', {className: 'ok'}, '✓ ' + t('Everything is up to date')),
+    list.length > 1 && !d.busy && h('button', {className: 'main', onclick: install(list)}, t('Update all')),
+    skipped.length > 0 && h('details', {}, h('summary', {}, t('Skipped: {0}', skipped.length)), h('div', {className: 'list'}, skipped.map(line))),
+    h('label', {className: 'tick'}, h('span', {}, t('Update by itself at night'), h('div', {className: 'dim'}, t('Only packages from Kopplo that do not ask to be allowed more than before.'))), h('input', {type: 'checkbox', className: 'switch', checked: d.auto, onchange: ev => send({auto: ev.target.checked})}))].filter(Boolean));
+  if (d.busy) setTimeout(() => box.isConnected && updatesCard(box), 1000);
+}
+const ADDON = () => t('An integration connects to a device or a service. An add-on connects to nothing: it works something out from the values you already have, such as the cheapest hours of the day.');
 async function store(type) {
   const mine = packages.filter(p => p.type === type), addon = type === 'addon', button = h('button', {className: 'main', onclick: () => picker(type)}, '+ ' + (addon ? t('Add add-on') : t('Add integration')));
   loadCatalog();
-  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, addon ? t('Add-ons') : t('Integrations')), mine.length > 0 && button), !addon && await foundCard(),
-    mine.length ? h('div', {className: 'grid'}, mine.map(packageCard)) : h('div', {className: 'card'}, h('div', {}, addon ? t('Add-ons use the values from your integrations, for example to find the cheapest hours.') : t('Integrations connect the hub to your devices and to services such as weather and electricity prices.')), button)];
+  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, addon ? t('Add-ons') : t('Integrations')), mine.length > 0 && button), addon && mine.length > 0 && h('div', {className: 'dim', style: 'margin-bottom:12px'}, ADDON()), !addon && await foundCard(),
+    mine.length ? h('div', {className: 'grid'}, mine.map(packageCard)) : h('div', {className: 'card'}, h('div', {}, addon ? ADDON() : t('Integrations connect the hub to your devices and to services such as weather and electricity prices.')), button)];
 }
 // ---- Automations: when this happens, if that is so, do these things, and put it back afterwards.
 let automations = [], tab = 'auto';
@@ -475,16 +503,18 @@ function ruleText(r, trigger) {
 const stepText = s => s.type === 'wait' ? t('wait {0}', span(s.seconds)) : typeof s.value === 'boolean' ? t(s.value ? 'turn on {0}' : 'turn off {0}', nameOf(s.entity)) : t('set {0} to {1}', nameOf(s.entity), say2(entity(s.entity), s.value));
 const sentence = (a, k, i, join) => h('div', {}, h('span', {className: 'word'}, k), ' ', i.join(join));
 
+const clashText = c => h('div', {className: 'warn'}, t('Conflict: this and “{0}” set {1} to different things within a minute. The last one wins.', (packages.find(p => p.id === c.with) || {name: c.with}).name, nameOf(c.entity)));
 function automationCard(a) {
   const put = on => async () => { try { await api('PUT', '/automations/' + a.id, {...a, on}); } catch (e) { alertBox(e.message); } refresh(); };
   const last = a.last_run ? moment(a.last_run) : '';
   const bad = a.result && !['Done', 'The conditions were not met'].includes(a.result);
   return h('div', {className: 'card'},
     h('div', {className: 'row'}, h('h2', {}, a.name), h('input', {type: 'checkbox', className: 'switch', checked: a.on, 'aria-label': t('On'), onchange: put(!a.on)})),
-    a.by && h('div', {className: 'badge'}, '✨ ' + t('Suggested by {0}', a.by) + (a.on ? '' : '. ' + t('Look at it, then turn it on.'))),
+    a.by && h('div', {className: 'badge'}, '✨ ' + t('Suggested by {0}', a.by) + (a.on ? '' : '. ' + t('Look at it, then turn it on.')) + (automations.some(x => x.id === a.replaces) ? ' ' + t('It then takes the place of “{0}”.', automations.find(x => x.id === a.replaces).name) : '')),
     h('div', {className: 'story'}, sentence(a, t('When'), a.when.map(r => ruleText(r, true)), ' ' + t('or') + ' '), a.if.length > 0 && sentence(a, t('and if'), a.if.map(r => ruleText(r)), ' ' + t('and') + ' '),
       sentence(a, t('then'), a.then.map(stepText), ', '), a.after.length > 0 && sentence(a, t('afterwards'), a.after.map(stepText), ', ')),
     h('div', {className: bad ? 'bad' : 'dim'}, a.busy ? t('Running now') : a.active ? t('Active since {0}', last) : last ? t('Last time {0}', last) + (a.result ? ': ' + t(a.result) : '') : t('Has not run yet')),
+    a.clash ? clashText(a.clash) : a.on && a.also && h('div', {className: 'dim'}, t('Also controlled by: {0}', a.also.join(', '))),
     h('div', {className: 'actions'}, h('button', {onclick: () => editAutomation(a)}, t('Change')), h('button', {onclick: async ev => { ev.target.disabled = true; try { await api('POST', `/automations/${a.id}/run`); } catch (e) { alertBox(e.message); } refresh(); }}, t('Run now')),
       h('button', {className: 'bad', onclick: () => confirmBox(t('Remove {0}?', a.name), a.active ? t('It is active now, so it first does what it does afterwards.') : t('It is deleted from the hub.'), t('Remove'), () => api('DELETE', '/automations/' + a.id))}, t('Remove'))));
 }
@@ -677,6 +707,7 @@ async function editScript(p, start) {
 }
 function scriptCard(p) {
   const c = packageCard(p), actions = c.querySelector('.actions');
+  if (p.clash) actions.before(clashText(p.clash));
   actions.prepend(h('button', {className: 'main', onclick: () => editScript(p)}, t('Open')));
   return c;
 }
@@ -1008,10 +1039,12 @@ function settings() {
   };
   const usage = h('div', {className: 'gauges one'});
   resources(usage).catch(() => {});
-  const cardBox = h('div', {});
+  const cardBox = h('div', {}), updates = h('div', {className: 'stack'});
+  updatesCard(updates).catch(() => {});
   memoryCard(cardBox).catch(() => {});
   watching = () => page === 'settings' ? Promise.all([resources(usage), memoryCard(cardBox)]) : watching = null;
   return [h('h1', {}, t('Settings')), h('div', {className: 'grid'},
+    h('div', {className: 'card'}, h('h2', {}, t('Updates')), updates),
     h('div', {className: 'card'}, h('h2', {}, t('Your home')), h('div', {}, row(t('Name'), hub.name || t('Home')), row(t('Town'), hub.place || t('Not set'), hub.place ? '' : 'dim'), row(t('Country'), hub.country ? countryName(hub.country) : t('Not set'), hub.country ? '' : 'dim'),
       Object.keys(LANGUAGES).length > 0 && row(t('Language'), languageName(hub.language)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString(region(), {dateStyle: 'medium', timeStyle: 'short'}) : t('Not set'), hub.time ? '' : 'warn')), h('button', {onclick: edit}, t('Change'))),
     h('div', {className: 'card'}, h('h2', {}, t('Wi-Fi')), h('div', {}, row(t('Network'), hub.ssid || t('Not connected'), hub.online ? '' : 'warn'), hub.signal && row(t('Signal'), bars(hub.signal)), hub.address && row(t('Address'), hub.address)), h('button', {onclick: () => wifiDialog()}, t('Change'))),
@@ -1043,7 +1076,7 @@ async function refresh() {
     if (n !== drawing) return;
     const first = $('nav').hidden;                     // right after logging in: the password field still has the cursor
     $('nav').hidden = false;
-    for (const b of $('nav').querySelectorAll('button')) b.toggleAttribute('aria-current', b.dataset.p === page);
+    for (const b of $('nav').querySelectorAll('button')) { b.toggleAttribute('aria-current', b.dataset.p === page); b.toggleAttribute('data-new', b.dataset.p === 'settings' && hub.updates > 0); }
     // Not under somebody who is typing.
     if (first || !$('main').contains(document.activeElement) || !/INPUT|SELECT/.test(document.activeElement.tagName))
       $('main').replaceChildren(...(hub.safe_mode ? [h('div', {className: 'card bad', style: 'margin-bottom:12px'}, t('Safe mode: the hub restarted several times, so packages are not running. Remove the one you added last, then restart the hub.'))] : []), ...body.filter(Boolean));

@@ -28,6 +28,7 @@ static int weekday(const tm &t) { return (t.tm_wday + 6) % 7; }      // 0 is Mon
 bool Automations::parse_(JsonObjectConst j, Automation &a, std::string &err) const {
   a.name = j["name"] | "";
   a.on = j["on"] | true;
+  a.replaces = j["replaces"] | "";
   if (a.name.empty() || a.name.size() > 80) { err = "Give it a name"; return false; }
   auto rules = [&](JsonVariantConst list, std::vector<Rule> &out, bool trigger) {
     if (list.size() > 10) { err = "At most 10 of each kind"; return false; }
@@ -88,6 +89,7 @@ void Automations::write_(const Automation &a, JsonObject o) const {
   o["name"] = a.name;
   o["on"] = a.on;
   if (!a.by.empty()) o["by"] = a.by;
+  if (!a.replaces.empty()) o["replaces"] = a.replaces;
   auto rules = [](const std::vector<Rule> &list, JsonArray out, bool trigger) {
     for (auto &r : list) {
       JsonObject x = out.add<JsonObject>();
@@ -163,12 +165,16 @@ bool Automations::save(std::string &id, JsonObjectConst j, const std::string &by
     if (!a.after.empty()) a.active = true;
     else for (auto &s : it->second.after) { std::string e; if (s.type == "set") core_.set_value(s.entity, s.value, a.name, e); }
   }
+  if (it != items_.end() && a.replaces.empty()) a.replaces = it->second.replaces;
   a.last_run = it == items_.end() ? 0 : it->second.last_run;
   if (!a.on && a.active) {
     for (auto &s : a.after) { std::string e; if (s.type == "set") core_.set_value(s.entity, s.value, a.name, e); }
     a.active = false;
   }
+  std::string before = a.on ? a.replaces : "";
+  if (a.on) a.replaces.clear();
   items_[id] = std::move(a);
+  if (!before.empty() && before != id && items_.count(before)) { std::string e; remove(before, e); }   // the better one takes its place
   store_active_();
   for (auto &r : items_[id].when) if (r.type == "value") changed_.push_back(r.entity);
   core_.touch();
@@ -206,6 +212,16 @@ bool Automations::run(const std::string &id, std::string &err) {
   return true;
 }
 
+std::set<std::string> Automations::others(const Automation &a) const {
+  std::set<std::string> all;
+  for (auto *steps : {&a.then, &a.after}) for (const Action &s : *steps) if (s.type == "set") {
+    auto who = core_.controllers(s.entity, a.id);
+    all.insert(who.begin(), who.end());
+  }
+  if (auto old = items_.find(a.replaces); old != items_.end()) all.erase(old->second.name);
+  return all;
+}
+
 std::string Automations::json() const {
   JsonDocument d;
   JsonArray list = d.to<JsonArray>();
@@ -218,6 +234,8 @@ std::string Automations::json() const {
     o["active"] = a.active;
     o["last_run"] = a.last_run;
     o["result"] = a.result;
+    for (auto &x : others(a)) o["also"].add(x);
+    if (auto *c = core_.clash(a.name)) { o["clash"]["with"] = c->a == a.name ? c->b : c->a; o["clash"]["entity"] = c->entity; }
   }
   std::string s;
   serializeJson(d, s);

@@ -22,6 +22,7 @@
 #include <sstream>
 #include <thread>
 #include "kopplo/api.h"
+#include "kopplo/sweep.h"
 using namespace kopplo;
 
 static int checks = 0, failures = 0;
@@ -387,6 +388,7 @@ static void test_every_package() {
       bool changing = false;
       f.net = [&](const HttpRequest &r) {
         HttpResponse x;
+        if (r.url.compare(0, strlen(Catalog::PLACE), Catalog::PLACE) == 0) { x.status = 404; return x; }   // the hub itself, looking for updates
         sent.push_back(r);
         for (JsonObject a : t["answers"].as<JsonArray>()) {
           std::string url = a["url"] | "";
@@ -736,6 +738,104 @@ static void test_looks() {
   CHECK(c.install(simple(f, code), true, err) && c.device_name("demo", "k1") == "Kitchen");
 }
 
+// Newer versions: one, all, skipped, by themselves at night, and never with more rights unasked.
+static void test_updates() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
+  auto call = [&](const char *m, const std::string &body = "") { ApiRequest r; r.method = m; r.path = "/api/updates"; r.body = body; r.on_screen = true; return api.handle(r); };
+  { ApiRequest r; r.method = "GET"; r.path = "/api/updates"; CHECK(api.handle(r).status == 401); }
+  const std::string code = "kopplo.entity{key='a'}";
+  std::string one = simple(f, code, "", "1.1.0", "one"), two = simple(f, code, R"("permissions":{"lan":true,"control":["x.*"]})", "2.0.0", "two"), all;
+  auto entry = [](const std::string &id, const std::string &v, const std::string &more, const std::string &file) { JsonDocument e; e["content"] = file; std::string s; serializeJson(e, s); return R"({"id":")" + id + R"(","type":"integration","name":")" + id + R"(","version":")" + v + "\"," + more + s.substr(1); };
+  all = "{\"packages\":[" + entry("one", "1.1.0", "", one) + "," + entry("two", "2.0.0", R"("permissions":{"lan":true,"control":["x.*"]},)", two) + "," + entry("three", "9.0.0", R"("api":99,)", "x") + "]}";
+  c.catalog.built_in = [&] { return all; };
+  for (const char *id : {"one", "two", "three"}) CHECK(c.install(simple(f, code, "", "1.0.0", id), true, err));
+  CHECK_HAS(call("GET").body, R"({"id":"one","name":"Demo","have":"1.0.0","version":"1.1.0"},{"id":"two","name":"Demo","have":"1.0.0","version":"2.0.0","more":["lan","control:x.*"]}],"busy":false,"auto":false})");
+  CHECK(c.updates.count() == 2);
+  // Skipped until there is a newer one.
+  CHECK(call("POST", R"({"skip":"one","on":true})").status == 200 && c.updates.count() == 1 && call("POST", R"({"skip":"none","on":true})").status == 400);
+  { Core c2(f, d.p); c2.catalog.built_in = c.catalog.built_in; c2.start(err); c2.updates.list(); CHECK(c2.updates.count() == 1); }
+  CHECK(call("POST", R"({"skip":"one","on":false})").status == 200 && c.updates.count() == 2);
+  // More rights than before: only when the owner has agreed.
+  CHECK(call("POST", R"({"install":["one","two"]})").status == 200);
+  for (int i = 0; i < 5; i++) c.loop();
+  CHECK(c.packages().at("one").manifest.version == "1.1.0" && c.packages().at("two").manifest.version == "1.0.0");
+  CHECK_HAS(call("GET").body, R"("error":"It wants to be allowed more than before")");
+  CHECK(call("POST", R"({"install":["two"],"agreed":true})").status == 200);
+  for (int i = 0; i < 5; i++) c.loop();
+  CHECK(c.packages().at("two").manifest.version == "2.0.0" && c.updates.count() == 0 && call("POST", R"({"install":["nothing"]})").status == 400);
+  CHECK(call("POST", R"({"auto":true})").status == 200 && c.updates.is_auto() && call("POST", "{}").status == 400);
+  { Core c2(f, d.p); c2.start(err); CHECK(c2.updates.is_auto()); }
+  Permissions a, b; a.hosts = {"x.se"}; a.read = {"*"}; a.control = {"p.q"}; b.read = {"p.*"}; b.control = {"p.q", "r.*"};
+  CHECK(more_than(b, a) == std::vector<std::string>{"control:r.*"} && more_than(a, b) == (std::vector<std::string>{"host:x.se", "read:*"}));
+}
+
+// Asks real sockets on 127.0.0.x: one answers as a device, one as something else, the others not at all.
+static void test_sweep() {
+  int server[2]; uint16_t port = 0; std::atomic<bool> stop{false};
+  for (int i = 0; i < 2; i++) {
+    server[i] = socket(AF_INET, SOCK_STREAM, 0);
+    sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons(port); a.sin_addr.s_addr = htonl(0x7F000000 | (i ? 200 : 31)); socklen_t n = sizeof(a);
+    CHECK(bind(server[i], (sockaddr *) &a, n) == 0 && listen(server[i], 8) == 0 && getsockname(server[i], (sockaddr *) &a, &n) == 0);
+    port = ntohs(a.sin_port);
+  }
+  std::vector<std::thread> on;
+  for (int i = 0; i < 2; i++) on.emplace_back([&, i] {
+    while (!stop) {
+      int fd = accept(server[i], nullptr, nullptr); if (fd < 0) break;
+      char b[256]; ssize_t n = recv(fd, b, sizeof(b), 0);
+      std::string s = n > 0 && std::string(b, n).compare(0, 12, "GET /shelly ") == 0 && !i ? "HTTP/1.1 200 OK\r\nX: y\r\n\r\n{\"type\":\"SHPLG-S\",\"mac\":\"AB\"}" : "HTTP/1.1 200 OK\r\n\r\n<html>";
+      if (n > 0) send(fd, s.data(), s.size(), MSG_NOSIGNAL);
+      close(fd);
+    }
+  });
+  auto all = sweep(0x7F000001, {"GET /other key", "GET /shelly mac"}, port, 300);
+  CHECK(all.size() == 1 && all[0].address == "127.0.0.31" && all[0].name == "SHPLG-S" && all[0].service == "GET /shelly mac");
+  CHECK(sweep(0, {"GET /shelly mac"}).empty() && sweep(0x7F000001, {}).empty());
+  stop = true;
+  for (int s : server) { shutdown(s, SHUT_RDWR); close(s); }
+  for (auto &t : on) t.join();
+  // In the finder: found devices are remembered while other answers come in.
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  c.catalog.built_in = [] { return std::string(R"({"packages":[{"id":"demo","type":"integration","name":"Demo","version":"1.0.0","discover":["_demo._tcp","GET /shelly mac"]}]})"); };
+  std::vector<std::string> asked, looked;
+  c.finder.look = [&](const std::vector<std::string> &s) { looked = s; };
+  CHECK(!c.finder.search(err));
+  c.finder.ask_all = [&](const std::vector<std::string> &s) { asked = s; };
+  CHECK(c.finder.search(err) && c.finder.searching() && asked == std::vector<std::string>{"GET /shelly mac"});
+  c.finder.heard({{"GET /shelly mac", "Fan", "192.168.1.9"}}, true);
+  c.finder.heard({{"_demo._tcp", "D", "192.168.1.8"}});
+  CHECK(!c.finder.searching() && c.finder.searched() == 1 && c.finder.matches().size() == 1 && c.finder.matches()[0].devices.size() == 2 && looked == std::vector<std::string>{"_demo._tcp"});
+  f.skew += 1900000; c.finder.heard({});
+  CHECK(c.finder.matches().empty() && c.finder.searched() == -1);
+  CHECK(Finder::valid("GET /shelly mac") && !Finder::valid("GET shelly mac") && !Finder::valid("GET /x") && !Finder::valid("GET /x a b") && !Finder::valid("GET /x\r\n a"));
+}
+
+// Two that control the same thing, and an AI that improves an automation.
+static void test_clash() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
+  CHECK(c.install(simple(f, "kopplo.entity{key='lamp', type='switch', on_set=function(v) kopplo.update('lamp', v) end} kopplo.update('lamp', false)"), true, err));
+  auto save = [&](const char *json, const std::string &by = "") { JsonDocument j; deserializeJson(j, json); std::string id; CHECK(c.automations.save(id, j.as<JsonObjectConst>(), by, err)); return id; };
+  std::string a = save(R"({"name":"On","when":[{"type":"time","at":60}],"then":[{"type":"set","entity":"demo.lamp","value":true}]})");
+  CHECK(c.automations.json().find("also") == std::string::npos);
+  std::string b = save(R"({"name":"Off","when":[{"type":"time","at":90}],"then":[{"type":"set","entity":"demo.lamp","value":false}]})");
+  CHECK_HAS(c.automations.json(), R"("also":["Off"])"); CHECK_HAS(c.automations.json(), R"("also":["On"])");
+  CHECK(!c.clash("On"));
+  auto run = [&](const std::string &id) { CHECK(c.automations.run(id, err)); for (int i = 0; i < 4; i++) c.loop(); };
+  run(a); f.skew += 90000; run(b); CHECK(!c.clash("On"));                 // evening and morning
+  f.skew += 1000; CHECK(c.set_value("demo.lamp", Value::boolean(true), "web page", err)); run(b); CHECK(!c.clash("Off"));   // the owner's hand
+  f.skew += 1000; run(a);
+  CHECK(c.clash("On") && c.clash("Off") && c.clash("On")->entity == "demo.lamp"); CHECK_HAS(c.automations.json(), R"("clash":{"with":"Off","entity":"demo.lamp"})"); CHECK_HAS(c.log_json(), "to different things");
+  // A better one from an AI, beside the old one until the owner turns it on.
+  auto tool = [&](const std::string &id, const char *name) { McpRequest r; r.method = "tools/call"; r.version = "2025-11-25"; r.client = "Claude"; r.body = R"({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"propose_automation","arguments":{"id":")" + id + R"(","name":")" + name + R"(","when":[{"type":"time","at":70}],"then":[{"type":"set","entity":"demo.lamp","value":true}]}}})"; return api.mcp.handle(r).body; };
+  CHECK_HAS(tool(a, "Better"), "Saved");
+  CHECK(c.automations.all().size() == 3 && c.automations.all().at(a).name == "On" && c.automations.all().at(a).on);
+  std::string better; for (auto &x : c.automations.all()) if (x.second.name == "Better") better = x.first;
+  CHECK(!better.empty() && c.automations.all().at(better).replaces == a && !c.automations.all().at(better).on);
+  CHECK_HAS(tool(better, "Best"), "Saved");
+  CHECK(c.automations.all().size() == 3 && c.automations.all().at(better).name == "Best" && c.automations.all().at(better).replaces == a);
+  CHECK(c.automations.turn(better, true, err) && c.automations.all().size() == 2 && !c.automations.all().count(a) && c.automations.all().at(better).replaces.empty());
+}
+
 // A small Modbus device on a real socket, to test the client against.
 static void test_modbus() {
   int server = socket(AF_INET, SOCK_STREAM, 0);
@@ -1003,7 +1103,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"updates", test_updates}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

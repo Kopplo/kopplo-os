@@ -167,6 +167,7 @@ std::string Api::hub_json_(const ApiRequest &r) const {
     d["uptime"] = core_.platform().micros() / 1000000;
     d["time"] = core_.platform().now();
     d["proposals"] = mcp.proposals().size();
+    d["updates"] = core_.updates.count();
     JsonArray h = d["history"].to<JsonArray>();
     for (auto &c : core_.history.chosen()) { JsonArray x = h.add<JsonArray>(); x.add(c.first); x.add(c.second); }
     if (use_screen) put_screen(d["screen"].to<JsonObject>(), screen_);
@@ -367,6 +368,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     logins_.clear();
     ai_access_.clear();
     core_.automations.clear();
+    core_.updates.clear();
     while (!mcp.proposals().empty()) mcp.forget(std::string(mcp.proposals().begin()->first));
     start();
     if (start_over) start_over();
@@ -514,6 +516,18 @@ ApiResponse Api::handle(const ApiRequest &r) {
     }
     return fail(404, "Not found");
   }
+  if (path == "/api/updates" && m == "GET") { out.body = core_.updates.json(); return out; }
+  if (path == "/api/updates" && m == "POST") {          // {"install":["shelly"],"agreed":true}, {"skip":"shelly","on":true}, {"auto":true}
+    if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    if (in["install"].is<JsonArray>()) {
+      std::vector<std::string> ids;
+      for (JsonVariantConst x : in["install"].as<JsonArrayConst>()) ids.push_back(x | "");
+      return result(core_.updates.install(std::move(ids), in["agreed"] | false, err), err);
+    }
+    if (in["skip"].is<const char *>()) return result(core_.updates.skip(in["skip"].as<const char *>(), in["on"] | false, err), err);
+    if (in["auto"].is<bool>()) return result(core_.updates.set_auto(in["auto"].as<bool>(), err), err);
+    return fail(400, "Bad request");
+  }
   if (path.compare(0, 11, "/api/looks/") == 0) {        // the owner's names, rooms and what is not shown
     std::string id = path.substr(11);
     if (!core_.packages().count(id)) return fail(404, "Not installed");
@@ -532,12 +546,15 @@ ApiResponse Api::handle(const ApiRequest &r) {
       for (const Neighbour &n : x.devices) { JsonObject v = o["devices"].add<JsonObject>(); v["name"] = n.name; v["address"] = n.address; }
     }
     d["looking"] = core_.finder.looking();
+    if (core_.finder.ask_all) d["searching"] = core_.finder.searching();
+    if (core_.finder.searched() >= 0) d["searched"] = core_.finder.searched();
     out.body.clear();
     serializeJson(d, out.body);
     return out;
   }
   if (path == "/api/found" && m == "POST") {            // of a package that is there already, or never to be offered again
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    if (in["search"] | false) return result(core_.finder.search(err), err);
     std::string id = in["id"] | "";
     if (!(in["ignore"] | false)) return result(core_.finder.add(id, err), err);
     if (!core_.catalog.finds().count(id)) return fail(404, "Not found");

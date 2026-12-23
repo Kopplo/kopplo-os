@@ -16,7 +16,11 @@
 
 As in Home Assistant, a package has devices and a device has values. The id of a value is `<package>.<key>` and never changes. The owner's own names, the room of a device and what the home page leaves out are kept beside it, in `set/<package>.look`: updates do not touch them, automations keep working, and they go when the package is removed.
 
-`Core::finder` asks the home network (mDNS) for the services that packages name in their manifest, when somebody opens the Integrations page and at most once a minute. The core itself knows no brand.
+`Core::finder` asks the home network (mDNS) for the services that packages name in their manifest, when somebody opens the Integrations page and at most once a minute. The core itself knows no brand. When the owner asks for it, `sweep()` also asks all 254 addresses, eight at a time, on a thread of its own.
+
+`Core::updates` compares what is installed with the catalog every six hours. The owner updates one package or all of them, or skips a version. If the owner wants, the hub does it at three at night, but only with packages that came from Kopplo and that do not ask for more rights than before.
+
+Several automations and programs may control the same value, and the last one wins. The hub tells on their cards who else does, and warns when two of them set a value to different things within a minute. What the owner does by hand is never a conflict.
 
 ## History
 

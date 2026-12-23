@@ -210,7 +210,7 @@ void Screen::go_(Page p, const std::string &package) {
 // What decides which objects there are; everything else can be changed in place.
 std::string Screen::structure_() const {
   const ScreenData &d = *data_;
-  std::string s = std::to_string((int) page_) + package_ + d.page + (d.setup ? "S" + d.setup_name + d.address : "") + (d.safe_mode ? "!" : "") + std::to_string(d.proposals) + d.name;
+  std::string s = std::to_string((int) page_) + package_ + d.page + (d.setup ? "S" + d.setup_name + d.address : "") + (d.safe_mode ? "!" : "") + std::to_string(d.proposals) + d.name + (d.new_versions ? "N" : "") + std::to_string(d.searched);
   if (page_ == Page::Settings) return s + d.shape;
   if (page_ == Page::Automations) s += lab_ ? "L" : "A";
   if (d.curves) s += "\n" + std::to_string((uintptr_t) d.curves.get());
@@ -296,6 +296,16 @@ void Screen::menu_(lv_obj_t *parent, const lv_font_t *font) {
     lv_obj_set_style_text_font(l, font, 0);
     lv_obj_set_style_bg_color(b, lv_color_hex(LINE), 0);
     menu_buttons_.push_back({page, b});
+    if (page == Page::Settings && data_->new_versions) {         // a dot: there are updates
+      lv_obj_t *dot = lv_obj_create(b);
+      lv_obj_remove_style_all(dot);
+      lv_obj_add_flag(dot, LV_OBJ_FLAG_IGNORE_LAYOUT);
+      lv_obj_set_size(dot, 12, 12);
+      lv_obj_set_style_radius(dot, 6, 0);
+      lv_obj_set_style_bg_color(dot, lv_color_hex(MAIN), 0);
+      lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+      lv_obj_align(dot, LV_ALIGN_TOP_RIGHT, 0, 0);
+    }
     lv_obj_set_style_pad_hor(b, wide_() ? 16 : 4, 0);
   }
   light_menu_();
@@ -341,10 +351,11 @@ void Screen::list_() {
   } else text_(top, addons ? t_("Add-ons") : t_("Integrations"), title_, TEXT);
   if (automations && !lab_) button_(top, "+ " + t_("New automation"), [this] { new_automation_(); }, true);
   if (!automations) button_(top, "+ " + (addons ? t_("Add add-on") : t_("Add integration")), [this, addons] { add_(addons ? "addon" : "integration"); }, true);
-  if (!data_->found.empty()) {                         // adding these needs no typing
+  int searched = data_->searched;
+  if (!data_->found.empty() || (page_ == Page::Integrations && searched > -3)) {     // adding these needs no typing
     lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
     card_look(c);
-    text_(c, t_("Found on your network"), title_, TEXT);
+    if (!data_->found.empty()) text_(c, t_("Found on your network"), title_, TEXT);
     for (const ScreenFound &f : data_->found) {
       lv_obj_t *r = box_(c, LV_FLEX_FLOW_ROW), *names = box_(r, LV_FLEX_FLOW_COLUMN);
       lv_obj_set_flex_grow(names, 1);
@@ -355,13 +366,22 @@ void Screen::list_() {
       button_(r, t_("Ignore"), [this, id] { act_("POST", "/api/found", "{\"id\":\"" + id + "\",\"ignore\":true}"); });
       button_(r, t_("Add"), [this, id, there = f.installed] { if (there) act_("POST", "/api/found", "{\"id\":\"" + id + "\"}"); else install_(id); }, true);
     }
+    if (page_ == Page::Integrations && searched > -3) {
+      lv_obj_t *r = box_(c, LV_FLEX_FLOW_ROW);
+      std::string say = searched == -2 ? t_("Asking every address on your network. This takes up to a minute.")
+                      : searched == -1 ? t_("Is something missing? Not every device makes itself known.")
+                      : (searched == 1 ? t_("1 device answered.") : fill(t_("{0} devices answered."), std::to_string(searched))) + " " + t_("Those with a battery sleep most of the time: press their button, then search again. Devices on a guest network cannot be seen.");
+      lv_obj_t *l = words_(r, say, DIM);
+      lv_obj_set_flex_grow(l, 1);
+      if (searched != -2) button_(r, searched >= 0 ? t_("Search again") : t_("Search the network"), [this] { act_("POST", "/api/found", "{\"search\":true}"); });
+    }
   }
-  if (data_->items.empty() || lab_) {
+  if (data_->items.empty() || lab_ || addons) {
     lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
     card_look(c);
     words_(c, lab_ ? t_("Small programs in Lua, written by you or by your own AI, for anything the automations cannot do. They are written on the hub's web page.")
              : automations ? t_("Let the hub do things by itself: when electricity is cheap, when it gets dark, or when a room is too warm.")
-             : addons ? t_("Add-ons use the values from your integrations, for example to find the cheapest hours.")
+             : addons ? t_("An integration connects to a device or a service. An add-on connects to nothing: it works something out from the values you already have, such as the cheapest hours of the day.")
              : t_("Integrations connect the hub to your devices and to services such as weather and electricity prices."), DIM);
   }
   auto column = columns_(2);
@@ -991,6 +1011,31 @@ void Screen::settings_page_() {
     return r;
   };
 
+  std::vector<ScreenUpdate> fresh, skipped;
+  bool busy = false;
+  for (const ScreenUpdate &u : data_->updates) { (u.skipped ? skipped : fresh).push_back(u); busy |= u.busy; }
+  card(t_("Updates"), 230 + 150 * (int) data_->updates.size());
+  if (fresh.empty()) text_(c, t_("Everything is up to date"), normal_, OK);
+  auto version = [&](const ScreenUpdate &u) {
+    text_(c, u.name, normal_, TEXT);
+    words_(c, u.text, DIM, small_);
+    if (!u.error.empty()) words_(c, u.error, BAD, small_);
+    lv_obj_t *r = buttons();
+    if (u.busy) { text_(r, t_("One moment"), normal_, MAIN); return; }
+    std::string id = u.id;
+    bool on = !u.skipped;
+    if (on) button_(r, t_("Update"), [this, u] { update_({u}); }, true);
+    button_(r, on ? t_("Skip") : t_("Show again"), [this, id, on] { act_("POST", "/api/updates", "{\"skip\":\"" + id + "\",\"on\":" + (on ? "true}" : "false}")); });
+  };
+  for (const ScreenUpdate &u : fresh) version(u);
+  if (fresh.size() > 1 && !busy) button_(buttons(), t_("Update all"), [this, fresh] { update_(fresh); }, true);
+  if (!skipped.empty()) text_(c, fill(t_("Skipped: {0}"), std::to_string(skipped.size())), normal_, DIM);
+  for (const ScreenUpdate &u : skipped) version(u);
+  on_(tick_(c, t_("Update by itself at night"), data_->update_alone), LV_EVENT_VALUE_CHANGED, [this](lv_event_t *e) {
+    act_("POST", "/api/updates", lv_obj_has_state((lv_obj_t *) lv_event_get_target(e), LV_STATE_CHECKED) ? "{\"auto\":true}" : "{\"auto\":false}");
+  });
+  words_(c, t_("Only packages from Kopplo that do not ask to be allowed more than before."), DIM, small_);
+
   card(t_("Your home"), 380);
   fact("name", t_("Name"));
   fact("town", t_("Town"));
@@ -1110,9 +1155,9 @@ void Screen::clock_page_() {
   clock_ = lv_obj_create(nullptr);
   lv_obj_set_style_bg_color(clock_, lv_color_hex(0), 0);
   lv_obj_remove_flag(clock_, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_t *b = box_(clock_, LV_FLEX_FLOW_COLUMN);
+  lv_obj_t *b = clock_box_ = box_(clock_, LV_FLEX_FLOW_COLUMN);
+  as_wide_as_needed(b);
   lv_obj_set_flex_align(b, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  lv_obj_center(b);
   clock_time_ = text_(b, "", huge_, TEXT);
   clock_date_ = text_(b, "", title_, DIM);
   clock_values_ = text_(b, "", title_, MAIN);
@@ -1138,6 +1183,21 @@ void Screen::tell_time_() {
     s += (n++ ? "     " : "") + c.values[0].text;
   }
   show_(clock_values_, s);
+  // Every minute somewhere else and now and then another colour and shape, so nothing is left behind on the glass.
+  static const uint32_t colours[] = {0x3AC9DD, 0x7FB2FF, 0xB79CFF, 0xF2A65A, 0x6FD08C};
+  static const lv_flex_align_t sides[] = {LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_END};
+  uint32_t m = (uint32_t) minute_, turn = m / 5;
+  lv_color_t colour = lv_color_hex(colours[turn % 5]);
+  lv_obj_set_style_text_color(clock_values_, colour, 0);
+  lv_obj_set_style_text_color(clock_time_, turn % 2 ? lv_color_mix(colour, lv_color_hex(TEXT), 110) : lv_color_hex(TEXT), 0);
+  lv_obj_set_flex_align(clock_box_, LV_FLEX_ALIGN_CENTER, sides[turn % 3], LV_FLEX_ALIGN_CENTER);
+  lv_obj_move_to_index(clock_time_, turn % 4 == 3 ? 1 : 0);      // sometimes the date is on top
+  lv_obj_update_layout(clock_);
+  int wide = lv_display_get_horizontal_resolution(display_) - lv_obj_get_width(clock_box_), high = lv_display_get_vertical_resolution(display_) - lv_obj_get_height(clock_box_);
+  // Steps that share no factor with each other: after a while it has been everywhere.
+  auto place = [](int room, uint32_t step, uint32_t of) { return room <= 48 ? room / 2 : 24 + (int) ((room - 48) * (step % of) / (of - 1)); };
+  lv_obj_set_pos(clock_box_, place(wide, m * 5, 13), place(high, m * 4, 11));
+  lv_obj_fade_in(clock_box_, 700, 0);
 }
 
 }  // namespace kopplo

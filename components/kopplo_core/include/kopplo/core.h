@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 #include "kopplo/automations.h"
@@ -16,6 +17,7 @@
 #include "kopplo/package.h"
 #include "kopplo/platform.h"
 #include "kopplo/script.h"
+#include "kopplo/updates.h"
 
 namespace kopplo {
 
@@ -50,11 +52,12 @@ class Core {
   static constexpr size_t MEMORY_RESERVE = 4 * 1024 * 1024;   // never given to packages
   static constexpr size_t MAX_PACKAGES = 40;
 
-  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), catalog(*this), finder(*this), platform_(platform), root_(std::move(root)) {}
+  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), catalog(*this), finder(*this), updates(*this, root), platform_(platform), root_(std::move(root)) {}
   Automations automations;
   History history;
   Catalog catalog;
   Finder finder;
+  Updates updates;
   ~Core();
 
   bool start(std::string &err);
@@ -88,6 +91,12 @@ class Core {
   // Checks the value and passes it to the package that owns the entity.
   bool set_value(const std::string &id, const Value &v, const std::string &source, std::string &err);
 
+  // Who else may set this value: other automations that are on, and packages allowed to control it (not those allowed everything).
+  std::set<std::string> controllers(const std::string &id, const std::string &except) const;
+  // Two of them set the same value to different things shortly after each other. "" when nothing of the kind happened to `who` lately.
+  struct Clash { std::string a, b, entity; int64_t time; };
+  const Clash *clash(const std::string &who) const;
+
   // JSON for the web page and the AI. Secrets are never included.
   std::string packages_json(const std::string &only = "") const;
   // What the hub itself knows for a setting that is still empty; nothing when it does not.
@@ -119,10 +128,16 @@ class Core {
   bool save_state_(std::string &err);
   bool save_settings_(const Installed &p, std::string &err);
   void changed_(const Entity &e);
+  void watch_(const Entity &e, const Value &v, const std::string &source);
 
   void measure_();
   uint32_t shape_{1};
   uint64_t measured_{0}, busy_us_{0};
+  struct Last { std::string by; Value value; uint32_t at; };
+  static constexpr uint32_t CLASH_MS = 60000;
+  static constexpr int64_t CLASH_KEPT = 86400;
+  std::map<std::string, Last> last_set_;               // by an automation or a package, never by hand
+  std::vector<Clash> clashes_;
   struct LogLine { int64_t time; char level; std::string tag, text; };
   static constexpr size_t MAX_LOG = 150;
   std::deque<LogLine> log_;

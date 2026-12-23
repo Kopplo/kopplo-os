@@ -103,12 +103,21 @@ void Screen::items_on_the_core_(ScreenData &d, const std::string &page) {
     i.active = a.active;
     i.by_ai = !a.by.empty();
     i.text = story_(a);
-    if (i.by_ai) { i.note = fill(tc_("Suggested by {0}"), a.by) + (a.on ? "" : ". " + tc_("Look at it, then turn it on.")); i.note_look = 'm'; }
+    if (i.by_ai) {
+      i.note = fill(tc_("Suggested by {0}"), a.by) + (a.on ? "" : ". " + tc_("Look at it, then turn it on."));
+      i.note_look = 'm';
+      auto old = core_.automations.all().find(a.replaces);
+      if (old != core_.automations.all().end()) i.note += " " + fill(tc_("It then takes the place of “{0}”."), old->second.name);
+    }
+    if (auto *c = core_.clash(a.name)) { i.note = clash_(*c, a.name); i.note_look = 'w'; }
+    std::string also;
+    if (a.on && i.note.empty()) for (auto &x : core_.automations.others(a)) also += (also.empty() ? "" : ", ") + x;
     std::string last = a.last_run ? moment(a.last_run) : "";
     if (a.running) i.small = tc_("Running now");
     else if (a.active) i.small = fill(tc_("Active since {0}"), last);
     else if (last.empty()) i.small = tc_("Has not run yet");
     else i.small = fill(tc_("Last time {0}"), last) + (a.result.empty() ? "" : ": " + tc_(a.result.c_str()));
+    if (!also.empty()) i.small += "\n" + fill(tc_("Also controlled by: {0}"), also);
     d.items.push_back(std::move(i));
   }
   else for (auto &kv : core_.packages()) {
@@ -129,6 +138,7 @@ void Screen::items_on_the_core_(ScreenData &d, const std::string &page) {
     }
     if (!p.error.empty()) { i.note = p.error; i.note_look = 'b'; }
     else if (p.script && !p.script->status().empty()) { i.note = core_.translate(kv.first, p.script->status()); i.note_look = 'w'; }
+    else if (auto *c = core_.clash(kv.first)) { i.note = clash_(*c, kv.first); i.note_look = 'w'; }
     size_t many = 0;
     for (auto &x : core_.entities().devices()) many += x.second.package == kv.first;
     i.small = fill(p.is_signed ? tc_("Version {0}") : tc_("Version {0}, not signed by Kopplo"), p.manifest.version);
@@ -136,6 +146,13 @@ void Screen::items_on_the_core_(ScreenData &d, const std::string &page) {
     if (p.manifest.type != "script") i.update = core_.catalog.newer(kv.first, p.manifest.version);
     d.items.push_back(std::move(i));
   }
+}
+
+std::string Screen::clash_(const Core::Clash &c, const std::string &who) const {
+  std::string other = c.a == who ? c.b : c.a;
+  auto p = core_.packages().find(other);
+  const Entity *e = core_.entities().find(c.entity);
+  return fill(tc_("Conflict: this and “{0}” set {1} to different things within a minute. The last one wins."), {p == core_.packages().end() ? other : core_.translate(other, p->second.manifest.name), e ? core_.full_name(*e) : c.entity});
 }
 
 // The settings page: the same facts as on the web page.
@@ -195,6 +212,14 @@ void Screen::facts_on_the_core_(ScreenData &d) {
     d.shape = on ? "T" : "t";
   }
   d.shape += card;
+  d.update_alone = core_.updates.is_auto();
+  d.shape += d.update_alone ? "N" : "n";
+  for (const Updates::Update &u : core_.updates.list()) {
+    ScreenUpdate x{u.id, u.name, fill(tc_("{0} is installed, {1} is new"), {u.have, u.version}), core_.updates.error(u.id), u.more, core_.updates.busy(u.id), u.skipped};
+    if (!x.error.empty()) x.error = tc_(x.error.c_str());
+    d.shape += "\n" + u.id + u.version + (x.busy ? "b" : "") + (x.skipped ? "s" : "") + x.error;
+    d.updates.push_back(std::move(x));
+  }
   for (const ScreenFact &f : d.facts) d.shape += "," + f.key;
 }
 
@@ -284,6 +309,7 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
   d->setup_name = n["setup_name"] | "";
   d->safe_mode = core_.safe_mode();
   d->proposals = api_.mcp.proposals().size();
+  d->new_versions = core_.updates.count();
   d->settings = s;
   d->clock_12h = api_.clock_12h();
   d->page = package;
@@ -314,6 +340,7 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
       for (const Neighbour &x : m.devices) f.devices += (f.devices.empty() ? "" : ", ") + x.name;
       d->found.push_back(std::move(f));
     }
+    if (package == "/integration") d->searched = !core_.finder.ask_all ? -3 : core_.finder.searching() ? -2 : core_.finder.searched();
     return d;
   }
   for (auto &kv : core_.packages()) {

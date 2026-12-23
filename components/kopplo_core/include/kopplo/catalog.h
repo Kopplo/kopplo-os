@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "kopplo/package.h"
 
 namespace kopplo {
 
@@ -17,6 +18,8 @@ class Catalog {
   struct Entry {
     std::string id, type, name, description, category, version;       // texts in the hub's language
     std::vector<std::string> countries;                               // none: everywhere
+    Permissions permissions;
+    int api{0};
     std::string file;                                                 // on the internet; empty: it came with the firmware
   };
   struct Finds { std::string name; std::vector<std::string> patterns; };
@@ -30,6 +33,7 @@ class Catalog {
   void file(const std::string &id, std::function<void(std::string file, std::string err)> done);
   // The packages that recognise devices on the network. Little, so it is kept.
   const std::map<std::string, Finds> &finds();
+  uint32_t edition() const { return edition_; }        // another number: the internet had something new
   void forget() { all_.clear(); }                      // frees the memory until it is asked for again
 
  private:
@@ -38,7 +42,7 @@ class Catalog {
   std::map<std::string, Entry> all_;
   std::map<std::string, Finds> finds_;
   std::string language_, net_;                         // net_: the list from the internet, as it came
-  uint32_t asked_{0};
+  uint32_t asked_{0}, edition_{0};
   bool asking_{false}, read_{false};
 };
 

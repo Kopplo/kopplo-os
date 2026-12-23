@@ -86,6 +86,21 @@ void Screen::install_(const std::string &id) {
     });
   });
 }
+void Screen::update_(const std::vector<ScreenUpdate> &list) {
+  std::string ids, more;
+  for (const ScreenUpdate &u : list) {
+    ids += (ids.empty() ? "\"" : ",\"") + u.id + "\"";
+    if (!u.more.empty()) more += (more.empty() ? "" : "\n") + u.name + "\n";
+    for (const std::string &x : u.more) {
+      size_t at = x.find(':');
+      std::string kind = x.substr(0, at), what = at == std::string::npos ? "" : x.substr(at + 1);
+      more += "•  " + (kind == "lan" ? t_("Talk to devices on your home network") : kind == "host" ? fill(t_("Contact {0}"), what)
+            : kind == "read" ? (what == "*" ? t_("Read all values on the hub") : fill(t_("Read {0}"), what)) : what == "*" ? t_("Control everything on the hub") : fill(t_("Control {0}"), what)) + "\n";
+    }
+  }
+  if (more.empty()) return act_("POST", "/api/updates", "{\"install\":[" + ids + "]}");
+  confirm_(t_("Allow more than before?"), more, t_("Update"), false, [this, ids] { send_("POST", "/api/updates", "{\"install\":[" + ids + "],\"agreed\":true}", [this] { leave_all_(); }); });
+}
 void Screen::remove_(const std::string &id, const std::string &name) {
   owner_([this, id, name] {
     confirm_(fill(t_("Remove {0}?"), name), t_("Its values, settings and passwords are deleted from the hub."), t_("Remove"), true, [this, id] { send_("DELETE", "/api/packages/" + id, "", [this] { leave_all_(); }); });

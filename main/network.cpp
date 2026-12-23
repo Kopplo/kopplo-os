@@ -6,6 +6,7 @@
 #include <vector>
 #include <ArduinoJson.h>
 #include "app.h"
+#include "kopplo/sweep.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_mac.h"
@@ -314,6 +315,24 @@ void network_look(kopplo::Core &core, const std::vector<std::string> &services) 
     vTaskDelete(nullptr);
   };
   if (xTaskCreate(work, "look", 4096, job, 2, nullptr) != pdPASS) { delete job; core.post([&core] { core.finder.heard({}); }); }
+}
+
+// Every address on the home network, for devices that do not make themselves known. Up to a minute.
+void network_search(kopplo::Core &core, const std::vector<std::string> &questions) {
+  struct Search { kopplo::Core &core; std::vector<std::string> questions; };
+  auto *job = new Search{core, questions};
+  auto work = [](void *p) {
+    std::unique_ptr<Search> search((Search *) p);
+    kopplo::Core &core = search->core;
+    esp_netif_ip_info_t ip = {};
+    if (online) esp_netif_get_ip_info(sta, &ip);
+    std::vector<kopplo::Neighbour> all = kopplo::sweep(ntohl(ip.ip.addr), search->questions);
+    ESP_LOGI(TAG, "searched every address: %d devices, %u bytes of stack left", (int) all.size(), (unsigned) uxTaskGetStackHighWaterMark(nullptr));
+    core.post([&core, all = std::move(all)]() mutable { core.finder.heard(std::move(all), true); });
+    search.reset();
+    vTaskDelete(nullptr);
+  };
+  if (xTaskCreate(work, "search", 6144, job, 2, nullptr) != pdPASS) { delete job; core.post([&core] { core.finder.heard({}, true); }); }
 }
 
 std::string network_info() {

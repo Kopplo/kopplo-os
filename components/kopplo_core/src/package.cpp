@@ -49,6 +49,22 @@ bool matches(const std::vector<std::string> &patterns, const std::string &id) {
   return false;
 }
 
+std::vector<std::string> more_than(const Permissions &now, const Permissions &before) {
+  std::vector<std::string> more;
+  for (auto &h : now.hosts) if (std::find(before.hosts.begin(), before.hosts.end(), h) == before.hosts.end()) more.push_back("host:" + h);
+  if (now.lan && !before.lan) more.push_back("lan");
+  for (auto &x : now.read) if (!matches(before.read, x) && !matches(before.control, x)) more.push_back("read:" + x);
+  for (auto &x : now.control) if (!matches(before.control, x)) more.push_back("control:" + x);
+  return more;
+}
+void read_permissions(JsonVariantConst p, Permissions &out) {
+  auto list = [](JsonVariantConst from, std::vector<std::string> &to) { for (JsonVariantConst x : from.as<JsonArrayConst>()) if (to.size() < 30) to.push_back(x | ""); };
+  list(p["hosts"], out.hosts);
+  list(p["read"], out.read);
+  list(p["control"], out.control);
+  out.lan = p["lan"] | false;
+}
+
 // Strict on purpose: anything unusual (user@host, IPv6, escapes, odd characters) is refused, so this
 // check and the HTTP client can never disagree about which host an address means.
 bool url_allowed(const std::string &url, const Permissions &p, std::string &err) {

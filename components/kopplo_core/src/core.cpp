@@ -97,6 +97,7 @@ bool Core::start(std::string &err) {
     if (!load_package_(id, e)) log('E', id, "could not be loaded: " + e);
   }
   for (auto &id : ids) start_package_(id);
+  updates.start();
   if (!safe_mode_) automations.start();
   return true;
 }
@@ -133,6 +134,7 @@ uint32_t Core::loop() {
   for (auto &id : restart) { start_package_(id); next = 0; }
   next = std::min(next, automations.loop());
   next = std::min(next, history.loop());
+  next = std::min(next, updates.loop());
   measure_();
   std::lock_guard<std::mutex> l(mu_);
   return queue_.empty() ? next : 0;
@@ -452,11 +454,53 @@ bool Core::set_value(const std::string &id, const Value &v, const std::string &s
   auto it = packages_.find(e->package);
   if (it == packages_.end() || !it->second.script) { err = "the package is not running"; return false; }
   log('I', "control", id + " set by " + source);
+  watch_(*e, v, source);
   // Later, not now: the caller can be another package in the middle of its own code.
   std::string pkg = e->package, key = e->key;
   uint32_t gen = it->second.script->generation();
   post([this, pkg, key, gen, v]() { if (Script *s = script(pkg, gen)) s->on_set(key, v); });
   return true;
+}
+
+// Remembers who set it, and notices when two of them pull in different directions.
+void Core::watch_(const Entity &e, const Value &v, const std::string &source) {
+  bool automatic = packages_.count(source) || std::any_of(automations.all().begin(), automations.all().end(), [&](auto &a) { return a.second.name == source; });
+  if (!automatic) { last_set_.erase(e.id); return; }   // the owner's own hand comes first and is no conflict
+  uint32_t now = platform_.millis();
+  auto it = last_set_.find(e.id);
+  if (it != last_set_.end() && it->second.by != source && now - it->second.at < CLASH_MS && !(it->second.value == v)) {
+    const std::string other = it->second.by;
+    auto old = std::find_if(clashes_.begin(), clashes_.end(), [&](const Clash &c) { return c.entity == e.id && ((c.a == source && c.b == other) || (c.a == other && c.b == source)); });
+    if (old == clashes_.end()) {
+      if (clashes_.size() >= 20) clashes_.erase(clashes_.begin());
+      clashes_.push_back({other, source, e.id, 0});
+      old = clashes_.end() - 1;
+      log('W', "control", other + " and " + source + " set " + e.id + " to different things");
+    }
+    old->time = platform_.now();
+    touch();
+  }
+  if (last_set_.size() > 500) last_set_.clear();
+  last_set_[e.id] = {source, v, now};
+}
+const Core::Clash *Core::clash(const std::string &who) const {
+  for (auto c = clashes_.rbegin(); c != clashes_.rend(); ++c) if ((c->a == who || c->b == who) && platform_.now() - c->time < CLASH_KEPT) return &*c;
+  return nullptr;
+}
+std::set<std::string> Core::controllers(const std::string &id, const std::string &except) const {
+  std::set<std::string> who;
+  for (auto &kv : automations.all()) {
+    const Automation &a = kv.second;
+    if (!a.on || kv.first == except) continue;
+    for (auto *steps : {&a.then, &a.after}) for (const Action &s : *steps) if (s.type == "set" && s.entity == id) who.insert(a.name);
+  }
+  for (auto &kv : packages_) {
+    if (!kv.second.enabled || kv.first == except) continue;
+    std::vector<std::string> some;
+    for (auto &p : kv.second.manifest.permissions.control) if (p != "*") some.push_back(p);
+    if (matches(some, id)) who.insert(translate(kv.first, kv.second.manifest.name));
+  }
+  return who;
 }
 
 void Core::changed_(const Entity &e) {
@@ -566,6 +610,7 @@ std::string Core::packages_json(const std::string &only) const {
     o["version"] = m.version;
     o["description"] = translate(m.id, m.description);
     o["signed"] = p.is_signed;
+    if (auto *c = clash(kv.first)) { o["clash"]["with"] = c->a == kv.first ? c->b : c->a; o["clash"]["entity"] = c->entity; }
     o["state"] = to_string(p.state);
     if (!p.error.empty()) o["error"] = p.error;
     if (p.script && !p.script->status().empty()) o["status"] = p.script->status();

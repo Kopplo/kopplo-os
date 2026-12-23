@@ -108,6 +108,12 @@ int main(int argc, char **argv) {
   core.finder.look = [](const std::vector<std::string> &) {
     core.post([] { core.finder.heard({{"_shelly._tcp", "shellyplus1pm-a1b2c3", "192.168.1.31"}, {"_shelly._tcp", "shelly2pmg3-d4e5f6", "192.168.1.33"}, {"_hue._tcp", "Hue Bridge - 01AB23", "192.168.1.20"}}); });
   };
+  core.finder.ask_all = [](const std::vector<std::string> &) {
+    std::thread([] {
+      std::this_thread::sleep_for(std::chrono::seconds(4));
+      core.post([] { core.finder.heard({{"GET /shelly mac", "Bathroom fan", "192.168.1.31"}, {"GET /shelly mac", "shellyht-9A21", "192.168.1.48"}}, true); });
+    }).detach();
+  };
   api.network_info = [] {
     std::string now = joined && pc.micros() - joined < 3000000 ? "connecting" : state;
     JsonDocument d;
