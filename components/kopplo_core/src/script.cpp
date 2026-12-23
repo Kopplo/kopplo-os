@@ -574,7 +574,7 @@ int Script::l_base64_(lua_State *L) {
   return 1;
 }
 
-// kopplo.modbus({host=, port=, unit=, input=, bits=, start=, count=, write=, timeout=, settle=}, function(res) end)
+// kopplo.modbus({host=, port=, unit=, input=, bits=, start=, count=, write=, timeout=, settle=, rtu=}, function(res) end)
 // res.data: the registers as text, for string.unpack; res.error when it did not work
 int Script::l_modbus_(lua_State *L) {
   auto *s = self_(L);
@@ -594,6 +594,8 @@ int Script::l_modbus_(lua_State *L) {
   r.count = (uint16_t) number("count", 1, 1, 125);
   r.timeout_ms = number("timeout", 5, 1, 20) * 1000;
   r.settle_ms = number("settle", 0, 0, 5) * 1000;
+  lua_getfield(L, 1, "rtu");
+  r.rtu = lua_toboolean(L, -1);
   lua_getfield(L, 1, "input");
   r.function = lua_toboolean(L, -1) ? 4 : 3;
   std::string bits = field(L, 1, "bits");              // "coil" or "input": single bits, eight in each byte of the answer

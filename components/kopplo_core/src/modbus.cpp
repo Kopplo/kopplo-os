@@ -71,6 +71,49 @@ bool ModbusTcp::receive_(int fd, uint8_t *p, size_t n, uint32_t deadline) {
   return true;
 }
 
+static uint16_t checksum(const uint8_t *p, size_t n) {
+  uint16_t c = 0xFFFF;
+  while (n--) {
+    c ^= *p++;
+    for (int i = 0; i < 8; i++) c = c & 1 ? c >> 1 ^ 0xA001 : c >> 1;
+  }
+  return c;
+}
+
+// One question and its answer, the way they look on the wire. There is no number that tells which question an answer
+// belongs to, so after anything odd the connection is closed: nothing late can then be taken for the next answer.
+ModbusResponse ModbusTcp::rtu_(Link &l, const std::vector<uint8_t> &q, const ModbusRequest &r, bool &again) {
+  ModbusResponse out;
+  const bool write = r.function >= 5;
+  const uint32_t deadline = now_() + r.timeout_ms;
+  auto fail = [&](const char *why) { close_(l); out.error = why; return out; };
+  std::vector<uint8_t> ask(q.begin() + 6, q.end());
+  const uint16_t sum = checksum(ask.data(), ask.size());
+  ask.push_back((uint8_t) sum);
+  ask.push_back((uint8_t) (sum >> 8));
+  if (send(l.fd, ask.data(), ask.size(), MSG_NOSIGNAL) != (ssize_t) ask.size()) { again = true; return fail("the connection was lost"); }
+  uint8_t a[260];
+  auto more = [&](size_t from, size_t n) { return receive_(l.fd, a + from, n, deadline); };
+  if (!more(0, 3)) {
+    const bool late = (int32_t) (deadline - now_()) <= 0;
+    again = !late && !write;
+    return fail(late ? "no answer" : "the connection was lost");
+  }
+  const bool refused = a[1] == (r.function | 0x80);
+  const size_t want = r.function <= 2 ? (r.count + 7) / 8 : r.count * 2;
+  if (a[0] != r.unit || (!refused && (a[1] != r.function || (!write && a[2] != want)))) return fail("unexpected answer");
+  const size_t size = refused ? 5 : write ? 8 : want + 5;
+  if (!more(3, size - 3) || checksum(a, size) != 0) return fail("damaged answer");
+  l.used = now_();
+  if (refused) {
+    out.exception = a[2];
+    out.error = "the device refused it (" + std::to_string(a[2]) + ")";
+  } else if (!write) {
+    out.data.assign((const char *) a + 3, want);
+  }
+  return out;
+}
+
 ModbusResponse ModbusTcp::transact(const ModbusRequest &r) {
   ModbusResponse out;
   std::vector<uint8_t> q = {0, 0, 0, 0, 0, 0, r.unit, r.function, (uint8_t) (r.start >> 8), (uint8_t) r.start};
@@ -109,6 +152,12 @@ ModbusResponse ModbusTcp::transact(const ModbusRequest &r) {
     if (!reused && !connect_(l, r, out.error)) return out;
     uint8_t rest[256];
     while (recv(l.fd, rest, sizeof(rest), MSG_DONTWAIT) > 0) {}      // a late answer to an older question
+    if (r.rtu) {
+      bool again = false;
+      out = rtu_(l, q, r, again);
+      if (again && reused) continue;
+      return out;
+    }
     transaction_++;
     q[0] = (uint8_t) (transaction_ >> 8);
     q[1] = (uint8_t) transaction_;

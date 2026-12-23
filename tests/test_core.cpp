@@ -934,6 +934,36 @@ static void test_modbus() {
     CHECK(ask(1, 1, 6, {1}).error == "the connection was lost" && accepted == 3);             // a write is never repeated
     CHECK(ask(2, 1).error == "no answer" && ask(9, 1).error.empty());
     skew += ModbusTcp::IDLE_MS + 1; c.close_idle(); CHECK(c.open() == 0);
+    // the same through an RS485 adapter; the checksums are the ones in the Modbus specification's own examples and tools
+    int rtu = socket(AF_INET, SOCK_STREAM, 0);
+    sockaddr_in b = a; b.sin_port = 0;
+    CHECK(bind(rtu, (sockaddr *) &b, n) == 0 && listen(rtu, 4) == 0 && getsockname(rtu, (sockaddr *) &b, &n) == 0);
+    std::string got;
+    std::thread wire([&] {
+      const std::vector<std::string> answers = {std::string("\x01\x03\x04\x00\x06\x00\x05\xda\x31", 9), std::string("\x01\x83\x02\xc0\xf1", 5),
+                                                std::string("\x01\x03\x04\x00\x06\x00\x05\xda\x32", 9), std::string("\x01\x06\x00\x01\x00\x03\x98\x0b", 8)};
+      size_t i = 0;
+      while (i < answers.size()) {
+        int fd = accept(rtu, nullptr, nullptr);
+        char q[8];
+        while (i < answers.size() && recv(fd, q, 8, MSG_WAITALL) == 8) {
+          got += std::string(q, 8);
+          send(fd, answers[i].data(), 4, MSG_NOSIGNAL);
+          send(fd, answers[i].data() + 4, answers[i].size() - 4, MSG_NOSIGNAL);
+          i++;
+        }
+        close(fd);
+      }
+    });
+    auto serial = [&](int start, int count, int function = 3, std::vector<uint16_t> values = {}) {
+      ModbusRequest r; r.host = "127.0.0.1"; r.port = ntohs(b.sin_port); r.start = start; r.count = count; r.function = function; r.values = values; r.timeout_ms = 500; r.rtu = true;
+      return c.transact(r);
+    };
+    CHECK(serial(0, 2).data == std::string("\0\6\0\5", 4) && got == std::string("\x01\x03\x00\x00\x00\x02\xc4\x0b", 8));
+    CHECK(serial(0, 2).exception == 2);
+    CHECK(serial(0, 2).error == "damaged answer");
+    CHECK(serial(1, 1, 6, {3}).error.empty());
+    wire.join(); close(rtu);
     shutdown(server, SHUT_RDWR); close(server);
     CHECK(ask(9, 1).error == "no connection" && ask(9, 1).error == "no connection");
   }

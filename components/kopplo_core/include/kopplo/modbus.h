@@ -1,4 +1,5 @@
-// Modbus TCP, for the many inverters, heat pumps and ventilation units that speak it. Plain BSD
+// Modbus TCP, for the many inverters, heat pumps and ventilation units that speak it, and Modbus RTU through
+// an adapter that passes on what it gets (Home Assistant calls it "RTU over TCP"). Plain BSD
 // sockets, so the same code runs on the device (lwIP), in the simulator and in the tests.
 #pragma once
 #include <cstdint>
@@ -16,6 +17,7 @@ struct ModbusRequest {
   uint16_t start{0}, count{1};
   std::vector<uint16_t> values;                        // what to write
   uint32_t timeout_ms{5000};
+  bool rtu{false};                                     // as on the RS485 wire, with a checksum
   uint32_t settle_ms{0};                               // some devices need a rest after connecting
 };
 struct ModbusResponse {
@@ -42,6 +44,7 @@ class ModbusTcp {
  private:
   struct Link { int fd{-1}; uint32_t used{0}, blocked_until{0}; bool blocked{false}; };
   bool connect_(Link &l, const ModbusRequest &r, std::string &err);
+  ModbusResponse rtu_(Link &l, const std::vector<uint8_t> &q, const ModbusRequest &r, bool &again);
   bool receive_(int fd, uint8_t *p, size_t n, uint32_t deadline);
   static void close_(Link &l);
 
