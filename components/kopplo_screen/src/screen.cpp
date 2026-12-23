@@ -94,13 +94,15 @@ void Screen::use(const ScreenSettings &s) {
 }
 
 uint32_t Screen::loop() {
-  bool changed;
+  bool changed, turned = false;
   { std::lock_guard<std::mutex> l(mu_);
     changed = have_settings_ && (settings_.brightness != new_settings_.brightness || settings_.clock_after != new_settings_.clock_after ||
                                  settings_.off_after != new_settings_.off_after || settings_.rotation != new_settings_.rotation || !data_);
+    turned = changed && settings_.rotation != new_settings_.rotation;
     if (changed) settings_ = new_settings_;
     have_settings_ = false; }
   if (changed) {
+    if (turned) leave_all_();                          // panels are made for one shape
     board_.rotate(settings_.rotation);
     if (state_ == State::Awake) board_.backlight(settings_.brightness);
     redraw_ = true;

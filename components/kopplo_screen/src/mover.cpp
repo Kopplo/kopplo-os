@@ -54,15 +54,10 @@ bool Mover::take(lv_area_t &area, int &by) {
   farthest_ = 0;
   if (!reach || whole) return false;
   lv_obj_get_coords(page_, &area);
+  lv_area_t all = {0, 0, lv_display_get_horizontal_resolution(display_) - 1, lv_display_get_vertical_resolution(display_) - 1};
   // It moved while nothing was drawn, or the picture was turned: there is nothing to reuse, and moving it could reach outside the memory.
-  if (std::abs(by) > lv_area_get_height(&area) * 3 / 4 || area.x1 < 0 || area.y1 < 0 ||
-      area.x2 >= lv_display_get_horizontal_resolution(display_) || area.y2 >= lv_display_get_vertical_resolution(display_)) {
-    for (uint32_t i = 0; i < display_->inv_p; i++) if (!display_->inv_area_joined[i]) {
-      lv_area_t &a = display_->inv_areas[i];
-      a = {std::min(a.x1, area.x1), std::min(a.y1, area.y1), std::max(a.x2, area.x2), std::max(a.y2, area.y2)};
-      whole_tiles(a);
-      break;
-    }
+  if (std::abs(by) > lv_area_get_height(&area) * 3 / 4 || !lv_area_is_in(&area, &all, 0)) {
+    for (uint32_t i = 0; i < display_->inv_p; i++) if (!display_->inv_area_joined[i]) { display_->inv_areas[i] = all; break; }
     return false;
   }
   for (uint32_t i = 0; i < display_->inv_p; i++) if (!display_->inv_area_joined[i] && lv_area_is_in(&area, &display_->inv_areas[i], 0)) return false;
