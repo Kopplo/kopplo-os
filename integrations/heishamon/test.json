@@ -1,0 +1,256 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/command?SetZ1HeatRequestTemperature=-2",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/command?SetForceDHW=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/command?SetDHWTemp=45",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/command?SetQuietMode=2",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/command?SetOperationMode=0",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/command?SetHeatpump=0",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/json",
+      "body": {
+        "heatpump": [
+          {
+            "Topic": "TOP0",
+            "Name": "Heatpump_State",
+            "Value": 1,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP1",
+            "Name": "Pump_Flow",
+            "Value": 14.2,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP2",
+            "Name": "Force_DHW_State",
+            "Value": 0,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP3",
+            "Name": "Operating_Mode_State",
+            "Value": 4,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP4",
+            "Name": "Main_Inlet_Temp",
+            "Value": 30.25,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP5",
+            "Name": "Main_Outlet_Temp",
+            "Value": 35,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP6",
+            "Name": "Main_Target_Temp",
+            "Value": 35,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP7",
+            "Name": "Compressor_Freq",
+            "Value": 32,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP8",
+            "Name": "DHW_Target_Temp",
+            "Value": 50,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP9",
+            "Name": "DHW_Temp",
+            "Value": 48,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP10",
+            "Name": "Operations_Hours",
+            "Value": 12345,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP11",
+            "Name": "Operations_Counter",
+            "Value": 2100,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP12",
+            "Name": "Outside_Temp",
+            "Value": -3,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP13",
+            "Name": "Heat_Power_Production",
+            "Value": 4800,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP14",
+            "Name": "Heat_Power_Consumption",
+            "Value": 1200,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP15",
+            "Name": "Quiet_Mode_Level",
+            "Value": 0,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP16",
+            "Name": "Defrosting_State",
+            "Value": 0,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP17",
+            "Name": "Z1_Heat_Request_Temp",
+            "Value": 0,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP18",
+            "Name": "DHW_Power_Production",
+            "Value": 0,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP19",
+            "Name": "DHW_Power_Consumption",
+            "Value": 0,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP20",
+            "Name": "Error",
+            "Value": "H00 No error",
+            "Description": ""
+          },
+          {
+            "Topic": "TOP21",
+            "Name": "Buffer_Temp",
+            "Value": -78,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP22",
+            "Name": "Z1_Temp",
+            "Value": 35,
+            "Description": ""
+          },
+          {
+            "Topic": "TOP23",
+            "Name": "Heating_Mode",
+            "Value": 0,
+            "Description": ""
+          }
+        ],
+        "1wire": [],
+        "s0": []
+      }
+    }
+  ],
+  "expect": {
+    "on": true,
+    "mode": "Heat and hot water",
+    "quiet": "Off",
+    "outdoor": -3,
+    "supply": 35,
+    "return": 30.25,
+    "hot_water": 48,
+    "water_wanted": 50,
+    "power": 1200,
+    "heat_power": 4800,
+    "compressor": 32,
+    "heat_wanted": 0,
+    "error": "H00 No error"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/command?SetHeatpump=0"
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Heat",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/command?SetOperationMode=0"
+      }
+    },
+    {
+      "set": "quiet",
+      "to": "Quieter",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/command?SetQuietMode=2"
+      }
+    },
+    {
+      "set": "water_wanted",
+      "to": 45,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/command?SetDHWTemp=45"
+      }
+    },
+    {
+      "set": "water_now",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/command?SetForceDHW=1"
+      }
+    },
+    {
+      "set": "heat_wanted",
+      "to": -2,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/command?SetZ1HeatRequestTemperature=-2"
+      }
+    }
+  ]
+}

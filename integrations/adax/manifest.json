@@ -1,0 +1,44 @@
+{
+  "id": "adax",
+  "type": "integration",
+  "name": "Adax heaters",
+  "version": "1.0.0",
+  "description": "Adax Wi-Fi heaters through Adax's service: temperature, wanted temperature, on and off, and energy for each room.",
+  "category": "heating",
+  "countries": [
+    "NO",
+    "SE",
+    "FI",
+    "DK"
+  ],
+  "license": "Apache-2.0",
+  "source": "Adax's API and Home Assistant's integration adax (Apache-2.0)",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api-1.adax.no"
+    ]
+  },
+  "settings": [
+    {
+      "key": "account",
+      "label": "Account number",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

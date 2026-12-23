@@ -1,0 +1,31 @@
+{
+  "id": "mill",
+  "type": "integration",
+  "name": "Mill heaters",
+  "version": "1.0.0",
+  "description": "Mill heaters of the third generation and the Mill Wi-Fi socket over the home network: temperature, wanted temperature, mode and power.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Mill's local API and Home Assistant's integration mill (Apache-2.0)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the heater",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

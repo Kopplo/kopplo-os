@@ -1,0 +1,109 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "abc"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/thermostat/hc1/mode",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/thermostat/hc1/seltemp",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/boiler/dhw/seltemp",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/boiler",
+      "body": {
+        "heatingactive": "on",
+        "tapwateractive": "off",
+        "selflowtemp": 38,
+        "curflowtemp": 36.4,
+        "rettemp": 31.2,
+        "outdoortemp": -3.5,
+        "curburnpow": 45,
+        "syspress": 1.6,
+        "servicecode": "0Y",
+        "hpactivity": "heating",
+        "hpcurrpower": 1850,
+        "nrgconstotal": 4321.5,
+        "nrgtotal": 17280,
+        "dhw": {
+          "seltemp": 52,
+          "curtemp": 49.5
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/thermostat",
+      "body": {
+        "datetime": "24.12.2026 08:00",
+        "hc1": {
+          "seltemp": 21,
+          "currtemp": 20.8,
+          "mode": "auto"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "outdoor": -3.5,
+    "supply": 36.4,
+    "return": 31.2,
+    "hot_water": 49.5,
+    "water_wanted": 52,
+    "power": 1850,
+    "energy": 4321.5,
+    "heat": 17280,
+    "heating": true,
+    "tapping": false,
+    "hc1_room": 20.8,
+    "hc1_wanted": 21,
+    "hc1_mode": "auto",
+    "burner": 45,
+    "activity": "heating"
+  },
+  "changes": [
+    {
+      "set": "water_wanted",
+      "to": 48,
+      "sends": {
+        "url": "http://192.168.1.50/api/boiler/dhw/seltemp",
+        "body": {
+          "value": 48
+        }
+      }
+    },
+    {
+      "set": "hc1_wanted",
+      "to": 20,
+      "sends": {
+        "url": "http://192.168.1.50/api/thermostat/hc1/seltemp",
+        "body": {
+          "value": 20
+        }
+      }
+    },
+    {
+      "set": "hc1_mode",
+      "to": "manual",
+      "sends": {
+        "url": "http://192.168.1.50/api/thermostat/hc1/mode",
+        "body": {
+          "value": "manual"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "settings": {
+    "token": "abc"
+  },
+  "seconds": 700,
+  "fine": [
+    "{}",
+    "[]"
+  ],
+  "answers": [
+    {
+      "url": "https://app.ngenic.se/api/v3/tunes/f453152b-98d9/rooms/f8600246-1fdf",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://app.ngenic.se/api/v3/tunes/f453152b-98d9/rooms/",
+      "body": [
+        {
+          "uuid": "f8600246-1fdf",
+          "name": "Hall",
+          "nodeUuid": "78668e1c-1fdf",
+          "targetTemperature": 21.5
+        }
+      ]
+    },
+    {
+      "url": "https://app.ngenic.se/api/v3/tunes/f453152b-98d9/measurements/78668e1c-1fdf/latest?type=temperature_C",
+      "body": {
+        "time": "2026-12-13T15:00:00Z",
+        "value": 21.4,
+        "hasValue": true
+      }
+    },
+    {
+      "url": "https://app.ngenic.se/api/v3/tunes/f453152b-98d9/measurements/78668e1c-1fdf/latest?type=humidity_relative_percent",
+      "body": {
+        "value": 38,
+        "hasValue": true
+      }
+    },
+    {
+      "url": "https://app.ngenic.se/api/v3/tunes/f453152b-98d9/gateway/nodes/",
+      "body": [
+        {
+          "uuid": "78668e1c-1fdf",
+          "type": 0
+        },
+        {
+          "uuid": "88668e1c-1fdf",
+          "type": 1
+        }
+      ]
+    },
+    {
+      "url": "https://app.ngenic.se/api/v3/tunes/f453152b-98d9/measurements/88668e1c-1fdf/latest?type=temperature_C",
+      "body": {
+        "value": -3.5,
+        "hasValue": true
+      }
+    },
+    {
+      "url": "https://app.ngenic.se/api/v3/tunes/f453152b-98d9/measurements/88668e1c-1fdf/latest?type=control_value_C",
+      "body": {
+        "value": -1.5,
+        "hasValue": true
+      }
+    },
+    {
+      "url": "https://app.ngenic.se/api/v3/tunes",
+      "body": [
+        {
+          "tuneName": "Villa",
+          "tuneUuid": "f453152b-98d9"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "rf8600246_1fdf_wanted": 21.5,
+    "rf8600246_1fdf": 21.4,
+    "rf8600246_1fdf_humidity": 38,
+    "outdoor": -3.5,
+    "told": -1.5
+  },
+  "changes": [
+    {
+      "set": "rf8600246_1fdf_wanted",
+      "to": 20,
+      "sends": {
+        "method": "PUT",
+        "url": "https://app.ngenic.se/api/v3/tunes/f453152b-98d9/rooms/f8600246-1fdf",
+        "body": {
+          "targetTemperature": 20,
+          "name": "Hall"
+        }
+      }
+    }
+  ]
+}

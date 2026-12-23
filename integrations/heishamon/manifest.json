@@ -1,0 +1,31 @@
+{
+  "id": "heishamon",
+  "type": "integration",
+  "name": "HeishaMon (Panasonic Aquarea)",
+  "version": "1.0.0",
+  "description": "Panasonic Aquarea heat pumps with the HeishaMon board: temperatures, power, mode, heat, hot water and quiet mode.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "HeishaMon's documentation (MIT) and the community integration heishamon",
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the HeishaMon",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

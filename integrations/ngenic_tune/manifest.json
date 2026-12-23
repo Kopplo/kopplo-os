@@ -1,0 +1,35 @@
+{
+  "id": "ngenic_tune",
+  "type": "integration",
+  "name": "Ngenic Tune",
+  "version": "1.0.0",
+  "description": "Ngenic Tune controls the heat pump from the indoor temperature: rooms, wanted temperature, humidity and outdoor temperature.",
+  "category": "heating",
+  "countries": [
+    "SE"
+  ],
+  "license": "Apache-2.0",
+  "source": "ngenicpy (MIT) and the community integration ngenic",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "app.ngenic.se"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "API token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 120,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

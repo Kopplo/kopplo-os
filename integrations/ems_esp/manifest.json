@@ -1,0 +1,36 @@
+{
+  "id": "ems_esp",
+  "type": "integration",
+  "name": "EMS-ESP (Bosch, Buderus, Nefit, IVT)",
+  "version": "1.0.0",
+  "description": "Boilers, heat pumps and thermostats from Bosch, Buderus, IVT, Junkers, Nefit and Worcester through the EMS-ESP board.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "EMS-ESP's documentation (LGPL, read only as a description) and evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the EMS-ESP",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Access token, needed to change something",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

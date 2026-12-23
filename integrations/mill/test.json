@@ -1,0 +1,63 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/operation-mode",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/set-temperature",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/control-status",
+      "body": {
+        "ambient_temperature": 20.8,
+        "current_power": 620,
+        "control_signal": 52,
+        "lock_active": "no lock",
+        "open_window_active_now": false,
+        "set_temperature": 21,
+        "switched_on": true,
+        "connection_status": "Connected",
+        "operation_mode": "Control individually",
+        "status": "ok"
+      }
+    }
+  ],
+  "expect": {
+    "temperature": 20.8,
+    "wanted": 21,
+    "mode": "On",
+    "power": 620,
+    "heating": 52
+  },
+  "changes": [
+    {
+      "set": "wanted",
+      "to": 19,
+      "sends": {
+        "url": "http://192.168.1.50/set-temperature",
+        "body": {
+          "type": "Normal",
+          "value": 19
+        }
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Off",
+      "sends": {
+        "url": "http://192.168.1.50/operation-mode",
+        "body": {
+          "mode": "Off"
+        }
+      }
+    }
+  ]
+}

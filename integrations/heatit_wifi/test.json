@@ -1,0 +1,71 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/parameters",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/status",
+      "body": {
+        "internalTemperature": 21.4,
+        "externalTemperature": 0,
+        "floorTemperature": 26.5,
+        "currentPower": 820,
+        "totalConsumption": 1234.5,
+        "parameters": {
+          "operatingMode": 1,
+          "heatingSetpoint": 25,
+          "coolingSetpoint": 25,
+          "ecoSetpoint": 18,
+          "sensorMode": 3
+        }
+      }
+    }
+  ],
+  "expect": {
+    "room": 21.4,
+    "floor": 26.5,
+    "mode": "Heat",
+    "wanted": 25,
+    "eco": 18,
+    "power": 820,
+    "energy": 1234.5
+  },
+  "changes": [
+    {
+      "set": "wanted",
+      "to": 24,
+      "sends": {
+        "url": "http://192.168.1.50/api/parameters",
+        "body": {
+          "heatingSetpoint": 24
+        }
+      }
+    },
+    {
+      "set": "eco",
+      "to": 17,
+      "sends": {
+        "url": "http://192.168.1.50/api/parameters",
+        "body": {
+          "ecoSetpoint": 17
+        }
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Eco",
+      "sends": {
+        "url": "http://192.168.1.50/api/parameters",
+        "body": {
+          "operatingMode": 3
+        }
+      }
+    }
+  ]
+}

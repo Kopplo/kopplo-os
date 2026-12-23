@@ -1,0 +1,78 @@
+{
+  "settings": {
+    "account": "12345",
+    "password": "a b"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://api-1.adax.no/client-api/rest/v1/control/",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://api-1.adax.no/client-api/auth/token",
+      "method": "POST",
+      "body": {
+        "access_token": "tok",
+        "expires_in": 3600,
+        "token_type": "Bearer"
+      }
+    },
+    {
+      "url": "https://api-1.adax.no/client-api/rest/v1/content/?withEnergy=1",
+      "body": {
+        "homes": [
+          {
+            "id": 1,
+            "name": "Home"
+          }
+        ],
+        "rooms": [
+          {
+            "id": 11,
+            "homeId": 1,
+            "name": "Living room",
+            "heatingEnabled": true,
+            "targetTemperature": 2100,
+            "temperature": 2050
+          }
+        ],
+        "devices": [
+          {
+            "id": 5,
+            "roomId": 11,
+            "name": "Heater",
+            "type": "Heater",
+            "energyWh": 1500
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "r11": 20.5,
+    "r11_wanted": 21,
+    "r11_on": true,
+    "r11_energy": 1.5
+  },
+  "changes": [
+    {
+      "set": "r11_wanted",
+      "to": 19,
+      "sends": {
+        "url": "https://api-1.adax.no/client-api/rest/v1/control/"
+      }
+    },
+    {
+      "set": "r11_on",
+      "to": false,
+      "sends": {
+        "url": "https://api-1.adax.no/client-api/rest/v1/control/"
+      }
+    }
+  ]
+}

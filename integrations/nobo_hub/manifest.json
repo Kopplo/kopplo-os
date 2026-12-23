@@ -1,0 +1,34 @@
+{
+  "id": "nobo_hub",
+  "type": "integration",
+  "name": "Nobø Energy Control",
+  "version": "1.0.0",
+  "description": "Glen Dimplex and Nobø heaters through the Nobø Ecohub: comfort and eco temperature for each zone, and home, away, eco and comfort.",
+  "category": "heating",
+  "countries": [
+    "NO",
+    "SE",
+    "FI"
+  ],
+  "license": "Apache-2.0",
+  "source": "pynobo (GPL, read only as a description of the maker's protocol) and Home Assistant's integration nobo_hub",
+  "api": 5,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the hub",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "serial",
+      "label": "Serial number, all 12 digits",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

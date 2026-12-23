@@ -1,0 +1,31 @@
+{
+  "id": "heatit_wifi",
+  "type": "integration",
+  "name": "Heatit WiFi6 thermostat",
+  "version": "1.0.0",
+  "description": "Heatit WiFi6 floor heating thermostats over the home network: temperatures, wanted temperature, mode, power and energy.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "The community integration heatit_wifi6 (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the thermostat",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}
