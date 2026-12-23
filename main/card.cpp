@@ -74,8 +74,13 @@ static HistoryCard::Result look(std::string &err) {
   static sdmmc_card_t card;
   HistoryCard::Result r = HistoryCard::Ok;
   if ((e = sdmmc_card_init(&h, &card)) != ESP_OK) {
-    r = e == ESP_ERR_TIMEOUT || e == ESP_ERR_NOT_FOUND ? HistoryCard::None : HistoryCard::Failed;
+    // A bad card can stop answering at any point. If it has said anything at all, there is one.
+    bool there = card.ocr || card.cid.name[0] || card.csd.capacity;
+    r = there ? HistoryCard::Failed : HistoryCard::None;
     err = std::string("it does not start: ") + esp_err_to_name(e);
+    static esp_err_t told;
+    if (told != e) ESP_LOGW(TAG, "%s at %d kHz (%s, answers %08lx)", err.c_str(), speed, there ? card.cid.name : "nothing there", (unsigned long) card.ocr);
+    told = e;
   } else {
     void *sector = heap_caps_malloc(512, MALLOC_CAP_DMA);
     e = sector ? sdmmc_read_sectors(&card, sector, 0, 1) : ESP_ERR_NO_MEM;
@@ -91,7 +96,7 @@ static HistoryCard::Result look(std::string &err) {
 static HistoryCard::Result mount(bool format, std::string &err) {
   if (!bus_on(err)) return HistoryCard::Failed;
   HistoryCard::Result r = HistoryCard::Failed;
-  for (int s : {(int) SDMMC_FREQ_DEFAULT, 5000}) {     // a card with a poor contact may manage slowly
+  for (int s : {(int) SDMMC_FREQ_DEFAULT, 4000, 400}) {     // a card with a poor contact may manage slowly
     speed = s;
     r = look(err);
     if (r != HistoryCard::Failed) break;

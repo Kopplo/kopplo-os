@@ -566,7 +566,7 @@ uint32_t History::work() {
     loaded_ = true;
     if (own_.open(err)) load_(own_, 1); else core_.platform().log('E', "history", err);
     stopped_ = size_of(root_ + "/card_try") > 0;
-    if (stopped_) tell_("stopped");
+    if (stopped_) { tell_("stopped"); core_.platform().log('W', "card", "left alone, because the hub restarted while it looked at it"); }
     card_at_ = core_.platform().millis() + 15000;      // the network and the packages first
     return 100;
   }

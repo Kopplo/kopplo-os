@@ -20,8 +20,8 @@ CONFIG_LV_USE_CUSTOM_MALLOC=y
 CONFIG_LV_USE_CLIB_STRING=y
 CONFIG_LV_USE_CLIB_SPRINTF=y
 CONFIG_LV_DEF_REFR_PERIOD=16
-CONFIG_LV_OS_FREERTOS=y
-CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2
+CONFIG_LV_OS_NONE=y
+CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=1
 # The innermost loops from fast memory instead of flash
 CONFIG_LV_ATTRIBUTE_FAST_MEM_USE_IRAM=y
 CONFIG_LV_USE_TINY_TTF=y
@@ -31,6 +31,3 @@ CONFIG_LV_USE_QRCODE=y
 CONFIG_LV_BUILD_EXAMPLES=n
 CONFIG_LV_BUILD_DEMOS=n
 CONFIG_LCD_DSI_ISR_IRAM_SAFE=n
-# The program runs from the RAM: that is several times faster than the flash, and writing to the flash
-# (settings, history) no longer stops everything else for a moment.
-CONFIG_SPIRAM_XIP_FROM_PSRAM=y

@@ -363,7 +363,6 @@ void Screen::list_() {
     bool script = i.script;
     if (script) {
       lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
-      lv_obj_set_style_bg_color(o, lv_color_hex(0x252C33), LV_STATE_PRESSED);
       on_(o, LV_EVENT_CLICKED, [this, id](lv_event_t *) { go_(Page::Package, id); });
     }
     if (i.can_run) button_(o, t_("Run now"), [this, id] {
@@ -433,7 +432,6 @@ void Screen::draw_card_(lv_obj_t *parent, const ScreenCard &c, bool all) {
     text_(o, c.name, title_, TEXT);
     std::string id = c.id;
     lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_style_bg_color(o, lv_color_hex(0x252C33), LV_STATE_PRESSED);
     on_(o, LV_EVENT_CLICKED, [this, id](lv_event_t *) { go_(Page::Package, id); });
   }
   if (!c.note.empty()) lv_obj_set_width(text_(o, c.note, small_, c.bad ? BAD : WARN), LV_PCT(100));
@@ -512,6 +510,20 @@ const ScreenChart *Screen::find_chart_(const std::string &id) const {
 
 // ---------------------------------------------------------------- a price list or forecast as bars
 static constexpr int BARS = 130, HOURS = 32;
+// At the start of a drag the finger is on something as well, and drawing for that would hold up the page.
+static bool finger_stays() {
+  static uint32_t since;
+  static lv_point_t at;
+  lv_indev_t *i = lv_indev_active();
+  lv_point_t p;
+  lv_indev_get_point(i, &p);
+  uint32_t now = lv_tick_get();
+  static uint32_t last;
+  if (now - last > 100) { since = now; at = p; }       // a new touch
+  last = now;
+  if (std::abs(p.x - at.x) > 10) since = 0;            // along the curve: that is asking too
+  return now - since > 150 && !lv_indev_get_scroll_obj(i);
+}
 static std::string plain(double v) {
   char b[24];
   snprintf(b, sizeof(b), std::fabs(v) >= 100 ? "%.0f" : "%.2f", std::fabs(v) < .005 ? 0 : v);
@@ -549,6 +561,7 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
   };
   // A finger on the bars tells what each one is.
   auto under = [this, id, o](lv_event_t *) {
+    if (!finger_stays()) return -1;
     const ScreenChart *h = find_chart_(id);
     lv_point_t p;
     lv_area_t a;
@@ -591,6 +604,7 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
       int32_t x1 = x(s.start), x2 = x(s.end) - 1;
       if (x2 - x1 >= 4) x2 -= x2 - x1 >= 12 ? 3 : 1;   // a little air, when there is room for it
       lv_area_t r{x1, std::min(y(s.value), y(base)), std::max(x1, x2), std::max(y(s.value), y(base))};
+      if (r.y2 < clip.y1 || r.y1 > clip.y2) continue;  // each piece costs time, also when nothing of it shows
       lv_draw_rect(layer, &bar, &r);
     }
     if (!hours) return;
@@ -653,6 +667,7 @@ void Screen::curves_(lv_obj_t *parent, size_t which) {
   lv_obj_remove_flag(o, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_user_data(o, (void *) (intptr_t) -1);     // the place under the finger
   on_(o, LV_EVENT_PRESSING, [this, all, which, caption](lv_event_t *e) {
+    if (!finger_stays()) return;
     const ScreenCurves &c = (*all)[which];
     auto *o = (lv_obj_t *) lv_event_get_target(e);
     lv_point_t p;
@@ -676,6 +691,7 @@ void Screen::curves_(lv_obj_t *parent, size_t which) {
   });
   auto leave = [all, which, caption](lv_event_t *e) {
     auto *o = (lv_obj_t *) lv_event_get_target(e);
+    if ((intptr_t) lv_obj_get_user_data(o) < 0) return;
     lv_obj_set_user_data(o, (void *) (intptr_t) -1);
     lv_obj_invalidate(o);
     show_(caption, (*all)[which].unit);
