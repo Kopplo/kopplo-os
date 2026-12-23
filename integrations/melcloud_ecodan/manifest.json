@@ -2,7 +2,7 @@
   "id": "melcloud_ecodan",
   "type": "integration",
   "name": "Mitsubishi Ecodan (MELCloud)",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Temperatures and what the heat pump is working on. Set the hot water, the heating and more hot water at once. Uses Mitsubishi's cloud service MELCloud.",
   "category": "heating",
   "countries": [],

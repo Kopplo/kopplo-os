@@ -47,7 +47,7 @@ local function poll()
   kopplo.http({url = url, timeout = 5, max_body = 8192}, function(res)
     busy = false
     local d = res.status == 200 and kopplo.json_decode(res.body)
-    if type(d) ~= "table" then
+    if type(d) ~= "table" or not next(d) then
       fails = fails + 1
       if res.status == 403 then kopplo.status("Turn on Local API for the meter in the HomeWizard app")
       elseif fails >= 3 then kopplo.status("The meter does not answer") end

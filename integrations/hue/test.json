@@ -2,6 +2,10 @@
   "settings": {
     "address": "192.168.1.45"
   },
+  "fine": [
+    "{}",
+    "[]"
+  ],
   "answers": [
     {
       "url": "http://192.168.1.45/api/abc-1/lights/1/state",

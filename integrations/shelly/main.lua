@@ -138,7 +138,7 @@ poll = function(d)
   end
   local function status()
     ask(d.host, d.gen >= 2 and "/rpc/Shelly.GetStatus" or "/status", function(s, res)
-      if not s then return failed(res) end
+      if not s or not next(s) then return failed(res) end
       d.waiting, d.failures, d.problem = false, 0, nil
       if d.gen >= 2 then show_new(d, s) else show_old(d, s) end
       report()

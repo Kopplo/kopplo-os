@@ -15,6 +15,15 @@
       }
     },
     {
+      "url": "https://api.easee.com/api/accounts/refresh_token",
+      "method": "POST",
+      "body": {
+        "accessToken": "example",
+        "refreshToken": "example",
+        "expiresIn": 3600
+      }
+    },
+    {
       "url": "https://api.easee.com/api/chargers/EXAMPLE1/settings",
       "method": "POST",
       "status": 202,

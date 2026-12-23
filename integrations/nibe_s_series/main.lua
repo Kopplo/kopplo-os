@@ -77,12 +77,12 @@ local function step(i, answered)
     if not res.data and not res.exception then
       busy, failures = false, failures + 1
       if failures >= 2 then
-        for _, x in ipairs(LIST) do kopplo.update(x[3], nil) end
+        for _, x in ipairs(LIST) do if not x.change or declared[x[3]] then kopplo.update(x[3], nil) end end
         kopplo.status("The heat pump does not answer: %s", res.error)
       end
       return
     end
-    missing[v[3]] = not res.data
+    missing[v[3]] = res.exception == 2 or res.exception == 3      -- the others pass by themselves
     if v.change and res.data and not declared[v[3]] then declare(v) end
     if not v.change or declared[v[3]] then kopplo.update(v[3], res.data and value(v, res.data)) end
     kopplo.after(0.05, function() step(i + 1, answered or res.data) end)

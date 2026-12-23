@@ -40,6 +40,7 @@ local function log_in(done)
       if not d then return stop("No contact with MELCloud: %s", res.error or res.status) end
       key = type(d.LoginData) == "table" and d.LoginData.ContextKey
       if key then return done() end
+      if not d.ErrorId then return stop("No contact with MELCloud: %s", res.status) end
       stop("MELCloud does not accept the login. Check the e-mail and the password.", nil, 3600)
     end)
 end
@@ -121,7 +122,7 @@ read = function(again)
     res.body = nil
     if type(list) ~= "table" then return stop("No contact with MELCloud: %s", res.error or res.status) end
     local found = find(list)
-    if not found then return stop("There is no Ecodan heat pump in this account", nil, 3600) end
+    if not found then return stop("There is no Ecodan heat pump in this account", nil, 900) end
     local d = found.Device
     device = {id = found.DeviceID or d.DeviceID, building = found.BuildingID}
     kopplo.update("mode", d.Power == false and "Off" or MODE[d.OperationMode] or "Unknown")

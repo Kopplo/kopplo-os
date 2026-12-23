@@ -2,7 +2,7 @@
   "id": "nibe_s_series",
   "type": "integration",
   "name": "NIBE S series",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Temperatures, compressor, power and alarms from a NIBE S-series heat pump, and control of heating, room temperature and hot water, directly over the home network.",
   "category": "heating",
   "countries": [],

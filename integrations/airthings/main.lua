@@ -26,7 +26,7 @@ end
 local function get(path, done)
   kopplo.http({url = "https://consumer-api.airthings.com/v1/" .. path, timeout = 20, max_body = 60000, headers = {Authorization = "Bearer " .. token}}, function(res)
     local d = res.status == 200 and kopplo.json_decode(res.body)
-    if type(d) == "table" then return done(d) end
+    if type(d) == "table" and next(d) then return done(d) end
     if res.status == 401 then token = nil end
     failed(res.status == 429 and "Airthings asks us to wait" or "No contact with Airthings: %s", res.error or res.status)
   end)

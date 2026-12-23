@@ -31,25 +31,25 @@ local STEPS = {
 local ALL = {"outdoor", "supply", "extract", "setpoint", "humidity", "mode", "supply_fan", "extract_fan", "recovery", "filter_days", "alarm"}
 local busy, fails = false, 0
 
-local function step(i)
+local function step(i, answered)
   local s = STEPS[i]
+  local function failed(why)
+    busy, fails = false, fails + 1
+    if fails < 3 then return end
+    kopplo.status("No contact with the ventilation unit: %s", why)
+    for _, k in ipairs(ALL) do kopplo.update(k, nil) end
+  end
   if not s then
+    if not answered then return failed("no values") end
     busy, fails = false, 0
     return kopplo.status()
   end
-  if s.missing then return step(i + 1) end
+  if s.missing then return step(i + 1, answered) end
   kopplo.modbus({host = host, unit = unit, start = s[1] - 1, count = s[2], input = not s.holding, timeout = 8}, function(res)
-    if res.data then s[3](res.data)
-    elseif res.exception then s.missing = true
-    else
-      busy, fails = false, fails + 1
-      if fails >= 3 then
-        kopplo.status("No contact with the ventilation unit: %s", res.error)
-        for _, k in ipairs(ALL) do kopplo.update(k, nil) end
-      end
-      return
-    end
-    step(i + 1)
+    if not res.data and not res.exception then return failed(res.error) end
+    if res.data then s[3](res.data) end
+    s.missing = res.exception == 2 or res.exception == 3      -- the others pass by themselves
+    step(i + 1, answered or res.data)
   end)
 end
 local function poll()

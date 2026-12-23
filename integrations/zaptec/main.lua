@@ -43,7 +43,7 @@ local function get(path, done, again)
   with_token(function()
     kopplo.http({url = BASE .. path, timeout = 20, max_body = 200000, headers = {Accept = "application/json", Authorization = "Bearer " .. token}}, function(res)
       local d = res.status == 200 and kopplo.json_decode(res.body)
-      if type(d) == "table" then return done(d) end
+      if type(d) == "table" and next(d) then return done(d) end
       if res.status == 401 and not again then
         token = nil
         return get(path, done, true)

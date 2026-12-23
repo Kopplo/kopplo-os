@@ -2,7 +2,7 @@
   "id": "solaredge",
   "type": "integration",
   "name": "SolarEdge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Solar power, battery, house and grid from the SolarEdge monitoring site. SolarEdge allows 300 questions a day, so the values are read every tenth minute.",
   "category": "solar_battery",
   "countries": [],

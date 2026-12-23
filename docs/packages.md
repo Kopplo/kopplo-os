@@ -107,6 +107,8 @@ The tests install every package, give it these settings, answer its requests and
 
 `url` is how the address starts. A Modbus device is described by `registers`, `input_registers`, `coils` and `discrete_inputs`, such as `{ "100": [231, 5] }` for registers 100 and 101; asking for others is refused, as a real device does. `expect_periods` gives the number of periods in a series, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
 
+After that the test makes trouble by itself: no answer, error 500, a web page, `{}`, `[]`, error 401 and `null`, and for Modbus no answer, a device failure and a busy device. The package has to tell it with `kopplo.status`, must not call the device up more than every other second, and all its values have to come back without help. If such an answer can be right, name it: `"fine": ["{}"]`.
+
 Everything that can be changed needs a line in `changes`, with what has to go to the device then. Any other writing fails the test:
 
 ```json

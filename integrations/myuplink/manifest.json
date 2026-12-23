@@ -2,7 +2,7 @@
   "id": "myuplink",
   "type": "integration",
   "name": "myUplink",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Heat pumps from NIBE, Contura, Høiax and others that are connected to myUplink: temperatures, compressor, energy and alarms, and control of heating, hot water and ventilation. Some makers want a subscription for control.",
   "category": "heating",
   "countries": [],

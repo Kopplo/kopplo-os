@@ -2,7 +2,7 @@
   "id": "systemair_save",
   "type": "integration",
   "name": "Systemair SAVE",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Temperatures, fans, heat recovery, filter and alarms from a Systemair SAVE ventilation unit (VTR, VSR, VTC) with Modbus over the network. Reads only.",
   "category": "ventilation",
   "countries": [],

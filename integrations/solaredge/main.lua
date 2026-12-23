@@ -8,7 +8,7 @@ end
 local function get(path, done)
   kopplo.http({url = "https://monitoringapi.solaredge.com/site/" .. site .. "/" .. path .. auth, timeout = 20, max_body = 16384}, function(res)
     local d = res.status == 200 and kopplo.json_decode(res.body)
-    if type(d) == "table" then fails = 0 kopplo.status() return done(d) end
+    if type(d) == "table" and next(d) then fails = 0 kopplo.status() return done(d) end
     fails = fails + 1
     wait_until = kopplo.now() + 600 * fails
     if res.status == 403 then kopplo.status("SolarEdge does not accept the key for this site")

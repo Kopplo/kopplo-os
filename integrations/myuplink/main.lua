@@ -59,11 +59,12 @@ end
 -- Every model has its own list, often with hundreds of rows. The ones that say how it is doing
 -- are kept: those with a unit, and those with words for their states.
 show = function(body, extra)
-  local first, ids, n, settings = wanted == nil, {}, 0, 0
+  local first, ids, n, settings, rows = wanted == nil, {}, 0, 0, 0
   for text in body:gmatch("%b{}") do                      -- one row at a time, the whole list is large
     if n >= 60 then break end
     local p = kopplo.json_decode(text)
     if type(p) == "table" and p.parameterId then
+      rows = rows + 1
       local id, unit, words = tostring(p.parameterId), p.parameterUnit or "", type(p.enumValues) == "table" and p.enumValues or {}
       local value = p.value
       if value == -32768 then value = nil end             -- no such sensor
@@ -98,6 +99,7 @@ show = function(body, extra)
     wanted = table.concat(ids, ",")
   end
   if extra then return end
+  if rows == 0 then return failed("The heat pump shows no values in myUplink") end
   fails = 0
   kopplo.status()
   kopplo.after(INTERVAL, step)

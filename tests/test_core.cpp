@@ -386,10 +386,19 @@ static void test_every_package() {
       std::vector<HttpRequest> sent;
       std::map<int, int> written;
       bool changing = false;
+      int trouble = 0, asked = 0;
       f.net = [&](const HttpRequest &r) {
         HttpResponse x;
         if (r.url.compare(0, strlen(Catalog::PLACE), Catalog::PLACE) == 0) { x.status = 404; return x; }   // the hub itself, looking for updates
         sent.push_back(r);
+        if (trouble) {
+          const char *const what[] = {"", "", "<html>Busy</html>", "{}", "[]", "", "null"};
+          const int status[] = {0, 500, 200, 200, 200, 401, 200};
+          x.status = status[trouble - 1];
+          x.body = what[trouble - 1];
+          if (!x.status) x.error = "timeout";
+          return x;
+        }
         for (JsonObject a : t["answers"].as<JsonArray>()) {
           std::string url = a["url"] | "";
           if (r.url.compare(0, url.size(), url) != 0 || r.method != std::string(a["method"] | "GET")) continue;
@@ -404,6 +413,12 @@ static void test_every_package() {
       // "registers": {"40001": [1, 2]} are the device's holding registers, "input_registers" the others.
       f.bus = [&](const ModbusRequest &r) {
         ModbusResponse x;
+        if (trouble) {
+          asked++;
+          x.exception = trouble == 1 ? 0 : trouble == 2 ? 4 : 6;
+          x.error = trouble == 1 ? "timeout" : "the device refused it";
+          return x;
+        }
         if (r.function > 4) {
           if (!changing) wrong("wrote to the device");
           for (size_t i = 0; i < r.values.size(); i++) written[r.start + (int) i] = r.values[i];
@@ -496,6 +511,39 @@ static void test_every_package() {
           for (int n : kv.value().as<JsonArrayConst>()) { if (!written.count(at) || written[at] != (n & 0xFFFF)) wrong("setting " + key + ": register " + std::to_string(at) + " is " + (written.count(at) ? std::to_string(written[at]) : "not written")); at++; }
         }
         if (u.errors) wrong(p.script->error());
+      }
+      // Whatever goes wrong with the device or the service: no fault in the program, it is told, it is not called up
+      // more often than usual, and everything comes back by itself. "fine": ["{}"] are answers that can be right.
+      run(f, c, 200);
+      std::set<std::string> usual;
+      for (auto &e : c.entities().all()) if (e.second.package == id && e.second.value.available()) usual.insert(e.first);
+      auto back = [&] {
+        for (auto &x : usual) if (Entity *e = c.entities().find(x); !e || !e->value.available()) return x + " did not come back";
+        return p.script && p.script->status().empty() ? std::string() : "still says " + (p.script ? p.script->status() : p.error);
+      };
+      const char *const troubles[] = {"no answer", "error 500", "a web page", "{}", "[]", "error 401", "null"};
+      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull();
+      for (int kind = 1; !alone && kind <= (t["answers"].isNull() ? 3 : 7); kind++) {
+        const std::string name = std::string(" after ") + troubles[kind - 1];
+        bool fine = false;
+        for (const char *x : t["fine"].as<JsonArrayConst>()) fine |= !strcmp(x, troubles[kind - 1]);
+        checks++;
+        sent.clear(); asked = 0;
+        trouble = kind;
+        int seconds = 900;
+        if (!t["now"].isNull()) {                                   // the answers are right at that time only
+          f.epoch = t["now"].as<int64_t>();
+          if (!c.set_enabled(id, false, err) || !c.set_enabled(id, true, err)) wrong(err);
+        }
+        run(f, c, seconds);
+        for (; seconds < 3600 && p.script && p.script->status().empty(); seconds += 900) run(f, c, 900);     // some ask seldom
+        trouble = 0;
+        if (p.state != PackageState::Running) { wrong(std::string(to_string(p.state)) + " " + p.error + name); break; }
+        if (p.script->usage().errors) { wrong(p.script->error() + name); break; }
+        if (p.script->status().empty() && !fine) wrong("does not tell that something is wrong" + name);
+        if ((int) sent.size() + asked > seconds / 2) wrong(std::to_string(sent.size() + asked) + " requests in " + std::to_string(seconds) + " s" + name);
+        for (int i = 0; i < 80 && !back().empty(); i++) run(f, c, 30);
+        if (!back().empty()) wrong(back() + name);
       }
       for (auto &e : c.entities().all()) if (e.second.package == id && e.second.writable && !tried.count(e.second.key)) wrong("no change of " + e.second.key + " in test.json");
       for (JsonPair o : t["others"].as<JsonObject>()) { std::string x = o.key().c_str(); c.history.forget(x.substr(0, x.find('.'))); }
