@@ -6,3 +6,6 @@ set_source_files_properties(src/fonts.S PROPERTIES COMPILE_OPTIONS "-I${CMAKE_CU
 target_compile_options(${COMPONENT_LIB} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fexceptions>)
 # LVGL asks for these by name only, after this library has been searched.
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-u lv_malloc_core")
+# Drawing is the one thing here that is worth more space for speed.
+idf_component_get_property(lvgl lvgl__lvgl COMPONENT_LIB)
+target_compile_options(${lvgl} PRIVATE -O2)
