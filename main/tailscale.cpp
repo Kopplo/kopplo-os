@@ -27,6 +27,9 @@ static bool save(std::string &err) {
 }
 
 static void start() {
+  // They tell of every packet; that costs time and drowns the rest of the log.
+  for (const char *tag : {"microlink", "ml_coord", "ml_derp", "ml_h2", "ml_net_io", "ml_netcheck", "ml_noise", "ml_peer_nvs", "ml_stun", "ml_tcp", "ml_udp", "ml_wg_mgr", "ml_zc", "nacl_box", "wg", "wireguard", "wireguardif"})
+    esp_log_level_set(tag, ESP_LOG_WARN);
   microlink_config_t c = {};
   c.auth_key = key.c_str();
   c.device_name = "kopplo";

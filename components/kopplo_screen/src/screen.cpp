@@ -461,7 +461,13 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
     bool bars = clip.y1 < a.y1 + BARS && clip.y2 >= a.y1, hours = clip.y2 >= a.y1 + BARS;
     double lo = 0, hi = 0;
     for (const Slot &s : h->slots) { lo = std::min<double>(lo, s.value); hi = std::max<double>(hi, s.value); }
+    // All of them far from zero: then only the differences are worth looking at.
+    auto [low, high] = std::minmax_element(h->slots.begin(), h->slots.end(), [](const Slot &a, const Slot &b) { return a.value < b.value; });
+    double span = high->value - low->value;
+    if (low->value > 0 && span < 0.4 * high->value) lo = low->value - span / 4;
+    if (high->value < 0 && span < -0.4 * low->value) hi = high->value + span / 4;
     if (hi == lo) hi = lo + 1;
+    double base = std::min(hi, std::max(lo, 0.0));
     int64_t t0 = h->slots.front().start, all = std::max<int64_t>(1, h->slots.back().end - t0), now = time(nullptr);
     int width = lv_area_get_width(&a);
     auto x = [&](int64_t t) { return a.x1 + (int32_t) ((t - t0) * width / all); };
@@ -473,7 +479,7 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
       bar.bg_color = lv_color_hex(current ? MAIN : now >= s.end ? 0x2B4A52 : 0x2A7F8B);
       int32_t x1 = x(s.start), x2 = x(s.end) - 1;
       if (x2 - x1 >= 4) x2 -= x2 - x1 >= 12 ? 3 : 1;   // a little air, when there is room for it
-      lv_area_t r{x1, std::min(y(s.value), y(0)), std::max(x1, x2), std::max(y(s.value), y(0))};
+      lv_area_t r{x1, std::min(y(s.value), y(base)), std::max(x1, x2), std::max(y(s.value), y(base))};
       lv_draw_rect(layer, &bar, &r);
     }
     if (!hours) return;

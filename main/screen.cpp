@@ -34,7 +34,7 @@ extern "C" {
 using namespace kopplo;
 static const char TAG[] = "screen";
 static constexpr int W = 720, H = 1280;                // the glass, standing
-static constexpr size_t PICTURE = W * H * 2, STRIP = H * 24 * 2;
+static constexpr size_t PICTURE = W * H * 2, STRIP = H * 12 * 2;
 
 extern const char screen_words[] asm("_binary_screen_json_start");
 
@@ -68,6 +68,7 @@ class Tab5Screen : public ScreenBoard {
     lv_obj_invalidate(lv_screen_active());
   }
   bool touch(int &x, int &y) override;
+  bool spoilt() { bool s = spoilt_; spoilt_ = false; return s; }     // a piece was left out: draw everything again
 
  private:
   bool find_touch_();
@@ -83,16 +84,24 @@ class Tab5Screen : public ScreenBoard {
   void flush_(const lv_area_t &a, uint8_t *strip);
   lv_area_t on_glass_(const lv_area_t &a) const;
   void copy_(const lv_area_t &from, const lv_area_t &to);   // from the shown picture to the other one; goes on by itself
-  void copied_all_() { if (copying_) xSemaphoreTake(copied_, pdMS_TO_TICKS(100)); copying_ = false; }
+  // Both wait until the engine is really done. If it ever is not, that piece is left out, never handed in twice.
+  void wait_(SemaphoreHandle_t done, bool &busy) {
+    if (!busy) return;
+    if (xSemaphoreTake(done, pdMS_TO_TICKS(1000))) busy = false;
+    else { spoilt_ = true; ESP_LOGW(TAG, "a piece of the picture takes too long"); }
+  }
+  void copied_all_() { wait_(copied_, copying_); }
+  void turned_all_() { wait_(turned_strip_, turning_); }
 
   i2c_master_dev_handle_t finger_{nullptr};
   bool goodix_{false}, down_{false}, felt_{false};                 // the older units have a GT911 for the touches
   int px_{0}, py_{0}, silent_{0};
   esp_lcd_panel_handle_t panel_{nullptr};
   ppa_client_handle_t turner_{nullptr};
-  esp_async_fbcpy_handle_t copier_{nullptr};
+  esp_async_fbcpy_handle_t copier_[2]{};               // in turns: one is still tidying up when it says it is done
+  int copy_turn_{0};
   Mover mover_;
-  bool copying_{false};
+  bool copying_{false}, turning_{false}, spoilt_{false};
   uint8_t *strip_[2]{}, *glass_[2]{};
   int shown_{0};
   int turned_{0};
@@ -210,7 +219,7 @@ bool Tab5Screen::start() {
   pc.oper_type = PPA_OPERATION_SRM;
   pc.max_pending_trans_num = 1;
   esp_async_fbcpy_config_t fc = {};
-  if (ppa_register_client(&pc, &turner_) != ESP_OK || esp_async_fbcpy_install(&fc, &copier_) != ESP_OK) return false;
+  if (ppa_register_client(&pc, &turner_) != ESP_OK || esp_async_fbcpy_install(&fc, &copier_[0]) != ESP_OK || esp_async_fbcpy_install(&fc, &copier_[1]) != ESP_OK) return false;
   copied_ = xSemaphoreCreateBinary();
   turned_strip_ = xSemaphoreCreateBinary();
   ppa_event_callbacks_t done = {};
@@ -231,7 +240,7 @@ bool Tab5Screen::start() {
   display = lv_display_create(W, H);
   lv_display_set_user_data(display, this);
   lv_display_set_flush_cb(display, [](lv_display_t *d, const lv_area_t *a, uint8_t *strip) { ((Tab5Screen *) lv_display_get_user_data(d))->flush_(*a, strip); });
-  lv_display_set_flush_wait_cb(display, [](lv_display_t *d) { xSemaphoreTake(((Tab5Screen *) lv_display_get_user_data(d))->turned_strip_, pdMS_TO_TICKS(100)); });
+  lv_display_set_flush_wait_cb(display, [](lv_display_t *d) { ((Tab5Screen *) lv_display_get_user_data(d))->turned_all_(); });
   lv_display_add_event_cb(display, [](lv_event_t *e) { ((Tab5Screen *) lv_event_get_user_data(e))->begin_(); }, LV_EVENT_RENDER_START, this);
   mover_.start(display);
   mover = &mover_;
@@ -251,6 +260,7 @@ lv_area_t Tab5Screen::on_glass_(const lv_area_t &a) const {
 
 void Tab5Screen::copy_(const lv_area_t &from, const lv_area_t &to) {
   copied_all_();
+  if (copying_) return;
   esp_async_fbcpy_trans_desc_t c = {};
   c.src_buffer = glass_[shown_];
   c.dst_buffer = glass_[1 - shown_];
@@ -268,7 +278,9 @@ void Tab5Screen::copy_(const lv_area_t &from, const lv_area_t &to) {
     xSemaphoreGiveFromISR((SemaphoreHandle_t) s, &woken);
     return woken == pdTRUE;
   };
-  copying_ = ESP_ERROR_CHECK_WITHOUT_ABORT(esp_async_fbcpy(copier_, &c, done, copied_)) == ESP_OK;
+  copy_turn_ = 1 - copy_turn_;
+  copying_ = true;
+  if (ESP_ERROR_CHECK_WITHOUT_ABORT(esp_async_fbcpy(copier_[copy_turn_], &c, done, copied_)) != ESP_OK) { copying_ = false; spoilt_ = true; }
 }
 
 // Before a round is drawn: the picture it goes into missed what changed in the round before.
@@ -314,15 +326,19 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   c.user_data = turned_strip_;                         // given when it is done
   bool last = lv_display_flush_is_last(display);
   copied_all_();                                       // what is drawn goes over what was moved
-  if (ESP_ERROR_CHECK_WITHOUT_ABORT(ppa_do_scale_rotate_mirror(turner_, &c)) != ESP_OK) xSemaphoreGive(turned_strip_);
+  turned_all_();
+  if (!turning_) {
+    turning_ = true;
+    if (ESP_ERROR_CHECK_WITHOUT_ABORT(ppa_do_scale_rotate_mirror(turner_, &c)) != ESP_OK) { turning_ = false; spoilt_ = true; }
+  }
   if (!last) return;                                   // LVGL waits before it needs this strip again
 #if KOPPLO_SCREEN_TEST
   int64_t t0 = esp_timer_get_time();
 #endif
-  xSemaphoreTake(turned_strip_, pdMS_TO_TICKS(100));
-  xSemaphoreTake(refreshed_, 0);
+  turned_all_();
   shown_ = 1 - shown_;
   esp_lcd_panel_draw_bitmap(panel_, 0, 0, W, H, glass_[shown_]);
+  xSemaphoreTake(refreshed_, 0);                       // only a refresh from now on shows that the other one is free
   before_.swap(now_);
   lv_display_flush_ready(display);
 #if KOPPLO_SCREEN_TEST
@@ -347,6 +363,16 @@ void Tab5Screen::try_parts() {
 #endif
 
 bool Tab5Screen::touch(int &x, int &y) {
+#if KOPPLO_SCREEN_TEST == 1
+  // A finger that drags the home page up and down and now and then looks into the settings.
+  int64_t ms = esp_timer_get_time() / 1000 - 20000;
+  if (ms < 0) return false;
+  int round = ms / 700, at = ms % 700, wide = lv_display_get_horizontal_resolution(display), high = lv_display_get_vertical_resolution(display);
+  if (round % 12 == 10 || round % 12 == 11) { x = round % 12 == 10 ? wide - 90 : 80; y = 46; return at < 120; }
+  x = round % 5 ? wide / 4 : wide * 3 / 4;
+  y = round % 4 < 2 ? high - 60 - at * (high - 200) / 450 : 140 + at * (high - 200) / 450;
+  return at < 450;
+#endif
   if (goodix_) {
     uint8_t s, b[4];
     if (ask_(0x814E, &s, 1) && s & 0x80) {             // otherwise nothing new: as it was
@@ -431,21 +457,10 @@ static void measure(Screen &screen, Tab5Screen &board) {
   static int part = 0;
   int64_t now = esp_timer_get_time();
   if (!begin) begin = told = now;
-  if (part > 8) return;
+  if (part > 13) return;
   static bool tried = false;
   if (!tried && now - begin > 15000000) { tried = true; board.try_parts(); }
   lv_display_trigger_activity(board.display);
-  if (now - begin > 20000000) {                        // the hub has started by now
-    lv_obj_t *page = lv_screen_active();
-    for (uint32_t i = 0; i < lv_obj_get_child_count(page); i++) {
-      lv_obj_t *o = lv_obj_get_child(page, i);
-      if (lv_obj_get_scroll_bottom(o) + lv_obj_get_scroll_top(o) < 50) continue;
-      static int way = 12;
-      if (lv_obj_get_scroll_bottom(o) < 12) way = -12;
-      if (lv_obj_get_scroll_top(o) < 12) way = 12;
-      lv_obj_scroll_by(o, 0, -way, LV_ANIM_OFF);
-    }
-  }
   int64_t t = esp_timer_get_time();
   uint32_t wait = screen.loop();
   drawing += esp_timer_get_time() - t;
@@ -489,6 +504,7 @@ static void screen_task(void *p) {
 #elif KOPPLO_SCREEN_TEST
     measure(screen, board);
 #endif
+    if (board.spoilt()) lv_obj_invalidate(lv_screen_active());
     vTaskDelay(std::max<TickType_t>(1, pdMS_TO_TICKS(screen.loop())));
   }
 }

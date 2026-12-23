@@ -11,7 +11,7 @@ nav{display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--li
 nav b{margin-right:auto;padding:8px 16px 8px 0;white-space:nowrap}
 nav button{border:0;background:none;color:var(--dim)}nav button[aria-current]{color:var(--main);background:var(--bg)}
 main{max-width:960px;margin:0 auto;padding:16px}h1{font-size:22px;margin:8px 0 16px}h2{font-size:17px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}.grid.packed{grid-auto-rows:1px;row-gap:0}.hours{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px;font-size:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.card>*+*{margin-top:10px}
 .row{display:flex;justify-content:space-between;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .row span:last-child{font-weight:600;text-align:right}.dim{color:var(--dim);font-size:14px}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
@@ -31,7 +31,7 @@ a{color:var(--main)}
 .item>.grow{flex:1;min-width:0;overflow-wrap:anywhere}.item b{display:block}.icon{font-size:22px;width:30px;text-align:center;flex:none}
 .bars{display:inline-flex;align-items:flex-end;gap:2px;height:16px}.bars i{width:4px;background:var(--line);border-radius:1px}.bars i.on{background:var(--main)}
 .wide{width:100%}.link{border:0;background:none;color:var(--main);padding:6px 0}.pw{display:flex;gap:8px;align-items:center}.pw input{flex:1}.pw button{margin-top:4px;min-height:42px}
-.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--main);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}.chart{width:100%;height:56px;display:block;fill:var(--main)}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--main);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}.chart{width:100%;height:80px;display:block;fill:var(--main)}
 pre{margin:0 0 8px;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}pre.code{white-space:pre;overflow:auto;max-height:45vh}summary{cursor:pointer;padding:8px 0}.log{font-size:14px;overflow-wrap:anywhere}.log>*+*{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 dialog{max-height:88vh;overflow-y:auto}dialog.big{width:min(860px,96vw)}
 #lost{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;background:var(--bad);color:var(--card);padding:8px 16px;border-radius:20px;font-size:14px;z-index:2;white-space:nowrap}
@@ -248,10 +248,16 @@ async function firstStep() {
     h('button', {className: 'main wide', onclick: () => { step = null; go('home'); }}, packages.length ? t('Done') : t('Skip for now')));
 }
 
+// Cards under each other without holes: every card takes as many thin rows as it is high.
+const heights = new ResizeObserver(list => { for (const {target: c} of list) if (c.isConnected) { c.style.gridRowEnd = 'span ' + Math.ceil(c.getBoundingClientRect().height + 12); c.parentNode.classList.add('packed'); } });
+new MutationObserver(() => { for (const c of document.querySelectorAll('.grid>*')) heights.observe(c); }).observe(document.body, {childList: true, subtree: true});
+// Times as in the country of the hub: 21:00 in Sweden, 9:00 PM in the United States. The day only if it is not today.
+const region = () => { try { return new Intl.Locale(document.documentElement.lang || 'en', {region: hub.country || undefined}).toString(); } catch { return []; } };
+const moment = s => { const d = new Date(s * 1000); return d.toLocaleString(region(), {weekday: d.toDateString() === new Date().toDateString() ? undefined : 'short', hour: '2-digit', minute: '2-digit'}); };
 function show(e) {
   const v = e.value;
   if (v == null) return [e.updated ? t('Unavailable') : '…', 'dim'];
-  if (e.class === 'timestamp') return [new Date(v * 1000).toLocaleString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'})];
+  if (e.class === 'timestamp') return [moment(v)];
   if (typeof v === 'boolean') {
     if (e.class === 'problem') return v ? [t('Problem'), 'bad'] : [t('No'), 'ok'];
     if (e.class === 'connectivity') return v ? [t('Yes'), 'ok'] : [t('No'), 'warn'];
@@ -273,15 +279,17 @@ const alertBox = t => dialog(h('div', {}, t), h('button', {onclick: close}, 'OK'
 async function chart(e) {
   const s = await api('GET', `/entities/${e.id}/series`);
   if (!s.length) return;
-  const lo = Math.min(0, ...s.map(x => x[2])), hi = Math.max(0, ...s.map(x => x[2])), t0 = s[0][0], t1 = s[s.length - 1][1], ns = 'http://www.w3.org/2000/svg';
+  const all = s.map(x => x[2]), min = Math.min(...all), max = Math.max(...all), far = max - min < .4 * Math.max(Math.abs(min), Math.abs(max));
+  // All of them far from zero: then only the differences are worth looking at.
+  const lo = min > 0 && far ? min - (max - min) / 4 : Math.min(0, min), hi = max < 0 && far ? max + (max - min) / 4 : Math.max(0, max), base = Math.min(hi, Math.max(lo, 0)), t0 = s[0][0], t1 = s[s.length - 1][1], ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'chart'); svg.setAttribute('viewBox', '0 0 300 56'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', e.name);
   const y = v => 56 - (v - lo) / (hi - lo || 1) * 56, x = t => (t - t0) / (t1 - t0) * 300, now = Date.now() / 1000;
   for (const [a, b, v] of s) {
     const r = document.createElementNS(ns, 'rect');
-    for (const [k, w] of Object.entries({x: x(a), width: Math.max(.5, x(b) - x(a) - .4), y: Math.min(y(v), y(0)), height: Math.max(.6, Math.abs(y(v) - y(0))), opacity: now >= a && now < b ? 1 : .45})) r.setAttribute(k, w);
-    const t = document.createElementNS(ns, 'title'); t.textContent = `${new Date(a * 1000).toLocaleString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'})}: ${+v.toFixed(2)} ${e.unit || ''}`; r.append(t); svg.append(r);
+    for (const [k, w] of Object.entries({x: x(a), width: Math.max(.5, x(b) - x(a) - .4), y: Math.min(y(v), y(base)), height: Math.max(.6, Math.abs(y(v) - y(base))), opacity: now >= b ? .28 : now >= a ? 1 : .6})) r.setAttribute(k, w);
+    const t = document.createElementNS(ns, 'title'); t.textContent = `${moment(a)}: ${+v.toFixed(2)} ${e.unit || ''}`; r.append(t); svg.append(r);
   }
-  return h('div', {'data-s': e.id}, h('div', {className: 'dim'}, t('{0}, {1} to {2} {3}', e.name, +lo.toFixed(2), +hi.toFixed(2), e.unit || '')), svg);
+  return h('div', {'data-s': e.id}, h('div', {className: 'dim'}, t('{0}, {1} to {2} {3}', e.name, +min.toFixed(2), +max.toFixed(2), e.unit || '')), svg, h('div', {className: 'hours dim'}, [0, 1, 2, 3].map(i => h('span', {}, new Date((t0 + (t1 - t0) * i / 4) * 1000).toLocaleTimeString(region(), {hour: '2-digit', minute: '2-digit'})))));
 }
 const open = new Set();                                 // the packages of which all values are shown
 async function home() {
@@ -433,7 +441,7 @@ const sentence = (a, k, i, join) => h('div', {}, h('span', {className: 'word'}, 
 
 function automationCard(a) {
   const put = on => async () => { try { await api('PUT', '/automations/' + a.id, {...a, on}); } catch (e) { alertBox(e.message); } refresh(); };
-  const last = a.last_run ? new Date(a.last_run * 1000).toLocaleString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  const last = a.last_run ? moment(a.last_run) : '';
   const bad = a.result && !['Done', 'The conditions were not met'].includes(a.result);
   return h('div', {className: 'card'},
     h('div', {className: 'row'}, h('h2', {}, a.name), h('input', {type: 'checkbox', className: 'switch', checked: a.on, 'aria-label': t('On'), onchange: put(!a.on)})),
@@ -698,7 +706,7 @@ const snippet = text => h('div', {}, h('pre', {}, text), h('button', {type: 'but
 // Your own AI: a key for each program, and what they have suggested.
 async function aiDialog() {
   const d = await api('GET', '/ai');
-  const when = s => s ? t('Last used {0}', new Date(s * 1000).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})) : t('Not used yet');
+  const when = s => s ? t('Last used {0}', new Date(s * 1000).toLocaleString(region(), {dateStyle: 'medium', timeStyle: 'short'})) : t('Not used yet');
   dialog(h('div', {className: 'row'}, h('h2', {}, t('AI access')), h('button', {onclick: close, 'aria-label': t('Close')}, '✕')),
     h('div', {className: 'dim'}, t('Let your own AI, such as Claude or Gemini on your computer, read the hub and write integrations for you. Nothing it writes runs before you have approved it here.')),
     d.proposals.length > 0 && h('h2', {}, t('Waiting for you')),
@@ -746,7 +754,7 @@ $('restore').onchange = async ev => {
   if (!b) return;
   if (b.kopplo_backup !== 1) return alertBox(t('This is not a Kopplo backup.'));
   const ask = [];
-  confirmBox(t('Restore this backup?'), h('div', {}, t('From {0}. It adds or replaces these and keeps everything else:', new Date(b.made).toLocaleString()), h('ul', {}, b.packages.map(p => h('li', {}, p.id))), h('div', {className: 'warn'}, t('Only use a backup you have made yourself.'))), t('Restore'), async () => {
+  confirmBox(t('Restore this backup?'), h('div', {}, t('From {0}. It adds or replaces these and keeps everything else:', new Date(b.made).toLocaleString(region())), h('ul', {}, b.packages.map(p => h('li', {}, p.id))), h('div', {className: 'warn'}, t('Only use a backup you have made yourself.'))), t('Restore'), async () => {
     await api('PUT', '/hub', b.home);
     for (const p of b.packages) {
       await api('POST', '/packages?own=1', p.file);
@@ -757,13 +765,13 @@ $('restore').onchange = async ev => {
   }, async () => { await refresh(); if (ask.length) alertBox(t('Done. Type the passwords again for: {0}', packages.filter(p => ask.includes(p.id)).map(p => p.name).join(', '))); });
 };
 async function logDialog() {
-  const list = await api('GET', '/log'), box = h('div', {className: 'log'}, list.reverse().map(([time, level, from, text]) => h('div', {className: level === 'E' ? 'bad' : level === 'W' ? 'warn' : ''}, h('span', {className: 'dim'}, (time ? new Date(time * 1000).toLocaleTimeString() : '') + ' ' + ((packages.find(p => p.id === from) || {}).name || from)), h('div', {}, text))));
+  const list = await api('GET', '/log'), box = h('div', {className: 'log'}, list.reverse().map(([time, level, from, text]) => h('div', {className: level === 'E' ? 'bad' : level === 'W' ? 'warn' : ''}, h('span', {className: 'dim'}, (time ? new Date(time * 1000).toLocaleTimeString(region()) : '') + ' ' + ((packages.find(p => p.id === from) || {}).name || from)), h('div', {}, text))));
   dialog(h('div', {className: 'row'}, h('h2', {}, t('Log')), h('button', {onclick: close, 'aria-label': t('Close')}, '✕')), list.length ? box : h('div', {className: 'dim'}, t('Nothing has happened since the hub started.')), h('button', {onclick: logDialog}, t('Look again')));
 }
 function tailscaleDialog() {
   const s = hub.tailscale, link = (url, text) => h('a', {href: url, target: '_blank', rel: 'noreferrer'}, text);
   if (s.on) return dialog(h('h2', {}, t('Access from outside')), h('div', {}, t('With Tailscale on in your phone or computer, the hub is at:')), s.address ? snippet('http://' + s.address) : h('div', {className: 'warn'}, s.state === 'failed' ? t('Tailscale does not let the hub in. The key may be used up or too old: turn this off and on again with a new key.') : t('Connecting')),
-    s.expires > 0 && h('div', {className: 'warn'}, t('Access ends on {0}. To keep it, choose "Disable key expiry" for {1} in ', new Date(s.expires * 1000).toLocaleDateString(), s.address), link('https://login.tailscale.com/admin/machines', t('your list of machines')), '.'),
+    s.expires > 0 && h('div', {className: 'warn'}, t('Access ends on {0}. To keep it, choose "Disable key expiry" for {1} in ', new Date(s.expires * 1000).toLocaleDateString(region()), s.address), link('https://login.tailscale.com/admin/machines', t('your list of machines')), '.'),
     h('div', {className: 'actions'}, h('button', {className: 'main', onclick: close}, t('Done')), h('button', {className: 'bad', onclick: () => confirmBox(t('Turn off access from outside?'), t('The hub restarts, and you reach it only at home.'), t('Turn off'), async () => { await api('PUT', '/tailscale', {on: false}); await restarting(); })}, t('Turn off'))));
   const key = h('input', {required: true, autocomplete: 'off', autocapitalize: 'none', spellcheck: false, placeholder: 'tskey-auth-…'});
   dialog(h('h2', {}, t('Access from outside')), h('div', {className: 'dim'}, t('Tailscale is a private network between your own devices, free for personal use. The hub is not opened to the internet and nothing goes through Kopplo.')),
@@ -804,7 +812,7 @@ function settings() {
   watching = () => page === 'settings' ? resources(usage) : watching = null;
   return [h('h1', {}, t('Settings')), h('div', {className: 'grid'},
     h('div', {className: 'card'}, h('h2', {}, t('Your home')), h('div', {}, row(t('Name'), hub.name || t('Home')), row(t('Town'), hub.place || t('Not set'), hub.place ? '' : 'dim'), row(t('Country'), hub.country ? countryName(hub.country) : t('Not set'), hub.country ? '' : 'dim'),
-      Object.keys(LANGUAGES).length > 0 && row(t('Language'), languageName(hub.language)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : t('Not set'), hub.time ? '' : 'warn')), h('button', {onclick: edit}, t('Change'))),
+      Object.keys(LANGUAGES).length > 0 && row(t('Language'), languageName(hub.language)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString(region(), {dateStyle: 'medium', timeStyle: 'short'}) : t('Not set'), hub.time ? '' : 'warn')), h('button', {onclick: edit}, t('Change'))),
     h('div', {className: 'card'}, h('h2', {}, t('Wi-Fi')), h('div', {}, row(t('Network'), hub.ssid || t('Not connected'), hub.online ? '' : 'warn'), hub.signal && row(t('Signal'), bars(hub.signal)), hub.address && row(t('Address'), hub.address)), h('button', {onclick: () => wifiDialog()}, t('Change'))),
     hub.screen && screenCard(),
     h('div', {className: 'card'}, h('h2', {}, t('Resources')), usage, h('button', {onclick: resourceDialog}, t('Show every package'))),
