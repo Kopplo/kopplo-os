@@ -71,6 +71,23 @@ static void core_task(void *) {
     }
     if (restart_at && esp_timer_get_time() > restart_at) { core.before_restart(); esp_restart(); }
     firmware_check(network_online() || api.needs_setup());
+#ifdef KOPPLO_TEST_BLUETOOTH                           // from second 40 to 80 the hub listens to whatever is in the air
+    static int64_t ble_told = 0;
+    const int64_t second = esp_timer_get_time() / 1000000;
+    if (second >= 20 && second < 110 && second - ble_told >= 5) {
+      static bool on = false;
+      if (on != (second >= 40 && second < 80)) {
+        on = !on;
+        core.ble.want(on ? std::set<uint16_t>{0xFCD2, 0x181A, 0xFD3D} : std::set<uint16_t>{}, on ? std::set<uint16_t>{0x004C, 0x0075, 0x0006, 0x0499, 0xEC88} : std::set<uint16_t>{});
+      }
+      core.ble.work();
+      ble_told = second;
+      const Ble::State s = core.ble.state();
+      ESP_LOGI("bluetooth", "%d s: %s, %u adverts heard, %u KB fast free (least %u)", (int) second, s == Ble::State::Listening ? "listening" : s == Ble::State::Off ? "off" : s == Ble::State::Silent ? "no answer" : "starting",
+               (unsigned) core.ble.heard(), (unsigned) (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024), (unsigned) (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024));
+    }
+    wait = std::min<uint32_t>(wait, 1000);
+#endif
 #if KOPPLO_SCREEN_TEST
     static bool searched = false;
     std::string none;

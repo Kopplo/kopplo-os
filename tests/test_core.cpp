@@ -28,7 +28,7 @@ using namespace kopplo;
 
 static int checks = 0, failures = 0;
 #define CHECK(x) do { checks++; if (!(x)) { failures++; printf("  FAILED %s:%d  %s\n", __FILE__, __LINE__, #x); } } while (0)
-#define CHECK_HAS(s, part) do { checks++; if ((s).find(part) == std::string::npos) { failures++; printf("  FAILED %d: '%s' not in '%s'\n", __LINE__, part, (s).c_str()); } } while (0)
+#define CHECK_HAS(s, part) do { checks++; if ((s).find(part) == std::string::npos) { failures++; printf("  FAILED %d: '%s' not in '%s'\n", __LINE__, std::string(part).c_str(), (s).c_str()); } } while (0)
 
 struct Fake : Platform {
   std::string x25519(const std::string &secret, const std::string &other) override { return openssl_x25519(secret, other); }
@@ -37,14 +37,35 @@ struct Fake : Platform {
   struct Peer { LinkRequest req; LinkHandler tell; };
   std::map<int, Peer> links;
   int next_link = 0;
+  // The Bluetooth chip: takes the commands and hears what a test lets it hear.
+  std::function<void(const uint8_t *, size_t)> radio;
+  bool has_radio = false, radio_answers = true;
+  std::vector<int> commands;
+  bool ble_open(bool, std::function<void(const uint8_t *, size_t)> heard) override { if (has_radio) radio = std::move(heard); return has_radio; }
+  bool ble_send(const std::string &p) override {
+    commands.push_back((uint8_t) p[1] | (uint8_t) p[2] << 8);
+    const std::string done = {4, 14, 4, 1, p[1], p[2], 0};
+    if (radio_answers) radio((const uint8_t *) done.data(), done.size());
+    return true;
+  }
+  void ble_close() override { radio = nullptr; }
+  void hear(const std::string &address, int rssi, const std::string &parts) {      // address in hex, parts as they are in the air
+    std::string p = {4, 62, (char) (12 + parts.size()), 2, 1, 0, 0};
+    for (int i = 5; i >= 0; i--) p += (char) strtol(address.substr(i * 2, 2).c_str(), nullptr, 16);
+    p += (char) parts.size();
+    p += parts + (char) rssi;
+    if (radio) radio((const uint8_t *) p.data(), p.size());
+  }
   std::string link_error = "no connection";             // empty: it can be reached
   std::string greeting;                                // what the other side says by itself, in pieces
   std::function<void(int id, int type, const std::string &data)> peer;
   int link_open(LinkRequest r, LinkHandler h) override {
-    if (!link_error.empty()) { h(LinkEvent::Closed, 0, link_error); return ++next_link; }
+    if (!link_error.empty()) { ++next_link; h(next_link, LinkEvent::Closed, 0, link_error); return next_link; }
+    const bool waits = r.listen;
     links[++next_link] = {std::move(r), h};
-    h(LinkEvent::Open, 0, "");
-    for (size_t i = 0; i < greeting.size(); i += 100) h(LinkEvent::Data, 0, greeting.substr(i, 100));
+    if (waits) return next_link;
+    h(next_link, LinkEvent::Open, 0, "");
+    for (size_t i = 0; i < greeting.size(); i += 100) h(next_link, LinkEvent::Data, 0, greeting.substr(i, 100));
     return next_link;
   }
   bool link_send(int id, int type, const std::string &data) override { if (!links.count(id)) return false; if (peer) peer(id, type, data); return true; }
@@ -420,8 +441,85 @@ static void broker(Fake &f, int id, JsonObjectConst kept, const std::string &dat
       }
     }
   }
-  for (size_t i = 0; i < out.size() && f.links.count(id); i += 700) { auto h = f.links[id].tell; h(LinkEvent::Data, 0, out.substr(i, 700)); }     // in pieces
+  for (size_t i = 0; i < out.size() && f.links.count(id); i += 700) { auto h = f.links[id].tell; h(id, LinkEvent::Data, 0, out.substr(i, 700)); }     // in pieces
 }
+
+// "knx": {"1/0/1": "1"}: a KNX interface and what its groups answer, one digit: a short value, otherwise bytes in hex.
+struct KnxInterface {
+  std::map<int, std::string> groups;
+  std::map<int, std::string> sent;
+  int count = 0;
+  static std::string bytes(const std::string &h) { std::string o; for (size_t i = 0; i + 1 < h.size(); i += 2) o += (char) strtol(h.substr(i, 2).c_str(), nullptr, 16); return o; }
+  static int group(const char *s) { int a = 0, b = 0, c = 0; sscanf(s, "%d/%d/%d", &a, &b, &c); return a << 11 | b << 8 | c; }
+  void ask(Fake &f, int id, const std::string &p) {
+    auto say = [&](int service, const std::string &body) {
+      if (!f.links.count(id)) return;
+      auto h = f.links[id].tell;
+      h(id, LinkEvent::Data, 0, std::string("\6\x10", 2) + (char) (service >> 8) + (char) service + '\0' + (char) (body.size() + 6) + body);
+    };
+    auto tell = [&](int g, const std::string &value, int command) {
+      std::string v = value.size() == 1 ? std::string{1, 0, (char) (command | (value[0] - '0'))} : std::string{(char) (value.size() / 2 + 1), 0, (char) command} + bytes(value);
+      say(0x0420, std::string{4, 7, (char) count++, 0} + std::string("\x29\0\xbc\xe0\x11\1", 6) + (char) (g >> 8) + (char) g + v);
+    };
+    const int service = (uint8_t) p.at(2) << 8 | (uint8_t) p.at(3);
+    if ((size_t) (uint8_t) p.at(5) != p.size()) return;
+    if (service == 0x0205) { count = 0; say(0x0206, std::string("\7\0\x08\1\xc0\xa8\1\x1e\x0e\x57\4\4\x11\xff", 14)); }
+    if (service == 0x0207) say(0x0208, std::string("\7\0", 2));
+    if (service != 0x0420) return;
+    say(0x0421, std::string{4, 7, p.at(8), 0});
+    const std::string c = p.substr(10);
+    const int g = (uint8_t) c.at(6) << 8 | (uint8_t) c.at(7), kind = (uint8_t) c.at(10) & 0xC0;
+    if (kind == 0 && groups.count(g)) tell(g, groups[g], 0x40);
+    if (kind != 0x80) return;
+    std::string v;
+    if (c[8] == 1) v = std::string(1, (char) ('0' + (c[10] & 63)));
+    else for (size_t i = 11; i < c.size(); i++) { char x[3]; snprintf(x, 3, "%02x", (uint8_t) c[i]); v += x; }
+    sent[g] = v;
+  }
+};
+
+// "visitor": {"path": "/ab", "says": [["BootNotification", {...}]], "answers": {"Reset": {...}}, "after": {"Reset": [[...]]}}: a device
+// that calls the hub and speaks OCPP. The number that the hub gives a transaction is put where the number is -1.
+struct Visitor {
+  int link = 0, n = 0, transaction = 4711;
+  std::vector<std::string> refused;
+  void say(Fake &f, JsonArrayConst list) {
+    for (JsonArrayConst m : list) {
+      JsonDocument q;
+      q.add(2); q.add("v" + std::to_string(++n)); q.add(m[0]); q.add(m[1]);
+      if (q[3]["transactionId"] == -1) q[3]["transactionId"] = transaction;
+      std::string s; serializeJson(q, s);
+      if (f.links.count(link)) { auto h = f.links[link].tell; h(link, LinkEvent::Data, 1, s); }
+    }
+  }
+  void visit(Fake &f, JsonObjectConst v) {
+    if (link && f.links.count(link)) return;
+    for (auto &l : f.links) if (l.second.req.listen) {
+      auto h = l.second.tell;
+      link = ++f.next_link;
+      f.links[link] = {{}, h};
+      h(link, LinkEvent::Open, 0, std::string(v["path"] | "/") + "\n192.168.1.50\n");
+      return say(f, v["says"]);
+    }
+  }
+  void hear(Fake &f, JsonObjectConst v, const std::string &data, std::vector<std::pair<int, std::string>> &told) {
+    JsonDocument m;
+    if (deserializeJson(m, data)) { refused.push_back(data); return; }
+    if (m[0] == 4) refused.push_back(data);
+    if (m[0] == 3 && m[2]["transactionId"].is<int>()) transaction = m[2]["transactionId"];
+    if (m[0] != 2) return;
+    const std::string action = m[2] | "";
+    std::string body; serializeJson(m[3], body);
+    told.push_back({-1, action + " " + body});
+    JsonDocument a;
+    a.add(3); a.add(m[1]);
+    if (v["answers"][action].isNull()) a.add<JsonObject>()["status"] = "Accepted"; else a.add(v["answers"][action]);
+    std::string s; serializeJson(a, s);
+    auto h = f.links[link].tell;
+    h(link, LinkEvent::Data, 1, s);
+    say(f, v["after"][action]);
+  }
+};
 
 // Every folder in integrations/ and addons/ brings its own test.json, see docs/packages.md.
 static void test_every_package() {
@@ -470,15 +568,20 @@ static void test_every_package() {
       // "esphome": {"9": [[10, "0a03..."]]}: what an ESPHome device answers to message 9, a type and the bytes in hex.
       std::vector<std::pair<int, std::string>> told;
       auto from_hex = [](const std::string &h) { std::string o; for (size_t i = 0; i + 1 < h.size(); i += 2) o += (char) strtol(h.substr(i, 2).c_str(), nullptr, 16); return o; };
+      KnxInterface knx;
+      for (JsonPair g : t["knx"].as<JsonObject>()) knx.groups[KnxInterface::group(g.key().c_str())] = g.value().as<const char *>();
+      Visitor visitor;
       f.link_error.clear();
       f.greeting = t["stream"] | "";
       f.peer = [&](int id, int type, const std::string &data) {
         asked++;
         told.push_back({type, data});
         if (trouble > 1) return;                                    // says nothing
+        if (!t["knx"].isNull()) return knx.ask(f, id, data);
+        if (id == visitor.link) return visitor.hear(f, t["visitor"], data, told);
         if (!t["mqtt"].isNull()) return broker(f, id, t["mqtt"], data, told);
         for (JsonArray a : t["esphome"][std::to_string(type)].as<JsonArray>())
-          if (f.links.count(id)) { auto h = f.links[id].tell; h(LinkEvent::Data, a[0].as<int>(), from_hex(a[1].as<const char *>())); }
+          if (f.links.count(id)) { auto h = f.links[id].tell; h(id, LinkEvent::Data, a[0].as<int>(), from_hex(a[1].as<const char *>())); }
       };
       // "registers": {"40001": [1, 2]} are the device's holding registers, "input_registers" the others.
       f.bus = [&](const ModbusRequest &r) {
@@ -531,6 +634,23 @@ static void test_every_package() {
       for (JsonPair s : t["settings"].as<JsonObject>())
         set[s.key().c_str()] = s.value().is<bool>() ? Value::boolean(s.value().as<bool>()) : s.value().is<double>() ? Value::number(json_number(s.value().as<double>())) : Value::string(s.value().as<const char *>());
       if (!c.set_settings(id, set, err)) { wrong(err); continue; }
+      f.has_radio = !t["bluetooth"].isNull();
+      run(f, c, 2);
+      if (!t["visitor"].isNull()) visitor.visit(f, t["visitor"]);
+      for (JsonObjectConst x : t["bluetooth"].as<JsonArrayConst>()) {      // what is in the air, see docs/packages.md
+        std::string name = x["name"] | "", data = from_hex(x["data"] | ""), parts = std::string("\2\1\6", 3);
+        const int number = x["service"] | (x["company"] | 0);
+        parts += std::string{(char) (data.size() + 3), (char) (x["company"].isNull() ? 0x16 : 0xFF), (char) number, (char) (number >> 8)} + data;
+        if (!name.empty()) parts += std::string{(char) (name.size() + 1), 9} + name;
+        f.hear(x["address"] | "", x["rssi"] | -60, parts);
+        run(f, c, 1);
+      }
+      for (JsonObjectConst x : t["calls"].as<JsonArrayConst>()) {
+        std::string b;
+        if (x["body"].is<const char *>()) b = x["body"].as<const char *>(); else if (!x["body"].isNull()) serializeJson(x["body"], b);
+        Script *s = c.packages().at(id).script.get();
+        if (!s || s->on_hook(s->hook(), x["method"] | "POST", x["query"] | "", b) != 200) wrong("the call was refused");
+      }
       run(f, c, t["seconds"] | 40);
       const Installed &p = c.packages().at(id);
       if (p.state != PackageState::Running) { wrong(std::string(to_string(p.state)) + " " + p.error); continue; }
@@ -558,7 +678,7 @@ static void test_every_package() {
         JsonVariantConst to = x["to"];
         checks++;
         tried.insert(key);
-        sent.clear(); written.clear(); told.clear();
+        sent.clear(); written.clear(); told.clear(); knx.sent.clear();
         Value v = to.is<bool>() ? Value::boolean(to.as<bool>()) : to.is<double>() ? Value::number(to.as<double>()) : Value::string(to.as<const char *>());
         if (!c.set_value(id + "." + key, v, "test", err)) { wrong("setting " + key + ": " + err); continue; }
         run(f, c, x["seconds"] | 6);
@@ -580,6 +700,10 @@ static void test_every_package() {
           bool found = false;
           for (auto &m : told) found |= m.first == want[0].as<int>() && m.second == from_hex(want[1].as<const char *>());
           if (!found) wrong("setting " + key + " did not tell the device what it should");
+        }
+        for (JsonPairConst kv : x["groups"].as<JsonObjectConst>()) {
+          const std::string got = knx.sent[KnxInterface::group(kv.key().c_str())];
+          if (got != kv.value().as<const char *>()) wrong("setting " + key + ": group " + kv.key().c_str() + " got " + got);
         }
         for (JsonPairConst kv : x["publishes"].as<JsonObjectConst>()) {
           bool found = false;
@@ -609,7 +733,7 @@ static void test_every_package() {
         return p.script && p.script->status().empty() ? std::string() : "still says " + (p.script ? p.script->status() : p.error);
       };
       const char *const troubles[] = {"no answer", "error 500", "a web page", "{}", "[]", "error 401", "null"};
-      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull() && t["esphome"].isNull() && t["mqtt"].isNull() && t["stream"].isNull();
+      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull() && t["esphome"].isNull() && t["mqtt"].isNull() && t["stream"].isNull() && t["knx"].isNull() && t["visitor"].isNull();
       for (int kind = 1; !alone && kind <= (t["answers"].isNull() ? 3 : 7); kind++) {
         const std::string name = std::string(" after ") + troubles[kind - 1];
         bool fine = false;
@@ -620,7 +744,7 @@ static void test_every_package() {
         f.greeting.clear();
         if (kind != 2) f.link_error = "no connection";              // 2: it is reached, but says nothing
         auto links = f.links;
-        for (auto &l : links) { f.links.erase(l.first); l.second.tell(LinkEvent::Closed, 0, "the connection was lost"); }
+        for (auto &l : links) { f.links.erase(l.first); l.second.tell(l.first, LinkEvent::Closed, 0, "the connection was lost"); }
         int seconds = 900;
         if (!t["now"].isNull()) {                                   // the answers are right at that time only
           f.epoch = t["now"].as<int64_t>();
@@ -635,15 +759,91 @@ static void test_every_package() {
         if (p.script->usage().errors) { wrong(p.script->error() + name); break; }
         if (p.script->status().empty() && !fine) wrong("does not tell that something is wrong" + name);
         if ((int) sent.size() + asked > seconds / 2) wrong(std::to_string(sent.size() + asked) + " requests in " + std::to_string(seconds) + " s" + name);
-        for (int i = 0; i < 80 && !back().empty(); i++) run(f, c, 30);
+        for (int i = 0; i < 80 && !back().empty(); i++) { run(f, c, 30); if (!t["visitor"].isNull()) visitor.visit(f, t["visitor"]); }
         if (!back().empty()) wrong(back() + name);
       }
       for (auto &e : c.entities().all()) if (e.second.package == id && e.second.writable && !tried.count(e.second.key)) wrong("no change of " + e.second.key + " in test.json");
+      for (auto &x : visitor.refused) wrong("not understood: " + x);
       for (JsonPair o : t["others"].as<JsonObject>()) { std::string x = o.key().c_str(); c.history.forget(x.substr(0, x.find('.'))); }
       if (!c.uninstall(id, err) || f.blocks || c.entities().count(id)) wrong("removing it left something behind");
     }
   }
   CHECK(n >= 4);
+}
+
+static void test_hook() {
+  Fake f; Dir d; std::string err, where;
+  {
+    Core c(f, d.p); c.start(err);
+    Api a(c, d.p); a.start();
+    CHECK(c.install(pack(f, body_of(R"({"id":"demo","name":"D","version":"1.0.0"})", "kopplo.entity{key='t'} kopplo.webhook(function(b, q, m) if b == 'bad' then error('x') end kopplo.update('t', m .. q .. b) end)")), false, err));
+    JsonDocument p; deserializeJson(p, c.packages_json());
+    where = p[0]["webhook"] | "";
+    CHECK(where.compare(0, 15, "/api/hook/demo/") == 0 && where.size() == 47);
+    CHECK(c.packages_json("", false).find("webhook") == std::string::npos);                  // not for an AI
+    auto call = [&](const std::string &m, const std::string &path, const std::string &body = "", const std::string &origin = "") { ApiRequest r; r.method = m; r.path = path; r.body = body; r.origin = origin; return a.handle(r).status; };
+    CHECK(call("POST", where, "x") == 200 && val(c, "demo.t").text == "POSTx");
+    CHECK(call("GET", where + "?a=1") == 200 && val(c, "demo.t").text == "GETa=1");
+    CHECK(call("POST", where + "0") == 404 && call("POST", where.substr(0, 46)) == 404 && call("POST", "/api/hook/demo/") == 404 && call("POST", "/api/hook/demo") == 404 && call("POST", "/api/hook/") == 404);
+    CHECK(call("DELETE", where) == 404 && call("GET", where, "", "http://evil.example") == 404);
+    CHECK(call("POST", where, "bad") == 200 && c.packages().at("demo").script->usage().errors == 1);
+    int n = 0; while (n < 300 && call("GET", where) == 200) n++;
+    CHECK(n > 200 && n < 240);
+  }
+  Core c(f, d.p); c.start(err); run(f, c, 1);
+  CHECK_HAS(c.packages_json(), where);                                                       // the same after a restart
+}
+
+static void test_ble() {
+  Fake f; Dir d; std::string err;
+  Core c(f, d.p); c.start(err);
+  const char *code = "kopplo.entity{key='t'} kopplo.entity{key='n'} local n = 0 kopplo.bluetooth({services={0xFCD2}, companies={0x0499}}, function(a) n = n + 1 kopplo.update('n', n) kopplo.update('t', a and (a.name or '') .. a.address .. a.rssi .. a.data .. (a.service or -a.company) or 'deaf') end)";
+  CHECK(!c.install(simple(f, code), false, err)); CHECK_HAS(err, "permission");
+  CHECK(c.install(simple(f, code, R"("permissions":{"bluetooth":true})"), false, err));
+  run(f, c, 2);
+  CHECK(val(c, "demo.t").text == "deaf" && c.ble.state() == Ble::State::Silent);               // a hub without
+  f.has_radio = true; f.radio_answers = false;
+  CHECK(c.set_enabled("demo", false, err)); run(f, c, 1);
+  CHECK(c.set_enabled("demo", true, err)); run(f, c, 2);
+  CHECK(c.ble.state() == Ble::State::Starting);
+  run(f, c, 9);
+  CHECK(c.ble.state() == Ble::State::Silent && val(c, "demo.t").text == "deaf");               // a chip that does not answer
+  f.radio_answers = true; f.commands.clear();
+  run(f, c, 62);
+  CHECK(c.ble.state() == Ble::State::Listening && f.commands == (std::vector<int>{0x0C03, 0x0C01, 0x2001, 0x200B, 0x200C}));
+  auto n = [&] { return (int) val(c, "demo.n").num; };
+  const int before = n();
+  const std::string ad = std::string("\2\1\6\4\x09" "abc\6\x16\xd2\xfcxyz", 15);
+  f.hear("a4c138112233", -60, ad); run(f, c, 1);
+  CHECK(val(c, "demo.t").text == "abca4c138112233-60xyz64722" && n() == before + 1);
+  f.hear("a4c138112233", -61, ad); run(f, c, 1);
+  CHECK(n() == before + 1);                                                                    // the same again: not told
+  run(f, c, 31); f.hear("a4c138112233", -61, ad); run(f, c, 1);
+  CHECK(n() == before + 2);
+  f.hear("a4c138112234", -99, std::string("\5\xff\x99\4hi", 6)); run(f, c, 1);
+  CHECK(val(c, "demo.t").text == "a4c138112234-99hi-1177");
+  f.hear("a4c138112234", -99, std::string("\5\xff\x4c\0hi", 6)); run(f, c, 1);
+  CHECK(n() == before + 3);                                                                    // a phone: not wanted
+  for (int i = 0; i < 400; i++) { char a[13]; snprintf(a, 13, "a4c138%06x", i); f.hear(a, -70, std::string("\5\xff\x99\4hi", 6)); }
+  run(f, c, 1);
+  CHECK(n() <= before + 3 + 26);                                                               // a crowd
+  for (int i = 0; i < 20000; i++) {                                                            // noise
+    std::string x(rand() % 60, 0);
+    for (char &b : x) b = (char) rand();
+    if (x.size() > 3 && i % 2) { x[0] = 4; x[1] = 62; x[2] = (char) (x.size() - 3); x[3] = 2; }
+    std::vector<uint8_t> exact(x.begin(), x.end());
+    f.radio(exact.data(), exact.size());
+  }
+  run(f, c, 2);
+  f.commands.clear(); run(f, c, 1300);
+  CHECK(c.ble.state() == Ble::State::Listening && f.commands.size() == 10);                    // ten quiet minutes: begins again
+  CHECK(c.set_enabled("demo", false, err)); run(f, c, 2);
+  CHECK(c.ble.state() == Ble::State::Off && !f.radio);
+  // What was found can be ticked.
+  CHECK(c.install(simple(f, "kopplo.offer('list', {{'a1', 'One'}, {'b2', 'Two'}})", R"("settings":[{"key":"list","label":"L","type":"text","suggest":"offer"}])", "1.0.0", "offers"), false, err));
+  CHECK_HAS(c.packages_json("offers"), R"("offers":[{"id":"a1","label":"One"},{"id":"b2","label":"Two"}])");
+  CHECK(!c.install(simple(f, "kopplo.offer('nothing', {})", "", "1.0.0", "wrong"), false, err)); CHECK_HAS(err, "no text setting");
+  CHECK(!c.install(simple(f, "kopplo.offer('list', {{'a,1', 'One'}})", R"("settings":[{"key":"list","label":"L","type":"text"}])", "1.0.0", "wrong"), false, err)); CHECK_HAS(err, "without commas");
 }
 
 static void test_languages() {
@@ -1138,7 +1338,7 @@ static void test_links() {
   std::vector<std::string> seen;
   auto open = [&](bool esphome, const std::string &k) {
     seen.clear();
-    return links.open({"127.0.0.1", ntohs(a.sin_port), esphome, k}, [&](LinkEvent e, int type, std::string data) {
+    return links.open({"127.0.0.1", ntohs(a.sin_port), esphome, k}, [&](int, LinkEvent e, int type, std::string data) {
       seen.push_back((e == LinkEvent::Open ? "open" : e == LinkEvent::Data ? "data " + std::to_string(type) + " " : "closed ") + data);
     });
   };
@@ -1173,6 +1373,75 @@ static void test_links() {
   id = open(false, ""); fd = call(); say(fd, "abc"); CHECK(seen.size() == 2 && seen[1] == "data 0 abc" && links.send(id, 0, "hello") && got(fd, 5) == "hello");
   links.close(id); work(1); CHECK(links.idle() && seen.size() == 2); close(fd);
   id = open(false, ""); fd = call(); close(fd); work(); CHECK(seen.back() == "closed the connection was lost" && links.idle());
+  {                                                                                            // both ends of a WebSocket
+    std::vector<std::string> server_saw;
+    int visitor = 0;
+    LinkRequest w;
+    w.listen = w.websocket = true; w.protocol = "ocpp1.6";
+    w.port = 0;
+    int probe = socket(AF_INET, SOCK_STREAM, 0);
+    sockaddr_in free_port = a; free_port.sin_port = 0; socklen_t len = sizeof(free_port);
+    CHECK(bind(probe, (sockaddr *) &free_port, len) == 0 && getsockname(probe, (sockaddr *) &free_port, &len) == 0);
+    ::close(probe);
+    w.port = ntohs(free_port.sin_port);
+    const int door = links.open(w, [&](int link, LinkEvent e, int type, std::string data) {
+      visitor = link;
+      server_saw.push_back((e == LinkEvent::Open ? "open " : e == LinkEvent::Data ? "data " + std::to_string(type) + " " : "closed ") + data);
+    });
+    work(1);
+    LinkRequest c;
+    c.host = "127.0.0.1"; c.port = w.port; c.websocket = true; c.path = "/ocpp/CP1"; c.protocol = "ocpp1.6";
+    seen.clear();
+    auto told = [&](int, LinkEvent e, int type, std::string data) { seen.push_back((e == LinkEvent::Open ? "open" : e == LinkEvent::Data ? "data " + std::to_string(type) + " " : "closed ") + data); };
+    int me = links.open(c, told);
+    work(8);
+    CHECK(server_saw.size() == 1 && server_saw[0] == "open /ocpp/CP1\n127.0.0.1\n" && seen.size() == 1 && seen[0] == "open");
+    const std::string large(20000, 'q');
+    CHECK(links.send(me, 1, "hi") && links.send(me, 2, large)); work(40);
+    CHECK(server_saw.size() == 3 && server_saw[1] == "data 1 hi" && server_saw[2] == "data 2 " + large);
+    CHECK(links.send(visitor, 1, "") && links.send(visitor, 1, "yes")); work();
+    CHECK(seen.size() == 3 && seen[1] == "data 1 " && seen[2] == "data 1 yes");
+    skew += Links::QUIET_MS + 1; work(8); skew += Links::QUIET_MS + 1; work(8); skew += Links::QUIET_MS; work(8);      // pings on both sides keep it open
+    CHECK(seen.size() == 3 && links.send(me, 1, "still here")); work(); CHECK(server_saw.back() == "data 1 still here");
+    links.close(me); work(6); CHECK(server_saw.back() == "closed the connection was lost" && server_saw.size() == 5);
+    // by hand: the example in RFC 6455, a message in pieces with a ping between, and what is refused
+    auto knock = [&](const std::string &more) {
+      int s = socket(AF_INET, SOCK_STREAM, 0); sockaddr_in to = a; to.sin_port = htons(w.port);
+      CHECK(connect(s, (sockaddr *) &to, sizeof(to)) == 0); work(2);
+      say(s, "GET /ocpp/CP2 HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nSEC-WebSocket-Key:dGhlIHNhbXBsZSBub25jZQ==\r\n" + more + "\r\n");
+      char b[512]; const ssize_t n = recv(s, b, sizeof(b), MSG_DONTWAIT);
+      return std::make_pair(s, std::string(b, n > 0 ? n : 0));
+    };
+    auto good = knock("Sec-WebSocket-Protocol: ocpp2.0.1, ocpp1.6\r\nAuthorization: Basic eDp5\r\n");
+    CHECK_HAS(good.second, "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r\n"); CHECK_HAS(good.second, "Sec-WebSocket-Protocol: ocpp1.6\r\n");
+    CHECK(server_saw.back() == "open /ocpp/CP2\n127.0.0.1\nBasic eDp5");
+    say(good.first, hex("0183" "00000000" "616263") + hex("8982" "01010101" "7071") + hex("8083" "00000000" "646566"));
+    CHECK(server_saw.back() == "data 1 abcdef" && got(good.first, 4) == hex("8a02" "7170"));
+    say(good.first, hex("8102" "6869")); CHECK(server_saw.back() == "closed unexpected answer");                // a device must mask
+    ::close(good.first);
+    const size_t before = server_saw.size();
+    for (const char *bad : {"Sec-WebSocket-Protocol: ocpp2.0.1\r\n", "Sec-WebSocket-Protocol: ocpp1.6\r\nOrigin: http://evil.example\r\n"}) {
+      auto x = knock(bad); CHECK_HAS(x.second, "400"); ::close(x.first);
+    }
+    CHECK(server_saw.size() == before);
+    std::vector<int> many;
+    for (int i = 0; i < 6; i++) { int s = socket(AF_INET, SOCK_STREAM, 0); sockaddr_in to = a; to.sin_port = htons(w.port); (void) !connect(s, (sockaddr *) &to, sizeof(to)); many.push_back(s); work(2); }
+    skew += 9000; work(3);                                                                     // who says nothing has to go
+    for (int s : many) ::close(s);
+    auto again = knock("Sec-WebSocket-Protocol: ocpp1.6\r\n"); CHECK_HAS(again.second, "101");
+    links.close(door); work(2); CHECK(links.idle()); ::close(again.first);
+    // UDP
+    int u = socket(AF_INET, SOCK_DGRAM, 0); sockaddr_in ua = a; ua.sin_port = 0; len = sizeof(ua);
+    CHECK(bind(u, (sockaddr *) &ua, len) == 0 && getsockname(u, (sockaddr *) &ua, &len) == 0);
+    LinkRequest d; d.host = "127.0.0.1"; d.port = ntohs(ua.sin_port); d.udp = true;
+    seen.clear(); me = links.open(d, told); work(2);
+    CHECK(seen.size() == 1 && links.send(me, 0, "ask"));
+    char b[16]; sockaddr_in from; socklen_t fl = sizeof(from);
+    CHECK(recvfrom(u, b, sizeof(b), 0, (sockaddr *) &from, &fl) == 3);
+    sendto(u, "one", 3, 0, (sockaddr *) &from, fl); sendto(u, "two", 3, 0, (sockaddr *) &from, fl); work();
+    CHECK(seen.size() == 3 && seen[1] == "data 0 one" && seen[2] == "data 0 two");
+    links.close(me); work(1); ::close(u); CHECK(links.idle());
+  }
   {                                                                                            // a flood of bytes: the rest waits, nothing is lost
     id = open(false, ""); fd = call();
     size_t sent = 0, got_now = 0;
@@ -1400,7 +1669,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

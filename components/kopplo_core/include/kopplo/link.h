@@ -1,5 +1,5 @@
-// Connections that stay open, for devices that tell things by themselves: plain TCP, and the native API of ESPHome with
-// its encryption (Noise_NNpsk0_25519_ChaChaPoly_SHA256). Plain BSD sockets, so the same code runs on the device,
+// Connections that stay open, for devices that tell things by themselves: plain TCP, UDP, WebSocket, and the native API
+// of ESPHome with its encryption (Noise_NNpsk0_25519_ChaChaPoly_SHA256). Also the other way round, for devices that call the hub. Plain BSD sockets, so the same code runs on the device,
 // in the simulator and in the tests.
 #pragma once
 #include <cstdint>
@@ -43,13 +43,18 @@ struct LinkRequest {
   uint16_t port{0};
   bool esphome{false};                                 // messages with a type, otherwise bytes as they come
   std::string key;                                     // 32 bytes, or empty: not encrypted
+  bool udp{false};                                     // every datagram is one message
+  bool listen{false};                                  // wait for others on this port; the host is not used
+  bool websocket{false};                               // whole messages, type 1 text and 2 bytes; pings are answered here
+  std::string path{"/"}, protocol;                     // of a WebSocket: where, and the subprotocol such as ocpp1.6
 };
 enum class LinkEvent { Open, Data, Closed };
-using LinkHandler = std::function<void(LinkEvent, int type, std::string data)>;      // called from the worker's thread
+// Called from the worker's thread. With `listen` every visitor has a number of its own; Open then brings "path\naddress\nauthorization".
+using LinkHandler = std::function<void(int link, LinkEvent, int type, std::string data)>;
 
 class Links {
  public:
-  static constexpr size_t MAX = 12, MAX_MESSAGE = 32768, MAX_WAITING = 16384;
+  static constexpr size_t MAX = 12, MAX_MESSAGE = 32768, MAX_WAITING = 16384, MAX_VISITORS = 4;
   static constexpr uint32_t QUIET_MS = 60000, DEAD_MS = 130000, FLOOD = 400000, STREAM = 80000;
   using Clock = std::function<uint32_t()>;             // milliseconds
   Links(Crypto &crypto, Clock now) : crypto_(crypto), now_(std::move(now)) {}
@@ -61,19 +66,27 @@ class Links {
   bool idle();
 
  private:
-  enum class State { New, Connecting, Hello, Answer, Ready };
+  enum class State { New, Connecting, Hello, Answer, Upgrade, Listening, Ready };
   struct Link {
     LinkRequest req;
     LinkHandler handler;
     State state{State::New};
     int fd{-1};
+    int id{0}, from{0};                                // from: the one that listens
     bool gone{false};
+    int kind{0};                                       // of a message that comes in several frames
+    std::string part;
     uint32_t since{0}, heard{0}, asked{0}, counted_from{0}, counted{0};
     std::string in, out;
     std::unique_ptr<Noise> noise;
   };
   void start_(Link &l);
   void read_(Link &l);
+  void visit_(Link &l);
+  void upgrade_(Link &l);
+  void frames_(Link &l);
+  void frame_(Link &l, int kind, std::string data);
+  bool alive_(const Link &l) const { return l.req.esphome || l.req.websocket; }      // has pings of its own
   bool message_(Link &l, int type, std::string data);
   bool put_(Link &l, int type, std::string data);
   void flush_(Link &l);

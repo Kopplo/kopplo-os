@@ -1,0 +1,51 @@
+{
+  "id": "ocpp",
+  "type": "integration",
+  "name": "OCPP charger",
+  "version": "1.0.0",
+  "description": "Car chargers of many makes that speak OCPP 1.6: they connect to the hub instead of to the maker's cloud, over the home network. Power, energy and state, start and stop, and the current limit. A charger has one such server, so its maker's own service may stop working.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://openchargealliance.org/protocols/open-charge-point-protocol/",
+  "api": 5,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "chargers",
+      "label": "Your chargers. Leave it empty first; a charger that wants to connect can be chosen here",
+      "type": "text",
+      "suggest": "offer"
+    },
+    {
+      "key": "password",
+      "label": "Password, if the charger can use one (OCPP security profile 1)",
+      "type": "secret"
+    },
+    {
+      "key": "max_current",
+      "label": "Largest current for the current limit (A)",
+      "type": "number",
+      "default": 16,
+      "min": 6,
+      "max": 80
+    },
+    {
+      "key": "cards",
+      "label": "Accept every charging card",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "default": 9000,
+      "min": 1024,
+      "max": 65535
+    }
+  ]
+}

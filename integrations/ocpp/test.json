@@ -1,0 +1,180 @@
+{
+ "settings": {
+  "chargers": "garage 1",
+  "max_current": 32
+ },
+ "now": 1798027200,
+ "seconds": 40,
+ "visitor": {
+  "path": "/garage%201",
+  "says": [
+   [
+    "BootNotification",
+    {
+     "chargePointVendor": "Example",
+     "chargePointModel": "Wall 22"
+    }
+   ],
+   [
+    "StatusNotification",
+    {
+     "connectorId": 1,
+     "errorCode": "NoError",
+     "status": "Charging"
+    }
+   ],
+   [
+    "MeterValues",
+    {
+     "connectorId": 1,
+     "transactionId": -1,
+     "meterValue": [
+      {
+       "timestamp": "2026-12-23T12:00:00Z",
+       "sampledValue": [
+        {
+         "value": "1234567",
+         "measurand": "Energy.Active.Import.Register",
+         "unit": "Wh"
+        },
+        {
+         "value": "3.6",
+         "measurand": "Power.Active.Import",
+         "unit": "kW"
+        },
+        {
+         "value": "16",
+         "measurand": "Current.Import",
+         "phase": "L1"
+        },
+        {
+         "value": "231.5",
+         "measurand": "Voltage",
+         "phase": "L1-N"
+        },
+        {
+         "value": "401",
+         "measurand": "Voltage",
+         "phase": "L1-L2"
+        },
+        {
+         "value": "55",
+         "measurand": "SoC",
+         "unit": "Percent"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    "Heartbeat",
+    {}
+   ],
+   [
+    "Authorize",
+    {
+     "idTag": "CARD"
+    }
+   ]
+  ],
+  "answers": {
+   "ChangeConfiguration": {
+    "status": "NotSupported"
+   }
+  },
+  "after": {
+   "RemoteStopTransaction": [
+    [
+     "StopTransaction",
+     {
+      "transactionId": 4711,
+      "meterStop": 1240000,
+      "timestamp": "2026-12-23T12:10:00Z"
+     }
+    ],
+    [
+     "StatusNotification",
+     {
+      "connectorId": 1,
+      "errorCode": "NoError",
+      "status": "Finishing"
+     }
+    ]
+   ],
+   "RemoteStartTransaction": [
+    [
+     "StartTransaction",
+     {
+      "connectorId": 1,
+      "idTag": "KOPPLO",
+      "meterStart": 1234000,
+      "timestamp": "2026-12-23T12:20:00Z"
+     }
+    ],
+    [
+     "StatusNotification",
+     {
+      "connectorId": 1,
+      "errorCode": "NoError",
+      "status": "Charging"
+     }
+    ]
+   ]
+  }
+ },
+ "expect": {
+  "c02833d_state": "Charging",
+  "c02833d_charging": true,
+  "c02833d_energy": 1234.567,
+  "c02833d_power": 3600,
+  "c02833d_current_l1": 16,
+  "c02833d_voltage_l1": 231.5,
+  "c02833d_soc": 55
+ },
+ "changes": [
+  {
+   "set": "c02833d_charging",
+   "to": false,
+   "publishes": {
+    "RemoteStopTransaction": {
+     "transactionId": 4711
+    }
+   }
+  },
+  {
+   "set": "c02833d_charging",
+   "to": true,
+   "publishes": {
+    "RemoteStartTransaction": {
+     "connectorId": 1,
+     "idTag": "KOPPLO"
+    }
+   }
+  },
+  {
+   "set": "c02833d_limit",
+   "to": 10,
+   "publishes": {
+    "SetChargingProfile": {
+     "connectorId": 1,
+     "csChargingProfiles": {
+      "chargingProfileId": 1,
+      "stackLevel": 0,
+      "chargingProfilePurpose": "TxDefaultProfile",
+      "chargingProfileKind": "Relative",
+      "chargingSchedule": {
+       "chargingRateUnit": "A",
+       "chargingSchedulePeriod": [
+        {
+         "startPeriod": 0,
+         "limit": 10
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ]
+}

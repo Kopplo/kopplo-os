@@ -1,0 +1,39 @@
+{
+  "id": "knx",
+  "type": "integration",
+  "name": "KNX",
+  "version": "1.0.0",
+  "description": "Lights, blinds, temperatures and meters on a KNX bus, through a KNX IP interface or router on the home network. The bus tells every change by itself.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://www.home-assistant.io/integrations/knx",
+  "api": 5,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the KNX IP interface",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "values",
+      "label": "Group address, kind and name, with commas between them, such as: 1/0/1 switch Kitchen, 1/0/2+1/1/2 dim Hall, 3/0/1 temperature Bedroom. With + comes the address that tells the state. Kinds: switch, on, dim, percent, blind, temperature, setpoint, humidity, lux, wind, power, energy, energy_kwh, current, voltage, count",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "default": 3671,
+      "min": 1,
+      "max": 65535
+    }
+  ]
+}

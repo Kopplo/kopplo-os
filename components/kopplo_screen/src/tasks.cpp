@@ -71,6 +71,7 @@ void Screen::install_(const std::string &id) {
         auto line = [&can](const std::string &x) { can += "•  " + x + "\n"; };
         for (JsonVariantConst x : d["hosts"].as<JsonArrayConst>()) line(fill(t_("Contact {0}"), x | ""));
         if (d["lan"]) line(t_("Talk to devices on your home network"));
+        if (d["bluetooth"]) line(t_("Listen to Bluetooth sensors nearby"));
         for (JsonVariantConst x : d["read"].as<JsonArrayConst>()) line(x == "*" ? t_("Read all values on the hub") : fill(t_("Read {0}"), x | ""));
         for (JsonVariantConst x : d["control"].as<JsonArrayConst>()) line(x == "*" ? t_("Control everything on the hub") : fill(t_("Control {0}"), x | ""));
         if (can.empty()) line(t_("Nothing outside its own values"));
@@ -94,7 +95,7 @@ void Screen::update_(const std::vector<ScreenUpdate> &list) {
     for (const std::string &x : u.more) {
       size_t at = x.find(':');
       std::string kind = x.substr(0, at), what = at == std::string::npos ? "" : x.substr(at + 1);
-      more += "•  " + (kind == "lan" ? t_("Talk to devices on your home network") : kind == "host" ? fill(t_("Contact {0}"), what)
+      more += "•  " + (kind == "lan" ? t_("Talk to devices on your home network") : kind == "bluetooth" ? t_("Listen to Bluetooth sensors nearby") : kind == "host" ? fill(t_("Contact {0}"), what)
             : kind == "read" ? (what == "*" ? t_("Read all values on the hub") : fill(t_("Read {0}"), what)) : what == "*" ? t_("Control everything on the hub") : fill(t_("Control {0}"), what)) + "\n";
     }
   }
@@ -175,6 +176,33 @@ void Screen::settings_form_(const std::string &id, std::shared_ptr<JsonDocument>
         q.done = [fields, i, l, list, entity](const std::vector<std::string> &ids) { (*fields)[i].value = ids[0]; show_(l, (entity ? name_in(list, ids[0]) : ids[0]) + "  ▼"); };
         pick_(q);
       });
+    } else if (!s["offers"].isNull()) {                // what the package has found, to be ticked
+      f.type = "offers";
+      std::string list;
+      for (JsonObjectConst o : s["offers"].as<JsonArrayConst>()) list += row_text(o["id"] | "", "", o["label"] | "", "");
+      choice_(p.body, label, f.value.empty() ? t_("Choose") : f.value, [this, fields, i, label, list](lv_obj_t *l) {
+        Pick q;
+        q.title = label;
+        q.rows = list;
+        q.none = t_("Nothing found.");
+        q.button = t_("Save");
+        q.most = 40;
+        std::string rest = (*fields)[i].value;
+        for (size_t at = 0; at < rest.size();) {
+          size_t end = std::min(rest.find(',', at), rest.size());
+          std::string one = rest.substr(at, end - at);
+          one.erase(0, one.find_first_not_of(' '));
+          if (!one.empty()) q.chosen.push_back(one);
+          at = end + 1;
+        }
+        q.done = [fields, i, l, this](const std::vector<std::string> &ids) {
+          std::string all;
+          for (auto &x : ids) all += (all.empty() ? "" : ", ") + x;
+          (*fields)[i].value = all;
+          show_(l, (all.empty() ? t_("Choose") : all) + "  ▼");
+        };
+        pick_(q);
+      });
     } else {
       bool secret = f.type == "secret";
       f.o = field_(p, label, secret ? "" : f.value, secret ? Typing::Secret : f.type == "number" ? Typing::Number : Typing::Text, secret && f.set ? t_("Saved. Leave empty to keep it.") : "");
@@ -185,7 +213,7 @@ void Screen::settings_form_(const std::string &id, std::shared_ptr<JsonDocument>
   main_(p, t_("Save"), [this, id, fields] {
     JsonDocument v;
     for (const Field &f : *fields) {
-      std::string s = f.type == "select" || f.type == "entity" || f.type == "bool" ? f.value : lv_textarea_get_text(f.o);
+      std::string s = f.type == "offers" || f.type == "select" || f.type == "entity" || f.type == "bool" ? f.value : lv_textarea_get_text(f.o);
       if (f.type == "bool") { v[f.key] = lv_obj_has_state(f.o, LV_STATE_CHECKED); continue; }
       if (f.type == "secret" && s.empty() && (f.set || !f.required)) continue;
       if (s.empty() && f.required) { wrong_(t_("Something is still missing.")); return; }

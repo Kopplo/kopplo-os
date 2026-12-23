@@ -3,8 +3,10 @@
 #pragma once
 #include <deque>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
+#include "kopplo/ble.h"
 #include "kopplo/package.h"
 
 struct lua_State;
@@ -38,6 +40,14 @@ class Script {
   void on_http(int ref, const HttpResponse &res);
   void on_modbus(int ref, const ModbusResponse &res);
   void on_link(int slot, LinkEvent event, int type, const std::string &data);
+  void on_visit(int slot, int link, LinkEvent event, int type, const std::string &data);
+  void on_ble(const Advert *a);                        // nullptr: this hub does not hear Bluetooth
+  const std::set<uint16_t> &services() const { return services_; }
+  const std::set<uint16_t> &companies() const { return companies_; }
+  using Offers = std::vector<std::pair<std::string, std::string>>;
+  const Offers *offer(const std::string &key) const { auto i = offers_.find(key); return i == offers_.end() ? nullptr : &i->second; }
+  int on_hook(const std::string &secret, const std::string &method, const std::string &query, const std::string &body);      // gives the HTTP status
+  const std::string &hook() const { return own_key_; }    // the secret end of its own address, or empty
   void on_set(const std::string &key, const Value &v);
   void on_change(const Entity &e);
   bool wants(const std::string &id) const;
@@ -81,6 +91,10 @@ class Script {
   static int l_json_encode_(lua_State *L);
   static int l_get_(lua_State *L);
   static int l_keep_(lua_State *L);
+  static int l_listen_(lua_State *L);
+  static int l_webhook_(lua_State *L);
+  static int l_bluetooth_(lua_State *L);
+  static int l_offer_(lua_State *L);
   static int l_kept_(lua_State *L);
   static int l_get_series_(lua_State *L);
   static int l_set_(lua_State *L);
@@ -105,9 +119,15 @@ class Script {
   std::vector<Timer> timers_;
   std::vector<Watch> watches_;
   std::map<std::string, int> setters_;
-  struct Plug { int link, ref; };
+  struct Plug { int link, ref, from; };                // from: the one that listens, or 0
   std::map<int, Plug> plugs_;                          // the package's own number -> the connection and its function
   int next_plug_{0};
+  std::string own_key_;
+  std::set<uint16_t> services_, companies_;
+  int ble_ref_{0};
+  std::map<std::string, Offers> offers_;
+  int hook_ref_{0};
+  uint32_t hooks_{0}, hooks_from_{0};
   int next_timer_{1}, http_open_{0}, modbus_open_{0};
   std::deque<uint32_t> http_times_;
 };

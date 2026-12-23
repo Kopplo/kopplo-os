@@ -17,7 +17,7 @@
 
 namespace kopplo {
 
-static constexpr int CORE_API = 4;                     // raised when packages need something new
+static constexpr int CORE_API = 5;                     // raised when packages need something new
 static constexpr size_t MAX_PACKAGE_BYTES = 128 * 1024;
 
 struct SettingDef {
@@ -33,6 +33,7 @@ struct SettingDef {
 struct Permissions {
   std::vector<std::string> hosts;                      // exact names, e.g. "api.open-meteo.com"
   bool lan{false};                                     // may talk to addresses on the home network
+  bool bluetooth{false};                               // may listen to Bluetooth sensors nearby
   std::vector<std::string> read, control;              // other packages' entities: "nibe.*", "*", "x.y"
 };
 

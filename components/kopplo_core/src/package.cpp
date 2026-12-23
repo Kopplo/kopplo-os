@@ -54,6 +54,7 @@ std::vector<std::string> more_than(const Permissions &now, const Permissions &be
   std::vector<std::string> more;
   for (auto &h : now.hosts) if (std::find(before.hosts.begin(), before.hosts.end(), h) == before.hosts.end()) more.push_back("host:" + h);
   if (now.lan && !before.lan) more.push_back("lan");
+  if (now.bluetooth && !before.bluetooth) more.push_back("bluetooth");
   for (auto &x : now.read) if (!matches(before.read, x) && !matches(before.control, x)) more.push_back("read:" + x);
   for (auto &x : now.control) if (!matches(before.control, x)) more.push_back("control:" + x);
   return more;
@@ -64,6 +65,7 @@ void read_permissions(JsonVariantConst p, Permissions &out) {
   list(p["read"], out.read);
   list(p["control"], out.control);
   out.lan = p["lan"] | false;
+  out.bluetooth = p["bluetooth"] | false;
 }
 
 // Strict on purpose: anything unusual (user@host, IPv6, escapes, odd characters) is refused, so this
@@ -162,6 +164,7 @@ static bool parse_manifest(JsonObjectConst j, Manifest &m, std::string &err) {
   if (!read_strings(p["read"], m.permissions.read, 30, "read", err)) return false;
   if (!read_strings(p["control"], m.permissions.control, 30, "control", err)) return false;
   m.permissions.lan = p["lan"] | false;
+  m.permissions.bluetooth = p["bluetooth"] | false;
   for (auto &h : m.permissions.hosts) {
     Permissions only;
     only.hosts = {h};

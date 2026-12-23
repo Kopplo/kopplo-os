@@ -203,7 +203,7 @@ McpResponse Mcp::handle(const McpRequest &r) {
         say = text(d);
       }
     } else if (tool == "list_packages") {
-      say = core_.packages_json();
+      say = core_.packages_json("", false);
     } else if (tool == "list_automations") {
       say = core_.automations.json();
     } else if (tool == "propose_automation") {

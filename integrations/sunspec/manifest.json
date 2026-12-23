@@ -1,0 +1,39 @@
+{
+  "id": "sunspec",
+  "type": "integration",
+  "name": "SunSpec",
+  "version": "1.0.0",
+  "description": "Inverters, meters and batteries that follow the SunSpec standard, which many makes do: SolarEdge, Fronius, SMA, Kaco, Sunny and others. Modbus over the home network, reads only. Switch Modbus TCP on in the inverter first.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://github.com/sunspec/models",
+  "api": 1,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the inverter",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "default": 502,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "units",
+      "label": "Modbus unit, or several with commas between them (a Fronius meter is often 200 or 240)",
+      "type": "text",
+      "default": "1"
+    }
+  ]
+}

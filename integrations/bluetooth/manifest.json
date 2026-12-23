@@ -1,0 +1,24 @@
+{
+  "id": "bluetooth",
+  "type": "integration",
+  "name": "Bluetooth sensors",
+  "version": "1.0.0",
+  "description": "Thermometers, door, motion and water sensors and buttons that call out their values over Bluetooth: Shelly BLU, BTHome, Ruuvi, Govee, SwitchBot, and Xiaomi with the free ATC software. The hub only listens. Put it within reach, or use an ESPHome device as a bridge.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://bthome.io/format/, https://docs.ruuvi.com and the Bluetooth integrations of Home Assistant",
+  "api": 5,
+  "memory_kb": 192,
+  "permissions": {
+    "bluetooth": true
+  },
+  "settings": [
+    {
+      "key": "devices",
+      "label": "Your devices. Leave it empty first; what the hub hears within a few minutes can be chosen here. A door or button is heard when it is used",
+      "type": "text",
+      "suggest": "offer"
+    }
+  ]
+}

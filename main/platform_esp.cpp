@@ -21,6 +21,9 @@
 #include "mbedtls/pkcs5.h"
 #include "mbedtls/sha256.h"
 
+#if CONFIG_ESP_HOSTED_HOST_FEAT_BT
+#include "eh_host_feat_bt_mcu.h"
+#endif
 using namespace kopplo;
 
 extern const char digests[] asm("_binary_digests_txt_start");   // one line for each package in the firmware
@@ -106,6 +109,23 @@ void link_task(void *arg) {
 
 class EspPlatform : public Platform {
  public:
+#if CONFIG_ESP_HOSTED_HOST_FEAT_BT
+  // The radio chip does the work; between it and ble.h go only a few bytes, beside Wi-Fi on the same wires.
+  bool ble_open(bool wake, std::function<void(const uint8_t *, size_t)> heard) override {
+    static std::function<void(const uint8_t *, size_t)> to;
+    if (!ble_tx_) {
+      to = std::move(heard);
+      ble_tx_ = eh_host_bt_mcu_hci_register([](const uint8_t *p, uint16_t n, void *) { to(p, n); }, nullptr);
+    }
+    if (wake) xTaskCreate([](void *) {                 // may wait several seconds for a chip that does not know the question
+      esp_err_t a = eh_host_bt_controller_init(), b = eh_host_bt_controller_enable();
+      ESP_LOGI("bluetooth", "asked the radio chip to start it: %s, %s", esp_err_to_name(a), esp_err_to_name(b));
+      vTaskDelete(nullptr);
+    }, "ble_wake", 4096, nullptr, 3, nullptr);
+    return ble_tx_ != nullptr;
+  }
+  bool ble_send(const std::string &p) override { return ble_tx_ && ble_tx_((const uint8_t *) p.data(), p.size()) == 0; }
+#endif
   int link_open(LinkRequest req, LinkHandler handler) override {
     if (!links_) {                                     // only on hubs that use it
       links_ = new Links(*this, [] { return (uint32_t) (esp_timer_get_time() / 1000); });
@@ -225,6 +245,9 @@ class EspPlatform : public Platform {
 
  private:
   Links *links_{nullptr};
+#if CONFIG_ESP_HOSTED_HOST_FEAT_BT
+  eh_host_bt_mcu_hci_tx_fn_t ble_tx_{nullptr};
+#endif
   TaskHandle_t link_task_{nullptr};
   QueueHandle_t queue_{nullptr}, modbus_queue_{nullptr};
 };

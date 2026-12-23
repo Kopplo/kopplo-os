@@ -138,11 +138,34 @@ uint32_t Core::loop() {
   }
   for (auto &id : restart) { start_package_(id); next = 0; }
   next = std::min(next, automations.loop());
+  next = std::min(next, hear_());
   next = std::min(next, history.loop());
   next = std::min(next, updates.loop());
   measure_();
   std::lock_guard<std::mutex> l(mu_);
   return queue_.empty() ? next : 0;
+}
+
+// Bluetooth: the radio listens only while a package wants it.
+uint32_t Core::hear_() {
+  if (listen_) {
+    listen_ = false;
+    deaf_told_ = false;
+    std::set<uint16_t> services, companies;
+    for (auto &kv : packages_) if (auto *s = kv.second.script.get()) {
+      services.insert(s->services().begin(), s->services().end());
+      companies.insert(s->companies().begin(), s->companies().end());
+    }
+    hears_ = !services.empty() || !companies.empty();
+    ble.want(std::move(services), std::move(companies));
+  }
+  if (!hears_ && ble.state() == Ble::State::Off) return 60000;
+  ble.work();
+  if (hears_ && ble.state() == Ble::State::Silent && !deaf_told_) {
+    deaf_told_ = true;
+    for (auto &kv : packages_) if (kv.second.script) kv.second.script->on_ble(nullptr);
+  }
+  return ble.state() == Ble::State::Listening ? 10000 : 1000;
 }
 
 Script *Core::script(const std::string &id, uint32_t generation) {
@@ -286,6 +309,7 @@ void Core::stop_package_(Installed &p) {
   touch();
   p.cpu_before = 0;
   p.load = 0;
+  if (p.script && !(p.script->services().empty() && p.script->companies().empty())) listen_ = true;
   p.script.reset();
   entities_.remove_package(p.manifest.id);
   if (p.state == PackageState::Running) p.state = PackageState::Off;
@@ -601,7 +625,7 @@ std::string Core::live_json(uint32_t since) const {
   return s;
 }
 
-std::string Core::packages_json(const std::string &only) const {
+std::string Core::packages_json(const std::string &only, bool owner) const {
   JsonDocument doc;
   JsonArray a = doc.to<JsonArray>();
   for (auto &kv : packages_) {
@@ -619,9 +643,11 @@ std::string Core::packages_json(const std::string &only) const {
     o["state"] = to_string(p.state);
     if (!p.error.empty()) o["error"] = p.error;
     if (p.script && !p.script->status().empty()) o["status"] = p.script->status();
+    if (owner && p.script && !p.script->hook().empty()) o["webhook"] = "/api/hook/" + m.id + "/" + p.script->hook();
     JsonObject perm = o["permissions"].to<JsonObject>();
     for (auto &h : m.permissions.hosts) perm["hosts"].add(h);
     perm["lan"] = m.permissions.lan;
+    if (m.permissions.bluetooth) perm["bluetooth"] = true;
     for (auto &h : m.permissions.read) perm["read"].add(h);
     for (auto &h : m.permissions.control) perm["control"].add(h);
     JsonArray st = o["settings"].to<JsonArray>();
@@ -632,6 +658,7 @@ std::string Core::packages_json(const std::string &only) const {
       s["type"] = d.type;
       s["required"] = d.required;
       if (!d.suggest.empty()) s["suggest"] = d.suggest;
+      if (p.script) if (auto *list = p.script->offer(d.key)) for (auto &x : *list) { JsonObject v = s["offers"].add<JsonObject>(); v["id"] = x.first; v["label"] = x.second; }
       if (!d.entity_class.empty()) s["class"] = d.entity_class;
       if (d.has_range) { s["min"] = d.min; s["max"] = d.max; }
       for (auto &x : d.options) s["options"].add(x);

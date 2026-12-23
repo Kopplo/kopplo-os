@@ -42,6 +42,9 @@ if(KOPPLO_TEST_KEY)                                     # a public key (PEM) and
   target_compile_definitions(${COMPONENT_LIB} PRIVATE KOPPLO_TEST_UPDATES KOPPLO_TEST_CRASH=$<BOOL:${KOPPLO_TEST_CRASH}>)
   target_include_directories(${COMPONENT_LIB} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 endif()
+if(KOPPLO_TEST_BLUETOOTH)
+  target_compile_definitions(${COMPONENT_LIB} PRIVATE KOPPLO_TEST_BLUETOOTH)
+endif()
 
 # The packages come along, compressed, so the hub can offer them without internet. None is installed.
 file(GLOB_RECURSE package_files CONFIGURE_DEPENDS ${root}/integrations/* ${root}/addons/*)

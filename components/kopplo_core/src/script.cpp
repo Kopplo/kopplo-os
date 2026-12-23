@@ -86,7 +86,7 @@ int Script::setup_(lua_State *L) {
   for (auto &f : base) lua_register(L, f.name, f.func);
   static const luaL_Reg api[] = {
       {"entity", l_entity_}, {"update", l_update_}, {"series", l_series_}, {"setting", l_setting_}, {"status", l_status_},
-      {"http", l_http_}, {"modbus", l_modbus_}, {"connect", l_connect_}, {"send", l_send_}, {"disconnect", l_disconnect_}, {"base64", l_base64_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
+      {"http", l_http_}, {"modbus", l_modbus_}, {"connect", l_connect_}, {"send", l_send_}, {"disconnect", l_disconnect_}, {"listen", l_listen_}, {"webhook", l_webhook_}, {"bluetooth", l_bluetooth_}, {"offer", l_offer_}, {"base64", l_base64_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
       {"json_decode", l_json_decode_}, {"json_encode", l_json_encode_}, {"log", l_print_}, {"get", l_get_}, {"keep", l_keep_}, {"kept", l_kept_},
       {"get_series", l_get_series_}, {"set", l_set_}, {"on_change", l_on_change_}, {nullptr, nullptr}};
   luaL_newlib(L, api);
@@ -670,7 +670,10 @@ void Script::on_modbus(int ref, const ModbusResponse &res) {
   call_(1, CALL_MS);
 }
 
-// kopplo.connect({host=, port=, esphome=, key=}, function(event, data, type) end) -> number
+static bool plain(const std::string &s) {              // nothing that ends a line of HTTP
+  return s.size() <= 200 && std::all_of(s.begin(), s.end(), [](unsigned char c) { return c > 32 && c < 127; });
+}
+// kopplo.connect({host=, port=, esphome=, key=, udp=, websocket=, protocol=}, function(event, data, type) end) -> number
 // event: "open", "data" or "closed", then with the reason as data. A closed connection is not opened again by itself.
 int Script::l_connect_(lua_State *L) {
   auto *s = self_(L);
@@ -684,16 +687,23 @@ int Script::l_connect_(lua_State *L) {
   if (!ok || port < 1 || port > 65535) return luaL_error(L, "port must be a whole number from 1 to 65535");
   r.port = (uint16_t) port;
   r.host = field(L, 1, "host");
+  lua_getfield(L, 1, "udp");
+  r.udp = lua_toboolean(L, -1);
+  r.path = field(L, 1, "websocket");
+  r.websocket = !r.path.empty();
+  r.protocol = field(L, 1, "protocol");
+  if (r.websocket && (r.path[0] != '/' || !plain(r.path) || !plain(r.protocol))) return luaL_error(L, "websocket must be a path such as /ws");
+  if (r.esphome + r.udp + r.websocket > 1) return luaL_error(L, "choose one of esphome, udp and websocket");
   std::string err, key = field(L, 1, "key");
   if (!url_allowed("http://" + r.host + "/", s->manifest_.permissions, err)) return luaL_error(L, "%s", err.c_str());
   if (r.host.find_first_not_of("0123456789.") != std::string::npos) return luaL_error(L, "the address must be like 192.168.1.20");
   if (!key.empty() && (!from_base64(key, r.key) || r.key.size() != 32)) return luaL_error(L, "the encryption key must be 44 characters, as ESPHome shows it");
-  if (s->plugs_.size() >= MAX_LINKS) return luaL_error(L, "too many connections");
+  if (std::count_if(s->plugs_.begin(), s->plugs_.end(), [](auto &p) { return !p.second.from; }) >= MAX_LINKS) return luaL_error(L, "too many connections");
   Core *core = &s->core_;
   const std::string id = s->manifest_.id;
   const uint32_t gen = s->generation_;
   const int slot = ++s->next_plug_;
-  const int link = core->platform().link_open(std::move(r), [core, id, gen, slot](LinkEvent event, int type, std::string data) {
+  const int link = core->platform().link_open(std::move(r), [core, id, gen, slot](int, LinkEvent event, int type, std::string data) {
     auto shared = std::make_shared<std::string>(std::move(data));
     core->post([core, id, gen, slot, event, type, shared]() {
       if (Script *x = core->script(id, gen)) x->on_link(slot, event, type, *shared);
@@ -701,7 +711,7 @@ int Script::l_connect_(lua_State *L) {
   });
   if (!link) return luaL_error(L, "too many connections");
   lua_settop(L, 2);
-  s->plugs_[slot] = {link, luaL_ref(L, LUA_REGISTRYINDEX)};
+  s->plugs_[slot] = {link, luaL_ref(L, LUA_REGISTRYINDEX), 0};
   s->usage_.http_requests++;
   lua_pushinteger(L, slot);
   return 1;
@@ -722,10 +732,184 @@ int Script::l_disconnect_(lua_State *L) {              // kopplo.disconnect(numb
   auto *s = self_(L);
   auto it = s->plugs_.find((int) luaL_checkinteger(L, 1));
   if (it == s->plugs_.end()) return 0;
+  const int slot = it->first;
   s->core_.platform().link_close(it->second.link);
-  luaL_unref(L, LUA_REGISTRYINDEX, it->second.ref);
+  if (!it->second.from) luaL_unref(L, LUA_REGISTRYINDEX, it->second.ref);
   s->plugs_.erase(it);
+  for (auto p = s->plugs_.begin(); p != s->plugs_.end();) p = p->second.from == slot ? s->plugs_.erase(p) : std::next(p);      // and its visitors
   return 0;
+}
+
+// kopplo.listen({port=, websocket=true, protocol=}, function(number, event, data, type) end) -> number
+// For devices that call the hub. Each visitor has a number of its own; "open" brings "path\naddress\nauthorization".
+int Script::l_listen_(lua_State *L) {
+  auto *s = self_(L);
+  luaL_checktype(L, 1, LUA_TTABLE);
+  luaL_checktype(L, 2, LUA_TFUNCTION);
+  LinkRequest r;
+  r.listen = true;
+  int ok = 0;
+  lua_getfield(L, 1, "port");
+  const lua_Integer port = lua_tointegerx(L, -1, &ok);
+  if (!ok || port < 1024 || port > 65535) return luaL_error(L, "port must be a whole number from 1024 to 65535");
+  r.port = (uint16_t) port;
+  lua_getfield(L, 1, "websocket");
+  r.websocket = lua_toboolean(L, -1);
+  r.protocol = field(L, 1, "protocol");
+  if (!plain(r.protocol)) return luaL_error(L, "invalid protocol");
+  if (!s->manifest_.permissions.lan) return luaL_error(L, "needs the permission lan");
+  if (s->plugs_.size() >= MAX_LINKS) return luaL_error(L, "too many connections");
+  Core *core = &s->core_;
+  const std::string id = s->manifest_.id;
+  const uint32_t gen = s->generation_;
+  const int slot = ++s->next_plug_;
+  const int link = core->platform().link_open(std::move(r), [core, id, gen, slot](int link, LinkEvent event, int type, std::string data) {
+    auto shared = std::make_shared<std::string>(std::move(data));
+    core->post([core, id, gen, slot, link, event, type, shared]() {
+      if (Script *x = core->script(id, gen)) x->on_visit(slot, link, event, type, *shared);
+    });
+  });
+  if (!link) return luaL_error(L, "too many connections");
+  lua_settop(L, 2);
+  s->plugs_[slot] = {link, luaL_ref(L, LUA_REGISTRYINDEX), 0};
+  lua_pushinteger(L, slot);
+  return 1;
+}
+
+void Script::on_visit(int slot, int link, LinkEvent event, int type, const std::string &data) {
+  auto it = plugs_.find(slot);
+  if (it == plugs_.end()) return;
+  const int ref = it->second.ref;
+  int number = slot;                                   // the port itself: it cannot be used
+  if (it->second.link != link) {
+    if (event == LinkEvent::Open) plugs_[number = ++next_plug_] = {link, ref, slot};
+    else {
+      auto v = std::find_if(plugs_.begin(), plugs_.end(), [&](auto &p) { return p.second.link == link; });
+      if (v == plugs_.end()) return;                   // the package has ended it
+      number = v->first;
+      if (event == LinkEvent::Closed) plugs_.erase(v);
+    }
+  } else if (event == LinkEvent::Closed) plugs_.erase(it);
+  struct Arg { int ref, number; LinkEvent event; int type; const std::string *data; } arg{ref, number, event, type, &data};
+  lua_pushcfunction(L_, [](lua_State *L) -> int {
+    auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
+    lua_rawgeti(L, LUA_REGISTRYINDEX, a->ref);
+    lua_pushinteger(L, a->number);
+    lua_pushstring(L, a->event == LinkEvent::Open ? "open" : a->event == LinkEvent::Data ? "data" : "closed");
+    lua_pushlstring(L, a->data->data(), a->data->size());
+    lua_pushinteger(L, a->type);
+    lua_call(L, 4, 0);
+    return 0;
+  });
+  lua_pushlightuserdata(L_, &arg);
+  call_(1, CALL_MS);
+}
+
+// kopplo.webhook(function(body, query, method) end) -> "/api/hook/<package>/<secret>", the hub's own address for this
+// package. It stays the same after a restart, and the owner sees it on the package's card.
+int Script::l_webhook_(lua_State *L) {
+  auto *s = self_(L);
+  luaL_checktype(L, 1, LUA_TFUNCTION);
+  if (s->hook_ref_) return luaL_error(L, "there is one already");
+  std::string secret = s->core_.kept(s->manifest_.id, "_webhook"), err;
+  if (secret.size() != 32) {
+    uint8_t raw[16];
+    s->core_.platform().random(raw, sizeof(raw));
+    secret.clear();
+    for (uint8_t b : raw) { char x[3]; snprintf(x, sizeof(x), "%02x", b); secret += x; }
+    if (!s->core_.keep(s->manifest_.id, "_webhook", secret, err)) return luaL_error(L, "%s", err.c_str());
+  }
+  s->own_key_ = secret;
+  lua_settop(L, 1);
+  s->hook_ref_ = luaL_ref(L, LUA_REGISTRYINDEX);
+  s->core_.touch();
+  lua_pushstring(L, ("/api/hook/" + s->manifest_.id + "/" + secret).c_str());
+  return 1;
+}
+
+// kopplo.bluetooth({services = {0xFCD2}, companies = {0x0499}}, function(ad) end), ad = {address, name, rssi, service or company, data}
+// ad is nil when this hub cannot hear Bluetooth.
+int Script::l_bluetooth_(lua_State *L) {
+  auto *s = self_(L);
+  luaL_checktype(L, 1, LUA_TTABLE);
+  luaL_checktype(L, 2, LUA_TFUNCTION);
+  if (!s->manifest_.permissions.bluetooth) return luaL_error(L, "needs the permission bluetooth");
+  if (s->ble_ref_) return luaL_error(L, "listens already");
+  for (int i = 0; i < 2; i++) {
+    if (lua_getfield(L, 1, i ? "companies" : "services") == LUA_TTABLE)
+      for (lua_Integer k = 1; k <= 20 && lua_rawgeti(L, 3, k) == LUA_TNUMBER; k++) { (i ? s->companies_ : s->services_).insert((uint16_t) lua_tointeger(L, -1)); lua_settop(L, 3); }
+    lua_settop(L, 2);
+  }
+  if (s->services_.empty() && s->companies_.empty()) return luaL_error(L, "say which services or companies to listen for");
+  s->ble_ref_ = luaL_ref(L, LUA_REGISTRYINDEX);
+  s->core_.listen_again();
+  return 0;
+}
+
+void Script::on_ble(const Advert *a) {
+  if (!ble_ref_) return;
+  struct Arg { int ref; const Advert *a; } arg{ble_ref_, a};
+  lua_pushcfunction(L_, [](lua_State *L) -> int {
+    auto *x = static_cast<Arg *>(lua_touserdata(L, 1));
+    lua_rawgeti(L, LUA_REGISTRYINDEX, x->ref);
+    if (const Advert *a = x->a) {
+      lua_createtable(L, 0, 5);
+      auto text = [L](const char *k, const std::string &v) { lua_pushlstring(L, v.data(), v.size()); lua_setfield(L, -2, k); };
+      text("address", a->address);
+      if (!a->name.empty()) text("name", a->name);
+      text("data", a->data);
+      lua_pushinteger(L, a->rssi);
+      lua_setfield(L, -2, "rssi");
+      lua_pushinteger(L, a->id);
+      lua_setfield(L, -2, a->company ? "company" : "service");
+    } else lua_pushnil(L);
+    lua_call(L, 1, 0);
+    return 0;
+  });
+  lua_pushlightuserdata(L_, &arg);
+  call_(1, CALL_MS);
+}
+
+// kopplo.offer("devices", {{"a4c138112233", "Thermometer, 21.4 °C"}, ...}): what the owner can tick for a text setting.
+// The setting then holds the chosen ones with commas between them.
+int Script::l_offer_(lua_State *L) {
+  auto *s = self_(L);
+  const std::string key = luaL_checkstring(L, 1);
+  luaL_checktype(L, 2, LUA_TTABLE);
+  if (std::none_of(s->manifest_.settings.begin(), s->manifest_.settings.end(), [&](auto &d) { return d.key == key && d.type == "text"; })) return luaL_error(L, "no text setting '%s'", key.c_str());
+  Offers list;
+  for (lua_Integer i = 1; i <= 40; i++) {
+    lua_settop(L, 2);
+    if (lua_rawgeti(L, 2, i) != LUA_TTABLE) break;
+    lua_rawgeti(L, 3, 1);
+    lua_rawgeti(L, 3, 2);
+    std::string id = luaL_checkstring(L, 4), label = luaL_checkstring(L, 5);
+    if (id.empty() || id.size() > 60 || id.find(',') != std::string::npos) return luaL_error(L, "an offer needs a short text without commas");
+    list.push_back({id, label.substr(0, 100)});
+  }
+  s->offers_[key] = std::move(list);
+  return 0;
+}
+
+int Script::on_hook(const std::string &secret, const std::string &method, const std::string &query, const std::string &body) {
+  uint8_t other = secret.size() != own_key_.size() || own_key_.empty();
+  if (other) return 404;
+  for (size_t i = 0; i < own_key_.size(); i++) other |= secret[i] ^ own_key_[i];
+  if (other) return 404;
+  const uint32_t now = core_.platform().millis();
+  if (now - hooks_from_ > 60000) { hooks_from_ = now; hooks_ = 0; }
+  if (++hooks_ > 240 || body.size() > 16384) return 429;
+  struct Arg { int ref; const std::string *a, *b, *c; } arg{hook_ref_, &body, &query, &method};
+  lua_pushcfunction(L_, [](lua_State *L) -> int {
+    auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
+    lua_rawgeti(L, LUA_REGISTRYINDEX, a->ref);
+    for (auto *x : {a->a, a->b, a->c}) lua_pushlstring(L, x->data(), x->size());
+    lua_call(L, 3, 0);
+    return 0;
+  });
+  lua_pushlightuserdata(L_, &arg);
+  call_(1, CALL_MS);
+  return 200;
 }
 
 void Script::on_link(int slot, LinkEvent event, int type, const std::string &data) {

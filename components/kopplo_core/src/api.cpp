@@ -314,6 +314,13 @@ ApiResponse Api::handle(const ApiRequest &r) {
   if (m != "GET" && !r.origin.empty() && r.origin != "http://" + r.host && r.origin != "https://" + r.host) return fail(403, "Open the hub's own page to do this.");
 
   if (path == "/mcp") return mcp_(r);
+  if (path.compare(0, 10, "/api/hook/") == 0) {        // a device calls a package; the end of the address is the key
+    const size_t slash = path.find('/', 10);
+    auto p = core_.packages().find(path.substr(10, slash == std::string::npos ? 0 : slash - 10));
+    const bool right = p != core_.packages().end() && p->second.script && r.origin.empty() && (m == "GET" || m == "POST" || m == "PUT");
+    const int status = right ? p->second.script->on_hook(path.substr(slash + 1), m, query, r.body) : 404;
+    return status == 200 ? out : fail(status, status == 429 ? "Too much" : "Not found");
+  }
   if (m == "GET" && path == "/api/hub") { out.body = hub_json_(r); return out; }
   if (m == "POST" && path == "/api/setup") {
     // As in Home Assistant, the first one to open a new hub becomes its owner.
@@ -476,6 +483,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     d["signed"] = p.is_signed;
     d["memory_kb"] = p.manifest.memory_kb;
     d["lan"] = p.manifest.permissions.lan;
+    d["bluetooth"] = p.manifest.permissions.bluetooth;
     auto have = core_.packages().find(p.manifest.id);
     if (have != core_.packages().end()) d["installed"] = have->second.manifest.version;
     for (auto &h : p.manifest.permissions.hosts) d["hosts"].add(h);

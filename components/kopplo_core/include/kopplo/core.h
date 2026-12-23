@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 #include "kopplo/automations.h"
+#include "kopplo/ble.h"
 #include "kopplo/catalog.h"
 #include "kopplo/finder.h"
 #include "kopplo/entity.h"
@@ -53,11 +54,22 @@ class Core {
   static constexpr size_t MEMORY_RESERVE = 4 * 1024 * 1024;   // never given to packages
   static constexpr size_t MAX_PACKAGES = 40;
 
-  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), catalog(*this), finder(*this), firmware(*this), updates(*this, root), platform_(platform), root_(std::move(root)) {}
+  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), catalog(*this), finder(*this), ble(platform), firmware(*this), updates(*this, root), platform_(platform), root_(std::move(root)) {
+    ble.on_advert = [this](Advert a) {
+      auto heard = std::make_shared<Advert>(std::move(a));
+      post([this, heard] {
+        for (auto &kv : packages_) {
+          Script *s = kv.second.script.get();
+          if (s && !s->dead() && (heard->company ? s->companies() : s->services()).count(heard->id)) s->on_ble(heard.get());
+        }
+      });
+    };
+  }
   Automations automations;
   History history;
   Catalog catalog;
   Finder finder;
+  Ble ble;
   Firmware firmware;
   Updates updates;
   ~Core();
@@ -101,7 +113,7 @@ class Core {
   const Clash *clash(const std::string &who) const;
 
   // JSON for the web page and the AI. Secrets are never included.
-  std::string packages_json(const std::string &only = "") const;
+  std::string packages_json(const std::string &only = "", bool owner = true) const;
   // What the hub itself knows for a setting that is still empty; nothing when it does not.
   std::function<Value(const std::string &package, const SettingDef &)> suggest;
   std::string entities_json(const std::string &package = "") const;
@@ -109,6 +121,7 @@ class Core {
   // changed (a package, an automation, a new value) and the lists should be read again.
   std::string live_json(uint32_t since) const;
   void touch() { shape_++; }
+  void listen_again() { listen_ = true; }              // a package begins or ends to listen for Bluetooth
   uint32_t shape() const { return shape_; }
   std::string kept(const std::string &id, const std::string &key) const;
   bool keep(const std::string &id, const std::string &key, const std::string &value, std::string &err);
@@ -134,6 +147,8 @@ class Core {
   void watch_(const Entity &e, const Value &v, const std::string &source);
 
   void measure_();
+  uint32_t hear_();
+  bool listen_{false}, hears_{false}, deaf_told_{false};
   uint32_t shape_{1};
   uint64_t measured_{0}, busy_us_{0};
   struct Last { std::string by; Value value; uint32_t at; };

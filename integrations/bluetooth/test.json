@@ -1,0 +1,85 @@
+{
+ "settings": {
+  "devices": "a4c138112233, b0c7de000001, b0c7de000002, cbb8334c884f, a4c138445566, a4c138dd0011, c10000000001"
+ },
+ "seconds": 20,
+ "bluetooth": [
+  {
+   "address": "a4c138112233",
+   "service": 64722,
+   "data": "400007015502ca0903bf13",
+   "name": "Bedroom"
+  },
+  {
+   "address": "b0c7de000001",
+   "service": 64722,
+   "data": "44000901613a01"
+  },
+  {
+   "address": "b0c7de000001",
+   "service": 64722,
+   "data": "44000901613a01"
+  },
+  {
+   "address": "b0c7de000001",
+   "service": 64722,
+   "data": "44000a01613a02"
+  },
+  {
+   "address": "b0c7de000002",
+   "service": 64722,
+   "data": "440001016405e847002d013f2301"
+  },
+  {
+   "address": "cbb8334c884f",
+   "company": 1177,
+   "data": "0512FC5394C37C0004FFFC040CAC364200CDCBB8334C884F"
+  },
+  {
+   "address": "a4c138445566",
+   "service": 6170,
+   "data": "66554438c1a4c4098813b80b5a0104"
+  },
+  {
+   "address": "a4c138dd0011",
+   "company": 60552,
+   "data": "0003519e6400",
+   "name": "GVH5075_0011"
+  },
+  {
+   "address": "c10000000001",
+   "service": 64829,
+   "data": "540064059830"
+  },
+  {
+   "address": "999999999999",
+   "service": 64722,
+   "data": "400109"
+  },
+  {
+   "address": "888888888888",
+   "service": 64722,
+   "data": "4101020304"
+  }
+ ],
+ "expect": {
+  "ba4c138112233_temperature": 25.06,
+  "ba4c138112233_humidity": 50.55,
+  "ba4c138112233_battery": 85,
+  "bb0c7de000001_button": "Double press",
+  "bb0c7de000001_presses": 2,
+  "bb0c7de000002_window": true,
+  "bb0c7de000002_illuminance": 184.08,
+  "bb0c7de000002_rotation": 29.1,
+  "bcbb8334c884f_temperature": 24.3,
+  "bcbb8334c884f_humidity": 53.49,
+  "bcbb8334c884f_pressure": 1000.44,
+  "bcbb8334c884f_voltage": 2.977,
+  "ba4c138445566_temperature": 25,
+  "ba4c138445566_humidity": 50,
+  "ba4c138dd0011_temperature": 21.7,
+  "ba4c138dd0011_humidity": 50.2,
+  "bc10000000001_temperature": 24.5,
+  "bc10000000001_humidity": 48
+ }
+}

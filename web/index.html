@@ -351,7 +351,12 @@ function settingsForm(p) {
     if (s.required && !(s.type === 'secret' && s.set) && s.type !== 'bool') i.required = true;
     return [s, i];
   });
-  dialog(h('h2', {}, p.name), form(inputs.map(([s, i]) => h('label', {className: s.type === 'bool' ? 'tick' : ''}, s.label, i)), t('Save'), async () => {
+  // What the package has found and the owner can tick: the chosen ones stand in the field with commas between them.
+  const offers = (s, i) => {
+    const has = () => i.value.split(',').map(x => x.trim()).filter(Boolean);
+    return h('div', {}, s.offers.map(o => h('label', {className: 'tick'}, o.label, h('input', {type: 'checkbox', checked: has().includes(o.id), onchange: ev => { i.value = [...has().filter(x => x !== o.id), ...(ev.target.checked ? [o.id] : [])].join(', '); }}))));
+  };
+  dialog(h('h2', {}, p.name), form(inputs.flatMap(([s, i]) => [h('label', {className: s.type === 'bool' ? 'tick' : ''}, s.label, i), s.offers && offers(s, i)]), t('Save'), async () => {
     const v = {};
     for (const [s, i] of inputs) {
       if (s.type === 'secret') { if (i.value) v[s.key] = i.value; }
@@ -377,6 +382,7 @@ function packageCard(p) {
   return h('div', {className: 'card'},
     h('div', {className: 'row'}, h('h2', {}, p.name), h('span', {className: states[p.state][1]}, t(states[p.state][0]))),
     h('div', {className: 'dim'}, p.description), (p.error || p.status) && h('div', {className: p.error ? 'bad' : 'warn'}, p.error || p.status),
+    p.webhook && h('label', {}, t('The address that devices call. Keep it to yourself.'), h('input', {type: 'text', readOnly: true, value: 'http://' + (hub.address || location.host) + p.webhook, onfocus: ev => ev.target.select()})),
     h('div', {className: 'dim'}, p.signed ? t('Version {0}', p.version) : t('Version {0}, not signed by Kopplo', p.version)),
     u.memory != null && h('div', {className: 'dim'}, [p.devices?.length && (p.devices.length === 1 ? t('1 device') : t('{0} devices', p.devices.length)), u.entities > 0 && (u.entities === 1 ? t('1 value') : t('{0} values', u.entities)), t('Uses {0} of memory', kb(u.memory))].filter(Boolean).join(' · ')),
     h('div', {className: 'actions'}, update && h('button', {className: 'main', onclick: () => add(update)}, t('Update to {0}', update.version)), p.settings.length > 0 && h('button', {className: p.state === 'needs_setup' ? 'main' : '', onclick: () => settingsForm(p)}, t('Settings')),
@@ -387,6 +393,7 @@ async function install(file, extra, done) {
   const p = await api('POST', '/packages/inspect', file), can = [];
   for (const x of p.hosts || []) can.push(t('Contact {0}', x));
   if (p.lan) can.push(t('Talk to devices on your home network'));
+  if (p.bluetooth) can.push(t('Listen to Bluetooth sensors nearby'));
   for (const x of p.read || []) can.push(x === '*' ? t('Read all values on the hub') : t('Read {0}', x));
   for (const x of p.control || []) can.push(x === '*' ? t('Control everything on the hub') : t('Control {0}', x));
   confirmBox(t('Install {0} {1}?', p.name, p.version), h('div', {}, h('div', {}, p.description), h('div', {style: 'margin-top:10px'}, t('It will be able to:')), h('ul', {}, (can.length ? can : [t('Nothing outside its own values')]).map(x => h('li', {}, x))),
@@ -452,7 +459,7 @@ async function foundCard() {
 // Newer versions, as on Home Assistant's page for updates: one, all, or not this one.
 function right(x) {
   const [kind, what] = [x.split(':')[0], x.slice(x.indexOf(':') + 1)];
-  return kind === 'lan' ? t('Talk to devices on your home network') : kind === 'host' ? t('Contact {0}', what) : kind === 'read' ? (what === '*' ? t('Read all values on the hub') : t('Read {0}', what)) : what === '*' ? t('Control everything on the hub') : t('Control {0}', what);
+  return kind === 'lan' ? t('Talk to devices on your home network') : kind === 'bluetooth' ? t('Listen to Bluetooth sensors nearby') : kind === 'host' ? t('Contact {0}', what) : kind === 'read' ? (what === '*' ? t('Read all values on the hub') : t('Read {0}', what)) : what === '*' ? t('Control everything on the hub') : t('Control {0}', what);
 }
 async function updatesCard(box) {
   let d;

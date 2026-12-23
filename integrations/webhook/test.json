@@ -1,0 +1,34 @@
+{
+ "settings": {
+  "minutes": 60
+ },
+ "calls": [
+  {
+   "body": {
+    "device": "Garage",
+    "temperature": 21.5,
+    "door": true,
+    "air": {
+     "humidity": "48"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "query": "device=Garage&temperature=22.5&note=All%20is+well"
+  },
+  {
+   "method": "GET",
+   "query": "battery=90"
+  }
+ ],
+ "seconds": 5,
+ "expect": {
+  "garage_temperature": 22.5,
+  "garage_door": true,
+  "garage_air_humidity": 48,
+  "garage_note": "All is well",
+  "garage_calls": 2,
+  "webhook_battery": 90
+ }
+}
