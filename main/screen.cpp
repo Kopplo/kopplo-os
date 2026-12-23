@@ -110,7 +110,7 @@ class Tab5Screen : public ScreenBoard {
   uint32_t begun_{0}, begun_at_{0}, took_{0};          // the last picture: at which refresh, when, and how long it took to draw
   bool free_{false}, drew_{false};                     // the picture that is not shown may be drawn into
   static constexpr int LEAST = 48, MOST = 160;
-  int pace_{1}, calm_{0}, patience_{8}, reach_{90}, moved_{0};     // refreshes for each picture; how many in a row were quick, and how many it takes; rows
+  int pace_{1}, calm_{12}, patience_{4}, reach_{90}, moved_{0};     // refreshes for each picture; how many in a row were quick, and how many it takes; rows
   void judge_();
   lv_area_t copying_to_{};
   esp_lcd_panel_handle_t panel_{nullptr};
@@ -321,11 +321,16 @@ void Tab5Screen::judge_() {
   if (!moved_) return;                                 // something else was drawn
   bool late = took_ > (pace_ == 1 ? 16300 : 33500);
   if (late && moved_ > LEAST) reach_ = std::clamp(moved_ * 7 / 8, LEAST, MOST);
-  else if (late && pace_ == 1) { pace_ = 2; calm_ = 0; patience_ = std::min(patience_ * 2, 64); }
-  else if (moved_ >= reach_ && took_ < (pace_ == 1 ? 14500 : 29000)) reach_ = std::min(MOST, reach_ + 3);
-  if (pace_ == 1) { if (!late && ++calm_ > 200) patience_ = 8; return; }
+  else if (late && pace_ == 1) {                       // once can be anything; twice soon after each other is too much work
+    if (calm_ >= 12) { calm_ = 0; return; }
+    pace_ = 2;
+    calm_ = 0;
+    patience_ = std::min(patience_ * 2, 32);
+    return;
+  } else if (moved_ >= reach_ && took_ < (pace_ == 1 ? 14500 : 29000)) reach_ = std::min(pace_ == 1 ? MOST : 100, reach_ + 3);
+  if (pace_ == 1) { if (++calm_ > 100) patience_ = 4; return; }
   if (took_ > 20000) calm_ = 0;                        // with one refresh for each there is half as much to draw
-  else if (++calm_ >= patience_) { pace_ = 1; calm_ = 0; reach_ = std::min(reach_, 90); }
+  else if (++calm_ >= patience_) { pace_ = 1; calm_ = 12; reach_ = std::min(reach_, 90); }
 }
 
 uint32_t Tab5Screen::next_picture() {
