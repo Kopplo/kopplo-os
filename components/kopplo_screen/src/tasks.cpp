@@ -27,7 +27,7 @@ static std::string percent(double n) {
 // ---------------------------------------------------------------- adding, updating and removing
 std::string Screen::category_(const std::string &c) const {
   const std::pair<const char *, std::string> all[] = {{"energy_price", tc_("Electricity prices")}, {"weather", tc_("Weather")}, {"heating", tc_("Heating")}, {"ventilation", tc_("Ventilation")}, {"charging", tc_("Car charging")},
-    {"solar_battery", tc_("Solar and battery")}, {"meter", tc_("Meters")}, {"energy", tc_("Energy")}, {"climate", tc_("Indoor climate")}, {"notification", tc_("Notifications")}, {"other", tc_("Other")}};
+    {"solar_battery", tc_("Solar and battery")}, {"meter", tc_("Meters")}, {"energy", tc_("Energy")}, {"light", tc_("Lights")}, {"home", tc_("Smart home")}, {"climate", tc_("Indoor climate")}, {"notification", tc_("Notifications")}, {"other", tc_("Other")}};
   for (auto &x : all) if (c == x.first) return x.second;
   return "";
 }

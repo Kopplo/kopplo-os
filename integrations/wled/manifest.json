@@ -1,0 +1,35 @@
+{
+  "id": "wled",
+  "type": "integration",
+  "name": "WLED",
+  "version": "1.0.0",
+  "description": "LED strips with WLED: on, brightness, preset, power and Wi-Fi signal.",
+  "category": "light",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "WLED's JSON API and Home Assistant's integration wled (Apache-2.0)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_wled._tcp"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the WLED",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

@@ -78,8 +78,8 @@ const languageName = c => new Intl.DisplayNames([c], {type: 'language'}).of(c);
 const countryName = c => new Intl.DisplayNames([document.documentElement.lang], {type: 'region'}).of(c);
 const myLanguage = () => navigator.languages.flatMap(l => [l, l.slice(0, 2)]).find(l => l === 'en' || LANGUAGES[l]) || 'en';
 const myCountry = () => (navigator.languages.map(l => l.match(/-([A-Z]{2})$/)).find(Boolean) || ['', ''])[1];
-const CATEGORIES = {energy_price: 'Electricity prices', weather: 'Weather', heating: 'Heating', ventilation: 'Ventilation', charging: 'Car charging', solar_battery: 'Solar and battery', meter: 'Meters', energy: 'Energy', climate: 'Indoor climate', notification: 'Notifications', other: 'Other'};
-const ICONS = {energy_price: '⚡', weather: '⛅', heating: '🔥', ventilation: '💨', charging: '🔌', solar_battery: '☀️', meter: '📟', energy: '💡', climate: '🌡️', notification: '🔔', other: '🧩'};
+const CATEGORIES = {energy_price: 'Electricity prices', weather: 'Weather', heating: 'Heating', ventilation: 'Ventilation', charging: 'Car charging', solar_battery: 'Solar and battery', meter: 'Meters', energy: 'Energy', light: 'Lights', home: 'Smart home', climate: 'Indoor climate', notification: 'Notifications', other: 'Other'};
+const ICONS = {energy_price: '⚡', weather: '⛅', heating: '🔥', ventilation: '💨', charging: '🔌', solar_battery: '☀️', meter: '📟', energy: '🔋', light: '💡', home: '🏠', climate: '🌡️', notification: '🔔', other: '🧩'};
 const COUNTRIES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 
 // Builds elements; text is always text, never HTML.
@@ -286,7 +286,7 @@ function control(e) {
     const by = way => h('button', {'aria-label': way < 0 ? t('Less') : t('More'), onclick: () => { const step = e.step || .5; i.value = Math.min(e.max, Math.max(e.min, Math.round(((i.value === '' ? e.min : +i.value) + way * step) / step) * step)); send(); }}, way < 0 ? '−' : '+');
     s.append(by(-1), i, by(1)); return s;
   }
-  return h('input', {type: typeof e.value === 'string' ? 'text' : 'number', step: 'any', min: e.min, max: e.max, value: e.value ?? '', style: 'max-width:110px', 'aria-label': e.name, onchange: ev => set(ev.target.type === 'number' ? +ev.target.value : ev.target.value)});
+  return h('input', {type: e.type === 'text' || typeof e.value === 'string' ? 'text' : 'number', step: 'any', min: e.min, max: e.max, value: e.value ?? '', style: e.type === 'text' ? 'max-width:180px' : 'max-width:110px', 'aria-label': e.name, onchange: ev => set(ev.target.type === 'number' ? +ev.target.value : ev.target.value)});
 }
 const inRooms = new Set();                             // yes or no as a flame beside the temperature
 const cell = e => { const [text, kind] = e.writable ? [control(e)] : inRooms.has(e.id) ? [e.value ? '🔥' : ''] : show(e); return h('span', {className: kind || '', 'data-e': e.id}, text); };
@@ -584,7 +584,7 @@ const entity = id => entities.find(e => e.id === id);
 const packageOf = id => packages.find(p => id.startsWith(p.id + '.'));
 const nameOf = id => entity(id)?.name || id;
 const isBool = e => e && (typeof e.value === 'boolean' || e.type === 'switch' || e.type === 'binary_sensor');
-const isNumber = e => e && !isBool(e) && !e.options && typeof e.value !== 'string';
+const isNumber = e => e && !isBool(e) && !e.options && e.type !== 'text' && typeof e.value !== 'string';
 const say2 = (e, v) => typeof v === 'boolean' ? t(v ? 'on' : 'off') : typeof v === 'number' ? v.toLocaleString() + (e?.unit ? ' ' + e.unit : '') : v;
 const days = d => d === 127 || d === undefined ? '' : d === 31 ? t('on weekdays') : d === 96 ? t('at the weekend') : DAYS.filter((_, i) => d >> i & 1).map(f => f(lang())).join(', ');
 const span = s => s % 3600 === 0 ? t('{0} h', s / 3600) : s % 60 === 0 ? t('{0} min', s / 60) : t('{0} s', s);

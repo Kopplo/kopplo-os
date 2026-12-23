@@ -1,0 +1,79 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:9123/elgato/lights",
+      "body": {
+        "numberOfLights": 1,
+        "lights": [
+          {
+            "on": 1,
+            "brightness": 21,
+            "temperature": 297
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50:9123/elgato/lights",
+      "method": "PUT",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "on": true,
+    "brightness": 21,
+    "colour": 3400
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:9123/elgato/lights",
+        "body": {
+          "lights": [
+            {
+              "on": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "brightness",
+      "to": 60,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:9123/elgato/lights",
+        "body": {
+          "lights": [
+            {
+              "on": 1,
+              "brightness": 60
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "colour",
+      "to": 5000,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:9123/elgato/lights",
+        "body": {
+          "lights": [
+            {
+              "temperature": 200
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "http://192.168.1.50:16021/api/v1/tok123/effects",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:16021/api/v1/tok123/state",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:16021/api/v1/new",
+      "method": "POST",
+      "body": {
+        "auth_token": "tok123"
+      }
+    },
+    {
+      "url": "http://192.168.1.50:16021/api/v1/tok123/",
+      "body": {
+        "name": "Shapes 1234",
+        "model": "NL42",
+        "state": {
+          "on": {
+            "value": true
+          },
+          "brightness": {
+            "value": 60,
+            "max": 100,
+            "min": 0
+          },
+          "ct": {
+            "value": 4000,
+            "max": 6500,
+            "min": 1200
+          },
+          "colorMode": "effect"
+        },
+        "effects": {
+          "select": "Northern Lights",
+          "effectsList": [
+            "Northern Lights",
+            "Forest"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "on": true,
+    "brightness": 60,
+    "colour": 4000,
+    "effect": "Northern Lights"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:16021/api/v1/tok123/state",
+        "body": {
+          "on": {
+            "value": false
+          }
+        }
+      }
+    },
+    {
+      "set": "brightness",
+      "to": 30,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:16021/api/v1/tok123/state",
+        "body": {
+          "brightness": {
+            "value": 30
+          }
+        }
+      }
+    },
+    {
+      "set": "colour",
+      "to": 2700,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:16021/api/v1/tok123/state",
+        "body": {
+          "ct": {
+            "value": 2700
+          }
+        }
+      }
+    },
+    {
+      "set": "effect",
+      "to": "Forest",
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:16021/api/v1/tok123/effects",
+        "body": {
+          "select": "Forest"
+        }
+      }
+    }
+  ]
+}

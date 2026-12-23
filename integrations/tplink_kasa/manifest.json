@@ -1,0 +1,32 @@
+{
+  "id": "tplink_kasa",
+  "type": "integration",
+  "name": "TP-Link Kasa plugs",
+  "version": "1.0.0",
+  "description": "TP-Link Kasa plugs, power strips and switches over the home network: on, power, energy, voltage and current.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "python-kasa and Home Assistant's integration tplink (Apache-2.0), softScheck's description of the protocol",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the plug",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

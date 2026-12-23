@@ -1,0 +1,32 @@
+{
+  "id": "wiz",
+  "type": "integration",
+  "name": "WiZ lights",
+  "version": "1.0.0",
+  "description": "WiZ, Philips Smart LED and other Wi-Fi lights and plugs with WiZ: on, brightness, colour temperature and power.",
+  "category": "light",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "pywizlight (MIT) and Home Assistant's integration wiz (Apache-2.0)",
+  "api": 5,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the light",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

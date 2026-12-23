@@ -1,0 +1,59 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 10,
+  "esphome": {
+    "0": [
+      [
+        0,
+        "7b226d6574686f64223a2267657450696c6f74222c22656e76223a2270726f222c22726573756c74223a7b226d6163223a22613862623530303030303030222c2272737369223a2d36312c227374617465223a747275652c227363656e654964223a302c2274656d70223a323730302c2264696d6d696e67223a38307d7d"
+      ],
+      [
+        0,
+        "7b226d6574686f64223a22676574506f776572222c22656e76223a2270726f222c22726573756c74223a7b22706f776572223a383530307d7d"
+      ]
+    ]
+  },
+  "expect": {
+    "on": true,
+    "brightness": 80,
+    "colour": 2700,
+    "power": 8.5,
+    "signal": -61
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "says": {
+        "method": "setPilot",
+        "params": {
+          "state": false
+        }
+      }
+    },
+    {
+      "set": "brightness",
+      "to": 40,
+      "says": {
+        "method": "setPilot",
+        "params": {
+          "state": true,
+          "dimming": 40
+        }
+      }
+    },
+    {
+      "set": "colour",
+      "to": 4000,
+      "says": {
+        "method": "setPilot",
+        "params": {
+          "state": true,
+          "temp": 4000
+        }
+      }
+    }
+  ]
+}

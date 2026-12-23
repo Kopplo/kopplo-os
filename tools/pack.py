@@ -11,7 +11,7 @@ import argparse, gzip, hashlib, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOLDERS = {"integrations": "integration", "addons": "addon"}
-CATEGORIES = {"energy_price", "weather", "heating", "ventilation", "charging", "solar_battery", "meter", "energy", "climate", "notification", "other"}
+CATEGORIES = {"energy_price", "weather", "heating", "ventilation", "charging", "solar_battery", "meter", "energy", "light", "home", "climate", "notification", "other"}
 MANIFEST = {"id", "type", "name", "version", "description", "category", "countries", "maintainers", "license", "source", "api", "memory_kb", "permissions", "settings", "discover"}
 FILES = {"manifest.json", "main.lua", "test.json", "README.md", "translations"}
 

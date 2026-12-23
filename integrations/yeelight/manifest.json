@@ -1,0 +1,32 @@
+{
+  "id": "yeelight",
+  "type": "integration",
+  "name": "Yeelight",
+  "version": "1.0.0",
+  "description": "Yeelight bulbs, strips and ceiling lights over the home network: on, brightness and colour temperature.",
+  "category": "light",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Yeelight's inter-operation specification and Home Assistant's integration yeelight (Apache-2.0)",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the light",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

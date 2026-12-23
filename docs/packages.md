@@ -39,7 +39,7 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
 ```
 
 - `type`: `integration`, `addon` or `script`. A script is a small program of the owner's own and is shown in the Lab.
-- `category`: `energy_price`, `weather`, `heating`, `ventilation`, `charging`, `solar_battery`, `meter`, `energy`, `climate`, `notification` or `other`.
+- `category`: `energy_price`, `weather`, `heating`, `ventilation`, `charging`, `solar_battery`, `meter`, `energy`, `light`, `home` (plugs, switches and bridges), `climate`, `notification` or `other`.
 - `countries`: two letter codes when it only works in some countries. Empty means everywhere.
 - All texts are in English. `id` and `key` never change, because other packages and the owner's rules depend on them.
 - `discover`: how the hub recognises the device on the home network, by the mDNS service it announces: `_hue._tcp`, or `_http._tcp:shelly` when only the ones whose name begins so belong to you. The owner then sees it under "Found on your network". One setting needs `suggest` with `address`, or `addresses` for a list with commas. For devices that announce nothing there is `GET /shelly mac`: when the owner presses "Search the network", the hub asks every address for `/shelly`, and whoever answers with JSON that has `mac` in it is yours.

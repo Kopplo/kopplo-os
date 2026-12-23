@@ -1,0 +1,102 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8081/zeroconf/switches",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8081/zeroconf/info",
+      "method": "POST",
+      "body": {
+        "seq": 2,
+        "error": 0,
+        "data": {
+          "switch": "off",
+          "switches": [
+            {
+              "switch": "on",
+              "outlet": 0
+            },
+            {
+              "switch": "off",
+              "outlet": 1
+            }
+          ],
+          "startup": "off",
+          "fwVersion": "3.5.0",
+          "signalStrength": -55
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8081/zeroconf/switch",
+      "method": "POST",
+      "body": {
+        "seq": 3,
+        "error": 0
+      }
+    }
+  ],
+  "expect": {
+    "on": false,
+    "on1": true,
+    "on2": false,
+    "signal": -55
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": true,
+      "sends": {
+        "url": "http://192.168.1.50:8081/zeroconf/switch",
+        "body": {
+          "data": {
+            "switch": "on"
+          }
+        }
+      }
+    },
+    {
+      "set": "on1",
+      "to": false,
+      "sends": {
+        "url": "http://192.168.1.50:8081/zeroconf/switches",
+        "body": {
+          "data": {
+            "switches": [
+              {
+                "switch": "off",
+                "outlet": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "set": "on2",
+      "to": true,
+      "sends": {
+        "url": "http://192.168.1.50:8081/zeroconf/switches",
+        "body": {
+          "data": {
+            "switches": [
+              {
+                "switch": "on",
+                "outlet": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

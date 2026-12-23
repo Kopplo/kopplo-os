@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 30,
+  "esphome": {
+    "0": [
+      [
+        0,
+        "000000eed0f281f88bff9af7d5efcfb496f194e0bfccb5c6afc1a7c8ead0f08ba9c8a4cdacdffdc7e7c589e885f5d7fbdbf994fb9ffa96b48eae8cc497a697a78fca9fb694b898bac8adc1a0d986f581e094f1d3e9c9f8d4f4d6a4d7a4cdefd5f5d8edd5f9d9fb9eec9ec1a2cda9cceed4f4c4b9c4e8c8ea8fe287f396e4c6fcdca785e287f3acdebbdab6c2abc6a381bb9be0c2b4dbb7c3a2c5a0ff92e4c6fcdceeddeddcecdcf0d0f291e496e481ef9bc4a9c8ead0f0c3f6cee2c2e090ff88ed9fc0addaf8c2e2dae8dbebdbf7d7f581ee9afb97c8bfd7f5cfefdeecd9e9d9f5d5f792e092cdaec1a5c0e2d8f8c8b5c8b5"
+      ]
+    ]
+  },
+  "expect": {
+    "on": true,
+    "power": 82.3,
+    "energy": 12.5,
+    "voltage": 230.1,
+    "current": 0.358,
+    "signal": -58
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "tells": [
+        0,
+        "0000002ad0f281f88bff9af7d5ef94b6c5a0d48bf99cf091e8b7c4b0d1a5c0e2d8a381f286e793f6d4eedea3dea3"
+      ]
+    }
+  ]
+}

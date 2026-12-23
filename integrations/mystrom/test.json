@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/relay?state=0",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/report",
+      "body": {
+        "power": 82.5,
+        "Ws": 82,
+        "relay": true,
+        "temperature": 22.6,
+        "energy_since_boot": 7200000,
+        "boot_id": "A1"
+      }
+    }
+  ],
+  "expect": {
+    "on": true,
+    "power": 82.5,
+    "temperature": 22.6,
+    "energy": 2
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/relay?state=0"
+      }
+    }
+  ]
+}

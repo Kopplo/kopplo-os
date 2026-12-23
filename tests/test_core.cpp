@@ -728,6 +728,19 @@ static void test_every_package() {
           for (auto &m : told) found |= m.first == want[0].as<int>() && m.second == from_hex(want[1].as<const char *>());
           if (!found) wrong("setting " + key + " did not tell the device what it should");
         }
+        if (JsonObjectConst want = x["says"]) {                      // JSON over a connection of its own
+          bool found = false;
+          std::string seen;
+          for (auto &m : told) {
+            JsonDocument b;
+            if (deserializeJson(b, m.second)) continue;
+            bool ok = true;
+            for (JsonPairConst kv : want) ok = ok && b[kv.key()] == kv.value();
+            found |= ok;
+            seen += " " + m.second;
+          }
+          if (!found) wrong("setting " + key + " did not say what it should, but:" + seen);
+        }
         for (JsonPairConst kv : x["groups"].as<JsonObjectConst>()) {
           const std::string got = knx.sent[KnxInterface::group(kv.key().c_str())];
           if (got != kv.value().as<const char *>()) wrong("setting " + key + ": group " + kv.key().c_str() + " got " + got);

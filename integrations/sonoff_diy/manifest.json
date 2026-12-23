@@ -1,0 +1,31 @@
+{
+  "id": "sonoff_diy",
+  "type": "integration",
+  "name": "Sonoff in DIY mode",
+  "version": "1.0.0",
+  "description": "Sonoff switches and dimmers in DIY mode, over the home network without a cloud: Basic R3, Mini R2 and R4, RF R3, Duo and others.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "ITEAD's description of the DIY mode (local API)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Sonoff",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

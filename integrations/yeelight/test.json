@@ -1,0 +1,57 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 10,
+  "esphome": {
+    "0": [
+      [
+        0,
+        "7b226964223a312c22726573756c74223a5b226f6e222c223830222c2234303030222c2232225d7d0d0a"
+      ]
+    ]
+  },
+  "expect": {
+    "on": true,
+    "brightness": 80,
+    "colour": 4000
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "says": {
+        "method": "set_power",
+        "params": [
+          "off",
+          "smooth",
+          500
+        ]
+      }
+    },
+    {
+      "set": "brightness",
+      "to": 40,
+      "says": {
+        "method": "set_bright",
+        "params": [
+          40,
+          "smooth",
+          500
+        ]
+      }
+    },
+    {
+      "set": "colour",
+      "to": 2700,
+      "says": {
+        "method": "set_ct_abx",
+        "params": [
+          2700,
+          "smooth",
+          500
+        ]
+      }
+    }
+  ]
+}

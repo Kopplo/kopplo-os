@@ -1,0 +1,80 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/json/state",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/json/si",
+      "body": {
+        "state": {
+          "on": true,
+          "bri": 128,
+          "ps": -1,
+          "pl": -1,
+          "seg": [
+            {
+              "id": 0
+            }
+          ]
+        },
+        "info": {
+          "ver": "0.15.0",
+          "leds": {
+            "count": 30,
+            "pwr": 536
+          },
+          "wifi": {
+            "signal": 76
+          },
+          "name": "Shelf"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "on": true,
+    "brightness": 50,
+    "preset": 0,
+    "current": 0.536,
+    "signal": 76
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "url": "http://192.168.1.50/json/state",
+        "body": {
+          "on": false
+        }
+      }
+    },
+    {
+      "set": "brightness",
+      "to": 100,
+      "sends": {
+        "url": "http://192.168.1.50/json/state",
+        "body": {
+          "on": true,
+          "bri": 255
+        }
+      }
+    },
+    {
+      "set": "preset",
+      "to": 3,
+      "sends": {
+        "url": "http://192.168.1.50/json/state",
+        "body": {
+          "ps": 3
+        }
+      }
+    }
+  ]
+}
