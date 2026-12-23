@@ -69,6 +69,7 @@ class Screen {
   Screen(Core &core, Api &api, ScreenBoard &board) : core_(core), api_(api), board_(board) {}
   // {"sv": {"English text": "translation"}}; before start(). It has to stay where it is.
   const char *languages{"{}"};
+  bool look_only{false};                               // nothing is switched, set or run: for tests with a pretended finger
   void start(lv_display_t *display);                   // LVGL is running and the display exists
   uint32_t loop();                                     // ms until it wants to be called again
   void use(const ScreenSettings &s);                   // from any thread

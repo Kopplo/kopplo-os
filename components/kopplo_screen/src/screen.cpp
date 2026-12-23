@@ -357,7 +357,7 @@ void Screen::list_() {
       on_(o, LV_EVENT_CLICKED, [this, id](lv_event_t *) { go_(Page::Package, id); });
     }
     if (i.can_run) button_(o, t_("Run now"), [this, id] {
-      core_.post([this, id] { std::string err; if (!core_.automations.run(id, err)) core_.log('W', "screen", err); core_.touch(); });
+      if (!look_only) core_.post([this, id] { std::string err; if (!core_.automations.run(id, err)) core_.log('W', "screen", err); core_.touch(); });
       asked_ = 0;
     });
     if (!i.can_turn) continue;
@@ -366,7 +366,7 @@ void Screen::list_() {
     if (i.on) lv_obj_add_state(s, LV_STATE_CHECKED);
     on_(s, LV_EVENT_VALUE_CHANGED, [this, id, script](lv_event_t *e) {
       bool on = lv_obj_has_state((lv_obj_t *) lv_event_get_target(e), LV_STATE_CHECKED);
-      core_.post([this, id, script, on] {
+      if (!look_only) core_.post([this, id, script, on] {
         std::string err;
         if (!(script ? core_.set_enabled(id, on, err) : core_.automations.turn(id, on, err))) core_.log('W', "screen", err);
         core_.touch();
@@ -652,6 +652,7 @@ void Screen::refresh_() {
 }
 
 void Screen::change_(const std::string &id, const Value &v) {
+  if (look_only) return;
   held_[id] = lv_tick_get() | 1;
   core_.post([this, id, v] {
     std::string err;

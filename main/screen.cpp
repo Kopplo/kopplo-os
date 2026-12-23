@@ -530,6 +530,9 @@ static void screen_task(void *p) {
   }
   static Screen screen(hub.core, hub.api, board);
   screen.languages = screen_words;
+#if KOPPLO_SCREEN_TEST == 1
+  screen.look_only = true;                             // the pretended finger must not reach the heat pump
+#endif
   screen.start(board.display);
   hub.core.post([&hub] { hub.api.use_screen = [](const ScreenSettings &s) { screen.use(s); }; });
   for (bool well = false; ; ) {
