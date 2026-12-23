@@ -38,11 +38,13 @@ struct Fake : Platform {
   std::map<int, Peer> links;
   int next_link = 0;
   std::string link_error = "no connection";             // empty: it can be reached
+  std::string greeting;                                // what the other side says by itself, in pieces
   std::function<void(int id, int type, const std::string &data)> peer;
   int link_open(LinkRequest r, LinkHandler h) override {
     if (!link_error.empty()) { h(LinkEvent::Closed, 0, link_error); return ++next_link; }
     links[++next_link] = {std::move(r), h};
     h(LinkEvent::Open, 0, "");
+    for (size_t i = 0; i < greeting.size(); i += 100) h(LinkEvent::Data, 0, greeting.substr(i, 100));
     return next_link;
   }
   bool link_send(int id, int type, const std::string &data) override { if (!links.count(id)) return false; if (peer) peer(id, type, data); return true; }
@@ -384,6 +386,43 @@ static void test_real_packages() {
   CHECK(f.used == 0 && f.blocks == 0 && c.entities().all().empty() && d.files("pkg") == 0 && d.files("set") == 0);
 }
 
+// "mqtt": {"topic": payload}: a small MQTT broker that keeps these. What the package publishes goes to `told`, topic and payload.
+static void broker(Fake &f, int id, JsonObjectConst kept, const std::string &data, std::vector<std::pair<int, std::string>> &told) {
+  auto size = [](size_t n) { std::string s; do { s += (char) ((n & 127) | (n > 127 ? 128 : 0)); n >>= 7; } while (n); return s; };
+  auto text = [](const std::string &s) { return std::string(1, (char) (s.size() >> 8)) + (char) s.size() + s; };
+  std::string out;
+  for (size_t at = 0; at + 1 < data.size();) {
+    const int kind = (uint8_t) data[at] >> 4;
+    size_t n = 0, p = at + 1;
+    for (int shift = 0;; shift += 7) { const uint8_t c = data.at(p++); n |= (size_t) (c & 127) << shift; if (c < 128) break; }
+    const std::string b = data.substr(p, n);
+    at = p + n;
+    told.pop_back();
+    if (kind == 1) out += std::string("\x20\2\0\0", 4);
+    if (kind == 12) out += std::string("\xd0\0", 2);
+    if (kind == 3) { const size_t l = (uint8_t) b[0] << 8 | (uint8_t) b[1]; told.push_back({-1, b.substr(2, l) + " " + b.substr(2 + l)}); }
+    if (kind != 8) { told.push_back({kind, ""}); continue; }
+    told.push_back({kind, ""});
+    for (size_t i = 2; i + 1 < b.size();) {
+      const size_t l = (uint8_t) b[i] << 8 | (uint8_t) b[i + 1];
+      const std::string want = b.substr(i + 2, l);
+      i += 3 + l;
+      for (JsonPairConst k : kept) {
+        const std::string topic = k.key().c_str();
+        size_t x = 0, y = 0;                                        // + is one level, whatever its name
+        while (x < want.size() && y < topic.size()) {
+          if (want[x] == '+') { x++; while (y < topic.size() && topic[y] != '/') y++; } else if (want[x] == topic[y]) { x++; y++; } else break;
+        }
+        if (x < want.size() || y < topic.size()) continue;
+        std::string payload;
+        if (k.value().is<const char *>()) payload = k.value().as<const char *>(); else serializeJson(k.value(), payload);
+        out += '\x31' + size(2 + topic.size() + payload.size()) + text(topic) + payload;
+      }
+    }
+  }
+  for (size_t i = 0; i < out.size() && f.links.count(id); i += 700) { auto h = f.links[id].tell; h(LinkEvent::Data, 0, out.substr(i, 700)); }     // in pieces
+}
+
 // Every folder in integrations/ and addons/ brings its own test.json, see docs/packages.md.
 static void test_every_package() {
   int n = 0;
@@ -432,10 +471,12 @@ static void test_every_package() {
       std::vector<std::pair<int, std::string>> told;
       auto from_hex = [](const std::string &h) { std::string o; for (size_t i = 0; i + 1 < h.size(); i += 2) o += (char) strtol(h.substr(i, 2).c_str(), nullptr, 16); return o; };
       f.link_error.clear();
+      f.greeting = t["stream"] | "";
       f.peer = [&](int id, int type, const std::string &data) {
         asked++;
         told.push_back({type, data});
         if (trouble > 1) return;                                    // says nothing
+        if (!t["mqtt"].isNull()) return broker(f, id, t["mqtt"], data, told);
         for (JsonArray a : t["esphome"][std::to_string(type)].as<JsonArray>())
           if (f.links.count(id)) { auto h = f.links[id].tell; h(LinkEvent::Data, a[0].as<int>(), from_hex(a[1].as<const char *>())); }
       };
@@ -540,6 +581,18 @@ static void test_every_package() {
           for (auto &m : told) found |= m.first == want[0].as<int>() && m.second == from_hex(want[1].as<const char *>());
           if (!found) wrong("setting " + key + " did not tell the device what it should");
         }
+        for (JsonPairConst kv : x["publishes"].as<JsonObjectConst>()) {
+          bool found = false;
+          std::string seen, want;
+          if (kv.value().is<const char *>()) want = kv.value().as<const char *>(); else serializeJson(kv.value(), want);
+          for (auto &m : told) if (m.first == -1) {
+            JsonDocument b;
+            const std::string start = std::string(kv.key().c_str()) + " ";
+            found |= m.second == start + want;
+            if (kv.value().is<JsonObjectConst>() && m.second.compare(0, start.size(), start) == 0 && !deserializeJson(b, m.second.substr(start.size()))) found |= b.as<JsonVariantConst>() == kv.value();
+            seen += " " + m.second; }
+          if (!found) wrong("setting " + key + " did not publish what it should, but:" + seen);
+        }
         for (JsonPairConst kv : x["writes"].as<JsonObjectConst>()) {
           int at = atoi(kv.key().c_str());
           for (int n : kv.value().as<JsonArrayConst>()) { if (!written.count(at) || written[at] != (n & 0xFFFF)) wrong("setting " + key + ": register " + std::to_string(at) + " is " + (written.count(at) ? std::to_string(written[at]) : "not written")); at++; }
@@ -556,7 +609,7 @@ static void test_every_package() {
         return p.script && p.script->status().empty() ? std::string() : "still says " + (p.script ? p.script->status() : p.error);
       };
       const char *const troubles[] = {"no answer", "error 500", "a web page", "{}", "[]", "error 401", "null"};
-      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull() && t["esphome"].isNull();
+      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull() && t["esphome"].isNull() && t["mqtt"].isNull() && t["stream"].isNull();
       for (int kind = 1; !alone && kind <= (t["answers"].isNull() ? 3 : 7); kind++) {
         const std::string name = std::string(" after ") + troubles[kind - 1];
         bool fine = false;
@@ -564,6 +617,7 @@ static void test_every_package() {
         checks++;
         sent.clear(); asked = 0;
         trouble = kind;
+        f.greeting.clear();
         if (kind != 2) f.link_error = "no connection";              // 2: it is reached, but says nothing
         auto links = f.links;
         for (auto &l : links) { f.links.erase(l.first); l.second.tell(LinkEvent::Closed, 0, "the connection was lost"); }
@@ -575,6 +629,7 @@ static void test_every_package() {
         run(f, c, seconds);
         for (; seconds < 3600 && p.script && p.script->status().empty(); seconds += 900) run(f, c, 900);     // some ask seldom
         trouble = 0;
+        f.greeting = t["stream"] | "";
         f.link_error.clear();
         if (p.state != PackageState::Running) { wrong(std::string(to_string(p.state)) + " " + p.error + name); break; }
         if (p.script->usage().errors) { wrong(p.script->error() + name); break; }
@@ -1118,6 +1173,18 @@ static void test_links() {
   id = open(false, ""); fd = call(); say(fd, "abc"); CHECK(seen.size() == 2 && seen[1] == "data 0 abc" && links.send(id, 0, "hello") && got(fd, 5) == "hello");
   links.close(id); work(1); CHECK(links.idle() && seen.size() == 2); close(fd);
   id = open(false, ""); fd = call(); close(fd); work(); CHECK(seen.back() == "closed the connection was lost" && links.idle());
+  {                                                                                            // a flood of bytes: the rest waits, nothing is lost
+    id = open(false, ""); fd = call();
+    size_t sent = 0, got_now = 0;
+    const std::string much(4096, 'z');
+    auto count = [&] { size_t n = 0; for (auto &x : seen) if (x.compare(0, 7, "data 0 ") == 0) n += x.size() - 7; return n; };
+    auto pour = [&] { for (int i = 0; i < 300; i++) { while (sent < 300000) { ssize_t n = ::send(fd, much.data(), std::min(much.size(), 300000 - sent), MSG_DONTWAIT | MSG_NOSIGNAL); if (n <= 0) break; sent += n; } links.work(0); } };
+    pour(); got_now = count();
+    CHECK(got_now >= Links::STREAM && got_now < Links::STREAM + 3000);
+    for (int i = 0; i < 6; i++) { skew += 1100; pour(); }
+    CHECK(count() == 300000 && seen.back().compare(0, 6, "closed") != 0);
+    links.close(id); work(1); close(fd);
+  }
   shutdown(server, SHUT_RDWR); close(server);
   open(false, ""); work(); CHECK(seen.back() == "closed no connection");
 }

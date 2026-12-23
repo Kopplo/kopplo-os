@@ -1,0 +1,57 @@
+{
+  "id": "mqtt",
+  "type": "integration",
+  "name": "MQTT",
+  "version": "1.0.0",
+  "description": "Devices that announce themselves over MQTT the way Home Assistant understands, such as Zigbee devices through Zigbee2MQTT, Z-Wave through Z-Wave JS UI, and many meters and home-made ones. Needs an MQTT broker on the home network.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://www.home-assistant.io/integrations/mqtt",
+  "api": 4,
+  "memory_kb": 1024,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_mqtt._tcp"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the MQTT broker",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "default": 1883,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "username",
+      "label": "Username, if the broker wants one",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret"
+    },
+    {
+      "key": "only",
+      "label": "Only devices with one of these words in the name, with commas between them. Empty: all",
+      "type": "text"
+    },
+    {
+      "key": "prefix",
+      "label": "Discovery prefix",
+      "type": "text",
+      "default": "homeassistant"
+    }
+  ]
+}

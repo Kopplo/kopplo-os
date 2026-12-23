@@ -101,7 +101,9 @@ All are in the table `kopplo`. The standard `string`, `table`, `math` and `utf8`
 | Modbus over the network | `modbus` | `systemair_save`, `nibe_s_series` |
 | Modbus on RS485, with an adapter to the network | `modbus` with `rtu = true` | the same |
 | ESPHome | nothing to write: the integration `esphome` shows all its values | `esphome` |
-| its own protocol over TCP | `connect` | `esphome` |
+| MQTT, and announces itself the way Home Assistant understands | nothing to write: the integration `mqtt` shows its values | `mqtt` |
+| a P1 or HAN port of an electricity meter, passed on over the network | nothing to write: the integration `p1_meter` | `p1_meter` |
+| its own protocol over TCP | `connect` | `esphome`, `mqtt`, `p1_meter` |
 
 Name the values and choose `unit` and `class` as the Home Assistant integration for the same device does. Then automations, the history and people who come from there find what they expect. Read many registers at once, ask no more often than the value changes, and let a device that tells changes by itself do so.
 
@@ -122,6 +124,8 @@ The tests install every package, give it these settings, answer its requests and
 `url` is how the address starts. A Modbus device is described by `registers`, `input_registers`, `coils` and `discrete_inputs`, such as `{ "100": [231, 5] }` for registers 100 and 101; asking for others is refused, as a real device does. `expect_periods` gives the number of periods in a series, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
 
 `esphome` says what an ESPHome device answers: `{"9": [[10, "0a03..."]]}` means that message 9 is answered with a message of type 10 and these bytes in hex. In `changes`, `"tells": [33, "0d..."]` is the message the device should get.
+
+`mqtt` is what an MQTT broker keeps, `{"topic": payload}`, and `"publishes": {"topic": payload}` in `changes` is what the package should send to it. `stream` is a text that the other side sends by itself when a connection opens.
 
 After that the test makes trouble by itself: no answer, error 500, a web page, `{}`, `[]`, error 401 and `null`, and for Modbus no answer, a device failure and a busy device. The package has to tell it with `kopplo.status`, must not call the device up more than every other second, and all its values have to come back without help. If such an answer can be right, name it: `"fine": ["{}"]`.
 

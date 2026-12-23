@@ -163,9 +163,9 @@ void Links::read_(Link &l) {
   const uint32_t now = now_();
   l.heard = now;
   l.asked = 0;
-  if (now - l.counted_from > 10000) { l.counted_from = now; l.counted = 0; }
+  if (l.req.esphome && now - l.counted_from > 10000) { l.counted_from = now; l.counted = 0; }
   l.counted += n;
-  if (l.counted > FLOOD) return end_(l, "it sends too much");
+  if (l.req.esphome && l.counted > FLOOD) return end_(l, "it sends too much");
   if (!l.req.esphome) { message_(l, 0, std::string(b, n)); return; }
   l.in.append(b, n);
 
@@ -238,7 +238,9 @@ void Links::work(uint32_t wait_ms) {
         it = links_.erase(it);
         continue;
       }
-      FD_SET(l.fd, &in);
+      // Bytes as they come: no faster than the core can use them. The rest waits at the other side, as TCP is made for.
+      if (!l.req.esphome && now - l.counted_from > 1000) { l.counted_from = now; l.counted = 0; }
+      if (l.req.esphome || l.counted < STREAM) FD_SET(l.fd, &in);
       if (l.state == State::Connecting || !l.out.empty()) FD_SET(l.fd, &out);
       top = std::max(top, l.fd);
       ++it;

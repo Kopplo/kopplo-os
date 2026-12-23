@@ -1,0 +1,33 @@
+{
+  "id": "p1_meter",
+  "type": "integration",
+  "name": "P1 meter reader",
+  "version": "1.0.0",
+  "description": "Electricity meters with a P1 or HAN port that send DSMR texts, through a reader or serial adapter that passes them on over the home network. Power, energy, voltage and current for each phase, and a gas meter if there is one.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://www.home-assistant.io/integrations/dsmr",
+  "api": 4,
+  "memory_kb": 96,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the reader",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "default": 23,
+      "min": 1,
+      "max": 65535
+    }
+  ]
+}

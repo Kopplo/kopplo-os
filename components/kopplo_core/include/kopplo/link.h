@@ -50,7 +50,7 @@ using LinkHandler = std::function<void(LinkEvent, int type, std::string data)>; 
 class Links {
  public:
   static constexpr size_t MAX = 12, MAX_MESSAGE = 32768, MAX_WAITING = 16384;
-  static constexpr uint32_t QUIET_MS = 60000, DEAD_MS = 130000, FLOOD = 400000;
+  static constexpr uint32_t QUIET_MS = 60000, DEAD_MS = 130000, FLOOD = 400000, STREAM = 80000;
   using Clock = std::function<uint32_t()>;             // milliseconds
   Links(Crypto &crypto, Clock now) : crypto_(crypto), now_(std::move(now)) {}
   ~Links();

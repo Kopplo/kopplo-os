@@ -1,0 +1,625 @@
+{
+ "settings": {
+  "address": "192.168.1.5",
+  "username": "hub",
+  "password": "invented"
+ },
+ "seconds": 60,
+ "mqtt": {
+  "homeassistant/sensor/0x00158d0001a2b3c4/temperature/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0x00158d0001a2b3c4"
+    ],
+    "name": "Hall",
+    "manufacturer": "Aqara",
+    "model": "Climate sensor"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Hall",
+   "unique_id": "0x00158d0001a2b3c4_temperature_zigbee2mqtt",
+   "unit_of_measurement": "°C",
+   "device_class": "temperature",
+   "state_class": "measurement",
+   "value_template": "{{ value_json.temperature }}"
+  },
+  "homeassistant/sensor/0x00158d0001a2b3c4/battery/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0x00158d0001a2b3c4"
+    ],
+    "name": "Hall",
+    "manufacturer": "Aqara",
+    "model": "Climate sensor"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Hall",
+   "unique_id": "0x00158d0001a2b3c4_battery_zigbee2mqtt",
+   "unit_of_measurement": "%",
+   "device_class": "battery",
+   "value_template": "{{ value_json.battery }}"
+  },
+  "homeassistant/sensor/0x00158d0001a2b3c4/linkquality/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0x00158d0001a2b3c4"
+    ],
+    "name": "Hall",
+    "manufacturer": "Aqara",
+    "model": "Climate sensor"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Hall",
+   "unique_id": "0x00158d0001a2b3c4_linkquality_zigbee2mqtt",
+   "name": "Linkquality",
+   "enabled_by_default": false,
+   "unit_of_measurement": "lqi",
+   "value_template": "{{ value_json.linkquality }}"
+  },
+  "homeassistant/binary_sensor/0x00158d0001a2b3c4/contact/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0x00158d0001a2b3c4"
+    ],
+    "name": "Hall",
+    "manufacturer": "Aqara",
+    "model": "Climate sensor"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Hall",
+   "unique_id": "0x00158d0001a2b3c4_contact_zigbee2mqtt",
+   "device_class": "door",
+   "payload_on": false,
+   "payload_off": true,
+   "value_template": "{{ value_json.contact }}"
+  },
+  "homeassistant/sensor/0x00158d0001a2b3c4/strange/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0x00158d0001a2b3c4"
+    ],
+    "name": "Hall",
+    "manufacturer": "Aqara",
+    "model": "Climate sensor"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Hall",
+   "unique_id": "0x00158d0001a2b3c4_strange_zigbee2mqtt",
+   "name": "Strange",
+   "value_template": "{% for x in value_json %}{{ x }}{% endfor %}"
+  },
+  "homeassistant/switch/0xa1/switch/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa1"
+    ],
+    "name": "Plug",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Plug",
+   "unique_id": "0xa1_switch_zigbee2mqtt",
+   "command_topic": "zigbee2mqtt/Plug/set",
+   "payload_on": "ON",
+   "payload_off": "OFF",
+   "value_template": "{{ value_json.state }}"
+  },
+  "homeassistant/sensor/0xa1/power/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa1"
+    ],
+    "name": "Plug",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Plug",
+   "unique_id": "0xa1_power_zigbee2mqtt",
+   "unit_of_measurement": "W",
+   "device_class": "power",
+   "value_template": "{{ value_json.power | round(1) }}"
+  },
+  "homeassistant/number/0xa1/countdown/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa1"
+    ],
+    "name": "Plug",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Plug",
+   "unique_id": "0xa1_countdown_zigbee2mqtt",
+   "name": "Countdown",
+   "command_topic": "zigbee2mqtt/Plug/set/countdown",
+   "min": 0,
+   "max": 43200,
+   "unit_of_measurement": "s",
+   "value_template": "{{ value_json.countdown }}"
+  },
+  "homeassistant/select/0xa1/power_outage_memory/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa1"
+    ],
+    "name": "Plug",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Plug",
+   "unique_id": "0xa1_power_outage_memory_zigbee2mqtt",
+   "name": "Power outage memory",
+   "command_topic": "zigbee2mqtt/Plug/set/power_outage_memory",
+   "options": [
+    "on",
+    "off",
+    "restore"
+   ],
+   "value_template": "{{ value_json.power_outage_memory }}"
+  },
+  "homeassistant/light/0xa2/light/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa2"
+    ],
+    "name": "Lamp",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Lamp",
+   "unique_id": "0xa2_light_zigbee2mqtt",
+   "schema": "json",
+   "brightness": true,
+   "brightness_scale": 254,
+   "command_topic": "zigbee2mqtt/Lamp/set",
+   "supported_color_modes": [
+    "color_temp"
+   ]
+  },
+  "homeassistant/cover/0xa3/cover/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa3"
+    ],
+    "name": "Blind",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Blind",
+   "unique_id": "0xa3_cover_zigbee2mqtt",
+   "command_topic": "zigbee2mqtt/Blind/set",
+   "position_topic": "zigbee2mqtt/Blind",
+   "position_template": "{{ value_json.position }}",
+   "set_position_topic": "zigbee2mqtt/Blind/set",
+   "set_position_template": "{ \"position\": {{ position }} }",
+   "state_open": "open",
+   "state_closed": "closed",
+   "value_template": "{% if \"state\" in value_json and value_json.state %} {% if value_json.state == \"CLOSE\" %} closed {% else %} open {% endif %} {% else %} open {% endif %}"
+  },
+  "homeassistant/climate/0xa4/climate/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa4"
+    ],
+    "name": "Thermostat",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Thermostat",
+   "unique_id": "0xa4_climate_zigbee2mqtt",
+   "temperature_unit": "C",
+   "temp_step": 0.5,
+   "min_temp": 5,
+   "max_temp": 30,
+   "current_temperature_topic": "zigbee2mqtt/Thermostat",
+   "current_temperature_template": "{{ value_json.local_temperature }}",
+   "temperature_state_topic": "zigbee2mqtt/Thermostat",
+   "temperature_state_template": "{{ value_json.occupied_heating_setpoint }}",
+   "temperature_command_topic": "zigbee2mqtt/Thermostat/set/occupied_heating_setpoint",
+   "modes": [
+    "off",
+    "heat"
+   ],
+   "mode_state_topic": "zigbee2mqtt/Thermostat",
+   "mode_state_template": "{{ value_json.system_mode }}",
+   "mode_command_topic": "zigbee2mqtt/Thermostat/set/system_mode"
+  },
+  "homeassistant/lock/0xa5/lock/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa5"
+    ],
+    "name": "Door",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Door",
+   "unique_id": "0xa5_lock_zigbee2mqtt",
+   "command_topic": "zigbee2mqtt/Door/set",
+   "state_locked": "LOCK",
+   "state_unlocked": "UNLOCK",
+   "value_template": "{{ value_json.state }}"
+  },
+  "homeassistant/fan/0xa6/fan/config": {
+   "availability": [
+    {
+     "topic": "zigbee2mqtt/bridge/state",
+     "value_template": "{{ value_json.state }}"
+    }
+   ],
+   "device": {
+    "identifiers": [
+     "zigbee2mqtt_0xa6"
+    ],
+    "name": "Fan",
+    "manufacturer": "Example",
+    "model": "Model"
+   },
+   "origin": {
+    "name": "Zigbee2MQTT",
+    "sw": "2.7"
+   },
+   "state_topic": "zigbee2mqtt/Fan",
+   "unique_id": "0xa6_fan_zigbee2mqtt",
+   "command_topic": "zigbee2mqtt/Fan/set/fan_state",
+   "state_value_template": "{{ value_json.fan_state }}",
+   "percentage_state_topic": "zigbee2mqtt/Fan",
+   "percentage_command_topic": "zigbee2mqtt/Fan/set/fan_mode",
+   "percentage_value_template": "{{ value_json.speed }}",
+   "speed_range_min": 1,
+   "speed_range_max": 4
+  },
+  "homeassistant/sensor/meter_energy/config": {
+   "~": "meter/42",
+   "name": "Energy",
+   "uniq_id": "meter42e",
+   "stat_t": "~/state",
+   "val_tpl": "{{ (value_json['e'][0] | float / 1000) | round(2) }}",
+   "unit_of_meas": "kWh",
+   "dev_cla": "energy",
+   "avty_t": "~/lwt",
+   "pl_avail": "yes",
+   "pl_not_avail": "no",
+   "dev": {
+    "ids": "meter42",
+    "name": "Meter",
+    "mdl": "M1"
+   }
+  },
+  "homeassistant/device/garden/config": {
+   "dev": {
+    "ids": "garden1",
+    "name": "Garden"
+   },
+   "o": {
+    "name": "own"
+   },
+   "~": "garden",
+   "stat_t": "~/state",
+   "cmps": {
+    "soil": {
+     "p": "sensor",
+     "name": "Soil",
+     "dev_cla": "moisture",
+     "unit_of_meas": "%",
+     "val_tpl": "{{ value_json.soil }}"
+    },
+    "pump": {
+     "p": "button",
+     "name": "Water now",
+     "cmd_t": "~/pump",
+     "pl_prs": "GO"
+    },
+    "mode": {
+     "p": "sensor",
+     "name": "State",
+     "val_tpl": "{{ 'dry' if value_json.soil < 30 else 'fine' }}"
+    },
+    "away": {
+     "p": "sensor",
+     "name": "Away",
+     "avty_t": "~/none",
+     "stat_t": "~/away",
+     "avty": [
+      {
+       "t": "~/off"
+      }
+     ]
+    }
+   }
+  },
+  "homeassistant/device_automation/0xa1/action/config": {
+   "automation_type": "trigger",
+   "topic": "x"
+  },
+  "zigbee2mqtt/bridge/state": {
+   "state": "online"
+  },
+  "zigbee2mqtt/Hall": {
+   "temperature": 21.37,
+   "battery": 88,
+   "contact": false,
+   "linkquality": 120
+  },
+  "zigbee2mqtt/Plug": {
+   "state": "ON",
+   "power": 45.27,
+   "countdown": 0,
+   "power_outage_memory": "restore"
+  },
+  "zigbee2mqtt/Lamp": {
+   "state": "ON",
+   "brightness": 127
+  },
+  "zigbee2mqtt/Blind": {
+   "state": "OPEN",
+   "position": 40
+  },
+  "zigbee2mqtt/Thermostat": {
+   "local_temperature": 20.5,
+   "occupied_heating_setpoint": 21,
+   "system_mode": "heat"
+  },
+  "zigbee2mqtt/Door": {
+   "state": "LOCK"
+  },
+  "zigbee2mqtt/Fan": {
+   "fan_state": "ON",
+   "speed": 2
+  },
+  "meter/42/state": {
+   "e": [
+    1234567
+   ]
+  },
+  "meter/42/lwt": "yes",
+  "garden/state": {
+   "soil": 25
+  },
+  "garden/away": "5",
+  "garden/off": "offline"
+ },
+ "expect": {
+  "m489e745c_temperature": 21.37,
+  "m489e745c_battery": 88,
+  "m489e745c_contact": true,
+  "m5124904c_switch": true,
+  "m5124904c_power": 45.3,
+  "m5124904c_countdown": 0,
+  "m5124904c_power_outage_memory": "restore",
+  "m5124904d_light": true,
+  "m5124904d_light_brightness": 50,
+  "m5124904e_cover": "Open",
+  "m5124904e_cover_position": 40,
+  "m5124904f_climate_temperature": 20.5,
+  "m5124904f_climate_target": 21,
+  "m5124904f_climate_mode": "Heat",
+  "m51249050_lock": "Lock",
+  "m51249051_fan": true,
+  "m51249051_fan_speed": 50,
+  "mbe50eba8_meter_energy": 1234.57,
+  "me6f9ef67_soil": 25,
+  "me6f9ef67_mode": "dry",
+  "me6f9ef67_away": null
+ },
+ "changes": [
+  {
+   "set": "m5124904c_switch",
+   "to": false,
+   "publishes": {
+    "zigbee2mqtt/Plug/set": "OFF"
+   }
+  },
+  {
+   "set": "m5124904c_countdown",
+   "to": 60,
+   "publishes": {
+    "zigbee2mqtt/Plug/set/countdown": "60"
+   }
+  },
+  {
+   "set": "m5124904c_power_outage_memory",
+   "to": "on",
+   "publishes": {
+    "zigbee2mqtt/Plug/set/power_outage_memory": "on"
+   }
+  },
+  {
+   "set": "m5124904d_light",
+   "to": false,
+   "publishes": {
+    "zigbee2mqtt/Lamp/set": {
+     "state": "OFF"
+    }
+   }
+  },
+  {
+   "set": "m5124904d_light_brightness",
+   "to": 50,
+   "publishes": {
+    "zigbee2mqtt/Lamp/set": {"state": "ON", "brightness": 127}
+   }
+  },
+  {
+   "set": "m5124904e_cover",
+   "to": "Stop",
+   "publishes": {
+    "zigbee2mqtt/Blind/set": "STOP"
+   }
+  },
+  {
+   "set": "m5124904e_cover_position",
+   "to": 75,
+   "publishes": {
+    "zigbee2mqtt/Blind/set": "{ \"position\": 75 }"
+   }
+  },
+  {
+   "set": "m5124904f_climate_target",
+   "to": 21.5,
+   "publishes": {
+    "zigbee2mqtt/Thermostat/set/occupied_heating_setpoint": "21.5"
+   }
+  },
+  {
+   "set": "m5124904f_climate_mode",
+   "to": "Off",
+   "publishes": {
+    "zigbee2mqtt/Thermostat/set/system_mode": "off"
+   }
+  },
+  {
+   "set": "m51249050_lock",
+   "to": "Unlock",
+   "publishes": {
+    "zigbee2mqtt/Door/set": "UNLOCK"
+   }
+  },
+  {
+   "set": "m51249051_fan",
+   "to": false,
+   "publishes": {
+    "zigbee2mqtt/Fan/set/fan_state": "OFF"
+   }
+  },
+  {
+   "set": "m51249051_fan_speed",
+   "to": 100,
+   "publishes": {
+    "zigbee2mqtt/Fan/set/fan_mode": "4"
+   }
+  },
+  {
+   "set": "me6f9ef67_pump",
+   "to": true,
+   "publishes": {
+    "garden/pump": "GO"
+   }
+  }
+ ]
+}

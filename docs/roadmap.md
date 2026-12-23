@@ -2,13 +2,33 @@
 
 What is planned but not made, and why in this order. Nothing here is promised, and the hub stays light: what most small homes don't need is an integration or a separate box, not a part of the core.
 
-## 1. MQTT
+## The standards of Home Assistant, and where they stand
 
-An integration that connects to an MQTT broker the owner already has, and understands Home Assistant's MQTT discovery. Devices that announce themselves that way then get their values, names and units without any work.
+The rule: what is light enough runs in the hub. What needs its own radio, a computer or a lot of memory goes through a separate bridge that the hub talks to over the home network.
 
-- It builds on `kopplo.connect`, which already keeps lasting connections. The core needs nothing new for a client.
-- Limits from the start: how many devices, how large a message, and a clear line in Resources about what it costs.
-- A broker in the hub is a possible second step, for homes without one. Espressif's port of Mosquitto takes [about 60 KB of program, 2 KB of memory and 4 KB more for every client](https://developer.espressif.com/blog/2025/05/esp-idf-mosquitto-port/).
+| Standard | Here | How |
+|---|---|---|
+| Web addresses with JSON, in the cloud or at home | yes | `http` |
+| Modbus over the network, and RS485 through an adapter | yes | `modbus` |
+| ESPHome | yes | integration `esphome` |
+| MQTT with Home Assistant's discovery | yes | integration `mqtt`; needs a broker |
+| P1 and HAN ports of electricity meters (DSMR) | yes | integration `p1_meter`; needs a reader on the network |
+| SunSpec, Modbus with the same registers for many makes of inverters | light, not made | one integration on top of `modbus` |
+| Webhook: a device calls the hub | light, not made | a small part in the core, with an address that is hard to guess |
+| WebSocket | light, not made | on top of `connect` |
+| OCPP, chargers that connect to the hub | light enough, not made | a server in the core, after WebSocket |
+| KNX | light enough, not made | an IP interface that the owner has; the core needs UDP |
+| Bluetooth sensors | through a bridge | an ESPHome device nearby that decodes them and passes on the values |
+| Zigbee | through a bridge | below |
+| Z-Wave | through a bridge | Z-Wave JS UI on a small computer with a Z-Wave stick, over MQTT |
+| Thread | through a bridge | a radio and a border router; of no use without Matter |
+| Matter | through a bridge | below |
+| Infrared, 433 MHz | through a bridge | an ESPHome device |
+| EnOcean, LoRaWAN, BACnet, M-Bus | through a bridge | a gateway that speaks MQTT or Modbus |
+
+## 1. A broker in the hub
+
+`mqtt` needs a broker that the owner already has. For homes without one the hub could be the broker. Espressif's port of Mosquitto takes [about 60 KB of program, 2 KB of memory and 4 KB more for every client](https://developer.espressif.com/blog/2025/05/esp-idf-mosquitto-port/). It needs its own users and passwords, and a switch that is off from the start.
 
 ## 2. Zigbee
 
@@ -16,7 +36,7 @@ The hub itself does not speak Zigbee. It needs a radio, and knowledge of how hun
 
 | Way | What the owner needs | What we have to make | Open questions |
 |---|---|---|---|
-| **Zigbee2MQTT** | a small computer that is always on, a Zigbee adapter and an MQTT broker | only MQTT, above | none; this comes first |
+| **Zigbee2MQTT** | a small computer that is always on, a Zigbee adapter and an MQTT broker | nothing more: works through `mqtt` | to be tried with a real Zigbee network |
 | **A wireless bridge** | a small box with an ESP32-H2 or ESP32-C6 anywhere at home | firmware for the bridge, which sends values over the home network | which devices to support first; range and Wi-Fi on the same chip (ESP32-C6) |
 | **A stacked module** | a radio module on the back of the hub, such as M5Stack's [Module Gateway H2](https://docs.m5stack.com/en/module/Module_Gateway_H2) | the Zigbee host software in the hub, talking to the module over a serial port | does the module work on the Tab5: M5Stack does not say so by name, and the serial pins must be compared; memory use |
 
@@ -26,16 +46,20 @@ Zigbee2MQTT can also use an ESP32-H2 or ESP32-C6 as its adapter, but calls that 
 
 The Tab5's own ESP32-C6 is its Wi-Fi. It is left alone.
 
-## 3. Bridges for wired equipment
+## 3. Matter and Thread
+
+Home Assistant does not do this in its core either: it runs [a separate Matter server](https://www.home-assistant.io/integrations/matter/), which does not support 32-bit machines, and Thread devices also need a border router with its own radio. A Matter controller also has to manage certificates and keys for every device. That is too much beside everything else on a small board.
+
+A possible bridge is a small box that is the Matter controller and passes values on, over MQTT for example. Until then: many Matter devices for power and heating also have a local web address or a cloud, and those work today.
+
+## 4. Bridges for wired equipment
 
 A small box by the heat pump or the meter, with RS485, that the hub reaches over Wi-Fi. This already works in two ways: an RS485 adapter with `modbus` and `rtu = true`, or an ESPHome device with the integration `esphome`. What is missing is a ready recipe: which box, how to wire it, and one file to install.
 
 The Tab5 also has [an RS485 port of its own](https://docs.m5stack.com/en/core/Tab5). Using it would need a new, small part in the core.
 
-## 4. After that
+## 5. After that
 
 - Let the owner's AI try a reading on a real device before it writes an integration, only when the owner has allowed it.
-- OCPP, so that chargers can connect straight to the hub.
-- Bluetooth sensors, through an ESPHome device nearby.
+- The standards marked "light, not made" above, SunSpec first.
 - A page for energy, as in Home Assistant.
-- Thread and Matter: only through a separate bridge, if ever.
