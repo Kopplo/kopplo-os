@@ -15,6 +15,13 @@ if len(sys.argv) < 2 or sys.argv[1] not in boards:
 board, extra = sys.argv[1], sys.argv[2:]
 build = root / f"build-{board}"
 target = next(l.split('"')[1] for l in (root / f"boards/{board}.defaults").read_text("utf-8").splitlines() if l.startswith("CONFIG_IDF_TARGET="))
+# ESP-IDF keeps its first settings for ever; ours should count as soon as they change.
+settings = "".join((root / f).read_text("utf-8") for f in ("sdkconfig.defaults", f"boards/{board}.defaults"))
+used = build / "defaults.used"
+if (build / "sdkconfig").exists() and not (used.exists() and used.read_text("utf-8") == settings):
+    (build / "sdkconfig").unlink()
+if build.exists():
+    used.write_text(settings, "utf-8")
 subprocess.run([sys.executable, os.path.join(os.environ["IDF_PATH"], "tools", "idf.py"), "-B", str(build), f"-DSDKCONFIG={build / 'sdkconfig'}",
                 f"-DIDF_TARGET={target}", f"-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;boards/{board}.defaults", *extra, "build"], cwd=root, check=True)
 dist = root / "dist"
