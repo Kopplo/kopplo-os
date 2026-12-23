@@ -163,7 +163,9 @@ local blocks = {
     end
   end},
   {start = 47075, count = 14, battery = true, every = 20, use = battery_settings},
-  {start = 47100, count = 1, battery = true, every = 4, use = function(r) put("force", FORCE[r(47100, ">I2") // 1 | 0]) end},
+  {start = 47100, count = 1, battery = true, every = 4, use = function(r)
+    if known.force then put("force", FORCE[r(47100, ">I2") // 1 | 0]) end     -- not when the settings before it could not be read
+  end},
   {start = 47415, count = 3, every = 20, use = function(r)
     local mode = r(47415, ">I2")
     sell_watts = math.max(0, r(47416, ">i4"))

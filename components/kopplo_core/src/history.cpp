@@ -404,9 +404,20 @@ bool History::line(const std::string &id, const std::string &span, int back, Lin
   if (!at_[0]) begin_(now);
   int32_t n = level == 2 ? days : days * 86400 / STEP[level], last = at_[level] - back * n;
   if (level == 2 && days == 1) n = 1;
+  // Without a card the hub has only the hours of the time before it started. An hour of which there are no
+  // five minutes at all is shown by its mean.
+  int32_t hour = -1;
+  float whole[3];
+  bool only_hour = false;
   for (int32_t i = last - n + 1; i <= last; i++) {
     float v[3];
     bool ok = it != series_.end() && read_(it->second, level, i, v);
+    if (level == 0 && it != series_.end() && i / 12 != hour) {
+      hour = i / 12;
+      only_hour = hour < at_[1] && read_(it->second, 1, hour, whole);
+      for (int32_t k = hour * 12; only_hour && k < hour * 12 + 12; k++) if (float x[3]; read_(it->second, 0, k, x)) only_hour = false;
+    }
+    if (level == 0 && !ok && only_hour) { ok = true; memcpy(v, whole, 12); }
     out.at.push_back(start_of(level, i));
     out.mean.push_back(!ok ? NAN : out.meter ? v[1] : v[0]);
     if (out.meter) continue;

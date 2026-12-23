@@ -862,6 +862,7 @@ static void test_history() {
   CHECK(l.at[6] - l.at[5] == 86400 && l.end == l.at[6] + 86400);
   c.reset(); c = make(); pass(*c, 60);
   CHECK(c->history.line("meter.e", "week", 0, l) && std::fabs(l.mean[5] - 57.6) < 1.5);
+  CHECK(c->history.line("meter.t", "day", 0, l) && good(l.mean) > 270 && std::fabs(l.mean[100] - 20.5) < .1);       // from the hours
   CHECK(!c->history.ask_card("eat", err) && c->history.ask_card("format", err)); pass(*c, 60); CHECK_HAS(c->history.card_json(), "\"ready\"");
   // a card that restarts the hub is left alone until the owner says so
   c.reset(); if (system(("echo 1 > " + d.p + "/card_try").c_str())) {} int before = mounts; c = make(); pass(*c, 900); CHECK(mounts == before); CHECK_HAS(c->history.card_json(), "\"stopped\"");
