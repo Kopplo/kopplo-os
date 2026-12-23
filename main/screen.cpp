@@ -18,6 +18,7 @@
 #include "driver/ppa.h"
 extern "C" {
 #include "esp_cache.h"
+#include "hal/dma2d_ll.h"
 #include "esp_async_memcpy.h"
 #include "esp_async_fbcpy.h"                              // Espressif keeps it to itself, but its picture driver uses it
 }
@@ -112,6 +113,15 @@ class Tab5Screen : public ScreenBoard {
   static constexpr int LEAST = 48, MOST = 160;
   int pace_{1}, calm_{0}, patience_{8}, reach_{90}, moved_{0};     // refreshes for each picture; how many in a row were quick, and how many it takes; rows
   void judge_();
+  // The copy and the turning share one engine. The driver gives the copy channel 1, and the turning channel 2 to
+  // read and 0 to write. A strip is small and somebody waits for it, so it goes first.
+  static void hurry_(bool strips) {
+    auto *dev = DMA2D_LL_GET_HW(0);
+    dma2d_ll_tx_set_priority(dev, 1, strips ? 0 : 1);
+    dma2d_ll_rx_set_priority(dev, 1, strips ? 0 : 1);
+    dma2d_ll_tx_set_priority(dev, 2, strips ? 3 : 1);
+    dma2d_ll_rx_set_priority(dev, 0, strips ? 3 : 1);
+  }
   lv_area_t copying_to_{};
   esp_lcd_panel_handle_t panel_{nullptr};
   ppa_client_handle_t turner_{nullptr};
@@ -132,6 +142,7 @@ class Tab5Screen : public ScreenBoard {
   bool speed{false};
   int64_t since{0};
   int64_t copying{0}, waiting{0};
+  int64_t for_copy{0};
   int64_t spent[6]{};                                  // us: the finger and the scrolling, beginning, up to the first strip, strips waiting for the engine, the end, all of it
   int counted{0}, strips{0};
   uint32_t step{0}, waited{0};
@@ -258,6 +269,7 @@ bool Tab5Screen::start() {
     return woken == pdTRUE;
   };
   if (ppa_client_register_event_callbacks(turner_, &done) != ESP_OK) return false;
+  hurry_(true);
   strip_ = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
   if (!strip_) strip_ = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_SPIRAM);     // slower, but it works
   if (!strip_) return false;
@@ -428,7 +440,13 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   uint32_t came = (uint32_t) esp_timer_get_time();
 #endif
   // What is drawn goes over what was moved. The part that came into view is not touched by the move, so both go on at once.
+#if KOPPLO_SCREEN_TEST
+  uint32_t before_copy = (uint32_t) esp_timer_get_time();
+#endif
   if (lv_area_is_on(&g, &copying_to_)) copied_all_();
+#if KOPPLO_SCREEN_TEST
+  if (moved_) for_copy += (uint32_t) esp_timer_get_time() - before_copy;
+#endif
   turned_all_();
 #if KOPPLO_SCREEN_TEST
   if (moved_) strips++;
@@ -505,6 +523,37 @@ void Tab5Screen::try_parts() {
     }
     ESP_LOGI(TAG, "measured: copy an eighth of the picture as one row, 12 dots along: %d us, %s", (int) ((esp_timer_get_time() - t) / 5), esp_err_to_name(e));
     if (m) esp_async_memcpy_uninstall(m);
+  }
+  for (int way = 0; way < 3; way++) {                  // a strip by itself; while the picture is copied; the same with the strips first
+    hurry_(way == 2);
+    int n = 0;
+    int64_t t = esp_timer_get_time(), one = 0;
+    for (int i = 0; i < 3; i++) {
+      if (way) copy_({0, 0, W - 33, H - 1}, {0, 0, W - 33, H - 1});
+      for (int k = 0; way ? copying_ && uxSemaphoreGetCount(copied_) == 0 : k < 5; k++, n++) {
+        ppa_srm_oper_config_t c = {};
+        c.in.buffer = strip_;
+        c.in.pic_w = c.in.block_w = H;
+        c.in.pic_h = c.in.block_h = 16;
+        c.in.srm_cm = c.out.srm_cm = PPA_SRM_COLOR_MODE_RGB565;
+        c.out.buffer = glass_[1 - shown_];
+        c.out.buffer_size = PICTURE;
+        c.out.pic_w = W;
+        c.out.pic_h = H;
+        c.out.block_offset_x = W - 16;
+        c.rotation_angle = PPA_SRM_ROTATION_ANGLE_90;
+        c.scale_x = c.scale_y = 1;
+        c.mode = PPA_TRANS_MODE_NON_BLOCKING;
+        c.user_data = turned_strip_;
+        int64_t s = esp_timer_get_time();
+        if (ppa_do_scale_rotate_mirror(turner_, &c) != ESP_OK) break;
+        turning_ = true;
+        turned_all_();
+        one = std::max(one, esp_timer_get_time() - s);
+      }
+      copied_all_();
+    }
+    ESP_LOGI(TAG, "measured: %s: %d us a round, %d strips in it, the slowest strip %d us", way == 0 ? "strips by themselves" : way == 1 ? "strips during a copy" : "strips first, during a copy", (int) ((esp_timer_get_time() - t) / 3), n / 3, (int) one);
   }
   run("move 616x1280 by 12", {104, 0, W - 1, H - 1}, {92, 0, W - 13, H - 1});
   run("move 616x1280 by 7", {99, 0, W - 1, H - 1}, {92, 0, W - 8, H - 1});
@@ -677,8 +726,8 @@ static bool measure(Screen &screen, Tab5Screen &board) {
                pages[part / 2], speeds[part % 2], board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) longest, (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
                (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
       auto mean = [&board](int i) { return (int) (board.spent[i] / std::max(1, board.counted)); };
-      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms; shown for 1 refresh %d, 2: %d, 3: %d, 4: %d, more: %d; pace changed %d times; reach %d rows; us each: scroll %d, begin %d, first strip %d, strips waiting %d, end %d, all %d; %d strips", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000),
-               board.took[0], board.took[1], board.took[2], board.took[3], board.took[4], board.uneven, board.reach(), mean(0), mean(1), mean(2), mean(3), mean(4), mean(5), board.strips / std::max(1, board.counted));
+      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms; shown for 1 refresh %d, 2: %d, 3: %d, 4: %d, more: %d; pace changed %d times; reach %d rows; us each: scroll %d, begin %d, first strip %d, strips waiting %d (%d of it for the copy), end %d, all %d; %d strips", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000),
+               board.took[0], board.took[1], board.took[2], board.took[3], board.took[4], board.uneven, board.reach(), mean(0), mean(1), mean(2), mean(3), (int) (board.for_copy / std::max(1, board.counted)), mean(4), mean(5), board.strips / std::max(1, board.counted));
     }
     part++;
     board.page = part / 2 % 5;
@@ -687,6 +736,7 @@ static bool measure(Screen &screen, Tab5Screen &board) {
     board.rounds = 0;
     memset(board.spent, 0, sizeof(board.spent));
     board.counted = board.strips = 0;
+    board.for_copy = 0;
     drawing = board.copying = board.waiting = longest = 0;
     moved = gap = seen = pictures = board.uneven = 0;
     memset(board.took, 0, sizeof(board.took));
