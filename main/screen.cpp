@@ -35,7 +35,7 @@ extern "C" {
 using namespace kopplo;
 static const char TAG[] = "screen";
 static constexpr int W = 720, H = 1280;                // the glass, standing
-static constexpr size_t PICTURE = W * H * 2, STRIP = H * 8 * 2;
+static constexpr size_t PICTURE = W * H * 2, STRIP = H * 16 * 2;   // one large strip is quicker than two small ones
 
 extern const char screen_words[] asm("_binary_screen_json_start");
 
@@ -65,7 +65,7 @@ class Tab5Screen : public ScreenBoard {
     before_.clear();
     bool lying = degrees % 180;
     lv_display_set_resolution(display, lying ? H : W, lying ? W : H);
-    lv_display_set_buffers(display, strip_[0], strip_[1], STRIP, LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_buffers(display, strip_, nullptr, STRIP, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_obj_invalidate(lv_screen_active());
   }
   bool touch(int &x, int &y) override;
@@ -104,7 +104,7 @@ class Tab5Screen : public ScreenBoard {
   int copy_turn_{0};
   Mover mover_;
   bool copying_{false}, turning_{false}, spoilt_{false}, stuck_{false};
-  uint8_t *strip_[2]{}, *glass_[2]{};
+  uint8_t *strip_{nullptr}, *glass_[2]{};
   int shown_{0};
   int turned_{0};
   std::vector<lv_area_t> now_, before_;                // what changed in this round, and in the one before; as on the glass
@@ -231,11 +231,9 @@ bool Tab5Screen::start() {
     return woken == pdTRUE;
   };
   if (ppa_client_register_event_callbacks(turner_, &done) != ESP_OK) return false;
-  for (uint8_t *&s : strip_) {
-    s = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
-    if (!s) s = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_SPIRAM);     // slower, but it works
-    if (!s) return false;
-  }
+  strip_ = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+  if (!strip_) strip_ = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_SPIRAM);     // slower, but it works
+  if (!strip_) return false;
 
   lv_init();
   lv_tick_set_cb([] { return (uint32_t) (esp_timer_get_time() / 1000); });
@@ -380,9 +378,22 @@ void Tab5Screen::try_parts() {
   run("move 616x1280 by 12", {104, 0, W - 1, H - 1}, {92, 0, W - 13, H - 1});
   run("move 616x1280 by 7", {99, 0, W - 1, H - 1}, {92, 0, W - 8, H - 1});
   before_.assign(1, {0, 0, W - 1, H - 1});             // the picture behind is spoilt now
-  int64_t t = esp_timer_get_time();
-  for (int i = 0; i < 5; i++) { lv_obj_invalidate(lv_screen_active()); lv_refr_now(display); }
-  ESP_LOGI(TAG, "measured: draw everything: %d us", (int) ((esp_timer_get_time() - t) / 5));
+  auto draw = [this](const char *what, uint8_t *a, uint8_t *b, size_t size) {
+    if (!a) return;
+    lv_display_set_buffers(display, a, b, size, LV_DISPLAY_RENDER_MODE_PARTIAL);
+    int64_t t = esp_timer_get_time();
+    for (int i = 0; i < 5; i++) { lv_obj_invalidate(lv_screen_active()); lv_refr_now(display); }
+    turned_all_();
+    ESP_LOGI(TAG, "measured: draw everything, %s: %d us", what, (int) ((esp_timer_get_time() - t) / 5));
+  };
+  auto *more = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+  auto *large = (uint8_t *) heap_caps_aligned_alloc(128, STRIP * 8, MALLOC_CAP_SPIRAM);
+  draw("two strips of 8", strip_, strip_ + STRIP / 2, STRIP / 2);
+  if (more) draw("two strips of 16", strip_, more, STRIP);
+  draw("one strip of 128 in large memory", large, nullptr, STRIP * 8);
+  draw("one strip of 16", strip_, nullptr, STRIP);
+  free(more);
+  free(large);
 }
 #endif
 
