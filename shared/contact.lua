@@ -5,9 +5,9 @@ local shown = {}
 local function show(key, value, about)
   if value == nil and not shown[key] then return end
   if not shown[key] then
-    shown[key] = true
     about.key = key
     kopplo.entity(about)
+    shown[key] = true
   end
   kopplo.update(key, value)
 end
@@ -33,6 +33,7 @@ local function contact(keys)
     for key in pairs(keys or shown) do if shown[key] then kopplo.update(key, nil) end end
   end
   function c.now(...) c.at_once = true c.failed(...) end
+  function c.count() return fails end
   -- How many rounds to leave out: a device that has been away for long is asked less often.
   function c.rest() return fails < 5 and 0 or math.min(fails // 5, 5) end
   return c
@@ -43,3 +44,5 @@ local function option(key)
   if ok then return v end
 end
 local function trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
+-- A serial number or a name as a part of a key: small letters, digits and _, beginning with a letter.
+local function key_of(s) return (tostring(s):lower():gsub("[^a-z0-9]+", "_"):gsub("^([^a-z])", "n%1")) end

@@ -1,0 +1,114 @@
+{
+  "settings": {
+    "user": "me@example.com",
+    "password": "secret"
+  },
+  "seconds": 100,
+  "answers": [
+    {
+      "url": "https://user-api.wall-box.com/users/signin",
+      "body": {
+        "data": {
+          "type": "signin",
+          "attributes": {
+            "token": "T1",
+            "ttl": 1798113600000,
+            "refresh_token": "R1",
+            "refresh_token_ttl": 1800000000000
+          }
+        }
+      }
+    },
+    {
+      "url": "https://api.wall-box.com/v3/chargers/groups",
+      "body": {
+        "result": {
+          "groups": [
+            {
+              "id": 1,
+              "chargers": [
+                {
+                  "id": 123456,
+                  "name": "Pulsar"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://api.wall-box.com/chargers/status/123456",
+      "body": {
+        "config_data": {
+          "max_charging_current": 16,
+          "locked": 0,
+          "charger_id": 123456
+        },
+        "name": "Pulsar",
+        "status_id": 194,
+        "charging_power": 10.9,
+        "added_energy": 8.25,
+        "added_green_energy": 0,
+        "charging_time": 3600,
+        "max_available_power": 32
+      }
+    },
+    {
+      "url": "https://api.wall-box.com/v2/charger/123456",
+      "method": "PUT",
+      "body": {
+        "ok": true
+      }
+    },
+    {
+      "url": "https://api.wall-box.com/v3/chargers/123456/remote-action",
+      "method": "POST",
+      "body": {
+        "ok": true
+      }
+    }
+  ],
+  "expect": {
+    "n123456_status": "Charging",
+    "n123456_power": 10900,
+    "n123456_limit": 16,
+    "n123456_lock": false,
+    "n123456_charge": true
+  },
+  "changes": [
+    {
+      "set": "n123456_limit",
+      "to": 10,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.wall-box.com/v2/charger/123456",
+        "body": {
+          "maxChargingCurrent": 10
+        }
+      }
+    },
+    {
+      "set": "n123456_lock",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.wall-box.com/v2/charger/123456",
+        "body": {
+          "locked": 1
+        }
+      }
+    },
+    {
+      "set": "n123456_charge",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.wall-box.com/v3/chargers/123456/remote-action",
+        "body": {
+          "action": 2
+        }
+      }
+    }
+  ]
+}

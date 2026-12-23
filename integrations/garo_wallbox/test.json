@@ -1,0 +1,91 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8080/servlet/rest/chargebox/status",
+      "body": {
+        "serialNumber": 1234567,
+        "ocppState": null,
+        "connector": "CHARGING",
+        "mode": "ALWAYS_ON",
+        "currentLimit": 16,
+        "factoryCurrentLimit": 16,
+        "switchCurrentLimit": 16,
+        "powerMode": "ON",
+        "currentChargingCurrent": 15800,
+        "currentChargingPower": 10900,
+        "accSessionEnergy": 8250,
+        "latestReading": 4321500,
+        "chargeStatus": 64,
+        "currentTemperature": 18,
+        "nrOfPhases": 3
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8080/servlet/rest/chargebox/config",
+      "body": {
+        "serialNumber": 1234567,
+        "reducedIntervalsEnabled": false,
+        "reducedCurrentIntervals": [],
+        "packageVersion": "1.3.1"
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8080/servlet/rest/chargebox/mode/",
+      "method": "POST",
+      "body": "ok"
+    },
+    {
+      "url": "http://192.168.1.50:8080/servlet/rest/chargebox/currentlimit",
+      "method": "POST",
+      "body": {
+        "ok": true
+      }
+    }
+  ],
+  "expect": {
+    "status": "Charging",
+    "power": 10900,
+    "current": 15.8,
+    "session": 8.25,
+    "energy": 4321.5,
+    "temperature": 18,
+    "mode": "On",
+    "limit": 16
+  },
+  "changes": [
+    {
+      "set": "mode",
+      "to": "Off",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/servlet/rest/chargebox/mode/ALWAYS_OFF"
+      }
+    },
+    {
+      "set": "limit",
+      "to": 10,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/servlet/rest/chargebox/currentlimit",
+        "body": {
+          "serialNumber": 1234567,
+          "packageVersion": "1.3.1",
+          "reducedIntervalsEnabled": true,
+          "reducedCurrentIntervals": [
+            {
+              "chargeLimit": 10,
+              "schemaId": 1,
+              "start": "00:00:00",
+              "stop": "24:00:00",
+              "weekday": 8
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

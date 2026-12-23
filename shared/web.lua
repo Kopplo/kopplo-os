@@ -35,35 +35,41 @@ local function request(r, done)
   end)
 end
 -- poll{who = "The meter", every = 30, url = or request = function() return {...} end, use = function(d) end}: `use` may return a
--- text when the answer is not what it should be. Gives a function that asks at once, for after a change.
+-- text when the answer is not what it should be. ask = what asks instead of `request`, such as a session. Gives a function that asks at once, for after a change.
 local function poll(p)
   local line, busy, wait = p.line or contact(p.keys), false, 0
-  local function ask(quiet)
+  local every, ask = p.every or option("interval") or 30, nil
+  -- What is asked seldom is tried again sooner after a failure.
+  local function failed(...)
+    line.failed(...)
+    if every > 120 then kopplo.after(math.min(every, 60 * math.min(line.count(), 10)), function() ask(true) end) end
+  end
+  function ask(quiet)
     if busy then return end
     if not quiet and wait > 0 then wait = wait - 1 return end
     local r = p.request and p.request() or {url = p.url, headers = p.headers, own_certificate = p.own_certificate, max_body = p.max_body}
     if r.skip then return end
     busy = true
     wait = line.rest()
-    request(r, function(d, res)
+    ;(p.ask or request)(r, function(d, res)
       busy = false
       if (res.status == 401 or res.status == 403) then
         if p.refused then p.refused(res) end
-        return line.failed(p.denied or p.who .. " refuses the login")
+        return failed(p.denied or p.who .. " refuses the login")
       end
-      if not d then return line.failed(p.who .. " does not answer: %s", res.error or (res.status == 200 and "not understood" or "HTTP " .. res.status)) end
+      if not d then return failed(p.who .. " does not answer: %s", res.error or (res.status == 200 and "not understood" or "HTTP " .. res.status)) end
       local wrong = p.use(d, res)
-      if wrong then return line.failed(p.who .. " does not answer: %s", wrong) end
+      if wrong then return failed(p.who .. " does not answer: %s", wrong) end
       line.ok()
     end)
   end
   kopplo.after(p.first or 1, ask)
-  kopplo.every(p.every or option("interval") or 30, ask)
+  kopplo.every(every, ask)
   return function() ask(true) end
 end
 -- order(r, name, again): sends a change and tells the log when it was refused; then reads again.
-local function order(r, name, again)
-  request(r, function(_, res)
+local function order(r, name, again, ask)
+  ;(ask or request)(r, function(_, res)
     if res.status < 200 or res.status > 299 then kopplo.log("The device did not accept the change", name, res.error or "HTTP " .. res.status) end
     if again then kopplo.after(1, again) end
   end)

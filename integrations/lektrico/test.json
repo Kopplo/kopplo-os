@@ -1,0 +1,62 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/rpc/charger_info.get",
+      "body": {
+        "charger_state": "C",
+        "extended_charger_state": "C",
+        "session_energy": 8250,
+        "instant_power": 10900,
+        "currents": [
+          15.8,
+          15.7,
+          15.9
+        ],
+        "voltages": [
+          230.1,
+          231.2,
+          229.3
+        ],
+        "total_charged_energy": 9683.844,
+        "dynamic_current": 16,
+        "temperature": 18.8,
+        "install_current": 32
+      }
+    },
+    {
+      "url": "http://192.168.1.50/rpc",
+      "method": "POST",
+      "body": {
+        "result": {}
+      }
+    }
+  ],
+  "expect": {
+    "status": "Charging",
+    "power": 10900,
+    "session": 8.25,
+    "energy": 9683.844,
+    "limit": 16,
+    "current_1": 15.8
+  },
+  "changes": [
+    {
+      "set": "limit",
+      "to": 4,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/rpc",
+        "body": {
+          "method": "dynamic_current.set",
+          "params": {
+            "dynamic_current": 0
+          }
+        }
+      }
+    }
+  ]
+}

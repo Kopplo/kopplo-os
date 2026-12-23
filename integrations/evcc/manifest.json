@@ -1,0 +1,31 @@
+{
+  "id": "evcc",
+  "type": "integration",
+  "name": "evcc",
+  "version": "1.0.0",
+  "description": "Everything evcc controls: solar, battery, grid, and for each charging point the mode, the car and the limits.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "evcc REST API (MIT)",
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of evcc",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

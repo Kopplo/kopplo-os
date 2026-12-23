@@ -1,0 +1,41 @@
+{
+  "id": "openevse",
+  "type": "integration",
+  "name": "OpenEVSE",
+  "version": "1.0.0",
+  "description": "OpenEVSE and Emonevse chargers over the home network: status, power, energy, current and on or off.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "OpenEVSE ESP32 firmware API and Home Assistant's integration openevse",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the charger",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name, if the charger asks for one",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password, if the charger asks for one",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

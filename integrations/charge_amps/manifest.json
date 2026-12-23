@@ -1,0 +1,45 @@
+{
+  "id": "charge_amps",
+  "type": "integration",
+  "name": "Charge Amps",
+  "version": "1.0.0",
+  "description": "Halo, Aura, Dawn and Luna chargers through Charge Amps' cloud service: status, power, energy, on or off and highest current.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Charge Amps external API and the community integration hass-chargeamps (Apache-2.0)",
+  "memory_kb": 192,
+  "permissions": {
+    "hosts": [
+      "eapi.charge.space"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "api_key",
+      "label": "API key from Charge Amps",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

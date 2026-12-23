@@ -1,0 +1,93 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:7070/api/state",
+      "body": {
+        "siteTitle": "Home",
+        "currency": "SEK",
+        "pvPower": 4200,
+        "homePower": 600,
+        "grid": {
+          "power": -1500
+        },
+        "battery": {
+          "power": -1000,
+          "soc": 64
+        },
+        "tariffGrid": 0.85,
+        "loadpoints": [
+          {
+            "title": "Garage",
+            "mode": "pv",
+            "connected": true,
+            "charging": true,
+            "chargePower": 1100,
+            "chargedEnergy": 2500,
+            "vehicleTitle": "Car",
+            "vehicleSoc": 55,
+            "vehicleRange": 210,
+            "limitSoc": 80,
+            "minCurrent": 6,
+            "maxCurrent": 16
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50:7070/api/loadpoints/1/",
+      "method": "POST",
+      "body": {
+        "result": 1
+      }
+    }
+  ],
+  "expect": {
+    "solar": 4200,
+    "grid": -1500,
+    "battery_power": -1000,
+    "battery": 64,
+    "price": 0.85,
+    "point1_mode": "Solar only",
+    "point1_power": 1100,
+    "point1_session": 2.5,
+    "point1_soc": 55
+  },
+  "changes": [
+    {
+      "set": "point1_mode",
+      "to": "Fast",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:7070/api/loadpoints/1/mode/now"
+      }
+    },
+    {
+      "set": "point1_limit_soc",
+      "to": 90,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:7070/api/loadpoints/1/limitsoc/90"
+      }
+    },
+    {
+      "set": "point1_current_max",
+      "to": 10,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:7070/api/loadpoints/1/maxcurrent/10"
+      }
+    },
+    {
+      "set": "point1_current_min",
+      "to": 7,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:7070/api/loadpoints/1/mincurrent/7"
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "settings": {
+    "user": "me@example.com",
+    "password": "secret",
+    "api_key": "key"
+  },
+  "seconds": 90,
+  "answers": [
+    {
+      "url": "https://eapi.charge.space/api/v5/auth/login",
+      "method": "POST",
+      "body": {
+        "message": "ok",
+        "token": "T1",
+        "refreshToken": "R1"
+      }
+    },
+    {
+      "url": "https://eapi.charge.space/api/v5/chargepoints/owned",
+      "body": [
+        {
+          "id": "CA1",
+          "name": "Carport",
+          "password": "x",
+          "type": "HALO",
+          "isLoadbalanced": false,
+          "connectors": [
+            {
+              "chargePointId": "CA1",
+              "connectorId": 1,
+              "type": "Type2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://eapi.charge.space/api/v5/chargepoints/CA1/status",
+      "body": {
+        "id": "CA1",
+        "status": "Online",
+        "connectorStatuses": [
+          {
+            "chargePointId": "CA1",
+            "connectorId": 1,
+            "totalConsumptionKwh": 8.25,
+            "status": "Charging",
+            "measurements": [
+              {
+                "phase": "L1",
+                "current": 16,
+                "voltage": 230
+              },
+              {
+                "phase": "L2",
+                "current": 16,
+                "voltage": 231
+              },
+              {
+                "phase": "L3",
+                "current": 15,
+                "voltage": 229
+              }
+            ],
+            "startTime": null,
+            "endTime": null,
+            "sessionId": 1
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://eapi.charge.space/api/v5/chargepoints/CA1/connectors/1/settings",
+      "method": "PUT",
+      "body": {
+        "ok": true
+      }
+    },
+    {
+      "url": "https://eapi.charge.space/api/v5/chargepoints/CA1/connectors/1/settings",
+      "body": {
+        "chargePointId": "CA1",
+        "connectorId": 1,
+        "mode": "On",
+        "rfidLock": false,
+        "cableLock": false,
+        "maxCurrent": 16
+      }
+    }
+  ],
+  "expect": {
+    "ca1_1_status": "Charging",
+    "ca1_1_session": 8.25,
+    "ca1_1_power": 10811,
+    "ca1_1_mode": "On",
+    "ca1_1_limit": 16
+  },
+  "changes": [
+    {
+      "set": "ca1_1_limit",
+      "to": 10,
+      "sends": {
+        "method": "PUT",
+        "url": "https://eapi.charge.space/api/v5/chargepoints/CA1/connectors/1/settings",
+        "body": {
+          "chargePointId": "CA1",
+          "connectorId": 1,
+          "mode": "On",
+          "maxCurrent": 10,
+          "rfidLock": false
+        }
+      }
+    },
+    {
+      "set": "ca1_1_mode",
+      "to": "Off",
+      "sends": {
+        "method": "PUT",
+        "url": "https://eapi.charge.space/api/v5/chargepoints/CA1/connectors/1/settings",
+        "body": {
+          "mode": "Off"
+        }
+      }
+    },
+    {
+      "set": "ca1_1_lock",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://eapi.charge.space/api/v5/chargepoints/CA1/connectors/1/settings",
+        "body": {
+          "cableLock": true
+        }
+      }
+    }
+  ]
+}

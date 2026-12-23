@@ -1,0 +1,31 @@
+{
+  "id": "tesla_wall_connector",
+  "type": "integration",
+  "name": "Tesla Wall Connector",
+  "version": "1.0.0",
+  "description": "Status, power, energy and temperatures from a third generation Tesla Wall Connector, over the home network.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration tesla_wall_connector and evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Wall Connector",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

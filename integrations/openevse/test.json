@@ -1,0 +1,68 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/override",
+      "method": "POST",
+      "body": {
+        "msg": "done"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/status",
+      "body": {
+        "mode": "STA",
+        "amp": 16000,
+        "voltage": 230,
+        "pilot": 16,
+        "temp": 255,
+        "temp1": 255,
+        "temp2": false,
+        "state": 3,
+        "status": "active",
+        "vehicle": 1,
+        "elapsed": 600,
+        "session_energy": 2500,
+        "total_energy": 512.5
+      }
+    }
+  ],
+  "expect": {
+    "status": "Charging",
+    "current": 16,
+    "power": 3680,
+    "session": 2.5,
+    "energy": 512.5,
+    "temperature": 25.5,
+    "limit": 16,
+    "charge": true
+  },
+  "changes": [
+    {
+      "set": "limit",
+      "to": 10,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/override",
+        "body": {
+          "state": "active",
+          "charge_current": 10
+        }
+      }
+    },
+    {
+      "set": "charge",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/override",
+        "body": {
+          "state": "disabled"
+        }
+      }
+    }
+  ]
+}

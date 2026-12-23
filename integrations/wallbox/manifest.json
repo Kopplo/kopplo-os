@@ -1,0 +1,40 @@
+{
+  "id": "wallbox",
+  "type": "integration",
+  "name": "Wallbox",
+  "version": "1.0.0",
+  "description": "Pulsar, Commander, Copper and other Wallbox chargers through Wallbox's cloud service: status, power, energy, pause, lock and current.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "wallbox (MIT, Python) and Home Assistant's integration wallbox",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.wall-box.com",
+      "user-api.wall-box.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 90
+    }
+  ]
+}

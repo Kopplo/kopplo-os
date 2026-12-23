@@ -1,0 +1,31 @@
+{
+  "id": "garo_wallbox",
+  "type": "integration",
+  "name": "Garo Wallbox",
+  "version": "1.0.0",
+  "description": "Garo GLB, GLB+ and LS4 wallboxes over the home network: status, power, energy, mode and highest current.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "evcc (MIT) and the community integration garo_wallbox (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the wallbox",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}
