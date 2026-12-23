@@ -34,6 +34,14 @@ local function request(r, done)
     done(type(d) == "table" and d or nil, res)
   end)
 end
+-- One poll at a time, also when there are several: small devices do not like two questions at once.
+local turns, taken = {}, false
+local function turn(f)
+  if f then turns[#turns + 1] = f end
+  if taken or #turns == 0 then return end
+  taken = true
+  table.remove(turns, 1)(function() taken = false turn() end)
+end
 -- poll{who = "The meter", every = 30, url = or request = function() return {...} end, use = function(d) end}: `use` may return a
 -- text when the answer is not what it should be. ask = what asks instead of `request`, such as a session. Gives a function that asks at once, for after a change.
 local function poll(p)
@@ -51,8 +59,9 @@ local function poll(p)
     if r.skip then return end
     busy = true
     wait = line.rest()
-    ;(p.ask or request)(r, function(d, res)
+    turn(function(free) (p.ask or request)(r, function(d, res)
       busy = false
+      free()
       if (res.status == 401 or res.status == 403) then
         if p.refused then p.refused(res) end
         return failed(p.denied or p.who .. " refuses the login")
@@ -61,7 +70,7 @@ local function poll(p)
       local wrong = p.use(d, res)
       if wrong then return failed(p.who .. " does not answer: %s", wrong) end
       line.ok()
-    end)
+    end) end)
   end
   kopplo.after(p.first or 1, ask)
   kopplo.every(every, ask)

@@ -1,0 +1,37 @@
+{
+  "id": "sonnen",
+  "type": "integration",
+  "name": "sonnenBatterie",
+  "version": "1.0.0",
+  "description": "sonnenBatterie over the home network: solar, house, grid, charge level, mode and reserve.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "sonnenBatterie JSON API v2, checked against evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the battery",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token for the JSON API",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "serial": "122200000001",
+    "user": "me@example.com",
+    "password": "secret"
+  },
+  "seconds": 150,
+  "answers": [
+    {
+      "url": "https://enlighten.enphaseenergy.com/login/login.json",
+      "method": "POST",
+      "body": {
+        "message": "success",
+        "session_id": "S1"
+      }
+    },
+    {
+      "url": "https://entrez.enphaseenergy.com/tokens",
+      "method": "POST",
+      "body": "aaaa.bbbb.cccc"
+    },
+    {
+      "url": "https://192.168.1.50/production.json?details=1",
+      "body": {
+        "production": [
+          {
+            "type": "inverters",
+            "activeCount": 35,
+            "wNow": 1592,
+            "whLifetime": 821819
+          },
+          {
+            "type": "eim",
+            "activeCount": 1,
+            "measurementType": "production",
+            "wNow": 1714.424,
+            "whLifetime": 3165834.272,
+            "whToday": 1475.272
+          }
+        ],
+        "consumption": [
+          {
+            "type": "eim",
+            "activeCount": 1,
+            "measurementType": "total-consumption",
+            "wNow": 1843.831,
+            "whLifetime": 7909866.491,
+            "whToday": 7596.0
+          },
+          {
+            "type": "eim",
+            "activeCount": 1,
+            "measurementType": "net-consumption",
+            "wNow": 129.407,
+            "whLifetime": 4744549.864,
+            "rmsVoltage": 242.553
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://192.168.1.50/ivp/ensemble/secctrl",
+      "body": {
+        "configured_backup_soc": 20,
+        "agg_soc": 21,
+        "ENC_agg_avail_energy": 5250,
+        "Enc_max_available_capacity": 25000
+      }
+    }
+  ],
+  "expect": {
+    "solar": 1714.424,
+    "house": 1843.831,
+    "grid": 129.407,
+    "battery": 21,
+    "reserve": 20,
+    "solar_total": 3165.8343
+  }
+}

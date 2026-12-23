@@ -1,0 +1,36 @@
+{
+  "now": 1798027200,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "area": "DK1"
+  },
+  "answers": [
+    {
+      "url": "https://api.energidataservice.dk/dataset/DayAheadPrices",
+      "body": {
+        "total": 3,
+        "dataset": "DayAheadPrices",
+        "records": [
+          {
+            "TimeUTC": "2026-12-23T12:00:00",
+            "DayAheadPriceDKK": 612.5
+          },
+          {
+            "TimeUTC": "2026-12-23T12:15:00",
+            "DayAheadPriceDKK": 640.25
+          },
+          {
+            "TimeUTC": "2026-12-24T12:00:00",
+            "DayAheadPriceDKK": 500
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "price": 0.6125
+  },
+  "expect_periods": {
+    "price": 3
+  }
+}

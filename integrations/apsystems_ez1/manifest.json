@@ -1,0 +1,31 @@
+{
+  "id": "apsystems_ez1",
+  "type": "integration",
+  "name": "APsystems EZ1",
+  "version": "1.0.0",
+  "description": "APsystems EZ1 microinverter for balcony solar: power, energy, on or off and highest power.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "APsystems EZ1 local API and Home Assistant's integration apsystems",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the inverter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

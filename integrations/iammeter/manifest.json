@@ -1,0 +1,31 @@
+{
+  "id": "iammeter",
+  "type": "integration",
+  "name": "IAMMETER",
+  "version": "1.0.0",
+  "description": "IAMMETER WEM3080 and WEM3080T energy meters: power, energy, voltage and current for each phase.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "IAMMETER local API, checked against evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the meter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 10
+    }
+  ]
+}

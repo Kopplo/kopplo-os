@@ -1,0 +1,58 @@
+{
+  "id": "enphase_envoy",
+  "type": "integration",
+  "name": "Enphase Envoy",
+  "version": "1.0.0",
+  "description": "Enphase IQ Gateway (Envoy) on the home network: solar, house, grid and battery.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "pyenphase (MIT) and Home Assistant's integration enphase_envoy",
+  "api": 6,
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "enlighten.enphaseenergy.com",
+      "entrez.enphaseenergy.com"
+    ],
+    "lan": true
+  },
+  "discover": [
+    "_enphase-envoy._tcp"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the gateway",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "serial",
+      "label": "Serial number of the gateway",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "E-mail of your Enphase account",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

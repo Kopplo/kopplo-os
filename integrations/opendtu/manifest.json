@@ -1,0 +1,36 @@
+{
+  "id": "opendtu",
+  "type": "integration",
+  "name": "OpenDTU (Hoymiles)",
+  "version": "1.0.0",
+  "description": "Hoymiles, TSUN and Solenso microinverters through an OpenDTU: solar power and energy, in total and for each inverter.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "OpenDTU web API (GPL-2.0 firmware, only its interface is used)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the OpenDTU",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password, if reading is not open to everyone",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

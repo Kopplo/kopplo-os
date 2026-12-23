@@ -1,0 +1,50 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 150,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/query?show=series",
+      "body": {
+        "series": [
+          {
+            "name": "Main",
+            "unit": "Watts"
+          },
+          {
+            "name": "Heat_pump",
+            "unit": "Watts"
+          },
+          {
+            "name": "Volt",
+            "unit": "Volts"
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/query?select=[Main.watts.d1,Heat_pump.watts.d1]",
+      "body": [
+        [
+          2150.5,
+          1200.1
+        ]
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/query?select=[Main.wh.d1,Heat_pump.wh.d1]",
+      "body": [
+        [
+          10250.0,
+          6100.0
+        ]
+      ]
+    }
+  ],
+  "expect": {
+    "main_power": 2150.5,
+    "heat_pump_power": 1200.1,
+    "main_today": 10.25
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/livedata/status",
+      "body": {
+        "inverters": [
+          {
+            "serial": "116180000001",
+            "name": "Roof east",
+            "order": 0,
+            "data_age": 3,
+            "poll_enabled": true,
+            "reachable": true,
+            "producing": true,
+            "limit_relative": 100,
+            "limit_absolute": 1500
+          }
+        ],
+        "total": {
+          "Power": {
+            "v": 842.5,
+            "u": "W",
+            "d": 1
+          },
+          "YieldDay": {
+            "v": 3150,
+            "u": "Wh",
+            "d": 0
+          },
+          "YieldTotal": {
+            "v": 1234.567,
+            "u": "kWh",
+            "d": 3
+          }
+        },
+        "hints": {
+          "time_sync": false
+        }
+      }
+    }
+  ],
+  "expect": {
+    "solar": 842.5,
+    "solar_today": 3.15,
+    "solar_total": 1234.567,
+    "n116180000001_reachable": true
+  }
+}

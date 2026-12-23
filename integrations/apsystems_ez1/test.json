@@ -1,0 +1,72 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8050/getOutputData",
+      "body": {
+        "data": {
+          "p1": 210.0,
+          "e1": 0.51,
+          "te1": 120.4,
+          "p2": 205.0,
+          "e2": 0.49,
+          "te2": 118.2
+        },
+        "message": "SUCCESS",
+        "deviceId": "E07000000001"
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8050/getMaxPower",
+      "body": {
+        "data": {
+          "maxPower": "800"
+        },
+        "message": "SUCCESS"
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8050/getOnOff",
+      "body": {
+        "data": {
+          "status": "0"
+        },
+        "message": "SUCCESS"
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8050/set",
+      "body": {
+        "message": "SUCCESS"
+      }
+    }
+  ],
+  "expect": {
+    "solar": 415,
+    "solar_today": 1.0,
+    "solar_total": 238.6,
+    "limit": 800,
+    "on": true
+  },
+  "changes": [
+    {
+      "set": "limit",
+      "to": 600,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:8050/setMaxPower?p=600"
+      }
+    },
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:8050/setOnOff?status=1"
+      }
+    }
+  ]
+}

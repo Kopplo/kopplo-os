@@ -1,0 +1,32 @@
+{
+  "id": "energi_data_service",
+  "type": "integration",
+  "name": "Energi Data Service",
+  "version": "1.0.0",
+  "description": "Electricity spot price for Denmark, today and tomorrow. Excluding VAT, taxes and grid tariffs.",
+  "category": "energy_price",
+  "countries": [
+    "DK"
+  ],
+  "license": "Apache-2.0",
+  "source": "Energinet, https://www.energidataservice.dk (DayAheadPrices)",
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.energidataservice.dk"
+    ]
+  },
+  "settings": [
+    {
+      "key": "area",
+      "label": "Price area",
+      "type": "select",
+      "options": [
+        "DK1",
+        "DK2"
+      ],
+      "suggest": "country",
+      "required": true
+    }
+  ]
+}

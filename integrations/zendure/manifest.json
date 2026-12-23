@@ -1,0 +1,35 @@
+{
+  "id": "zendure",
+  "type": "integration",
+  "name": "Zendure SolarFlow",
+  "version": "1.0.0",
+  "description": "Zendure SolarFlow 800, 1600 and 2400 with batteries, over the home network: solar, battery, charge level and limits.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Zendure zenSDK (local API)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_zendure._tcp"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the device",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

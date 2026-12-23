@@ -1,0 +1,43 @@
+{
+  "id": "sessy",
+  "type": "integration",
+  "name": "Sessy",
+  "version": "1.0.0",
+  "description": "Sessy home batteries over the home network: charge level, power, strategy and setpoint.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "sessypy (MIT), checked against evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the battery",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name on the sticker",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password on the sticker",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

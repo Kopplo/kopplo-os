@@ -1,0 +1,119 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/properties/write",
+      "method": "POST",
+      "body": {
+        "success": true
+      }
+    },
+    {
+      "url": "http://192.168.1.50/properties/report",
+      "body": {
+        "timestamp": 1,
+        "messageId": 1,
+        "sn": "WOB1NHMAMXXXXX3",
+        "version": 2,
+        "product": "solarFlow800",
+        "properties": {
+          "packInputPower": 0,
+          "outputPackPower": 350,
+          "outputHomePower": 200,
+          "packState": 1,
+          "electricLevel": 64,
+          "gridInputPower": 0,
+          "solarInputPower": 550,
+          "solarPower1": 300,
+          "solarPower2": 250,
+          "acMode": 2,
+          "inputLimit": 0,
+          "outputLimit": 200,
+          "socSet": 1000,
+          "minSoc": 100
+        },
+        "packData": []
+      }
+    }
+  ],
+  "expect": {
+    "solar": 550,
+    "battery": 64,
+    "battery_power": -350,
+    "status": "Charging",
+    "mode": "Give to the house",
+    "charge_to": 100,
+    "keep": 10
+  },
+  "changes": [
+    {
+      "set": "output_limit",
+      "to": 300,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/properties/write",
+        "body": {
+          "sn": "WOB1NHMAMXXXXX3",
+          "properties": {
+            "outputLimit": 300
+          }
+        }
+      }
+    },
+    {
+      "set": "input_limit",
+      "to": 400,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/properties/write",
+        "body": {
+          "properties": {
+            "inputLimit": 400
+          }
+        }
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Charge from the grid",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/properties/write",
+        "body": {
+          "properties": {
+            "acMode": 1
+          }
+        }
+      }
+    },
+    {
+      "set": "charge_to",
+      "to": 90,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/properties/write",
+        "body": {
+          "properties": {
+            "socSet": 900
+          }
+        }
+      }
+    },
+    {
+      "set": "keep",
+      "to": 20,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/properties/write",
+        "body": {
+          "properties": {
+            "minSoc": 200
+          }
+        }
+      }
+    }
+  ]
+}

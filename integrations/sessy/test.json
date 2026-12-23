@@ -1,0 +1,80 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "user": "ABCD",
+    "password": "secret"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v1/power/setpoint",
+      "method": "POST",
+      "body": {
+        "status": "ok"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/power/active_strategy",
+      "method": "POST",
+      "body": {
+        "status": "ok"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/power/active_strategy",
+      "body": {
+        "status": "ok",
+        "strategy": "POWER_STRATEGY_NOM"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/power/status",
+      "body": {
+        "status": "ok",
+        "sessy": {
+          "state_of_charge": 0.64,
+          "power": -1200,
+          "power_setpoint": -1200,
+          "system_state": "SYSTEM_STATE_RUNNING_SAFE",
+          "system_state_details": ""
+        },
+        "renewable_energy_phase1": {
+          "voltage_rms": 230100,
+          "current_rms": 0,
+          "power": 820
+        }
+      }
+    }
+  ],
+  "expect": {
+    "battery": 64,
+    "battery_power": -1200,
+    "status": "Running",
+    "strategy": "Follow the house",
+    "solar_1": 820
+  },
+  "changes": [
+    {
+      "set": "setpoint",
+      "to": 500,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/v1/power/setpoint",
+        "body": {
+          "setpoint": 500
+        }
+      }
+    },
+    {
+      "set": "strategy",
+      "to": "Setpoint",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/v1/power/active_strategy",
+        "body": {
+          "strategy": "POWER_STRATEGY_API"
+        }
+      }
+    }
+  ]
+}

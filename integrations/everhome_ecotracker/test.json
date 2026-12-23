@@ -1,0 +1,26 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/v1/json",
+      "body": {
+        "power": -1250,
+        "powerPhase1": -400,
+        "powerPhase2": -450,
+        "powerPhase3": -400,
+        "powerAvg": -1200,
+        "energyCounterIn": 4321500,
+        "energyCounterOut": 1234500
+      }
+    }
+  ],
+  "expect": {
+    "power": -1250,
+    "bought": 4321.5,
+    "sold": 1234.5,
+    "power_1": -400
+  }
+}

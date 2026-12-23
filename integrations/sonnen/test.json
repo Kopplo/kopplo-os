@@ -1,0 +1,69 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "secret"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v2/configurations",
+      "method": "PUT",
+      "body": {
+        "ok": true
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v2/status",
+      "body": {
+        "Apparent_output": 98,
+        "BackupBuffer": "10",
+        "BatteryCharging": true,
+        "Consumption_W": 700,
+        "Fac": 50.02,
+        "GridFeedIn_W": 1500,
+        "IsSystemInstalled": 1,
+        "OperatingMode": "2",
+        "Pac_total_W": -2000,
+        "Production_W": 4200,
+        "RSOC": 66,
+        "RemainingCapacity_Wh": 6600,
+        "SystemStatus": "OnGrid",
+        "USOC": 64
+      }
+    }
+  ],
+  "expect": {
+    "solar": 4200,
+    "house": 700,
+    "grid": -1500,
+    "battery_power": -2000,
+    "battery": 64,
+    "mode": "Self use",
+    "reserve": 10,
+    "remaining": 6.6
+  },
+  "changes": [
+    {
+      "set": "mode",
+      "to": "Time of use",
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/v2/configurations",
+        "body": {
+          "EM_OperatingMode": "10"
+        }
+      }
+    },
+    {
+      "set": "reserve",
+      "to": 30,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/v2/configurations",
+        "body": {
+          "EM_USOC": "30"
+        }
+      }
+    }
+  ]
+}

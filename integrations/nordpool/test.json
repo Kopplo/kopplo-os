@@ -1,0 +1,47 @@
+{
+  "now": 1798027200,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "area": "SE3",
+    "currency": "SEK"
+  },
+  "answers": [
+    {
+      "url": "https://dataportal-api.nordpoolgroup.com/api/DayAheadPrices?date=2026-12-23&market=DayAhead&deliveryArea=SE3&currency=SEK",
+      "body": {
+        "deliveryDateCET": "2026-12-23",
+        "version": 3,
+        "market": "DayAhead",
+        "multiAreaEntries": [
+          {
+            "deliveryStart": "2026-12-23T12:00:00Z",
+            "deliveryEnd": "2026-12-23T12:15:00Z",
+            "entryPerArea": {
+              "SE3": 556.68
+            }
+          },
+          {
+            "deliveryStart": "2026-12-23T12:15:00Z",
+            "deliveryEnd": "2026-12-23T12:30:00Z",
+            "entryPerArea": {
+              "SE3": 519.88
+            }
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://dataportal-api.nordpoolgroup.com/",
+      "status": 204,
+      "body": {
+        "none": 1
+      }
+    }
+  ],
+  "expect": {
+    "price": 0.55668
+  },
+  "expect_periods": {
+    "price": 2
+  }
+}

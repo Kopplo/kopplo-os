@@ -1,0 +1,49 @@
+{
+  "id": "anker_solix",
+  "type": "integration",
+  "name": "Anker SOLIX",
+  "version": "1.0.0",
+  "description": "Anker SOLIX Solarbank Max AC and X1 over Modbus: battery, grid, solar and charge level.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Anker SOLIX Modbus list, checked against evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the battery",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "model",
+      "label": "Model",
+      "type": "select",
+      "options": [
+        "Solarbank Max",
+        "X1"
+      ],
+      "default": "Solarbank Max"
+    },
+    {
+      "key": "unit",
+      "label": "Modbus number of the device",
+      "type": "number",
+      "min": 0,
+      "max": 255,
+      "default": 1
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}
