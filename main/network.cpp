@@ -307,6 +307,7 @@ void network_look(kopplo::Core &core, const std::vector<std::string> &services) 
       mdns_query_results_free(found);
       if (ended) mdns_query_async_delete(a.second);
     }
+    ESP_LOGI(TAG, "looked for %d kinds of devices on the network: %d answers", (int) asked.size(), (int) all.size());
     kopplo::Core &core = look->core;
     core.post([&core, all = std::move(all)]() mutable { core.finder.heard(std::move(all)); });
     look.reset();
