@@ -12,6 +12,7 @@
 #include <atomic>
 #include <cstring>
 #include "src/display/lv_display_private.h"
+#include "src/misc/lv_area_private.h"
 #include "driver/i2c_master.h"
 #include "driver/ledc.h"
 #include "driver/ppa.h"
