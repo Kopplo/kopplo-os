@@ -4,7 +4,7 @@ if(target STREQUAL "esp32p4")                           # its Wi-Fi is on a seco
   set(wifi espressif__esp_hosted espressif__esp_wifi_remote)
 endif()
 
-idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "tailscale.cpp" "board.cpp" "card.cpp" "screen.cpp"
+idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "tailscale.cpp" "board.cpp" "card.cpp" "screen.cpp" "firmware.cpp"
                        PRIV_REQUIRES kopplo_core kopplo_screen arduinojson nvs_flash esp_http_client esp_http_server esp-tls mbedtls
                                      esp_wifi esp_netif lwip esp_event app_update esp_timer esp_psram esp_driver_i2c spi_flash
                                      esp_lcd esp_driver_ledc esp_driver_ppa esp_mm esp_hw_support fatfs sdmmc esp_driver_sdspi esp_driver_spi esp_driver_gpio
@@ -33,6 +33,14 @@ add_custom_target(kopplo_screen_words DEPENDS ${screen_json})
 target_add_binary_data(${COMPONENT_LIB} ${screen_json} TEXT DEPENDS kopplo_screen_words)
 if(KOPPLO_SCREEN_TEST)                                  # tools/build.py <board> -DKOPPLO_SCREEN_TEST=1: measures the screen, =2: the touches
   target_compile_definitions(${COMPONENT_LIB} PRIVATE KOPPLO_SCREEN_TEST=${KOPPLO_SCREEN_TEST})
+endif()
+
+if(KOPPLO_TEST_KEY)                                     # a public key (PEM) and an address, to try updates before they are released
+  file(READ ${KOPPLO_TEST_KEY} test_key)
+  string(REPLACE "\n" "\\n" test_key "${test_key}")
+  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/test_key.h "#define KOPPLO_TEST_KEY \"${test_key}\"\n#define KOPPLO_TEST_PLACE \"${KOPPLO_TEST_PLACE}\"\n")
+  target_compile_definitions(${COMPONENT_LIB} PRIVATE KOPPLO_TEST_UPDATES KOPPLO_TEST_CRASH=$<BOOL:${KOPPLO_TEST_CRASH}>)
+  target_include_directories(${COMPONENT_LIB} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 endif()
 
 # The packages come along, compressed, so the hub can offer them without internet. None is installed.

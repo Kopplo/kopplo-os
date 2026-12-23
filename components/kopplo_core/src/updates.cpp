@@ -20,7 +20,7 @@ bool Updates::save_(std::string &err) {
   JsonDocument d;
   d["auto"] = auto_;
   d["skipped"].to<JsonObject>();
-  for (auto &x : skipped_) if (core_.packages().count(x.first)) d["skipped"][x.first] = x.second;
+  for (auto &x : skipped_) if (core_.packages().count(x.first) || x.first == Firmware::ID) d["skipped"][x.first] = x.second;
   std::string s;
   serializeJson(d, s);
   return write_file(root_ + "/updates.json", s, err);
@@ -33,8 +33,10 @@ void Updates::clear() {
 }
 
 const std::vector<Updates::Update> &Updates::list() {
+  core_.firmware.look();
   // Every six hours in any case, which also asks the internet.
   std::string seen = core_.language() + std::to_string(core_.catalog.edition()) + "/" + std::to_string(core_.platform().micros() / 21600000000ULL);
+  seen += " " + core_.firmware.found();
   for (auto &kv : core_.packages()) seen += " " + kv.first + kv.second.manifest.version;
   for (auto &s : skipped_) seen += " " + s.first + s.second;
   if (seen == seen_) return list_;
@@ -43,6 +45,11 @@ const std::vector<Updates::Update> &Updates::list() {
   int before = count_;
   out.clear();
   count_ = 0;
+  if (core_.firmware.newer()) {
+    auto s = skipped_.find(Firmware::ID);
+    out.push_back({Firmware::ID, "Kopplo OS", core_.firmware.version, core_.firmware.found(), {}, s != skipped_.end() && s->second == core_.firmware.found()});
+    count_ += !out.back().skipped;
+  }
   auto &all = core_.catalog.all();
   for (auto &kv : core_.packages()) {
     const Manifest &m = kv.second.manifest;
@@ -75,8 +82,13 @@ bool Updates::set_auto(bool on, std::string &err) {
 }
 
 bool Updates::begin_(std::vector<std::string> ids, bool agreed, bool alone, std::string &err) {
-  if (!now_.empty() || !todo_.empty()) { err = "Updates are being installed already"; return false; }
+  if (busy()) { err = "Updates are being installed already"; return false; }
+  auto hub = std::find(ids.begin(), ids.end(), Firmware::ID);
+  const bool hub_too = hub != ids.end();
+  if (hub_too && !core_.firmware.newer()) { err = "Not found"; return false; }
+  if (hub_too) ids.erase(hub);
   for (auto &id : ids) if (!core_.packages().count(id)) { err = "Not installed"; return false; }
+  hub_too_ = hub_too;
   todo_ = std::move(ids);
   std::reverse(todo_.begin(), todo_.end());
   agreed_ = agreed;
@@ -94,6 +106,9 @@ void Updates::next_() {
     list();
     core_.catalog.forget();
     core_.touch();
+    std::string err;
+    if (hub_too_ && !core_.firmware.install(err)) errors_[Firmware::ID] = err;
+    hub_too_ = false;
     return;
   }
   now_ = todo_.back();
@@ -117,7 +132,13 @@ void Updates::next_() {
   });
 }
 
-bool Updates::busy(const std::string &id) const { return now_ == id || std::find(todo_.begin(), todo_.end(), id) != todo_.end(); }
+bool Updates::busy() const { return !now_.empty() || !todo_.empty() || core_.firmware.busy(); }
+std::string Updates::error(const std::string &id) const {
+  if (id == Firmware::ID && !core_.firmware.error().empty()) return core_.firmware.error();
+  auto e = errors_.find(id);
+  return e == errors_.end() ? "" : e->second;
+}
+bool Updates::busy(const std::string &id) const { return id == Firmware::ID ? hub_too_ || core_.firmware.busy() : now_ == id || std::find(todo_.begin(), todo_.end(), id) != todo_.end(); }
 
 uint32_t Updates::loop() {
   uint32_t now = core_.platform().millis();
@@ -125,15 +146,16 @@ uint32_t Updates::loop() {
   bool first = !minute_;
   minute_ = now | 1;
   if (first) return 60000;                             // not while the hub is starting
-  if (core_.packages().empty()) return 60000;
+  core_.firmware.look();
+  if (core_.packages().empty() && !core_.firmware.newer()) return 60000;
   list();
   time_t t = (time_t) core_.platform().now();
   tm l;
   if (!auto_ || t <= 0 || core_.safe_mode() || !localtime_r(&t, &l) || l.tm_hour != NIGHT || l.tm_yday == night_) return 60000;
   night_ = l.tm_yday;
-  if (!now_.empty() || !todo_.empty()) return 60000;
+  if (busy()) return 60000;
   std::vector<std::string> ids;
-  for (const Update &u : list()) if (!u.skipped && u.more.empty()) ids.push_back(u.id);
+  for (const Update &u : list()) if (!u.skipped && u.more.empty() && u.id != Firmware::ID) ids.push_back(u.id);
   std::string err;
   if (!ids.empty()) begin_(std::move(ids), false, true, err);
   return 60000;
@@ -150,8 +172,9 @@ std::string Updates::json() {
     o["version"] = u.version;
     for (auto &x : u.more) o["more"].add(x);
     if (u.skipped) o["skipped"] = true;
-    if (errors_.count(u.id)) o["error"] = errors_[u.id];
+    if (std::string e = error(u.id); !e.empty()) o["error"] = e;
     if (busy(u.id)) o["busy"] = true;
+    if (u.id == Firmware::ID && core_.firmware.busy()) o["percent"] = core_.firmware.percent();
   }
   d["busy"] = busy();
   d["auto"] = auto_;

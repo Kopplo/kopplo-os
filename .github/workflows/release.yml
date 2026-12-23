@@ -26,3 +26,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" firmware/*.bin --generate-notes
+      # The hubs look at the branch "firmware" for a newer version. Without the key nothing is offered to them.
+      - name: Offer it to the hubs, signed
+        env:
+          SIGNING_KEY: ${{ secrets.KOPPLO_SIGNING_KEY }}
+          TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then echo "::warning::KOPPLO_SIGNING_KEY is not set, so the hubs are not offered this version"; exit 0; fi
+          (umask 077; printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem")
+          for f in firmware/*-full.bin; do
+            board=$(basename "$f" -full.bin); board=${board#kopplo-os-${GITHUB_REF_NAME#v}-}
+            python3 tools/firmware.py "$board" --bin "${f%-full.bin}.bin" --key "$RUNNER_TEMP/key.pem" --key-id 1 -o "$RUNNER_TEMP/out"
+          done
+          rm -f "$RUNNER_TEMP/key.pem"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b firmware
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -qm "Kopplo OS $GITHUB_REF_NAME"
+          git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" firmware

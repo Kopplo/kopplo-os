@@ -854,6 +854,64 @@ static void test_updates() {
   CHECK(more_than(b, a) == std::vector<std::string>{"control:r.*"} && more_than(a, b) == (std::vector<std::string>{"host:x.se", "read:*"}));
 }
 
+// The hub's own software among the updates.
+static void test_firmware() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
+  auto call = [&](const char *m, const std::string &body = "") { ApiRequest r; r.method = m; r.path = "/api/updates"; r.body = body; r.on_screen = true; return api.handle(r); };
+  auto about = [&](const std::string &version, const std::string &more = "", const char *board = "tab") {
+    std::string body = std::string(R"({"board":")") + board + R"(","version":")" + version + R"(","size":1000,"sha256":")" + std::string(64, 'a') + R"(","file":"new.bin")" + more + "}";
+    return "KFW1 1 " + f.sign(body) + "\n" + body;
+  };
+  std::string there = about("1.3.0"), asked;
+  int looked = 0, restarted = 0, status = 200;
+  f.net = [&](const HttpRequest &q) { HttpResponse r; if (q.url.find("/firmware/") == std::string::npos) return r; looked++; asked = q.url; r.status = status; r.body = there; return r; };
+  c.firmware.board = "tab"; c.firmware.version = "1.2.0"; c.firmware.room = 2000;
+  FirmwareFile got; std::shared_ptr<std::atomic<int>> percent; std::function<void(std::string)> done;
+  c.firmware.write = [&](const FirmwareFile &x, std::shared_ptr<std::atomic<int>> p, std::function<void(std::string)> fn) { got = x; percent = p; done = fn; };
+  c.firmware.restart = [&] { restarted++; };
+  auto later = [&](uint32_t s) { f.skew += s * 1000; c.loop(); c.loop(); };
+  c.loop(); later(61);
+  CHECK(looked == 1 && asked == std::string(Firmware::PLACE) + "tab.txt" && c.firmware.found() == "1.3.0" && c.updates.count() == 1);
+  CHECK_HAS(call("GET").body, R"({"id":"kopplo_os","name":"Kopplo OS","have":"1.2.0","version":"1.3.0"})");
+  later(3600); CHECK(looked == 1);
+  CHECK(call("POST", R"({"skip":"kopplo_os","on":true})").status == 200 && c.updates.count() == 0);
+  { Core c2(f, d.p); c2.start(err); } CHECK(call("POST", R"({"skip":"kopplo_os","on":false})").status == 200 && c.updates.count() == 1);
+  // Never by itself at night.
+  CHECK(call("POST", R"({"auto":true})").status == 200);
+  for (int i = 0; i < 25; i++) { f.epoch += 3600; later(3600); }
+  CHECK(!done);
+  // Packages first, then the hub.
+  CHECK(c.install(simple(f, "", "", "1.0.0", "one"), true, err));
+  const std::string one = simple(f, "", "", "1.1.0", "one");
+  JsonDocument e; e["packages"][0]["id"] = "one"; e["packages"][0]["version"] = "1.1.0"; e["packages"][0]["content"] = one;
+  std::string all; serializeJson(e, all); c.catalog.built_in = [&] { return all; };
+  c.catalog.forget();
+  CHECK(call("POST", R"({"install":["kopplo_os","one"]})").status == 200);
+  for (int i = 0; i < 4; i++) c.loop();
+  CHECK(c.packages().at("one").manifest.version == "1.1.0" && done && got.url == std::string(Firmware::PLACE) + "new.bin" && got.size == 1000 && got.sha256 == std::string(32, '\xaa'));
+  percent->store(42);
+  CHECK_HAS(call("GET").body, R"("busy":true,"percent":42)");
+  CHECK(call("POST", R"({"install":["kopplo_os"]})").status == 400);
+  done("Could not download it"); c.loop(); c.loop();
+  CHECK_HAS(call("GET").body, R"("error":"Could not download it"})"); CHECK(restarted == 0 && !c.updates.busy());
+  CHECK(call("POST", R"({"install":["kopplo_os"]})").status == 200); done(""); c.loop();
+  CHECK(restarted == 1 && c.updates.busy());
+  // What is not installed.
+  struct { std::string text; const char *why; } const bad[] = {{"<html>", "not a description"}, {"KFW1 0 -\n{}", "signature"}, {about("1.4.0").replace(200, 1, "x"), "signature"}, {about("1.4.0", "", "other"), "not for this hub"}, {about("x"), "not for this hub"}};
+  FirmwareFile x;
+  for (auto &b : bad) { err.clear(); CHECK(!Firmware::parse(c, b.text, "tab", x, err)); CHECK_HAS(err, b.why); }
+  { std::string body = R"({"board":"tab","version":"1.4.0","size":10,"sha256":")" + std::string(64, 'a') + R"(","file":"../x"})"; CHECK(!Firmware::parse(c, "KFW1 1 " + f.sign(body) + "\n" + body, "tab", x, err)); }
+  auto fresh = [&](const std::string &text, const std::string &back) {
+    Core n(f, d.p); n.firmware.board = "tab"; n.firmware.version = "1.2.0"; n.firmware.room = 2000; n.firmware.write = c.firmware.write; n.firmware.went_back = back;
+    there = text; n.firmware.look(); n.loop(); return n.firmware.found() + " " + n.firmware.error();
+  };
+  CHECK(fresh(about("1.1.9"), "") == " " && fresh(about("1.2.0"), "") == " " && fresh(about("1.2.10"), "") == "1.2.10 ");
+  CHECK(fresh(about("1.3.0", R"(,"size":3000)"), "") == " ");
+  CHECK(fresh(about("1.3.0"), "1.3.0") == "1.3.0 It did not start well, so the hub went back");
+  status = 404; CHECK(fresh("", "") == " ");
+  CHECK(!c.install(simple(f, "", "", "1.0.0", "kopplo_os"), true, err));
+}
+
 // Asks real sockets on 127.0.0.x: one answers as a device, one as something else, the others not at all.
 static void test_sweep() {
   int server[2]; uint16_t port = 0; std::atomic<bool> stop{false};
@@ -1274,7 +1332,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"updates", test_updates}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

@@ -62,6 +62,7 @@ bool valid_key(const std::string &key);                // like an id, but one le
 // ArduinoJson keeps short numbers as 32-bit floats: turn 3.4000001 back into 3.4
 double json_number(double d);
 // -1, 0, 1 for "1.10.0" against "1.9.3"
+bool from_hex(const std::string &s, std::string &out);
 int compare_versions(const std::string &a, const std::string &b);
 // "*", "nibe.*" or an exact id
 bool matches(const std::vector<std::string> &patterns, const std::string &id);

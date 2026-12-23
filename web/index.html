@@ -455,7 +455,18 @@ function right(x) {
   return kind === 'lan' ? t('Talk to devices on your home network') : kind === 'host' ? t('Contact {0}', what) : kind === 'read' ? (what === '*' ? t('Read all values on the hub') : t('Read {0}', what)) : what === '*' ? t('Control everything on the hub') : t('Control {0}', what);
 }
 async function updatesCard(box) {
-  const d = await api('GET', '/updates'), send = async body => { try { await api('POST', '/updates', body); } catch (e) { alertBox(e.message); } updatesCard(box); };
+  let d;
+  try { d = await api('GET', '/updates'); }
+  catch (e) {                                            // the hub restarts with its new software
+    if (!box.dataset.hub || !box.isConnected) throw e;
+    setTimeout(() => updatesCard(box).catch(() => {}), 2000);
+    return;
+  }
+  const own = d.updates.find(u => u.id === 'kopplo_os');
+  if (own && own.busy) box.dataset.hub = 1;
+  else if (own && own.error) delete box.dataset.hub;
+  else if (box.dataset.hub) return location.reload();     // another page came with it
+  const send = async body => { try { await api('POST', '/updates', body); } catch (e) { alertBox(e.message); } updatesCard(box); };
   if (!box.isConnected && box.dataset.drawn) return;
   box.dataset.drawn = 1;
   const install = list => () => {
@@ -464,13 +475,13 @@ async function updatesCard(box) {
     confirmBox(t('Allow more than before?'), h('div', {}, more.map(u => h('div', {}, h('b', {}, u.name), h('ul', {}, u.more.map(x => h('li', {}, right(x))))))), t('Update'), go);
   };
   const list = d.updates.filter(u => !u.skipped), skipped = d.updates.filter(u => u.skipped);
-  const line = u => h('div', {className: 'item'}, h('span', {className: 'grow'}, h('b', {}, u.name), h('div', {className: 'dim'}, t('{0} is installed, {1} is new', u.have, u.version)), u.error && h('div', {className: 'bad'}, t(u.error))),
+  const line = u => h('div', {className: 'item'}, h('span', {className: 'grow'}, h('b', {}, u.name), h('div', {className: 'dim'}, u.percent >= 0 ? t('Installing, {0} %. The hub restarts afterwards.', u.percent) : t('{0} is installed, {1} is new', u.have, u.version), u.id === 'kopplo_os' && !u.busy && [' ', h('a', {href: `https://github.com/Kopplo/kopplo-os/releases/tag/v${u.version}`, target: '_blank', rel: 'noopener'}, t('What is new'))]), u.error && h('div', {className: 'bad'}, t(u.error))),
     u.busy ? h('div', {className: 'spin small'}) : u.skipped ? h('button', {onclick: () => send({skip: u.id, on: false})}, t('Show again')) : [h('button', {onclick: () => send({skip: u.id, on: true})}, t('Skip')), h('button', {className: 'main', onclick: install([u])}, t('Update'))]);
   box.replaceChildren(...[list.length ? h('div', {className: 'list'}, list.map(line)) : h('div', {className: 'ok'}, '✓ ' + t('Everything is up to date')),
     list.length > 1 && !d.busy && h('button', {className: 'main', onclick: install(list)}, t('Update all')),
     skipped.length > 0 && h('details', {}, h('summary', {}, t('Skipped: {0}', skipped.length)), h('div', {className: 'list'}, skipped.map(line))),
     h('label', {className: 'tick'}, h('span', {}, t('Update by itself at night'), h('div', {className: 'dim'}, t('Only packages from Kopplo that do not ask to be allowed more than before.'))), h('input', {type: 'checkbox', className: 'switch', checked: d.auto, onchange: ev => send({auto: ev.target.checked})}))].filter(Boolean));
-  if (d.busy) setTimeout(() => box.isConnected && updatesCard(box), 1000);
+  if (d.busy) setTimeout(() => box.isConnected && updatesCard(box).catch(() => {}), 1000);
 }
 const ADDON = () => t('An integration connects to a device or a service. An add-on connects to nothing: it works something out from the values you already have, such as the cheapest hours of the day.');
 async function store(type) {

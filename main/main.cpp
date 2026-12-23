@@ -3,7 +3,6 @@
 #include "esp_app_desc.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
-#include "esp_ota_ops.h"
 #include "esp_system.h"
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
@@ -38,6 +37,8 @@ static void core_task(void *) {
   };
   api.board_load = board_load;
   core.catalog.built_in = shipped_packages;
+  firmware_start(core);
+  core.firmware.restart = [] { restart_at = esp_timer_get_time() + 1500000; };
   screen_start(core, api);
   std::string err;
   bool ok = storage_mount(err);
@@ -57,7 +58,6 @@ static void core_task(void *) {
   ESP_LOGI("kopplo", "Kopplo OS %s is running, %u KB free", esp_app_get_description()->version, (unsigned) (esp_get_free_heap_size() / 1024));
 
   esp_task_wdt_add(nullptr);
-  bool confirmed = false;
   int64_t told = -3600000000LL;
   for (;;) {
     esp_task_wdt_reset();
@@ -70,10 +70,7 @@ static void core_task(void *) {
                (unsigned) (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), (unsigned) (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
     }
     if (restart_at && esp_timer_get_time() > restart_at) esp_restart();
-    if (!confirmed && esp_platform().micros() > 120000000ULL) {
-      confirmed = true;
-      esp_ota_mark_app_valid_cancel_rollback();        // two minutes without a restart: keep this firmware
-    }
+    firmware_check(network_online() || api.needs_setup());
 #if KOPPLO_SCREEN_TEST
     static bool searched = false;
     std::string none;

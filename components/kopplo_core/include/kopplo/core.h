@@ -17,6 +17,7 @@
 #include "kopplo/package.h"
 #include "kopplo/platform.h"
 #include "kopplo/script.h"
+#include "kopplo/firmware.h"
 #include "kopplo/updates.h"
 
 namespace kopplo {
@@ -52,11 +53,12 @@ class Core {
   static constexpr size_t MEMORY_RESERVE = 4 * 1024 * 1024;   // never given to packages
   static constexpr size_t MAX_PACKAGES = 40;
 
-  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), catalog(*this), finder(*this), updates(*this, root), platform_(platform), root_(std::move(root)) {}
+  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), catalog(*this), finder(*this), firmware(*this), updates(*this, root), platform_(platform), root_(std::move(root)) {}
   Automations automations;
   History history;
   Catalog catalog;
   Finder finder;
+  Firmware firmware;
   Updates updates;
   ~Core();
 

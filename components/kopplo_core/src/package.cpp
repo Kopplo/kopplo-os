@@ -1,4 +1,5 @@
 #include "kopplo/package.h"
+#include "kopplo/firmware.h"
 #include <ArduinoJson.h>
 #include <algorithm>
 #include <cctype>
@@ -148,7 +149,7 @@ static bool parse_manifest(JsonObjectConst j, Manifest &m, std::string &err) {
   m.api = j["api"] | 1;
   int kb = j["memory_kb"] | 128;
   int v[3];
-  if (!valid_id(m.id)) { err = "invalid package id"; return false; }
+  if (!valid_id(m.id) || m.id == Firmware::ID) { err = "invalid package id"; return false; }
   if (m.type != "integration" && m.type != "addon" && m.type != "script") { err = "type must be integration, addon or script"; return false; }
   if (m.name.empty() || m.name.size() > 60) { err = "the package needs a name"; return false; }
   if (!parse_version(m.version, v)) { err = "version must look like 1.2.3"; return false; }
@@ -194,7 +195,7 @@ static bool parse_manifest(JsonObjectConst j, Manifest &m, std::string &err) {
   return true;
 }
 
-static bool from_hex(const std::string &s, std::string &out) {
+bool from_hex(const std::string &s, std::string &out) {
   if (s.empty() || s.size() % 2 || s.size() > 200) return false;
   auto nib = [](char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; };
   for (size_t i = 0; i < s.size(); i += 2) {

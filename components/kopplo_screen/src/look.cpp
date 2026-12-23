@@ -216,8 +216,9 @@ void Screen::facts_on_the_core_(ScreenData &d) {
   d.shape += d.update_alone ? "N" : "n";
   for (const Updates::Update &u : core_.updates.list()) {
     ScreenUpdate x{u.id, u.name, fill(tc_("{0} is installed, {1} is new"), {u.have, u.version}), core_.updates.error(u.id), u.more, core_.updates.busy(u.id), u.skipped};
+    if (u.id == Firmware::ID && core_.firmware.busy()) x.text = fill(tc_("Installing, {0} %. The hub restarts afterwards."), std::to_string(core_.firmware.percent() / 5 * 5));
     if (!x.error.empty()) x.error = tc_(x.error.c_str());
-    d.shape += "\n" + u.id + u.version + (x.busy ? "b" : "") + (x.skipped ? "s" : "") + x.error;
+    d.shape += "\n" + u.id + u.version + (x.busy ? "b" + x.text : "") + (x.skipped ? "s" : "") + x.error;
     d.updates.push_back(std::move(x));
   }
   for (const ScreenFact &f : d.facts) d.shape += "," + f.key;

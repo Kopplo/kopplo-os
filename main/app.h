@@ -29,5 +29,9 @@ bool tailscale_set(bool on, const std::string &key, std::string &err);      // t
 void tailscale_forget();
 std::string tailscale_info();                          // JSON members
 
+// The hub's own software, see kopplo/firmware.h. On the core's thread.
+void firmware_start(kopplo::Core &core);
+void firmware_check(bool well);                        // a new version is kept only when it does well
+
 void web_start(kopplo::Core &core, kopplo::Api &api);
 std::string shipped_packages();                       // packages.json, as it came with the firmware

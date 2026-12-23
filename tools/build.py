@@ -23,7 +23,9 @@ if (build / "sdkconfig").exists() and not (used.exists() and used.read_text("utf
 if build.exists():
     used.write_text(settings, "utf-8")
 subprocess.run([sys.executable, os.path.join(os.environ["IDF_PATH"], "tools", "idf.py"), "-B", str(build), f"-DSDKCONFIG={build / 'sdkconfig'}",
-                f"-DIDF_TARGET={target}", f"-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;boards/{board}.defaults", *extra, "build"], cwd=root, check=True)
+                f"-DIDF_TARGET={target}", f"-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;boards/{board}.defaults",
+                "-DKOPPLO_SCREEN_TEST=0", "-DKOPPLO_TEST_KEY=", "-DKOPPLO_TEST_CRASH=0",      # CMake remembers them from the last time
+                *extra, "build"], cwd=root, check=True)
 dist = root / "dist"
 dist.mkdir(exist_ok=True)
 name = f"kopplo-os-{(root / 'version.txt').read_text().strip()}-{board}"
