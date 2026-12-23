@@ -12,6 +12,9 @@
 #include <map>
 #include <thread>
 #include "kopplo/api.h"
+#ifdef SCREEN
+#include "screen_sim.h"
+#endif
 using namespace kopplo;
 
 static void send(const JsonDocument &d) { std::string s; serializeJson(d, s); std::cout << s << std::endl; }
@@ -125,6 +128,10 @@ int main(int argc, char **argv) {
     return true;
   };
   api.hub_info = [] { return std::string(tailscale ? R"("tailscale":{"on":true,"state":"connected","address":"100.64.0.5","expires":1813900000})" : R"("tailscale":{"on":false})"); };
+#ifdef SCREEN
+  api.default_rotation = 270;
+  screen_start(core, api, argc > 3 ? argv[3] : "{}");
+#endif
   api.start();
   if (!core.start(err)) { std::cerr << err << std::endl; return 1; }
   std::thread([] {
@@ -133,6 +140,16 @@ int main(int argc, char **argv) {
       JsonDocument d;
       if (deserializeJson(d, line)) return;
       int id = d["id"];
+#ifdef SCREEN
+      if (d["kind"] == "screen") {
+        if (d["x"].is<int>()) screen_touch(d["down"], d["x"], d["y"]);
+        int w, h, light;
+        std::string p = screen_picture(w, h, light);
+        std::cout << "{\"kind\":\"screen\",\"id\":" << id << ",\"width\":" << w << ",\"height\":" << h << ",\"light\":" << light
+                  << ",\"picture\":\"" << (d["picture"] ? b64(p) : "") << "\"}" << std::endl;     // too long for ArduinoJson
+        return;
+      }
+#endif
       if (d["kind"] == "http") {
         HttpResponse r;
         r.status = d["status"]; r.error = d["error"] | ""; r.body = from_b64(d["body"] | "");

@@ -5,8 +5,11 @@ and the page without a board.
   python3 simulator/simulator.py            builds, then opens http://localhost:8080
 
 http://127.0.0.1:8080 is the same hub as seen from its setup Wi-Fi.
+
+With --screen, http://localhost:8080/screen is the hub's own screen; the mouse is the finger. The
+first time this takes a few minutes, to fetch and build LVGL.
 """
-import base64, http.server, json, pathlib, subprocess, sys, threading, urllib.error, urllib.request
+import array, base64, http.server, json, pathlib, struct, subprocess, sys, threading, urllib.error, urllib.request, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build-simulator"
@@ -32,10 +35,29 @@ def fetch(r):
         return {"status": 0, "body": "", "error": "the answer is too large"}
     return {"status": status, "body": base64.b64encode(body).decode(), "error": ""}
 
+def png(width, height, rgb565):
+    """The picture as a PNG file, made with nothing but Python."""
+    a = array.array("H", rgb565)
+    red, green, blue = ([x * 255 // top for x in range(top + 1)] for top in (31, 63, 31))
+    out = bytearray(3 * len(a))
+    out[0::3] = bytes(red[p >> 11] for p in a)
+    out[1::3] = bytes(green[p >> 5 & 63] for p in a)
+    out[2::3] = bytes(blue[p & 31] for p in a)
+    rows = b"".join(b"\0" + out[y * width * 3:(y + 1) * width * 3] for y in range(height))
+    part = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">2I5B", width, height, 8, 2, 0, 0, 0)) + part(b"IDAT", zlib.compress(rows, 1)) + part(b"IEND", b"")
+
+SCREEN = """<!DOCTYPE html><meta charset="utf-8"><title>Kopplo OS screen</title><body style="margin:0;background:#333"><img id="i" draggable="false" style="display:block;margin:2vh auto;max-width:96vw;max-height:96vh;touch-action:none">
+<script>const i = document.getElementById('i'); let down = false;
+const touch = e => { const r = i.getBoundingClientRect(); fetch(`/screen/touch?${+down},${Math.round((e.clientX - r.left) / r.width * i.naturalWidth)},${Math.round((e.clientY - r.top) / r.height * i.naturalHeight)}`); };
+i.onpointerdown = e => { down = true; touch(e); }; i.onpointermove = e => down && touch(e); onpointerup = e => { if (down) { down = false; touch(e); } };
+(async () => { for (;;) { const r = await fetch('/screen/picture.png'), u = URL.createObjectURL(await r.blob()), light = r.headers.get('X-Light'); await new Promise(f => { i.onload = i.onerror = f; i.src = u; }); URL.revokeObjectURL(u); i.style.filter = `brightness(${light > 0 ? .3 + light / 140 : 0})`; await new Promise(f => setTimeout(f, 80)); } })();
+</script>"""
+
 class Hub:
     """Talks JSON lines with the C++ program."""
     def __init__(self, data):
-        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data, pack.shipped()[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data, pack.shipped()[1], page.screen()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.lock, self.waiting, self.n = threading.Lock(), {}, 0
         threading.Thread(target=self.read, daemon=True).start()
 
@@ -59,7 +81,7 @@ class Hub:
             self.n += 1
             n = self.n
         w = self.waiting[n] = [threading.Event(), None]
-        self.send({"kind": "api", "id": n, **d})
+        self.send({"kind": "api", **d, "id": n})
         if not w[0].wait(20):
             raise TimeoutError
         return w[1]
@@ -76,6 +98,17 @@ class Web(http.server.BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             if self.path == "/api/hello": self.send_header("Access-Control-Allow-Origin", "*")
+        elif WITH_SCREEN and self.path == "/screen":
+            data = SCREEN.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+        elif WITH_SCREEN and self.path.startswith("/screen/"):
+            down, x, y = map(int, self.path.split("?")[1].split(",")) if "?" in self.path else (0, None, None)
+            a = hub.call({"kind": "screen", "down": bool(down), "x": x, "y": y, "picture": x is None})
+            data = png(a["width"], a["height"], base64.b64decode(a["picture"])) if x is None else b""
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("X-Light", a["light"])
         elif not self.path.startswith(("/api/", "/mcp")):
             data = page.build()
             self.send_response(200)
@@ -94,9 +127,12 @@ class Web(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
     do_GET = do_POST = do_PUT = do_DELETE = handle_one
 
+WITH_SCREEN = "--screen" in sys.argv
+
 if __name__ == "__main__":
-    data = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else BUILD / "data")
-    subprocess.run(["cmake", "-S", ROOT / "simulator", "-B", BUILD, "-DCMAKE_BUILD_TYPE=Release"], check=True, stdout=subprocess.DEVNULL)
+    arguments = [a for a in sys.argv[1:] if a != "--screen"]
+    data = pathlib.Path(arguments[0] if arguments else BUILD / "data")
+    subprocess.run(["cmake", "-S", ROOT / "simulator", "-B", BUILD, "-DCMAKE_BUILD_TYPE=Release", f"-DSCREEN={'ON' if WITH_SCREEN else 'OFF'}"], check=True, stdout=subprocess.DEVNULL)
     subprocess.run(["cmake", "--build", BUILD, "-j"], check=True, stdout=subprocess.DEVNULL)
     data.mkdir(parents=True, exist_ok=True)
     hub = Hub(data)

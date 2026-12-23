@@ -4,9 +4,10 @@ if(target STREQUAL "esp32p4")                           # its Wi-Fi is on a seco
   set(wifi espressif__esp_hosted espressif__esp_wifi_remote)
 endif()
 
-idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "tailscale.cpp" "board.cpp"
-                       PRIV_REQUIRES kopplo_core arduinojson nvs_flash esp_http_client esp_http_server esp-tls mbedtls
+idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "tailscale.cpp" "board.cpp" "screen.cpp"
+                       PRIV_REQUIRES kopplo_core kopplo_screen arduinojson nvs_flash esp_http_client esp_http_server esp-tls mbedtls
                                      esp_wifi esp_netif lwip esp_event app_update esp_timer esp_psram esp_driver_i2c spi_flash
+                                     esp_lcd esp_driver_ledc esp_driver_ppa esp_hw_support
                                      joltwallet__littlefs espressif__mdns microlink ${wifi})
 target_compile_options(${COMPONENT_LIB} PRIVATE -fexceptions)
 target_add_binary_data(${COMPONENT_LIB} ${CMAKE_CURRENT_LIST_DIR}/../docs/packages.md TEXT)       # the AI reads it
@@ -20,6 +21,17 @@ add_custom_command(OUTPUT ${page_gz} DEPENDS ${root}/web/index.html ${root}/tool
   COMMAND ${python} ${root}/tools/page.py ${page_gz})
 add_custom_target(kopplo_page DEPENDS ${page_gz})
 target_add_binary_data(${COMPONENT_LIB} ${page_gz} BINARY DEPENDS kopplo_page)
+
+# The words of the hub's own screen
+set(screen_json ${CMAKE_CURRENT_BINARY_DIR}/screen.json)
+file(GLOB screen_code CONFIGURE_DEPENDS ${root}/components/kopplo_screen/src/*.cpp)
+add_custom_command(OUTPUT ${screen_json} DEPENDS ${root}/web/index.html ${root}/tools/page.py ${languages} ${screen_code} VERBATIM
+  COMMAND ${python} ${root}/tools/page.py --screen ${screen_json})
+add_custom_target(kopplo_screen_words DEPENDS ${screen_json})
+target_add_binary_data(${COMPONENT_LIB} ${screen_json} TEXT DEPENDS kopplo_screen_words)
+if(KOPPLO_SCREEN_TEST)                                  # tools/build.py <board> -DKOPPLO_SCREEN_TEST=1: measures the screen
+  target_compile_definitions(${COMPONENT_LIB} PRIVATE KOPPLO_SCREEN_TEST=1)
+endif()
 
 # The packages come along, compressed, so the hub can offer them without internet. None is installed.
 file(GLOB_RECURSE package_files CONFIGURE_DEPENDS ${root}/integrations/* ${root}/addons/*)

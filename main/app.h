@@ -4,6 +4,8 @@
 
 // Everything outside the core: one small function per job.
 void board_init();                                     // power and pins, before the network
+void *board_i2c();                                     // the bus with the board's small chips, or null
+void screen_start(kopplo::Core &core, kopplo::Api &api);   // the hub's own screen, where there is one; before api.start()
 kopplo::Platform &esp_platform();
 bool storage_mount(std::string &err);
 std::string board_load();                              // JSON members: processor, memory, storage

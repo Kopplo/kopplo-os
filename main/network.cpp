@@ -28,6 +28,7 @@ static esp_netif_t *sta;
 static std::atomic<bool> online, lost, scan_done;
 static std::atomic<int> lost_reason;
 static std::atomic<bool> ap_on;
+static std::string setup_name;
 // The core's thread only
 static wifi_config_t current, previous;                // previous: goes back to it when a new one does not work
 static bool have_wifi, have_previous, trying, scanning;   // trying: chosen on the page, never worked yet
@@ -97,6 +98,7 @@ static void open_setup_network() {
   ap.ap.authmode = WIFI_AUTH_OPEN;
   if (ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_set_mode(WIFI_MODE_APSTA)) != ESP_OK ||
       ESP_ERROR_CHECK_WITHOUT_ABORT(esp_wifi_set_config(WIFI_IF_AP, &ap)) != ESP_OK) return;
+  setup_name = (char *) ap.ap.ssid;
   ap_on = true;
   xTaskCreate(dns_task, "setup_dns", 3072, nullptr, 3, nullptr);
   ESP_LOGI(TAG, "setup network \"%s\" is open: http://192.168.4.1", (char *) ap.ap.ssid);
@@ -280,6 +282,7 @@ std::string network_info() {
   d["online"] = online.load();
   d["wifi"] = state;
   d["ssid"] = name_of(current);
+  if (ap_on) d["setup_name"] = setup_name;
   d["wanted"] = wanted;                                // what "wifi" is about
   if (online) {
     esp_netif_ip_info_t ip = {};

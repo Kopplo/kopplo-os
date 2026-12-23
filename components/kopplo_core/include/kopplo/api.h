@@ -22,6 +22,13 @@ struct ApiResponse {
   bool clear_token{false};
 };
 
+// The hub's own screen, on boards that have one. Times in seconds since the last touch, 0 = never.
+struct ScreenSettings {
+  int brightness{80};                                  // percent
+  int clock_after{120}, off_after{900};
+  int rotation{0};                                     // degrees clockwise: 0, 90, 180, 270
+};
+
 class Api {
  public:
   Api(Core &core, std::string root) : mcp(core, root), core_(core), root_(std::move(root)) {}
@@ -34,6 +41,13 @@ class Api {
   std::function<std::string()> hub_info, network_info, list_wifi, board_load;
   std::function<void()> start_over, restart;
   std::function<bool(bool on, const std::string &key, std::string &err)> set_tailscale;     // then restarts
+  // On a board with a screen: says that the settings above should count from now on.
+  std::function<void(const ScreenSettings &)> use_screen;
+  const ScreenSettings &screen() const { return screen_; }
+  bool set_screen(const ScreenSettings &s, std::string &err);
+  const std::string &name() const { return name_; }
+  const std::string &country() const { return country_; }
+  int default_rotation{0};                             // how the board normally stands; before start()
   Mcp mcp;
   std::function<bool(const std::string &ssid, const std::string &password, std::string &err)> join_wifi;
 
@@ -58,6 +72,7 @@ class Api {
   std::string name_, place_;                           // what the owner calls the home, and the town
   bool has_place_{false}, ready_{false};               // ready: the owner has been through the first steps
   double latitude_{0}, longitude_{0};                  // rounded to about a kilometre
+  ScreenSettings screen_;
   std::string country_;                                // two letters, sorts the package list
   std::string time_zone_{"UTC0"};                      // POSIX form, e.g. "EST5EDT,M3.2.0,M11.1.0"
   std::vector<AiAccess> ai_access_;

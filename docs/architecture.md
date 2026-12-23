@@ -18,3 +18,12 @@ A single call into one of Lua's built-in functions cannot be interrupted in the 
 
 The web page uses plain http, like most devices on a home network. The password is stored as a slow hash (PBKDF2), but someone who can listen on your network could read it. Do not open the hub to the internet. As in Home Assistant, the first visitor on the home network chooses the password of a new hub, so do that right after installing. Before that, the Wi-Fi can only be changed over the hub's own setup network.
 Package settings, including secrets, are stored unencrypted in the hub's flash: someone who holds the hub in their hands can read them.
+
+## The hub's own screen
+
+`components/kopplo_screen` draws it with LVGL for any size; `main/screen.cpp` is the board's side: picture, backlight and touch. A board without a screen leaves both out.
+
+- The screen has its own thread. It asks the core with `Core::post()` at most once a second, gets one finished `ScreenData` with only what is on the page, or nothing when nothing has changed, and never waits. If the screen fails, the hub does everything else as usual.
+- What has not changed is not drawn. When the clock shows, it asks every fifth second; when the screen is off, it only looks for a finger.
+- Texts are written `t_("English")` in the code and are translated in `web/lang/*.json` with those of the web page.
+- `python tools/build.py <board> -DKOPPLO_SCREEN_TEST=1` builds a firmware that scrolls by itself after 20 seconds and writes pictures per second and memory to the serial log. Build with `=0` afterwards.

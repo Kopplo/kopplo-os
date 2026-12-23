@@ -78,6 +78,7 @@ class Core {
   // changed (a package, an automation, a new value) and the lists should be read again.
   std::string live_json(uint32_t since) const;
   void touch() { shape_++; }
+  uint32_t shape() const { return shape_; }
   std::string kept(const std::string &id, const std::string &key) const;
   bool keep(const std::string &id, const std::string &key, const std::string &value, std::string &err);
   std::string resources_json() const;

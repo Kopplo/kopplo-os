@@ -35,6 +35,7 @@ static void core_task(void *) {
            std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) + ",\"total_memory\":" + std::to_string(heap_caps_get_total_size(MALLOC_CAP_SPIRAM)) + "," + tailscale_info();
   };
   api.board_load = board_load;
+  screen_start(core, api);
   std::string err;
   bool ok = storage_mount(err);
   if (ok) {

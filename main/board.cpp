@@ -6,6 +6,9 @@
 #include "freertos/task.h"
 #include "sdkconfig.h"
 
+static i2c_master_bus_handle_t bus;
+void *board_i2c() { return bus; }
+
 void board_init() {
 #if CONFIG_KOPPLO_BOARD_M5STACK_TAB5
   // The Wi-Fi chip gets its power through an I/O expander (PI4IOE5V6408 at 0x44, pin 0).
@@ -17,9 +20,8 @@ void board_init() {
   bc.clk_source = I2C_CLK_SRC_DEFAULT;
   bc.glitch_ignore_cnt = 7;
   bc.flags.enable_internal_pullup = true;
-  i2c_master_bus_handle_t bus;
   if (ESP_ERROR_CHECK_WITHOUT_ABORT(i2c_new_master_bus(&bc, &bus)) != ESP_OK) return;
-  auto outputs = [bus](uint16_t address, uint8_t pins, uint8_t high) {
+  auto outputs = [](uint16_t address, uint8_t pins, uint8_t high) {
     i2c_device_config_t dc = {};
     dc.dev_addr_length = I2C_ADDR_BIT_LEN_7;
     dc.device_address = address;
@@ -39,8 +41,10 @@ void board_init() {
     }
     i2c_master_bus_rm_device(dev);
   };
-  outputs(0x43, 1 << 0, 0);
+  // Pins 4 and 5 there hold the screen and the touch chip still until they are high.
+  outputs(0x43, 1 << 0 | 1 << 4 | 1 << 5, 0);
   outputs(0x44, 1 << 0 | 1 << 7, 1 << 0 | 1 << 7);
-  i2c_del_master_bus(bus);
+  vTaskDelay(pdMS_TO_TICKS(10));
+  outputs(0x43, 1 << 0 | 1 << 4 | 1 << 5, 1 << 4 | 1 << 5);
 #endif
 }

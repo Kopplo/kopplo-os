@@ -60,6 +60,21 @@ bool Api::set_country_(const std::string &c) {
 }
 
 // Call before Core::start(), so packages see the right local time from the beginning.
+static void put_screen(JsonObject o, const ScreenSettings &s) {
+  o["brightness"] = s.brightness;
+  o["clock_after"] = s.clock_after;
+  o["off_after"] = s.off_after;
+  o["rotation"] = s.rotation;
+}
+// What is missing stays as it was.
+static ScreenSettings get_screen(JsonVariantConst o, const ScreenSettings &was) {
+  return {o["brightness"] | was.brightness, o["clock_after"] | was.clock_after, o["off_after"] | was.off_after, o["rotation"] | was.rotation};
+}
+static bool right_screen(const ScreenSettings &s) {
+  auto time = [](int t) { return t == 0 || (t >= 10 && t <= 86400); };
+  return s.brightness >= 5 && s.brightness <= 100 && time(s.clock_after) && time(s.off_after) && s.rotation >= 0 && s.rotation < 360 && s.rotation % 90 == 0;
+}
+
 void Api::start() {
   mcp.hub = [this] {
     JsonDocument d;
@@ -80,6 +95,9 @@ void Api::start() {
   name_ = h["name"] | "";
   place_ = h["place"] | "";
   ready_ = h["ready"] | false;
+  screen_.rotation = default_rotation;
+  ScreenSettings screen = get_screen(h["screen"], screen_);
+  if (right_screen(screen)) screen_ = screen;
   has_place_ = h["latitude"].is<double>() && h["longitude"].is<double>();
   latitude_ = json_number(h["latitude"] | 0.0);
   longitude_ = json_number(h["longitude"] | 0.0);
@@ -106,6 +124,12 @@ bool Api::save_(std::string &err) {
   return write_file(root_ + "/auth.json", s, err);
 }
 
+bool Api::set_screen(const ScreenSettings &s, std::string &err) {
+  if (!right_screen(s)) { err = "Unknown screen settings"; return false; }
+  screen_ = s;
+  if (use_screen) use_screen(s);
+  return save_hub_(err);
+}
 bool Api::save_hub_(std::string &err) {
   JsonDocument d;
   d["name"] = name_;
@@ -115,6 +139,7 @@ bool Api::save_hub_(std::string &err) {
   d["country"] = country_;
   d["language"] = core_.language();
   d["ready"] = ready_;
+  put_screen(d["screen"].to<JsonObject>(), screen_);
   std::string s;
   serializeJson(d, s);
   return write_file(root_ + "/hub.json", s, err);
@@ -140,6 +165,7 @@ std::string Api::hub_json_(const ApiRequest &r) const {
     d["uptime"] = core_.platform().micros() / 1000000;
     d["time"] = core_.platform().now();
     d["proposals"] = mcp.proposals().size();
+    if (use_screen) put_screen(d["screen"].to<JsonObject>(), screen_);
   }
   std::string s;
   serializeJson(d, s);
@@ -304,6 +330,8 @@ ApiResponse Api::handle(const ApiRequest &r) {
   }
   if (m == "PUT" && path == "/api/hub") {
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    ScreenSettings screen = get_screen(in["screen"], screen_);
+    if (!right_screen(screen)) return fail(400, "Unknown screen settings");
     if (!in["time_zone"].isNull() && !set_time_zone_(in["time_zone"] | "")) return fail(400, "Unknown time zone");
     if (!in["country"].isNull() && !set_country_(in["country"] | "")) return fail(400, "Unknown country");
     if (!in["language"].isNull()) {
@@ -324,6 +352,8 @@ ApiResponse Api::handle(const ApiRequest &r) {
     name_ = name;
     place_ = place;
     if (in["ready"].is<bool>()) ready_ = in["ready"];
+    core_.touch();
+    if (!in["screen"].isNull()) return result(set_screen(screen, err), err);
     return result(save_hub_(err), err);
   }
   if (path == "/api/restart" && m == "POST" && restart) { restart(); return out; }

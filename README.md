@@ -64,7 +64,7 @@ Another board needs one file in [`boards/`](boards) and sometimes a few lines in
 You need CMake, a C++ compiler, OpenSSL's development files and Python 3 (Linux, macOS or WSL).
 
 ```
-python3 simulator/simulator.py
+python3 simulator/simulator.py            # add --screen for the hub's own screen, at /screen
 ```
 
 Then open http://localhost:8080. `python3 tools/pack.py` puts all packages in `dist/`; install them with "Install from a file".
@@ -75,7 +75,7 @@ In an [ESP-IDF 5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32p
 
 ```
 python tools/build.py m5stack_tab5
-python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.5.1-m5stack_tab5-full.bin
+python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.6.0-m5stack_tab5-full.bin
 ```
 
 This erases what was on the board.
@@ -103,6 +103,6 @@ If the hub is without Wi-Fi for three minutes, for example after a change of rou
 
 ## License
 
-[Apache 2.0](LICENSE). Lua and ArduinoJson are under the MIT license. Tailscale access uses [microlink](https://github.com/Csontikka/esphome-tailscale) (MIT) and wireguard-lwip (BSD). Tailscale is a trademark of Tailscale Inc. Kopplo is a name of Mexior AB. Kopplo OS is not affiliated with the brands its packages work with.
+[Apache 2.0](LICENSE). Lua, ArduinoJson and [LVGL](https://github.com/lvgl/lvgl) are under the MIT license. The start-up values for the Tab5's screens come from [esp-bsp](https://github.com/espressif/esp-bsp) (Apache 2.0). The letters on the screen are [Inter](https://github.com/rsms/inter) (SIL Open Font License). Tailscale access uses [microlink](https://github.com/Csontikka/esphome-tailscale) (MIT) and wireguard-lwip (BSD). Tailscale is a trademark of Tailscale Inc. Kopplo is a name of Mexior AB. Kopplo OS is not affiliated with the brands its packages work with.
 
 Kopplo OS is provided as is. Never let it be the only thing between you and a frozen house: keep your equipment's own controls and protections on.

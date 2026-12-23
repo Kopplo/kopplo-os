@@ -734,7 +734,7 @@ async function backup() {
   dialog(h('div', {className: 'spin'}));
   try {
     const list = await Promise.all(packages.map(async p => ({id: p.id, on: p.state !== 'off', settings: Object.fromEntries(p.settings.filter(s => s.value != null).map(s => [s.key, s.value])), secrets: p.settings.some(s => s.type === 'secret' && s.set), file: (await api('GET', `/packages/${p.id}/file`)).file})));
-    const home = Object.fromEntries(['name', 'place', 'latitude', 'longitude', 'country', 'time_zone', 'language'].filter(k => hub[k] != null).map(k => [k, hub[k]]));
+    const home = Object.fromEntries(['name', 'place', 'latitude', 'longitude', 'country', 'time_zone', 'language', 'screen'].filter(k => hub[k] != null).map(k => [k, hub[k]]));
     const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify({kopplo_backup: 1, made: new Date().toISOString(), version: hub.version || '', home, packages: list})], {type: 'application/json'})), download: `kopplo-backup-${new Date().toISOString().slice(0, 10)}.json`});
     a.click();
     dialog(h('h2', {}, t('The backup is in your downloads')), h('div', {}, t('It holds your home, the integrations and add-ons and their settings. Passwords, the Wi-Fi and keys are not in it.')), h('button', {className: 'main', onclick: close}, t('Done')));
@@ -777,6 +777,14 @@ async function restarting() {
   await pause(5000);
   for (let i = 0; i < 40 && !await api('GET', '/hub', null, 3000).catch(() => null); i++) await pause(1500);
 }
+function screenCard() {
+  const s = hub.screen, save = o => { Object.assign(s, o); return api('PUT', '/hub', {screen: s}).catch(e => alertBox(e.message)); };
+  const after = v => v === 0 ? t('Never') : v % 60 ? t('{0} seconds', v) : v === 60 ? t('1 minute') : t('{0} minutes', v / 60);
+  const pick = (name, key, list, say) => h('label', {}, name, h('select', {onchange: ev => save({[key]: +ev.target.value})}, (list.includes(s[key]) ? list : [...list, s[key]]).map(v => h('option', {value: v, selected: v === s[key]}, say(v)))));
+  return h('div', {className: 'card'}, h('h2', {}, t('Screen')), h('div', {}, h('label', {}, t('Brightness'), h('input', {type: 'range', min: 5, max: 100, value: s.brightness, onchange: ev => save({brightness: +ev.target.value})})),
+    pick(t('Show a clock after'), 'clock_after', [0, 60, 120, 300, 600, 1800], after), pick(t('Turn off after'), 'off_after', [0, 300, 600, 900, 1800, 3600], after),
+    pick(t('Turn the picture'), 'rotation', [0, 90, 180, 270], v => v + '°')));
+}
 function settings() {
   const d = Math.floor(hub.uptime / 86400), hr = Math.floor(hub.uptime / 3600) % 24;
   const edit = () => { const [fields, values] = homeFields(); dialog(h('h2', {}, t('Your home')), form(fields, t('Save'), async () => { await api('PUT', '/hub', values()); close(); await refresh(); }, true)); };
@@ -798,6 +806,7 @@ function settings() {
     h('div', {className: 'card'}, h('h2', {}, t('Your home')), h('div', {}, row(t('Name'), hub.name || t('Home')), row(t('Town'), hub.place || t('Not set'), hub.place ? '' : 'dim'), row(t('Country'), hub.country ? countryName(hub.country) : t('Not set'), hub.country ? '' : 'dim'),
       Object.keys(LANGUAGES).length > 0 && row(t('Language'), languageName(hub.language)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : t('Not set'), hub.time ? '' : 'warn')), h('button', {onclick: edit}, t('Change'))),
     h('div', {className: 'card'}, h('h2', {}, t('Wi-Fi')), h('div', {}, row(t('Network'), hub.ssid || t('Not connected'), hub.online ? '' : 'warn'), hub.signal && row(t('Signal'), bars(hub.signal)), hub.address && row(t('Address'), hub.address)), h('button', {onclick: () => wifiDialog()}, t('Change'))),
+    hub.screen && screenCard(),
     h('div', {className: 'card'}, h('h2', {}, t('Resources')), usage, h('button', {onclick: resourceDialog}, t('Show every package'))),
     h('div', {className: 'card'}, h('h2', {}, t('This hub')), h('div', {}, row(t('Version'), hub.version || t('Simulator')), row(t('Running for'), t('{0} d {1} h', d, hr)))),
     h('div', {className: 'card'}, h('h2', {}, t('AI access')), h('div', {className: 'dim'}, t('Let your own AI read the hub and write integrations for you.')), hub.proposals > 0 && h('div', {className: 'warn'}, t('{0} waiting for your approval', hub.proposals)), h('button', {className: hub.proposals ? 'main' : '', onclick: aiDialog}, t('Open'))),

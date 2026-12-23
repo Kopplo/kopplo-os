@@ -1,6 +1,7 @@
 dependencies:
   idf: ">=5.5"
   joltwallet/littlefs: "^1.20.0"
+  lvgl/lvgl: "~9.4.0"                                  # the hub's own screen
   espressif/mdns: "^1.8.0"
   # Wi-Fi on boards whose main chip has none (ESP32-P4)
   espressif/esp_hosted:

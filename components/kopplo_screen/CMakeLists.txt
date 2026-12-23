@@ -1,0 +1,8 @@
+# Only for boards with a screen; the rest leave it out because nothing calls it.
+idf_component_register(SRCS "src/screen.cpp" "src/look.cpp" "src/fonts.S" "src/memory.c"
+                       INCLUDE_DIRS "include" REQUIRES kopplo_core arduinojson lvgl__lvgl PRIV_REQUIRES heap)
+set_source_files_properties(src/fonts.S PROPERTIES COMPILE_OPTIONS "-I${CMAKE_CURRENT_LIST_DIR}/fonts"
+  OBJECT_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/fonts/inter-400.ttf;${CMAKE_CURRENT_LIST_DIR}/fonts/inter-600.ttf")
+target_compile_options(${COMPONENT_LIB} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fexceptions>)
+# LVGL asks for these by name only, after this library has been searched.
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-u lv_malloc_core")

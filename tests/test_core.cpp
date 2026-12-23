@@ -530,6 +530,14 @@ static void test_api() {
   CHECK_HAS(call("GET", "/api/hub").body, "CET-1CEST");
   CHECK(call("PUT", "/api/hub", R"({"country":"FR","language":"fr"})").status == 200);
   CHECK_HAS(call("GET", "/api/hub").body, "\"ready\":false");
+  // The hub's own screen: only where there is one, and never a setting that leaves it dark.
+  CHECK(call("GET", "/api/hub").body.find("brightness") == std::string::npos);
+  ScreenSettings used;
+  a.use_screen = [&used](const ScreenSettings &s) { used = s; };
+  CHECK(call("PUT", "/api/hub", R"({"screen":{"brightness":40,"clock_after":0}})").status == 200);
+  CHECK(used.brightness == 40 && used.clock_after == 0 && used.off_after == 900);
+  for (const char *bad : {R"({"screen":{"brightness":0}})", R"({"screen":{"off_after":2}})", R"({"screen":{"rotation":45}})"}) CHECK(call("PUT", "/api/hub", bad).status == 400);
+  CHECK_HAS(call("GET", "/api/hub").body, "\"brightness\":40,\"clock_after\":0,\"off_after\":900");
   CHECK(call("PUT", "/api/hub", R"({"name":"Our \"house\"","place":"Lyon","latitude":45.76404,"longitude":4.83566,"ready":true})").status == 200);
   for (const char *x : {R"("name":"Our \"house\"")", "\"latitude\":45.76,", "\"longitude\":4.84,", "\"ready\":true"}) CHECK_HAS(call("GET", "/api/hub").body, x);
   CHECK(call("PUT", "/api/hub", R"({"latitude":95,"longitude":4})").status == 400 && call("PUT", "/api/hub", R"({"latitude":5})").status == 400);
