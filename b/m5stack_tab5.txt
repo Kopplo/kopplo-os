@@ -1,0 +1,2 @@
+KFW1 999 3046022100bf513b382b7dedf94d8545dfba2d20b0f5208a612d67a3c9f50f9e92dcb0a20d022100ec929688550dbeaaa537c0f6688204ac8fa94e2c8517085f5fea046457fe8be8
+{"board":"m5stack_tab5","version":"0.12.2","size":2688944,"sha256":"d53b0c7347e19f1ff4d78db6fe7fbfffb2c168b202d97199edee055cc068faca","file":"kopplo-os-0.12.2-m5stack_tab5.bin"}
