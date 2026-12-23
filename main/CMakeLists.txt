@@ -10,6 +10,8 @@ idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp
                                      esp_lcd esp_driver_ledc esp_driver_ppa esp_hw_support
                                      joltwallet__littlefs espressif__mdns microlink ${wifi})
 target_compile_options(${COMPONENT_LIB} PRIVATE -fexceptions)
+idf_component_get_property(esp_lcd esp_lcd COMPONENT_DIR)
+target_include_directories(${COMPONENT_LIB} PRIVATE ${esp_lcd}/priv_include)               # esp_async_fbcpy.h, for main/screen.cpp
 target_add_binary_data(${COMPONENT_LIB} ${CMAKE_CURRENT_LIST_DIR}/../docs/packages.md TEXT)       # the AI reads it
 
 # The web page is one file with all languages, stored compressed.

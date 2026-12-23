@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 #include "kopplo/api.h"
+#include "kopplo/mover.h"
 #include "lvgl.h"
 
 namespace kopplo {
@@ -53,6 +54,7 @@ class ScreenBoard {
   virtual void backlight(int percent) = 0;             // 0 = off
   virtual void rotate(int degrees) = 0;                // sets the size of the LVGL display as well
   virtual bool touch(int &x, int &y) = 0;              // as the picture is turned; false: no finger
+  Mover *mover{nullptr};                               // set by a board that can move its picture
 };
 
 class Screen {

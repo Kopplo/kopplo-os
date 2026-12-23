@@ -146,7 +146,7 @@ int main(int argc, char **argv) {
         int w, h, light;
         std::string p = screen_picture(w, h, light);
         std::cout << "{\"kind\":\"screen\",\"id\":" << id << ",\"width\":" << w << ",\"height\":" << h << ",\"light\":" << light
-                  << ",\"picture\":\"" << (d["picture"] ? b64(p) : "") << "\"}" << std::endl;     // too long for ArduinoJson
+                  << ",\"wrong\":" << (d["check"] ? screen_check() : 0) << ",\"picture\":\"" << (d["picture"] ? b64(p) : "") << "\"}" << std::endl;     // too long for ArduinoJson
         return;
       }
 #endif

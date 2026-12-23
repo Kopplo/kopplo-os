@@ -265,6 +265,7 @@ void Screen::draw_() {
   if (page_ == Page::Settings) settings_page_(); else home_();
   lv_obj_update_layout(body_);
   if (scrolled) lv_obj_scroll_to_y(body_, scrolled, LV_ANIM_OFF);
+  if (board_.mover) board_.mover->watch(body_);
   minute_ = -1;
   refresh_();
 }
@@ -455,8 +456,9 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
     const ScreenChart *h = find_chart_(id);
     if (!h || h->slots.empty()) return;
     lv_layer_t *layer = lv_event_get_layer(e);
-    lv_area_t a;
+    lv_area_t a, clip = layer->_clip_area;             // drawn strip by strip: only what is in this one
     lv_obj_get_coords((lv_obj_t *) lv_event_get_target(e), &a);
+    bool bars = clip.y1 < a.y1 + BARS && clip.y2 >= a.y1, hours = clip.y2 >= a.y1 + BARS;
     double lo = 0, hi = 0;
     for (const Slot &s : h->slots) { lo = std::min<double>(lo, s.value); hi = std::max<double>(hi, s.value); }
     if (hi == lo) hi = lo + 1;
@@ -466,7 +468,7 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
     auto y = [&](double v) { return a.y1 + (int32_t) std::lround((hi - v) / (hi - lo) * (BARS - 1)); };
     lv_draw_rect_dsc_t bar;
     lv_draw_rect_dsc_init(&bar);
-    for (const Slot &s : h->slots) {
+    if (bars) for (const Slot &s : h->slots) {
       bool current = now >= s.start && now < s.end;
       bar.bg_color = lv_color_hex(current ? MAIN : now >= s.end ? 0x2B4A52 : 0x2A7F8B);
       int32_t x1 = x(s.start), x2 = x(s.end) - 1;
@@ -474,6 +476,7 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
       lv_area_t r{x1, std::min(y(s.value), y(0)), std::max(x1, x2), std::max(y(s.value), y(0))};
       lv_draw_rect(layer, &bar, &r);
     }
+    if (!hours) return;
     lv_draw_label_dsc_t label;
     lv_draw_label_dsc_init(&label);
     label.font = small_;

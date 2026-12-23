@@ -22,6 +22,8 @@ CONFIG_LV_USE_CLIB_SPRINTF=y
 CONFIG_LV_DEF_REFR_PERIOD=16
 CONFIG_LV_OS_FREERTOS=y
 CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2
+# The innermost loops from fast memory instead of flash
+CONFIG_LV_ATTRIBUTE_FAST_MEM_USE_IRAM=y
 CONFIG_LV_USE_TINY_TTF=y
 # LVGL 9.4 mixes up the widths in this cache; each letter keeps its own anyway
 CONFIG_LV_TINY_TTF_CACHE_KERNING_CNT=0

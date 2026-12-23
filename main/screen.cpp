@@ -10,11 +10,13 @@
 #if CONFIG_KOPPLO_BOARD_M5STACK_TAB5
 #include <algorithm>
 #include <cstring>
-#include "display/lv_display_private.h"
+#include "src/display/lv_display_private.h"
 #include "driver/i2c_master.h"
 #include "driver/ledc.h"
 #include "driver/ppa.h"
-#include "esp_async_memcpy.h"
+extern "C" {
+#include "esp_async_fbcpy.h"                              // Espressif keeps it to itself, but its picture driver uses it
+}
 #include "esp_check.h"
 #include "esp_heap_caps.h"
 #include "esp_lcd_mipi_dsi.h"
@@ -32,7 +34,7 @@
 using namespace kopplo;
 static const char TAG[] = "screen";
 static constexpr int W = 720, H = 1280;                // the glass, standing
-static constexpr size_t PICTURE = W * H * 2, STRIP = H * 32 * 2;
+static constexpr size_t PICTURE = W * H * 2, STRIP = H * 24 * 2;
 
 extern const char screen_words[] asm("_binary_screen_json_start");
 
@@ -78,17 +80,22 @@ class Tab5Screen : public ScreenBoard {
   void begin_();
   void flush_(const lv_area_t &a, uint8_t *strip);
   lv_area_t on_glass_(const lv_area_t &a) const;
+  void copy_(const lv_area_t &from, const lv_area_t &to);   // from the shown picture to the other one; goes on by itself
+  void copied_all_() { if (copying_) xSemaphoreTake(copied_, pdMS_TO_TICKS(100)); copying_ = false; }
 
   i2c_master_dev_handle_t finger_{nullptr};
   bool goodix_{false}, down_{false};                   // the older units have a GT911 for the touches
   int px_{0}, py_{0};
   esp_lcd_panel_handle_t panel_{nullptr};
-  ppa_client_handle_t turner_{nullptr}, copier_{nullptr};
+  ppa_client_handle_t turner_{nullptr};
+  esp_async_fbcpy_handle_t copier_{nullptr};
+  Mover mover_;
+  bool copying_{false};
   uint8_t *strip_[2]{}, *glass_[2]{};
   int shown_{0};
   int turned_{0};
   std::vector<lv_area_t> now_, before_;                // what changed in this round, and in the one before; as on the glass
-  SemaphoreHandle_t refreshed_{nullptr}, turned_strip_{nullptr};
+  SemaphoreHandle_t refreshed_{nullptr}, turned_strip_{nullptr}, copied_{nullptr};
 #if KOPPLO_SCREEN_TEST
  public:
   void try_parts();
@@ -199,7 +206,9 @@ bool Tab5Screen::start() {
   ppa_client_config_t pc = {};
   pc.oper_type = PPA_OPERATION_SRM;
   pc.max_pending_trans_num = 1;
-  if (ppa_register_client(&pc, &turner_) != ESP_OK || ppa_register_client(&pc, &copier_) != ESP_OK) return false;
+  esp_async_fbcpy_config_t fc = {};
+  if (ppa_register_client(&pc, &turner_) != ESP_OK || esp_async_fbcpy_install(&fc, &copier_) != ESP_OK) return false;
+  copied_ = xSemaphoreCreateBinary();
   turned_strip_ = xSemaphoreCreateBinary();
   ppa_event_callbacks_t done = {};
   done.on_trans_done = [](ppa_client_handle_t, ppa_event_data_t *, void *s) {
@@ -221,6 +230,8 @@ bool Tab5Screen::start() {
   lv_display_set_flush_cb(display, [](lv_display_t *d, const lv_area_t *a, uint8_t *strip) { ((Tab5Screen *) lv_display_get_user_data(d))->flush_(*a, strip); });
   lv_display_set_flush_wait_cb(display, [](lv_display_t *d) { xSemaphoreTake(((Tab5Screen *) lv_display_get_user_data(d))->turned_strip_, pdMS_TO_TICKS(100)); });
   lv_display_add_event_cb(display, [](lv_event_t *e) { ((Tab5Screen *) lv_event_get_user_data(e))->begin_(); }, LV_EVENT_RENDER_START, this);
+  mover_.start(display);
+  mover = &mover_;
   rotate(0);
   ESP_LOGI(TAG, "%s (%u), %s", p->name, version, goodix_ ? "GT911" : "touch in the same chip");
   return true;
@@ -235,6 +246,28 @@ lv_area_t Tab5Screen::on_glass_(const lv_area_t &a) const {
   }
 }
 
+void Tab5Screen::copy_(const lv_area_t &from, const lv_area_t &to) {
+  copied_all_();
+  esp_async_fbcpy_trans_desc_t c = {};
+  c.src_buffer = glass_[shown_];
+  c.dst_buffer = glass_[1 - shown_];
+  c.src_buffer_size_x = c.dst_buffer_size_x = W;
+  c.src_buffer_size_y = c.dst_buffer_size_y = H;
+  c.src_offset_x = from.x1;
+  c.src_offset_y = from.y1;
+  c.dst_offset_x = to.x1;
+  c.dst_offset_y = to.y1;
+  c.copy_size_x = lv_area_get_width(&to);
+  c.copy_size_y = lv_area_get_height(&to);
+  c.pixel_format_unique_id.color_type_id = LCD_COLOR_FMT_RGB565;
+  auto done = [](esp_async_fbcpy_handle_t, esp_async_fbcpy_event_data_t *, void *s) {
+    BaseType_t woken = pdFALSE;
+    xSemaphoreGiveFromISR((SemaphoreHandle_t) s, &woken);
+    return woken == pdTRUE;
+  };
+  copying_ = ESP_ERROR_CHECK_WITHOUT_ABORT(esp_async_fbcpy(copier_, &c, done, copied_)) == ESP_OK;
+}
+
 // Before a round is drawn: the picture it goes into missed what changed in the round before.
 void Tab5Screen::begin_() {
 #if KOPPLO_SCREEN_TEST
@@ -244,30 +277,18 @@ void Tab5Screen::begin_() {
 #if KOPPLO_SCREEN_TEST
   waiting += esp_timer_get_time() - t0;
 #endif
+  lv_area_t page;
+  int by = 0;
+  bool moved = mover_.take(page, by);                  // may change what LVGL is about to draw
   now_.clear();
   for (uint32_t i = 0; i < display->inv_p; i++) if (!display->inv_area_joined[i]) now_.push_back(on_glass_(display->inv_areas[i]));
-  for (const lv_area_t &x : before_) {
-    if (std::any_of(now_.begin(), now_.end(), [&x](const lv_area_t &n) { return n.x1 <= x.x1 && n.y1 <= x.y1 && n.x2 >= x.x2 && n.y2 >= x.y2; })) continue;
-    ppa_srm_oper_config_t c = {};
-    c.in.buffer = glass_[shown_];
-    c.in.pic_w = W;
-    c.in.pic_h = H;
-    c.in.block_w = lv_area_get_width(&x);
-    c.in.block_h = lv_area_get_height(&x);
-    c.in.block_offset_x = x.x1;
-    c.in.block_offset_y = x.y1;
-    c.in.srm_cm = PPA_SRM_COLOR_MODE_RGB565;
-    c.out.buffer = glass_[1 - shown_];
-    c.out.buffer_size = PICTURE;
-    c.out.pic_w = W;
-    c.out.pic_h = H;
-    c.out.block_offset_x = x.x1;
-    c.out.block_offset_y = x.y1;
-    c.out.srm_cm = PPA_SRM_COLOR_MODE_RGB565;
-    c.scale_x = c.scale_y = 1;
-    c.mode = PPA_TRANS_MODE_BLOCKING;
-    ESP_ERROR_CHECK_WITHOUT_ABORT(ppa_do_scale_rotate_mirror(copier_, &c));
-  }
+  if (moved) now_.push_back(on_glass_(page));
+  for (const lv_area_t &x : before_)
+    if (std::none_of(now_.begin(), now_.end(), [&x](const lv_area_t &n) { return n.x1 <= x.x1 && n.y1 <= x.y1 && n.x2 >= x.x2 && n.y2 >= x.y2; })) copy_(x, x);
+  if (!moved) return;
+  lv_area_t from = page, to = page;
+  if (by > 0) { from.y1 += by; to.y2 -= by; } else { from.y2 += by; to.y1 -= by; }
+  copy_(on_glass_(from), on_glass_(to));
 }
 
 void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
@@ -289,6 +310,7 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   c.mode = PPA_TRANS_MODE_NON_BLOCKING;
   c.user_data = turned_strip_;                         // given when it is done
   bool last = lv_display_flush_is_last(display);
+  copied_all_();                                       // what is drawn goes over what was moved
   if (ESP_ERROR_CHECK_WITHOUT_ABORT(ppa_do_scale_rotate_mirror(turner_, &c)) != ESP_OK) xSemaphoreGive(turned_strip_);
   if (!last) return;                                   // LVGL waits before it needs this strip again
 #if KOPPLO_SCREEN_TEST
@@ -309,39 +331,14 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
 #if KOPPLO_SCREEN_TEST
 // How fast the parts are by themselves.
 void Tab5Screen::try_parts() {
-  auto run = [](const char *what, int n, std::function<void()> fn) {
+  auto run = [this](const char *what, const lv_area_t &from, const lv_area_t &to) {
     int64_t t = esp_timer_get_time();
-    for (int i = 0; i < n; i++) fn();
-    ESP_LOGI(TAG, "measured: %s: %d us", what, (int) ((esp_timer_get_time() - t) / n));
+    for (int i = 0; i < 5; i++) { copy_(from, to); copied_all_(); }
+    ESP_LOGI(TAG, "measured: %s: %d us", what, (int) ((esp_timer_get_time() - t) / 5));
   };
-  auto ppa = [this](const void *from, int w, int h, int bw, int bh, int x, int angle, ppa_client_handle_t client) {
-    ppa_srm_oper_config_t c = {};
-    c.in.buffer = from;
-    c.in.pic_w = w; c.in.pic_h = h; c.in.block_w = bw; c.in.block_h = bh; c.in.block_offset_x = x;
-    c.in.srm_cm = c.out.srm_cm = PPA_SRM_COLOR_MODE_RGB565;
-    c.out.buffer = glass_[1 - shown_]; c.out.buffer_size = PICTURE; c.out.pic_w = W; c.out.pic_h = H;
-    c.rotation_angle = angle ? PPA_SRM_ROTATION_ANGLE_90 : PPA_SRM_ROTATION_ANGLE_0;
-    c.scale_x = c.scale_y = 1;
-    c.mode = PPA_TRANS_MODE_BLOCKING;
-    ppa_do_scale_rotate_mirror(client, &c);
-  };
-  run("turn a strip of 1280x32", 20, [&] { ppa(strip_[0], 1280, 32, 1280, 32, 0, 1, copier_); });
-  run("turn a strip of 1280x16", 20, [&] { ppa(strip_[0], 1280, 16, 1280, 16, 0, 1, copier_); });
-  run("the same without turning 640x64", 20, [&] { ppa(strip_[0], 640, 64, 640, 64, 0, 0, copier_); });
-  run("move 616x1280 on the glass, pixel engine", 5, [&] { ppa(glass_[shown_], W, H, 616, H, 12, 0, copier_); });
-  run("move the whole glass, processor", 5, [&] { memcpy(glass_[1 - shown_], glass_[shown_] + 24, PICTURE - 24); });
-  async_memcpy_config_t mc = ASYNC_MEMCPY_DEFAULT_CONFIG();
-  mc.dma_burst_size = 128;
-  async_memcpy_handle_t dma;
-  if (esp_async_memcpy_install_gdma_axi(&mc, &dma) == ESP_OK) {
-    static SemaphoreHandle_t ready = xSemaphoreCreateBinary();
-    run("move the whole glass, dma", 5, [&] {
-      esp_err_t e = esp_async_memcpy(dma, glass_[1 - shown_], glass_[shown_] + 128, PICTURE - 128, [](async_memcpy_handle_t, async_memcpy_event_t *, void *) { BaseType_t w = 0; xSemaphoreGiveFromISR(ready, &w); return w == pdTRUE; }, nullptr);
-      if (e != ESP_OK) ESP_LOGE(TAG, "dma: %s", esp_err_to_name(e)); else xSemaphoreTake(ready, pdMS_TO_TICKS(500));
-    });
-    esp_async_memcpy_uninstall(dma);
-  }
-  run("fill a strip, processor", 20, [&] { memset(strip_[0], 0x11, STRIP); });
+  run("copy the whole picture", {0, 0, W - 1, H - 1}, {0, 0, W - 1, H - 1});
+  run("move 616x1280 by 12", {104, 0, W - 1, H - 1}, {92, 0, W - 13, H - 1});
+  run("move 616x1280 by 7", {99, 0, W - 1, H - 1}, {92, 0, W - 8, H - 1});
   before_.assign(1, {0, 0, W - 1, H - 1});             // the picture behind is spoilt now
 }
 #endif
