@@ -26,6 +26,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "nvs.h"
 #include "screen_tab5.h"
 
 using namespace kopplo;
@@ -286,6 +287,7 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   c.rotation_angle = turned_ == 90 ? PPA_SRM_ROTATION_ANGLE_270 : turned_ == 180 ? PPA_SRM_ROTATION_ANGLE_180 : turned_ == 270 ? PPA_SRM_ROTATION_ANGLE_90 : PPA_SRM_ROTATION_ANGLE_0;   // the engine counts the other way
   c.scale_x = c.scale_y = 1;
   c.mode = PPA_TRANS_MODE_NON_BLOCKING;
+  c.user_data = turned_strip_;                         // given when it is done
   bool last = lv_display_flush_is_last(display);
   if (ESP_ERROR_CHECK_WITHOUT_ABORT(ppa_do_scale_rotate_mirror(turner_, &c)) != ESP_OK) xSemaphoreGive(turned_strip_);
   if (!last) return;                                   // LVGL waits before it needs this strip again
@@ -413,7 +415,13 @@ struct Hub { Core &core; Api &api; };
 static void screen_task(void *p) {
   Hub &hub = *(Hub *) p;
   static Tab5Screen board;
-  if (!board.start()) {                                // the hub does everything else as usual
+  // A screen that brings the hub down three times in a row is left out once: the hub matters more.
+  nvs_handle_t n = 0;
+  uint8_t tries = 0;
+  if (nvs_open("screen", NVS_READWRITE, &n) == ESP_OK) nvs_get_u8(n, "tries", &tries);
+  auto note = [n](uint8_t v) { if (n) { nvs_set_u8(n, "tries", v); nvs_commit(n); } };
+  note(tries >= 3 ? 0 : tries + 1);
+  if (tries >= 3 || !board.start()) {                                // the hub does everything else as usual
     ESP_LOGE(TAG, "the hub's own screen does not work; use the web page");
     hub.core.post([&hub] { hub.core.log('E', "screen", "The hub's own screen did not start"); });
     vTaskDelete(nullptr);
@@ -422,7 +430,8 @@ static void screen_task(void *p) {
   screen.languages = screen_words;
   screen.start(board.display);
   hub.core.post([&hub] { hub.api.use_screen = [](const ScreenSettings &s) { screen.use(s); }; });
-  for (;;) {
+  for (bool well = false; ; ) {
+    if (!well && esp_timer_get_time() > 30000000) { well = true; note(0); }
 #if KOPPLO_SCREEN_TEST
     measure(screen, board);
 #endif
