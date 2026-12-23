@@ -171,6 +171,8 @@ std::string Api::hub_json_(const ApiRequest &r) const {
     JsonArray h = d["history"].to<JsonArray>();
     for (auto &c : core_.history.chosen()) { JsonArray x = h.add<JsonArray>(); x.add(c.first); x.add(c.second); }
     if (use_screen) put_screen(d["screen"].to<JsonObject>(), screen_);
+    for (auto &c : core_.home_cards().order) d["cards"]["order"].add(c);
+    for (auto &c : core_.home_cards().hidden) d["cards"]["hidden"].add(c);
   }
   std::string s;
   serializeJson(d, s);
@@ -411,6 +413,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     if (!in["screen"].isNull()) return result(set_screen(screen, err), err);
     return result(save_hub_(err), err);
   }
+  if (path == "/api/home" && m == "PUT") return result(core_.set_home_cards(r.body, err), err);
   if (path == "/api/restart" && m == "POST" && restart) { restart(); return out; }
   if (path == "/api/tailscale" && m == "PUT" && set_tailscale) {
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");

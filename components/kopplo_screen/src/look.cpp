@@ -84,6 +84,22 @@ void Screen::cards_of_(const Installed &p, const std::string &only, bool all, st
   c.bad = p.state == PackageState::Error;
 }
 
+// By room, in the order of their names; without a room last.
+static bool by_room(const ScreenCard &a, const ScreenCard &b) { return a.room.empty() != b.room.empty() ? b.room.empty() : a.room < b.room; }
+
+// As the owner has arranged them, here or on the web page. What is new comes last.
+void Screen::home_cards_(std::vector<ScreenCard> &cards, bool hidden_too) {
+  std::stable_sort(cards.begin(), cards.end(), by_room);
+  thermostats_(cards);
+  const HomeCards &h = core_.home_cards();
+  if (!hidden_too) cards.erase(std::remove_if(cards.begin(), cards.end(), [&](const ScreenCard &c) { return h.hidden.count(key_of(c)); }), cards.end());
+  if (!h.order.empty()) std::stable_sort(cards.begin(), cards.end(), [&](const ScreenCard &a, const ScreenCard &b) { return core_.home_place(key_of(a)) < core_.home_place(key_of(b)); });
+  for (ScreenCard &c : cards) {
+    c.over = c.room;
+    if (c.id.find('/') == std::string::npos && !c.room.empty()) { c.over = c.name; c.name = c.room; }        // a floor
+  }
+}
+
 // Several thermostats of one package, on the same floor: one card with a line for each, as on the web page.
 void Screen::thermostats_(std::vector<ScreenCard> &cards) {
   struct Parts { const ScreenValue *now{nullptr}, *target{nullptr}, *heating{nullptr}; };
@@ -399,9 +415,9 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
     if (!package.empty() && dev == std::string::npos) for (auto &e : core_.entities().all()) if (e.second.package == kv.first) devices.insert(e.second.device);
     cards_of_(kv.second, dev == std::string::npos ? "" : package.substr(dev), !package.empty() && devices.size() < 2, d->cards);
   }
-  // By room, in the order of their names; without a room last.
-  if (package.find('/') == std::string::npos) {
-    std::stable_sort(d->cards.begin(), d->cards.end(), [](const ScreenCard &a, const ScreenCard &b) { return a.room.empty() != b.room.empty() ? b.room.empty() : a.room < b.room; });
+  if (package.empty()) home_cards_(d->cards, false);
+  else if (package.find('/') == std::string::npos) {
+    std::stable_sort(d->cards.begin(), d->cards.end(), by_room);
     thermostats_(d->cards);
     if (!package.empty() && core_.packages().count(package)) d->title = core_.device_name(package, "");
     // All of them belong to this package, so the floor is a better name for the card.

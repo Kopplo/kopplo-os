@@ -545,6 +545,60 @@ void Screen::start_over_() {
   type_in_(pw);
 }
 // The owner's own names, the room, and which values the home page shows. The same as on the web page.
+// The order of the cards on the home page, the same as on the web page, where they can be dragged.
+void Screen::arrange_() {
+  struct Line { std::string key, name, over; bool shown; lv_obj_t *label, *small, *tick; };
+  ask_core_([this]() -> std::function<void()> {
+    auto lines = std::make_shared<std::vector<Line>>();
+    std::vector<ScreenCard> cards;
+    for (auto &kv : core_.packages()) cards_of_(kv.second, "", false, cards);
+    home_cards_(cards, true);
+    for (const ScreenCard &c : cards) lines->push_back({key_of(c), c.name, c.over, !core_.home_cards().hidden.count(key_of(c)), nullptr, nullptr, nullptr});
+    return [this, lines] {
+      Panel &p = panel_(t_("Arrange the home page"), false, "Cancel");
+      auto fill = [this, lines](size_t i) {
+        Line &l = (*lines)[i];
+        show_(l.label, l.name);
+        show_(l.small, l.over);
+        if (l.over.empty()) lv_obj_add_flag(l.small, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(l.small, LV_OBJ_FLAG_HIDDEN);
+        if (l.shown) lv_obj_add_state(l.tick, LV_STATE_CHECKED); else lv_obj_remove_state(l.tick, LV_STATE_CHECKED);
+      };
+      // The rows stay where they are; what stands in them moves.
+      auto move = [lines, fill](size_t i, int way) {
+        if (i + way >= lines->size()) return;           // also before the first: it is a very large number then
+        Line &a = (*lines)[i], &b = (*lines)[i + way];
+        for (Line *l : {&a, &b}) l->shown = lv_obj_has_state(l->tick, LV_STATE_CHECKED);
+        std::swap(a.key, b.key); std::swap(a.name, b.name); std::swap(a.over, b.over); std::swap(a.shown, b.shown);
+        fill(i); fill(i + way);
+      };
+      for (size_t i = 0; i < lines->size(); i++) {
+        Line &l = (*lines)[i];
+        lv_obj_t *r = box_(p.body, LV_FLEX_FLOW_ROW), *names = box_(r, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_width(names, 1);
+        lv_obj_set_flex_grow(names, 1);
+        lv_obj_set_style_pad_gap(names, 0, 0);
+        l.small = text_(names, l.over, small_, DIM);
+        l.label = text_(names, l.name, normal_, TEXT);
+        button_(r, "↑", [move, i] { move(i, -1); });
+        button_(r, "↓", [move, i] { move(i, 1); });
+        l.tick = tick_(r, "", l.shown);
+        lv_obj_set_width(lv_obj_get_parent(l.tick), LV_SIZE_CONTENT);
+        fill(i);
+      }
+      main_(p, t_("Save"), [this, lines] {
+        JsonDocument d;
+        d["order"].to<JsonArray>();
+        d["hidden"].to<JsonArray>();
+        for (const Line &l : *lines) {
+          d["order"].add(l.key);
+          if (!lv_obj_has_state(l.tick, LV_STATE_CHECKED)) d["hidden"].add(l.key);
+        }
+        send_("PUT", "/api/home", json(d), [this] { leave_all_(); });
+      });
+    };
+  });
+}
+
 void Screen::names_(const std::string &id) {
   struct Line { std::string key, name, was; bool shown, shown_was; lv_obj_t *o; };
   struct State { std::string name, room, model; std::set<std::string> rooms; std::vector<Line> lines; };

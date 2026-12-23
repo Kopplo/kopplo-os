@@ -11,7 +11,7 @@ nav{display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--li
 nav b{margin-right:auto;padding:8px 16px 8px 0;white-space:nowrap}
 nav button{border:0;background:none;color:var(--dim)}nav button[aria-current]{color:var(--main);background:var(--bg)}
 main{max-width:960px;margin:0 auto;padding:16px}h1{font-size:22px;margin:8px 0 16px}h2{font-size:17px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}.grid.packed{grid-auto-rows:1px;row-gap:0}.hours{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px;font-size:12px}
+main:has(.home){max-width:1240px}.home{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))!important}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}.grid.packed{grid-auto-rows:1px;row-gap:0}.hours{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px;font-size:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.card>*+*{margin-top:10px}
 .row{display:flex;justify-content:space-between;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .row span:last-child{font-weight:600;text-align:right}.dim{color:var(--dim);font-size:14px}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
@@ -52,7 +52,8 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th{font-size:13px;colo
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.chips button{font-size:14px;display:flex;align-items:center;gap:8px;text-align:left}.key{display:inline-block;width:14px;height:3px;border-radius:2px;flex:none;vertical-align:middle;margin-right:8px}.key.bar{height:10px;border-radius:3px}
 .plot{position:relative;touch-action:pan-y;outline-offset:4px}.plot svg{display:block;width:100%;overflow:visible}.plot text{fill:var(--dim);font-size:12px}.plot .grid0{stroke:var(--line);stroke-width:1}.plot .l{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.plot .cross{stroke:var(--dim);stroke-width:1}
 .tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0003;max-width:min(260px,70%);z-index:1}.tip b{margin-right:6px}.stale{opacity:.45;transition:opacity .2s .15s}
-.sums{margin-top:8px;font-size:14px}.sums td,.sums th{padding:6px 0 6px 10px}.sums tr:last-child td{border:0}.name{border:0;background:none;padding:0;min-height:0;font:inherit;text-align:left}.name:hover{color:var(--main)}.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}.stepper button{border:0;border-radius:0;min-width:40px;padding:0;font-size:20px;min-height:40px}.stepper input{width:58px!important;border:0;text-align:center;padding:0;min-height:40px;border-radius:0;background:none;font-weight:600;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{appearance:none}.thermostat .name{flex:1;min-width:0;overflow-wrap:anywhere}.thermostat{gap:8px}
+.sums{margin-top:8px;font-size:14px}.sums td,.sums th{padding:6px 0 6px 10px}.sums tr:last-child td{border:0}.name{border:0;background:none;padding:0;min-height:0;font:inherit;text-align:left}.name:hover{color:var(--main)}.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}.stepper button{border:0;border-radius:0;min-width:36px;padding:0;font-size:20px;min-height:40px}.stepper input{width:50px!important;margin:0;border:0;text-align:center;padding:0;min-height:40px;border-radius:0;background:none;font-weight:600;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{appearance:none}.thermostat .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thermostat{gap:8px}.thermostat span{white-space:nowrap}.thermostat .flame{font-size:12px;width:16px;margin-right:-4px}.over{font-size:13px;color:var(--dim);line-height:1.3}.top .name{color:var(--dim);font-size:14px}.top .big{font-size:28px;font-weight:600;line-height:1.25}.home .card>*+*{margin-top:8px}.home .link{min-height:0;padding:0 0 0 8px;opacity:.6}.home .link.more{padding:4px 0;opacity:1}
+.arrange{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:10px}.tile{display:flex;align-items:center;gap:8px;min-height:62px;padding:6px 6px 6px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;user-select:none;-webkit-user-select:none}.tile .grip{border:0;background:none;align-self:stretch;min-width:48px;padding:0;font-size:20px;color:var(--dim);cursor:grab;touch-action:none}.tile .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:grab}.tile.off .grow{opacity:.45}.tile.held{position:relative;z-index:2;box-shadow:0 8px 24px #0005;border-color:var(--main);pointer-events:none}
 @media(max-width:640px){nav{top:auto;bottom:0;position:fixed;left:0;right:0;padding:6px 4px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);gap:0}
 nav b{display:none}nav button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;font-size:11px;padding:4px 0;letter-spacing:-.01em}main{padding-bottom:96px}.narrow{margin:2vh auto}
 dialog,dialog.big{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}}
@@ -314,12 +315,18 @@ const devices = () => packages.flatMap(p => {
 });
 const rooms = () => [...new Set(devices().map(d => d.room).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const short = e => e.short || e.name;
+const pencil = fn => h('button', {className: 'link', title: t('Names and room'), 'aria-label': t('Names and room'), onclick: fn}, '✎');
+const heading = (name, over, edit) => h('div', {className: 'row'}, h('div', {}, over && h('div', {className: 'over'}, over), h('h2', {}, name)), pencil(edit));
+const label = e => drawable(e) ? h('button', {className: 'name', title: t('History'), onclick: () => moreInfo(e)}, short(e)) : short(e);
 async function deviceCard(d, first) {
-  const id = d.p.id + d.key, mine = d.values.filter(e => !e.hidden), all = open.has(id) || mine.length <= 7;
-  const charts = await Promise.all(mine.filter(e => e.periods).map(e => chart(e).catch(() => null)));
-  return h('div', {className: 'card'}, h('div', {className: 'row'}, h('h2', {}, d.name), h('button', {className: 'link', title: t('Names and room'), 'aria-label': t('Names and room'), onclick: () => editDevice(d)}, '✎')),
-    first && d.p.status && h('div', {className: 'warn dim'}, d.p.status), h('div', {}, (all ? mine : mine.slice(0, 6)).map(e => h('div', {className: 'row'}, h('span', {}, drawable(e) ? h('button', {className: 'name', title: t('History'), onclick: () => moreInfo(e)}, short(e)) : short(e)), cell(e)))), charts,
-    mine.length > 7 && h('button', {className: 'link', onclick: () => { all ? open.delete(id) : open.add(id); refresh(); }}, all ? t('Show less') : t('Show all {0}', mine.length)));
+  const id = d.p.id + d.key, values = d.values.filter(e => !e.hidden);
+  // The most important number large, as the package put it first. The same as on the hub's own screen.
+  const top = values[0] && !values[0].writable && !values[0].periods && typeof values[0].value === 'number' && values[0].class !== 'timestamp' && values[0], mine = (top ? values.slice(1) : values).filter((e, i) => !e.periods || !top && !i), all = open.has(id) || mine.length <= 5;     // a forecast is a chart, not a row
+  const charts = await Promise.all(values.filter(e => e.periods).map(e => chart(e).catch(() => null)));
+  return h('div', {className: 'card'}, heading(d.name, d.room, () => editDevice(d)),
+    first && d.p.status && h('div', {className: 'warn dim'}, d.p.status), top && h('div', {className: 'top'}, label(top), h('div', {className: 'big'}, cell(top))),
+    h('div', {}, (all ? mine : mine.slice(0, 4)).map(e => h('div', {className: 'row'}, h('span', {}, label(e)), cell(e)))), charts,
+    mine.length > 5 && h('button', {className: 'link more', onclick: () => { all ? open.delete(id) : open.add(id); refresh(); }}, all ? t('Show less') : t('Show all {0}', values.length)));
 }
 // Several thermostats of one package on the same floor: one card with a line for each.
 function thermostat(d) {
@@ -327,10 +334,10 @@ function thermostat(d) {
   return now && target && v.length === 2 + !!heat && {now, target, heat};
 }
 function thermostatCard(list, first) {
-  const p = list[0].p;
-  return h('div', {className: 'card'}, h('div', {className: 'row'}, h('h2', {}, p.title || p.name), h('button', {className: 'link', title: t('Names and room'), 'aria-label': t('Names and room'), onclick: () => dialog(h('h2', {}, t('Names and room')), h('div', {className: 'list'}, list.map(d => h('button', {className: 'item', onclick: () => editDevice(d)}, h('span', {className: 'grow'}, d.name), '›'))))}, '✎')),
-    first && p.status && h('div', {className: 'warn dim'}, p.status), list.map(d => { const {now, target, heat} = thermostat(d); if (heat) inRooms.add(heat.id);
-      return h('div', {className: 'row thermostat'}, h('button', {className: 'name', title: t('History'), onclick: () => moreInfo(now)}, d.name), heat && h('span', {title: heat.name}, cell(heat)), cell(now), cell(target)); }));
+  const p = list[0].p, room = list[0].room, name = p.title || p.name;
+  return h('div', {className: 'card'}, heading(room || name, room && name, () => dialog(h('h2', {}, t('Names and room')), h('div', {className: 'list'}, list.map(d => h('button', {className: 'item', onclick: () => editDevice(d)}, h('span', {className: 'grow'}, d.name), '›'))))),
+    first && p.status && h('div', {className: 'warn dim'}, p.status), h('div', {}, list.map(d => { const {now, target, heat} = thermostat(d); if (heat) inRooms.add(heat.id);
+      return h('div', {className: 'row thermostat'}, h('button', {className: 'name', title: d.name, onclick: () => moreInfo(now)}, d.name), h('span', {className: 'flame', title: heat ? heat.name : ''}, heat && cell(heat)), cell(now), cell(target)); })));
 }
 // The owner's own names, the room, and which values the home page shows.
 function editDevice(d) {
@@ -343,15 +350,63 @@ function editDevice(d) {
     await api('PUT', '/looks/' + d.p.id, changes); close(); await refresh();
   }, true));
 }
+// The cards of the home page as the owner arranged them, and what is new after them. A group is several thermostats, or one device.
+function homeCards() {
+  const all = [], names = rooms(), {order = [], hidden = []} = hub.cards || {}, at = (list, x) => { const i = list.indexOf(x); return i < 0 ? list.length : i; };
+  for (const d of devices().filter(d => d.values.some(e => !e.hidden))) { const warm = !!thermostat(d), g = warm && all.find(x => x.d.p === d.p && x.d.room === d.room && x.warm); if (g) g.list.push(d); else all.push({d, list: [d], warm}); }
+  for (const g of all) {
+    const {p, key, room, name} = g.d, floor = g.list.length > 1;
+    Object.assign(g, {key: floor ? p.id + '@' + room : p.id + key, name: floor ? room || p.title || p.name : name, over: floor ? room && (p.title || p.name) : room, off: false});
+    g.off = hidden.includes(g.key);
+  }
+  return all.sort((a, b) => at(names, a.d.room) - at(names, b.d.room)).sort((a, b) => at(order, a.key) - at(order, b.key));
+}
 async function home() {
-  // A group is a list of thermostats, or one device.
-  const all = [], seen = new Set(), found = devices().filter(d => d.values.some(e => !e.hidden));
-  for (const d of found) { const g = thermostat(d) && all.find(x => x.d.p === d.p && x.room === d.room && x.warm); if (g) g.list.push(d); else all.push({d, list: [d], room: d.room, warm: !!thermostat(d)}); }
-  const list = rooms().filter(r => all.some(d => d.room === r));
-  const cards = await Promise.all(all.map(({d, list}) => { const first = !seen.has(d.p); seen.add(d.p); return list.length > 1 ? thermostatCard(list, first) : deviceCard(d, first); }));
-  const inside = r => h('div', {className: 'grid'}, cards.filter((_, i) => all[i].room === r));
-  const body = list.length ? [...list, ''].filter(r => all.some(d => d.room === r)).flatMap(r => [h('h2', {style: 'margin:18px 0 10px'}, r || t('Everything else')), inside(r)]) : [inside('')];
-  return [h('h1', {}, hub.name || t('Home')), hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'), ...cards.length ? body : [h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))]];
+  const seen = new Set(), all = homeCards(), shown = all.filter(g => !g.off);
+  const cards = await Promise.all(shown.map(({d, list}) => { const first = !seen.has(d.p); seen.add(d.p); return list.length > 1 ? thermostatCard(list, first) : deviceCard(d, first); }));
+  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, hub.name || t('Home')), all.length > 1 && h('button', {onclick: arrange}, t('Arrange'))),
+    hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'),
+    all.length ? h('div', {className: 'grid home'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))];
+}
+// Drag the cards, or move them with the arrow keys. The hub's own screen gets the same order.
+function arrange() {
+  clearTimeout(timer);
+  step = async () => {};                               // nothing is drawn again meanwhile
+  const grid = h('div', {className: 'arrange'}, homeCards().map(g => {
+    const see = h('input', {type: 'checkbox', className: 'switch', checked: !g.off, 'aria-label': t('Show {0}', g.name), onchange: () => tile.classList.toggle('off', !see.checked)});
+    const grip = h('button', {className: 'grip', 'aria-label': t('Move {0}', g.name), onkeydown: ev => {
+      const way = {ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1}[ev.key], to = way < 0 ? tile.previousSibling : way && tile.nextSibling;
+      if (way) ev.preventDefault();
+      if (to) { way < 0 ? to.before(tile) : to.after(tile); grip.focus(); }
+    }}, '⠿');
+    const tile = h('div', {className: 'tile' + (g.off ? ' off' : '')}, grip, h('div', {className: 'grow'}, g.over && h('div', {className: 'over'}, g.over), h('b', {}, g.name)), see);
+    tile.dataset.k = g.key;
+    return tile;
+  }));
+  let held, dx, dy, x, y, roll;
+  const follow = () => {
+    held.style.transform = '';
+    const under = document.elementFromPoint(x, y)?.closest('.tile');
+    if (under && under !== held && under.parentNode === grid) held.compareDocumentPosition(under) & 2 ? under.before(held) : under.after(held);
+    const r = held.getBoundingClientRect();
+    held.style.transform = `translate(${x - dx - r.left}px,${y - dy - r.top}px)`;
+  };
+  const edge = () => { if (!held) return; const by = y < 90 ? -9 : y > innerHeight - 110 ? 9 : 0; if (by) { scrollBy(0, by); follow(); } roll = requestAnimationFrame(edge); };
+  const move = ev => { if (held && ev.pointerId === held.pointer) { x = ev.clientX; y = ev.clientY; follow(); } };
+  const drop = ev => { if (!held || ev.pointerId !== held.pointer) return; cancelAnimationFrame(roll); held.style.transform = ''; held.classList.remove('held'); held = null; removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); };
+  grid.onpointerdown = ev => {
+    const tile = ev.target.closest('.tile');
+    if (held || !tile || ev.button || !ev.target.closest(ev.pointerType === 'mouse' ? '.grip,.grow' : '.grip')) return;
+    ev.preventDefault(); ev.target.releasePointerCapture?.(ev.pointerId);
+    const r = tile.getBoundingClientRect();
+    held = tile; held.pointer = ev.pointerId; x = ev.clientX; y = ev.clientY; dx = x - r.left; dy = y - r.top;
+    tile.classList.add('held'); addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop); edge();
+  };
+  const done = async body => { try { if (body) await api('PUT', '/home', body); } catch (e) { return alertBox(e.message); } step = null; refresh(); };
+  const tiles = () => [...grid.children];
+  $('main').replaceChildren(h('div', {className: 'row home', style: 'margin-bottom:12px;flex-wrap:wrap'}, h('h1', {style: 'margin:0'}, t('Arrange the home page')), h('div', {className: 'actions'},
+    h('button', {className: 'main', onclick: () => done({order: tiles().map(x => x.dataset.k), hidden: tiles().filter(x => x.classList.contains('off')).map(x => x.dataset.k)})}, t('Save')), h('button', {onclick: () => done()}, t('Cancel')), hub.cards && h('button', {onclick: () => done({order: [], hidden: []})}, t('Original order')))),
+    h('div', {className: 'dim', style: 'margin-bottom:12px'}, t('Drag the cards into your order, and turn off those you do not want to see here. The hub\'s own screen shows the same.')), grid);
 }
 
 const states = {running: ['Running', 'ok'], off: ['Off', 'dim'], needs_setup: ['Needs settings', 'warn'], error: ['Error', 'bad']};
@@ -849,7 +904,7 @@ async function backup() {
   dialog(h('div', {className: 'spin'}));
   try {
     const list = await Promise.all(packages.map(async p => ({id: p.id, on: p.state !== 'off', settings: Object.fromEntries(p.settings.filter(s => s.value != null).map(s => [s.key, s.value])), secrets: p.settings.some(s => s.type === 'secret' && s.set), looks: await api('GET', '/looks/' + p.id), file: (await api('GET', `/packages/${p.id}/file`)).file})));
-    const home = Object.fromEntries(['name', 'place', 'latitude', 'longitude', 'country', 'time_zone', 'language', 'screen'].filter(k => hub[k] != null).map(k => [k, hub[k]]));
+    const home = Object.fromEntries(['name', 'place', 'latitude', 'longitude', 'country', 'time_zone', 'language', 'screen', 'cards'].filter(k => hub[k] != null).map(k => [k, hub[k]]));
     const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify({kopplo_backup: 1, made: new Date().toISOString(), version: hub.version || '', home, packages: list})], {type: 'application/json'})), download: `kopplo-backup-${new Date().toISOString().slice(0, 10)}.json`});
     a.click();
     dialog(h('h2', {}, t('The backup is in your downloads')), h('div', {}, t('It holds your home, the integrations and add-ons and their settings. Passwords, the Wi-Fi and keys are not in it.')), h('button', {className: 'main', onclick: close}, t('Done')));
@@ -862,7 +917,7 @@ $('restore').onchange = async ev => {
   if (b.kopplo_backup !== 1) return alertBox(t('This is not a Kopplo backup.'));
   const ask = [];
   confirmBox(t('Restore this backup?'), h('div', {}, t('From {0}. It adds or replaces these and keeps everything else:', new Date(b.made).toLocaleString(region())), h('ul', {}, b.packages.map(p => h('li', {}, p.id))), h('div', {className: 'warn'}, t('Only use a backup you have made yourself.'))), t('Restore'), async () => {
-    await api('PUT', '/hub', b.home);
+    { const {cards, ...rest} = b.home; await api('PUT', '/hub', rest); }
     for (const p of b.packages) {
       await api('POST', '/packages?own=1', p.file);
       await api('PUT', `/packages/${p.id}/settings`, p.settings);
@@ -870,6 +925,7 @@ $('restore').onchange = async ev => {
       if (!p.on) await api('POST', `/packages/${p.id}/disable`);
       if (p.secrets) ask.push(p.id);
     }
+    if (b.home.cards) await api('PUT', '/home', b.home.cards);
   }, async () => { await refresh(); if (ask.length) alertBox(t('Done. Type the passwords again for: {0}', packages.filter(p => ask.includes(p.id)).map(p => p.name).join(', '))); });
 };
 async function logDialog() {
@@ -1161,7 +1217,7 @@ async function tick() {
   } catch { contact(false); }
   if (n === drawing) timer = setTimeout(tick, 2000);
 }
-const go = p => { page = p; watching = null; scrollTo(0, 0); $('main').replaceChildren(); refresh(); };
+const go = p => { page = p; step = null; watching = null; scrollTo(0, 0); $('main').replaceChildren(); refresh(); };
 $('nav').onclick = ev => { const b = ev.target.closest('button'); if (b) go(b.dataset.p); };
 document.onvisibilitychange = () => { if (!document.hidden && !$('nav').hidden) refresh(); };
 async function start() {

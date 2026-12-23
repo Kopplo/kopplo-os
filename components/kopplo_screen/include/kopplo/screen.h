@@ -38,7 +38,8 @@ struct ScreenChart {
   std::vector<Slot> slots;
 };
 struct ScreenCard {
-  std::string id, name, room, note;                    // id: "<package>/<device>"
+  std::string id, name, room, note;                    // id: "<package>/<device>", or only the package for its thermostats on one floor
+  std::string over;                                    // small, above the name
   bool bad{false};                                     // about the note
   size_t total{0};                                     // how many values the package has
   std::vector<ScreenValue> values;
@@ -141,6 +142,9 @@ class Screen {
   void cards_of_(const Installed &p, const std::string &only, bool all, std::vector<ScreenCard> &to);
   ScreenValue value_(const Entity &e);
   void thermostats_(std::vector<ScreenCard> &cards);
+  void home_cards_(std::vector<ScreenCard> &cards, bool hidden_too);
+  static std::string key_of(const ScreenCard &c) { return c.id.find('/') == std::string::npos ? c.id + "@" + c.room : c.id; }
+  void arrange_();
   std::string tc_(const char *text) const;             // t_ for the core's thread
   std::string story_(const Automation &a);
   std::string clash_(const Core::Clash &c, const std::string &who) const;

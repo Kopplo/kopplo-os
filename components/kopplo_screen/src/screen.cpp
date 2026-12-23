@@ -263,7 +263,7 @@ std::string Screen::structure_() const {
   for (const ScreenFound &f : d.found) s += "\n" + f.id + f.devices + (f.installed ? "1" : "");
   for (const ScreenItem &i : d.items) s += "\n" + i.id + "\t" + i.name + "\t" + i.state + "\t" + i.text + "\t" + i.note + "\t" + i.small + "\t" + i.update + (i.on ? '1' : '0');
   for (const ScreenCard &c : d.cards) {
-    s += "\n" + c.id + c.name + c.room + c.note + std::to_string(c.total);
+    s += "\n" + c.id + c.name + c.over + c.room + c.note + std::to_string(c.total);
     for (const ScreenValue &v : c.values) s += "\t" + v.id + v.name + v.control + (v.beside.empty() ? "" : "+") + std::to_string(v.options.size());
     for (const ScreenChart &h : c.charts) s += "\t#" + h.id;
   }
@@ -502,24 +502,15 @@ void Screen::home_() {
   if (data_->cards.empty()) notice(all ? t_("Nothing to show. It is off, or it has no values yet.") : t_("Nothing here yet. Add your first integration, and its values are shown here."), TEXT);
   if (data_->cards.empty() && !all) button_(column[0], "+ " + t_("Add integration"), [this] { go_(Page::Integrations); add_("integration"); }, true);
   if (several) { column = columns_(2); height.assign(column.size(), 0); }
-  std::string room;
-  bool beside = false;                                 // rooms with one card stand side by side, each under its own name
   for (const ScreenCard &c : data_->cards) {
-    if (!all && !data_->cards[0].room.empty() && (c.room != room || &c == &data_->cards[0])) {
-      room = c.room;
-      if (&c == &data_->cards[0] && !height[0]) for (lv_obj_t *o : column) lv_obj_delete(o);   // no notices: nothing above the first room
-      bool alone = wide_() && std::count_if(data_->cards.begin(), data_->cards.end(), [&](const ScreenCard &x) { return x.room == room; }) == 1;
-      if (!alone || !beside) {
-        if (!alone) text_(box_(body_, LV_FLEX_FLOW_ROW), room.empty() ? t_("Everything else") : room, title_, TEXT);
-        column = columns_(2);
-        height.assign(column.size(), 0);
-      }
-      beside = alone;
-      if (alone) text_(column[std::min_element(height.begin(), height.end()) - height.begin()], room.empty() ? t_("Everything else") : room, title_, TEXT);
-    }
     size_t i = std::min_element(height.begin(), height.end()) - height.begin();
     draw_card_(column[i], c, all && !several);
     height[i] += 160 + 58 * (int) c.values.size() + 240 * (int) c.charts.size();
+  }
+  if (!all && data_->cards.size() > 1) {
+    lv_obj_t *r = box_(body_, LV_FLEX_FLOW_ROW);
+    to_the_left(r);
+    button_(r, t_("Arrange"), [this] { arrange_(); });
   }
 }
 
@@ -527,7 +518,9 @@ void Screen::draw_card_(lv_obj_t *parent, const ScreenCard &c, bool all) {
   lv_obj_t *o = box_(parent, LV_FLEX_FLOW_COLUMN);
   card_look(o);
   if (!all) {
-    text_(o, c.name, title_, TEXT);
+    lv_obj_t *names = c.over.empty() ? o : box_(o, LV_FLEX_FLOW_COLUMN);
+    if (!c.over.empty()) { lv_obj_set_style_pad_gap(names, 0, 0); text_(names, c.over, small_, DIM); }
+    text_(names, c.name, title_, TEXT);
     std::string id = c.id;
     lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
     on_(o, LV_EVENT_CLICKED, [this, id](lv_event_t *) { go_(Page::Package, id); });

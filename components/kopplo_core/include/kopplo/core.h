@@ -27,6 +27,8 @@ enum class PackageState { Off, NeedsSetup, Running, Error };
 const char *to_string(PackageState s);
 
 // What the owner has chosen for a value ("key") or a device ("/id", "/" for the package itself).
+// The home page as the owner arranged it. A card is "<package>/<device>", or "<package>@<room>" for the thermostats of one floor.
+struct HomeCards { std::vector<std::string> order; std::set<std::string> hidden; };
 struct Look { std::string name, room; bool hidden{false}; };
 
 struct Installed {
@@ -105,6 +107,9 @@ class Core {
   std::string room_of(const std::string &package, const std::string &device) const;      // the owner's, otherwise what the device says
   const Look &look(const std::string &package, const std::string &key) const;
   std::string looks_json(const std::string &package) const;
+  const HomeCards &home_cards() const { return home_cards_; }
+  bool set_home_cards(const std::string &json, std::string &err);                          // {"order":[],"hidden":[]}
+  size_t home_place(const std::string &card) const;                                        // where it stands; new ones last
   bool set_looks(const std::string &package, const std::string &json, std::string &err);   // changes only what is in it
   // Checks the value and passes it to the package that owns the entity.
   bool set_value(const std::string &id, const Value &v, const std::string &source, std::string &err);
@@ -179,6 +184,8 @@ class Core {
   std::map<std::string, bool> disabled_;
   uint32_t generation_{0}, started_{0};
   std::string language_{"en"};
+  HomeCards home_cards_;
+  bool save_home_(std::string &err);
   bool safe_mode_{false}, healthy_{false};
   std::mutex mu_;
   std::vector<std::function<void()>> queue_;

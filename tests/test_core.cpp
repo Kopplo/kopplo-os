@@ -1100,6 +1100,21 @@ static void test_looks() {
   CHECK(c.install(simple(f, code), true, err) && c.device_name("demo", "k1") == "Kitchen");
 }
 
+// The cards of the home page: the owner's order, and those that stay away.
+static void test_home() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
+  auto call = [&](const char *m, const std::string &path, const std::string &body = "") { ApiRequest r; r.method = m; r.path = path; r.body = body; r.on_screen = true; return api.handle(r); };
+  CHECK(c.install(simple(f, "for i = 1, 3 do kopplo.entity{key='p' .. i, name='power', device={id='k' .. i, name='Lamp ' .. i}} end"), true, err));
+  CHECK(call("PUT", "/api/home", R"({"order":["demo/k3","demo/k1"],"hidden":["demo/k2"]})").status == 200);
+  CHECK(c.home_place("demo/k3") == 0 && c.home_place("demo/k1") == 1 && c.home_place("demo/new") == 2);      // what is new comes last
+  CHECK_HAS(call("GET", "/api/hub").body, R"("order":["demo/k3","demo/k1"])");
+  for (const char *bad : {"[]", "{", R"({"order":[1],"hidden":[]})", R"({"order":"a","hidden":[]})"}) CHECK(call("PUT", "/api/home", bad).status == 400);
+  CHECK(c.home_place("demo/k3") == 0);                 // and a wrong one changes nothing
+  { ApiRequest r; r.method = "PUT"; r.path = "/api/home"; r.body = R"({"order":[],"hidden":[]})"; CHECK(api.handle(r).status == 401); }
+  { Core c2(f, d.p); c2.start(err); CHECK(c2.home_place("demo/k1") == 1 && c2.home_cards().hidden.count("demo/k2")); }
+  CHECK(c.uninstall("demo", err) && c.home_cards().order.empty() && c.home_cards().hidden.empty() && !std::ifstream(d.p + "/home.json").good());
+}
+
 // Newer versions: one, all, skipped, by themselves at night, and never with more rights unasked.
 static void test_updates() {
   Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
@@ -1690,7 +1705,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"the home page", test_home}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

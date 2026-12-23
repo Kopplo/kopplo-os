@@ -60,6 +60,14 @@ static void put_value(JsonVariant out, const Value &v) {
 // ---------------------------------------------------------------- start and loop
 Core::~Core() { for (auto &p : packages_) stop_package_(p.second); }
 
+static bool read_home(HomeCards &to, const std::string &json) {
+  JsonDocument d;
+  if (deserializeJson(d, json) || !d["order"].is<JsonArray>() || !d["hidden"].is<JsonArray>()) return false;
+  auto card = [](JsonVariantConst v) { std::string s = v | ""; return s.size() > 160 || s.find_first_of("/@") == std::string::npos ? std::string() : s; };
+  for (JsonVariantConst v : d["order"].as<JsonArrayConst>()) if (std::string s = card(v); s.empty() || to.order.size() >= 300) return false; else to.order.push_back(s);
+  for (JsonVariantConst v : d["hidden"].as<JsonArrayConst>()) if (std::string s = card(v); s.empty() || to.hidden.size() >= 300) return false; else to.hidden.insert(s);
+  return true;
+}
 bool Core::start(std::string &err) {
   for (const char *d : {"", "/pkg", "/set"}) mkdir((root_ + d).c_str(), 0755);
   started_ = platform_.millis();
@@ -75,6 +83,8 @@ bool Core::start(std::string &err) {
     JsonDocument doc;
     if (!deserializeJson(doc, s)) for (JsonVariantConst v : doc["off"].as<JsonArrayConst>()) if (v.is<const char *>()) disabled_[v.as<const char *>()] = true;
   }
+
+  if (read_file(root_ + "/home.json", s, 65536) && !read_home(home_cards_, s)) home_cards_ = {};
 
   std::vector<std::string> ids;
   if (DIR *d = opendir((root_ + "/pkg").c_str())) {
@@ -204,6 +214,28 @@ std::string Core::looks_json(const std::string &package) const {
   std::string s;
   serializeJson(d, s);
   return s;
+}
+bool Core::set_home_cards(const std::string &json, std::string &err) {
+  HomeCards next;
+  if (!read_home(next, json)) { err = "Unknown cards"; return false; }
+  std::swap(home_cards_, next);
+  if (!save_home_(err)) { std::swap(home_cards_, next); return false; }
+  touch();
+  return true;
+}
+bool Core::save_home_(std::string &err) {
+  if (home_cards_.order.empty() && home_cards_.hidden.empty()) { unlink((root_ + "/home.json").c_str()); return true; }
+  JsonDocument d;
+  d["order"].to<JsonArray>();
+  d["hidden"].to<JsonArray>();
+  for (auto &c : home_cards_.order) d["order"].add(c);
+  for (auto &c : home_cards_.hidden) d["hidden"].add(c);
+  std::string s;
+  serializeJson(d, s);
+  return write_file(root_ + "/home.json", s, err);
+}
+size_t Core::home_place(const std::string &card) const {
+  return std::find(home_cards_.order.begin(), home_cards_.order.end(), card) - home_cards_.order.begin();
 }
 bool Core::set_looks(const std::string &package, const std::string &json, std::string &err) {
   auto p = packages_.find(package);
@@ -393,6 +425,11 @@ bool Core::uninstall(const std::string &id, std::string &err) {
   if (unlink(path_("pkg", id + ".kpkg").c_str()) != 0) { err = "could not remove the file"; return false; }
   packages_.erase(it);
   history.forget(id);
+  auto mine = [&](const std::string &c) { return c.size() > id.size() && c.compare(0, id.size(), id) == 0 && (c[id.size()] == '/' || c[id.size()] == '@'); };
+  HomeCards &h = home_cards_;
+  h.order.erase(std::remove_if(h.order.begin(), h.order.end(), mine), h.order.end());
+  for (auto c = h.hidden.begin(); c != h.hidden.end();) c = mine(*c) ? h.hidden.erase(c) : std::next(c);
+  save_home_(err);
   log('I', id, "removed");
   if (disabled_.erase(id)) return save_state_(err);
   return true;
