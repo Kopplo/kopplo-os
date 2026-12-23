@@ -18,7 +18,6 @@
 #include "driver/ppa.h"
 extern "C" {
 #include "esp_cache.h"
-#include "hal/dma2d_ll.h"
 #include "esp_async_memcpy.h"
 #include "esp_async_fbcpy.h"                              // Espressif keeps it to itself, but its picture driver uses it
 }
@@ -113,15 +112,6 @@ class Tab5Screen : public ScreenBoard {
   static constexpr int LEAST = 48, MOST = 160;
   int pace_{1}, calm_{0}, patience_{8}, reach_{90}, moved_{0};     // refreshes for each picture; how many in a row were quick, and how many it takes; rows
   void judge_();
-  // The copy and the turning share one engine. The driver gives the copy channel 1, and the turning channel 2 to
-  // read and 0 to write. A strip is small and somebody waits for it, so it goes first.
-  static void hurry_(bool strips) {
-    auto *dev = DMA2D_LL_GET_HW(0);
-    dma2d_ll_tx_set_priority(dev, 1, strips ? 0 : 1);
-    dma2d_ll_rx_set_priority(dev, 1, strips ? 0 : 1);
-    dma2d_ll_tx_set_priority(dev, 2, strips ? 3 : 1);
-    dma2d_ll_rx_set_priority(dev, 0, strips ? 3 : 1);
-  }
   lv_area_t copying_to_{};
   esp_lcd_panel_handle_t panel_{nullptr};
   ppa_client_handle_t turner_{nullptr};
@@ -269,7 +259,6 @@ bool Tab5Screen::start() {
     return woken == pdTRUE;
   };
   if (ppa_client_register_event_callbacks(turner_, &done) != ESP_OK) return false;
-  hurry_(true);
   strip_ = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
   if (!strip_) strip_ = (uint8_t *) heap_caps_aligned_alloc(128, STRIP, MALLOC_CAP_SPIRAM);     // slower, but it works
   if (!strip_) return false;
@@ -383,8 +372,19 @@ void Tab5Screen::begin_() {
   now_.clear();
   for (uint32_t i = 0; i < display->inv_p; i++) if (!display->inv_area_joined[i]) now_.push_back(on_glass_(display->inv_areas[i]));
   if (moved) now_.push_back(on_glass_(page));
-  for (const lv_area_t &x : before_)
-    if (std::none_of(now_.begin(), now_.end(), [&x](const lv_area_t &n) { return n.x1 <= x.x1 && n.y1 <= x.y1 && n.x2 >= x.x2 && n.y2 >= x.y2; })) copy_(x, x);
+  for (lv_area_t x : before_) {
+    for (const lv_area_t &n : now_) {                  // only what is not made anew
+      if (n.x1 <= x.x1 && n.x2 >= x.x2) {
+        if (n.y1 <= x.y1) x.y1 = std::max(x.y1, n.y2 + 1);
+        else if (n.y2 >= x.y2) x.y2 = std::min(x.y2, n.y1 - 1);
+      } else if (n.y1 <= x.y1 && n.y2 >= x.y2) {
+        if (n.x1 <= x.x1) x.x1 = std::max(x.x1, n.x2 + 1);
+        else if (n.x2 >= x.x2) x.x2 = std::min(x.x2, n.x1 - 1);
+      }
+      if (x.x1 > x.x2 || x.y1 > x.y2) break;
+    }
+    if (x.x1 <= x.x2 && x.y1 <= x.y2) copy_(x, x);
+  }
   if (!moved) return;
   lv_area_t from = page, to = page;
   if (by > 0) { from.y1 += by; to.y2 -= by; } else { from.y2 += by; to.y1 -= by; }
@@ -523,37 +523,6 @@ void Tab5Screen::try_parts() {
     }
     ESP_LOGI(TAG, "measured: copy an eighth of the picture as one row, 12 dots along: %d us, %s", (int) ((esp_timer_get_time() - t) / 5), esp_err_to_name(e));
     if (m) esp_async_memcpy_uninstall(m);
-  }
-  for (int way = 0; way < 3; way++) {                  // a strip by itself; while the picture is copied; the same with the strips first
-    hurry_(way == 2);
-    int n = 0;
-    int64_t t = esp_timer_get_time(), one = 0;
-    for (int i = 0; i < 3; i++) {
-      if (way) copy_({0, 0, W - 33, H - 1}, {0, 0, W - 33, H - 1});
-      for (int k = 0; way ? copying_ && uxSemaphoreGetCount(copied_) == 0 : k < 5; k++, n++) {
-        ppa_srm_oper_config_t c = {};
-        c.in.buffer = strip_;
-        c.in.pic_w = c.in.block_w = H;
-        c.in.pic_h = c.in.block_h = 16;
-        c.in.srm_cm = c.out.srm_cm = PPA_SRM_COLOR_MODE_RGB565;
-        c.out.buffer = glass_[1 - shown_];
-        c.out.buffer_size = PICTURE;
-        c.out.pic_w = W;
-        c.out.pic_h = H;
-        c.out.block_offset_x = W - 16;
-        c.rotation_angle = PPA_SRM_ROTATION_ANGLE_90;
-        c.scale_x = c.scale_y = 1;
-        c.mode = PPA_TRANS_MODE_NON_BLOCKING;
-        c.user_data = turned_strip_;
-        int64_t s = esp_timer_get_time();
-        if (ppa_do_scale_rotate_mirror(turner_, &c) != ESP_OK) break;
-        turning_ = true;
-        turned_all_();
-        one = std::max(one, esp_timer_get_time() - s);
-      }
-      copied_all_();
-    }
-    ESP_LOGI(TAG, "measured: %s: %d us a round, %d strips in it, the slowest strip %d us", way == 0 ? "strips by themselves" : way == 1 ? "strips during a copy" : "strips first, during a copy", (int) ((esp_timer_get_time() - t) / 3), n / 3, (int) one);
   }
   run("move 616x1280 by 12", {104, 0, W - 1, H - 1}, {92, 0, W - 13, H - 1});
   run("move 616x1280 by 7", {99, 0, W - 1, H - 1}, {92, 0, W - 8, H - 1});

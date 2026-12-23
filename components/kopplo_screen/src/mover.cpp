@@ -11,7 +11,13 @@ void Mover::start(lv_display_t *display) {
   lv_display_add_event_cb(display, [](lv_event_t *e) {
     Mover &m = *(Mover *) lv_event_get_user_data(e);
     auto *area = (lv_area_t *) lv_event_get_param(e);
-    if (!m.page_ || !m.expect_ || !area) return;
+    if (!m.page_ || !area) return;
+    if (!m.expect_) {                                  // something on the page changed by itself
+      lv_area_t page;
+      lv_obj_get_coords(m.page_, &page);
+      m.other_ = m.other_ || lv_area_is_on(area, &page);
+      return;
+    }
     m.expect_ = false;                                 // LVGL asks for the whole page right after it has scrolled
     int by = lv_obj_get_scroll_y(m.page_) - m.shown_at_, height = lv_obj_get_height(m.page_);
     m.farthest_ = std::max<int32_t>(m.farthest_, std::abs(by));
@@ -48,9 +54,9 @@ bool Mover::take(lv_area_t &area, int &by) {
   if (!page_) return false;
   by = lv_obj_get_scroll_y(page_) - shown_at_;
   shown_at_ += by;
-  bool whole = whole_;
+  bool whole = whole_, other = other_;
   int reach = farthest_ + std::abs(by);
-  whole_ = expect_ = false;
+  whole_ = expect_ = other_ = false;
   farthest_ = 0;
   if (!reach || whole) return false;
   lv_obj_get_coords(page_, &area);
@@ -62,7 +68,7 @@ bool Mover::take(lv_area_t &area, int &by) {
   }
   for (uint32_t i = 0; i < display_->inv_p; i++) if (!display_->inv_area_joined[i] && lv_area_is_in(&area, &display_->inv_areas[i], 0)) return false;
   // What changed on the page as well may be meant for where it was before the page moved.
-  for (uint32_t i = 0; i < display_->inv_p; i++) {
+  for (uint32_t i = 0; other && i < display_->inv_p; i++) {
     lv_area_t &a = display_->inv_areas[i], both;
     if (display_->inv_area_joined[i] || !lv_area_intersect(&both, &a, &area)) continue;
     a.y1 = std::min(a.y1, std::max(area.y1, both.y1 - reach));

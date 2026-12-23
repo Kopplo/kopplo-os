@@ -22,7 +22,7 @@ class Mover {
   lv_obj_t *page_{nullptr};
   int32_t shown_at_{0};                                // where it was scrolled to in the last picture
   int32_t farthest_{0};                                // how far away from there it has been since
-  bool expect_{false}, whole_{false};
+  bool expect_{false}, other_{false}, whole_{false};
 };
 
 }  // namespace kopplo
