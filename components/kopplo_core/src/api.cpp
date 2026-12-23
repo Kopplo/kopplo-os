@@ -95,6 +95,7 @@ void Api::start() {
   name_ = h["name"] | "";
   place_ = h["place"] | "";
   ready_ = h["ready"] | false;
+  for (JsonVariantConst x : h["ignored"].as<JsonArrayConst>()) core_.finder.ignored.insert(x | "");
   screen_.rotation = default_rotation;
   ScreenSettings screen = get_screen(h["screen"], screen_);
   if (right_screen(screen)) screen_ = screen;
@@ -140,6 +141,7 @@ bool Api::save_hub_(std::string &err) {
   d["language"] = core_.language();
   d["ready"] = ready_;
   put_screen(d["screen"].to<JsonObject>(), screen_);
+  for (const std::string &id : core_.finder.ignored) d["ignored"].add(id);
   std::string s;
   serializeJson(d, s);
   return write_file(root_ + "/hub.json", s, err);
@@ -220,7 +222,11 @@ ApiResponse Api::login_(const std::string &password) {
 }
 
 // What can be filled in for the owner: the place, or the only thing there is to choose.
-Value Api::suggest_(const SettingDef &d) const {
+Value Api::suggest_(const std::string &package, const SettingDef &d) const {
+  if (d.suggest == "address" || d.suggest == "addresses") {
+    std::string found = core_.finder.addresses(package, d.suggest == "addresses");
+    return found.empty() ? Value() : Value::string(found);
+  }
   if (d.suggest == "country" && !d.options.empty()) {
     const std::string *found = nullptr;
     for (const std::string &o : d.options) {           // "SE4", "DE-LU"
@@ -507,6 +513,30 @@ ApiResponse Api::handle(const ApiRequest &r) {
       return result(core_.set_settings(id, v, err), err);
     }
     return fail(404, "Not found");
+  }
+  if (path == "/api/found" && m == "GET") {
+    JsonDocument d;
+    JsonArray a = d["found"].to<JsonArray>();
+    for (const Finder::Match &x : core_.finder.matches()) {
+      JsonObject o = a.add<JsonObject>();
+      o["id"] = x.id;
+      o["name"] = x.name;
+      o["installed"] = x.installed;
+      for (const Neighbour &n : x.devices) { JsonObject v = o["devices"].add<JsonObject>(); v["name"] = n.name; v["address"] = n.address; }
+    }
+    d["looking"] = core_.finder.looking();
+    out.body.clear();
+    serializeJson(d, out.body);
+    return out;
+  }
+  if (path == "/api/found" && m == "POST") {            // of a package that is there already, or never to be offered again
+    if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    std::string id = in["id"] | "";
+    if (!(in["ignore"] | false)) return result(core_.finder.add(id, err), err);
+    if (!core_.catalog.finds().count(id)) return fail(404, "Not found");
+    core_.finder.ignored.insert(id);
+    core_.touch();
+    return result(save_hub_(err), err);
   }
   if (path == "/api/entities" && m == "GET") { out.body = core_.entities_json(); return out; }
   if (path.compare(0, 14, "/api/entities/") == 0) {

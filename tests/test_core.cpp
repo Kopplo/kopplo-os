@@ -685,6 +685,33 @@ static void test_catalog() {
   CHECK(c.catalog.newer("one", "1.9.0") == "1.10.0" && !c.catalog.all().count("bad.."));
 }
 
+static void test_finder() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
+  CHECK(Finder::valid("_hue._tcp") && Finder::valid("_http._tcp:shelly") && !Finder::valid("hue._tcp") && !Finder::valid("_hue") && !Finder::valid("_h.x._tcp") && !Finder::valid("_http._tcp:") && !Finder::valid("_._tcp"));
+  c.catalog.built_in = [] { return std::string(R"({"packages":[{"id":"demo","type":"integration","name":"Demo","version":"1.0.0","discover":["_demo._tcp","_http._tcp:DEMO","bad"]},{"id":"one","type":"integration","name":"One","version":"1.0.0","discover":["_one._udp"]},{"id":"none","type":"integration","name":"None","version":"1.0.0"}]})"); };
+  std::vector<std::string> asked; int looks = 0;
+  c.finder.look = [&](const std::vector<std::string> &s) { asked = s; looks++; };
+  auto call = [&](const char *m, const std::string &body = "") { ApiRequest r; r.method = m; r.path = "/api/found"; r.body = body; r.on_screen = true; return api.handle(r); };
+  { ApiRequest r; r.method = "GET"; r.path = "/api/found"; CHECK(api.handle(r).status == 401); }
+  CHECK(call("GET").body == R"({"found":[],"looking":true})" && asked == (std::vector<std::string>{"_demo._tcp", "_http._tcp", "_one._udp"}));
+  c.finder.heard({{"_demo._tcp", "A", "192.168.1.5"}, {"_http._tcp", "demo-2", "192.168.1.6"}, {"_http._tcp", "demo-same", "192.168.1.5"}, {"_http._tcp", "printer", "192.168.1.7"}, {"_one._udp", "1", "192.168.1.55"}});
+  CHECK(call("GET").body == R"({"found":[{"id":"demo","name":"Demo","installed":false,"devices":[{"name":"A","address":"192.168.1.5"},{"name":"demo-2","address":"192.168.1.6"}]},{"id":"one","name":"One","installed":false,"devices":[{"name":"1","address":"192.168.1.55"}]}],"looking":false})");
+  CHECK(looks == 1);
+  f.skew += 61000; call("GET"); CHECK(looks == 2);
+  // The addresses are filled in, and what comes later can be added.
+  CHECK(c.install(simple(f, "kopplo.entity{key='t', name='T'}", R"("settings":[{"key":"at","label":"at","type":"text","required":true,"suggest":"addresses"}])"), true, err));
+  { ApiRequest r; r.method = "GET"; r.path = "/api/packages/demo"; r.on_screen = true; CHECK_HAS(api.handle(r).body, "\"suggested\":\"192.168.1.5, 192.168.1.6\""); }
+  CHECK(c.set_settings("demo", {{"at", Value::string("192.168.1.55, 192.168.1.6")}}, err));
+  CHECK_HAS(call("GET").body, R"({"id":"demo","name":"Demo","installed":true,"devices":[{"name":"A","address":"192.168.1.5"}]})");
+  CHECK(call("POST", R"({"id":"demo"})").status == 200 && c.packages().at("demo").settings.at("at").text == "192.168.1.55, 192.168.1.6, 192.168.1.5");
+  CHECK(call("GET").body.find("\"demo\"") == std::string::npos && call("POST", R"({"id":"demo"})").status == 400 && call("POST", R"({"id":"one"})").status == 400);
+  // Ignored for good.
+  CHECK(call("POST", R"({"id":"one","ignore":true})").status == 200 && call("POST", R"({"id":"x","ignore":true})").status == 404);
+  CHECK_HAS(call("GET").body, R"("found":[])");
+  Core c2(f, d.p); Api api2(c2, d.p); api2.start();
+  CHECK(c2.finder.ignored.count("one") == 1);
+}
+
 // A small Modbus device on a real socket, to test the client against.
 static void test_modbus() {
   int server = socket(AF_INET, SOCK_STREAM, 0);
@@ -952,7 +979,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

@@ -32,7 +32,7 @@ struct ScreenSettings {
 
 class Api {
  public:
-  Api(Core &core, std::string root) : mcp(core, root), core_(core), root_(std::move(root)) { core.suggest = [this](const SettingDef &d) { return suggest_(d); }; }
+  Api(Core &core, std::string root) : mcp(core, root), core_(core), root_(std::move(root)) { core.suggest = [this](const std::string &id, const SettingDef &d) { return suggest_(id, d); }; core.finder.save = [this](std::string &err) { return save_hub_(err); }; }
   void start();
   ApiResponse handle(const ApiRequest &r);
   bool needs_setup() const { return hash_.empty(); }
@@ -61,7 +61,7 @@ class Api {
   ApiResponse ai_(const std::string &method, const std::string &id, const std::string &body);
   ApiResponse check_(const std::string &password);     // counts the wrong ones
   ApiResponse login_(const std::string &password);
-  Value suggest_(const SettingDef &d) const;
+  Value suggest_(const std::string &package, const SettingDef &d) const;
   bool logged_in_(const std::string &token) const;
   bool save_(std::string &err);
   bool save_hub_(std::string &err);

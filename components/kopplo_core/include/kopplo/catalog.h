@@ -19,6 +19,7 @@ class Catalog {
     std::vector<std::string> countries;                               // none: everywhere
     std::string file;                                                 // on the internet; empty: it came with the firmware
   };
+  struct Finds { std::string name; std::vector<std::string> patterns; };
   explicit Catalog(Core &core) : core_(core) {}
   // packages.json with everything in it. Large, so it is asked for only when it is needed.
   std::function<std::string()> built_in;
@@ -27,15 +28,18 @@ class Catalog {
   const std::map<std::string, Entry> &all();           // at once; asks the internet too, now and then, and then touches the core
   std::string newer(const std::string &id, const std::string &version);          // "" when there is nothing newer
   void file(const std::string &id, std::function<void(std::string file, std::string err)> done);
+  // The packages that recognise devices on the network. Little, so it is kept.
+  const std::map<std::string, Finds> &finds();
   void forget() { all_.clear(); }                      // frees the memory until it is asked for again
 
  private:
   void add_(const std::string &json, bool inside);
   Core &core_;
   std::map<std::string, Entry> all_;
+  std::map<std::string, Finds> finds_;
   std::string language_, net_;                         // net_: the list from the internet, as it came
   uint32_t asked_{0};
-  bool asking_{false};
+  bool asking_{false}, read_{false};
 };
 
 }  // namespace kopplo

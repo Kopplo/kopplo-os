@@ -12,7 +12,7 @@ import argparse, gzip, hashlib, json, pathlib, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOLDERS = {"integrations": "integration", "addons": "addon"}
 CATEGORIES = {"energy_price", "weather", "heating", "ventilation", "charging", "solar_battery", "meter", "energy", "climate", "notification", "other"}
-MANIFEST = {"id", "type", "name", "version", "description", "category", "countries", "maintainers", "license", "source", "api", "memory_kb", "permissions", "settings"}
+MANIFEST = {"id", "type", "name", "version", "description", "category", "countries", "maintainers", "license", "source", "api", "memory_kb", "permissions", "settings", "discover"}
 FILES = {"manifest.json", "main.lua", "test.json", "README.md", "translations"}
 
 def problems(folder, m, words, code):
@@ -24,6 +24,9 @@ def problems(folder, m, words, code):
     if set(m) - MANIFEST: yield f"unknown in the manifest: {', '.join(sorted(set(m) - MANIFEST))}"
     for c in m.get("countries", []):
         if not re.fullmatch("[A-Z]{2}", c): yield f"country '{c}' is not a two letter code"
+    for x in m.get("discover", []):
+        if not re.fullmatch(r"_[\w-]+\._(tcp|udp)(:.+)?", x): yield f"discover: '{x}' is not like _name._tcp or _name._tcp:beginning"
+    if m.get("discover") and not any(s.get("suggest") in ("address", "addresses") for s in m.get("settings", [])): yield "discover needs a setting with suggest: address or addresses"
     if not (folder / "test.json").is_file(): yield "test.json is missing"
     extra = {p.name for p in folder.iterdir()} - FILES
     if extra: yield f"does not belong here: {', '.join(sorted(extra))}"
@@ -56,6 +59,7 @@ def entry(m, words):
     """What the hub's page needs to list a package."""
     e = {k: m[k] for k in ("id", "type", "name", "version", "description", "category")} | {"countries": m.get("countries", [])}
     texts = {l: {k: w[k] for k in (m["name"], m["description"]) if k in w} for l, w in words.items()}
+    if m.get("discover"): e["discover"] = m["discover"]
     return e | ({"translations": texts} if texts else {})
 
 def bundle(done):

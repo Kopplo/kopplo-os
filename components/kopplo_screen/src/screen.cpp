@@ -322,6 +322,21 @@ void Screen::list_() {
   } else text_(top, addons ? t_("Add-ons") : t_("Integrations"), title_, TEXT);
   if (automations && !lab_) button_(top, "+ " + t_("New automation"), [this] { new_automation_(); }, true);
   if (!automations) button_(top, "+ " + (addons ? t_("Add add-on") : t_("Add integration")), [this, addons] { add_(addons ? "addon" : "integration"); }, true);
+  if (!data_->found.empty()) {                         // adding these needs no typing
+    lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
+    card_look(c);
+    text_(c, t_("Found on your network"), title_, TEXT);
+    for (const ScreenFound &f : data_->found) {
+      lv_obj_t *r = box_(c, LV_FLEX_FLOW_ROW), *names = box_(r, LV_FLEX_FLOW_COLUMN);
+      lv_obj_set_flex_grow(names, 1);
+      lv_obj_set_style_pad_gap(names, 2, 0);
+      text_(names, f.name, normal_, TEXT);
+      words_(names, f.devices, DIM);
+      std::string id = f.id;
+      button_(r, t_("Ignore"), [this, id] { act_("POST", "/api/found", "{\"id\":\"" + id + "\",\"ignore\":true}"); });
+      button_(r, t_("Add"), [this, id, there = f.installed] { if (there) act_("POST", "/api/found", "{\"id\":\"" + id + "\"}"); else install_(id); }, true);
+    }
+  }
   if (data_->items.empty() || lab_) {
     lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
     card_look(c);

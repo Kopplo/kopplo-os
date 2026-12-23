@@ -12,12 +12,17 @@
   "permissions": {
     "lan": true
   },
+  "discover": [
+    "_shelly._tcp",
+    "_http._tcp:shelly"
+  ],
   "settings": [
     {
       "key": "addresses",
       "label": "Addresses, with commas between them (at most 8)",
       "type": "text",
-      "required": true
+      "required": true,
+      "suggest": "addresses"
     },
     {
       "key": "interval",

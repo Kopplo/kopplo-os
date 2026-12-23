@@ -14,6 +14,7 @@ std::string board_load();                              // JSON members: processo
 // All on the core's thread.
 void network_start(bool setup_network);                // joins the saved Wi-Fi and/or opens "Kopplo setup"
 bool network_join(const std::string &ssid, const std::string &password, std::string &err);
+void network_look(kopplo::Core &core, const std::vector<std::string> &services);   // answers to core.finder
 std::string network_info();                            // JSON members
 std::string network_list();                            // JSON: the Wi-Fi networks around; looks again as well
 bool network_online();                                 // from any thread

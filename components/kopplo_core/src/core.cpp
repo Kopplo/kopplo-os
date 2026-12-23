@@ -522,7 +522,7 @@ std::string Core::packages_json(const std::string &only) const {
       else {
         const Value &now = v == p.settings.end() ? d.fallback : v->second;
         put_value(s["value"].to<JsonVariant>(), now);
-        Value known = now.available() || !suggest ? Value() : suggest(d);
+        Value known = now.available() || !suggest ? Value() : suggest(m.id, d);
         if (known.available()) put_value(s["suggested"].to<JsonVariant>(), known);
       }
     }

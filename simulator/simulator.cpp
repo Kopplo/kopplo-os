@@ -105,6 +105,9 @@ int main(int argc, char **argv) {
   api.list_wifi = [] {
     return std::string(R"({"scanning":false,"networks":[{"ssid":"Home","signal":-48,"secure":true},{"ssid":"Neighbour <b>5</b>","signal":-71,"secure":true},{"ssid":"Café guest","signal":-83,"secure":false}]})");
   };
+  core.finder.look = [](const std::vector<std::string> &) {
+    core.post([] { core.finder.heard({{"_shelly._tcp", "shellyplus1pm-a1b2c3", "192.168.1.31"}, {"_shelly._tcp", "shelly2pmg3-d4e5f6", "192.168.1.33"}, {"_hue._tcp", "Hue Bridge - 01AB23", "192.168.1.20"}}); });
+  };
   api.network_info = [] {
     std::string now = joined && pc.micros() - joined < 3000000 ? "connecting" : state;
     JsonDocument d;

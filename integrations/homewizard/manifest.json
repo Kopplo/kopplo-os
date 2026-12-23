@@ -12,12 +12,16 @@
   "permissions": {
     "lan": true
   },
+  "discover": [
+    "_hwenergy._tcp"
+  ],
   "settings": [
     {
       "key": "address",
       "label": "Address of the meter",
       "type": "text",
-      "required": true
+      "required": true,
+      "suggest": "address"
     },
     {
       "key": "interval",

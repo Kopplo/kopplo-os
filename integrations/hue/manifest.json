@@ -12,12 +12,16 @@
   "permissions": {
     "lan": true
   },
+  "discover": [
+    "_hue._tcp"
+  ],
   "settings": [
     {
       "key": "address",
       "label": "Address of the bridge",
       "type": "text",
-      "required": true
+      "required": true,
+      "suggest": "address"
     },
     {
       "key": "interval",

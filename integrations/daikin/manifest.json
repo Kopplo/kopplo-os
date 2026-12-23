@@ -12,12 +12,16 @@
   "permissions": {
     "lan": true
   },
+  "discover": [
+    "_dkapi._tcp"
+  ],
   "settings": [
     {
       "key": "addresses",
       "label": "Addresses, with commas between them (at most 6)",
       "type": "text",
-      "required": true
+      "required": true,
+      "suggest": "addresses"
     },
     {
       "key": "interval",

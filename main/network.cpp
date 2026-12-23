@@ -277,6 +277,44 @@ std::string network_list() {
   return s;
 }
 
+// Asks everything at once and listens for three seconds, on a thread that ends then.
+void network_look(Core &core, const std::vector<std::string> &services) {
+  struct Look { Core &core; std::vector<std::string> services; };
+  auto *job = new Look{core, services};
+  auto work = [](void *p) {
+    std::unique_ptr<Look> look((Look *) p);
+    std::vector<Neighbour> all;
+    std::vector<std::pair<std::string, mdns_search_once_t *>> asked;
+    if (online) for (const std::string &s : look->services) {
+      size_t dot = s.find('.');
+      auto *q = mdns_query_async_new(nullptr, s.substr(0, dot).c_str(), s.substr(dot + 1).c_str(), MDNS_TYPE_PTR, 3000, 20, nullptr);
+      if (q) asked.push_back({s, q});
+    }
+    for (auto &a : asked) {
+      mdns_result_t *found = nullptr;
+      uint8_t n = 0;
+      bool ended = mdns_query_async_get_results(a.second, 4000, &found, &n);
+      for (mdns_result_t *r = found; r; r = r->next) {
+        if (!r->instance_name) continue;
+        esp_ip4_addr_t ip = {};
+        for (mdns_ip_addr_t *x = r->addr; x && !ip.addr; x = x->next) if (x->addr.type == ESP_IPADDR_TYPE_V4) ip = x->addr.u_addr.ip4;
+        if (!ip.addr && r->hostname) mdns_query_a(r->hostname, 1000, &ip);
+        if (!ip.addr) continue;
+        char b[20];
+        snprintf(b, sizeof(b), IPSTR, IP2STR(&ip));
+        all.push_back({a.first, r->instance_name, b});
+      }
+      mdns_query_results_free(found);
+      if (ended) mdns_query_async_delete(a.second);
+    }
+    Core &core = look->core;
+    core.post([&core, all = std::move(all)]() mutable { core.finder.heard(std::move(all)); });
+    look.reset();
+    vTaskDelete(nullptr);
+  };
+  if (xTaskCreate(work, "look", 4096, job, 2, nullptr) != pdPASS) { delete job; core.post([&core] { core.finder.heard({}); }); }
+}
+
 std::string network_info() {
   JsonDocument d;
   d["online"] = online.load();

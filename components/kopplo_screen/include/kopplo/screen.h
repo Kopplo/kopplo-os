@@ -46,6 +46,7 @@ struct ScreenItem {                                    // a card in the list of 
   std::string update;                                  // the version it can be updated to
   bool package{false}, on{false}, settings{false}, needs_settings{false}, active{false}, by_ai{false};
 };
+struct ScreenFound { std::string id, name, devices; bool installed; };       // on the home network, not set up yet
 struct ScreenFact {                                    // something on the settings page
   std::string key, text;
   char look{0};
@@ -69,6 +70,7 @@ struct ScreenData {                                    // one look at the hub, n
   std::vector<ScreenCard> cards;
   std::string page;                                    // what was asked for
   std::vector<ScreenItem> items;
+  std::vector<ScreenFound> found;
   std::vector<ScreenFact> facts;
   std::string shape;                                   // decides which facts and buttons there are
   std::shared_ptr<const std::vector<ScreenCurves>> curves;

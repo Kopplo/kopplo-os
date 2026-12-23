@@ -247,9 +247,10 @@ function homeStep() {
   }), h('button', {className: 'link', onclick: async () => { await api('PUT', '/hub', {time_zone: timeZone(), ready: true}); step = firstStep; refresh(); }}, t('Skip')));
 }
 async function firstStep() {
+  const found = await foundCard();
   await loadCatalog();
   const fits = catalog.filter(c => c.type === 'integration' && here(c)), have = id => packages.some(p => p.id === id);
-  wizard(4, t('Add your first integrations'), t('These fit where you live. You can add and remove them at any time.'), h('div', {className: 'list'}, fits.map(c => packageItem(c, have(c.id)))),
+  wizard(4, t('Add your first integrations'), t('These fit where you live. You can add and remove them at any time.'), found, h('div', {className: 'list'}, fits.map(c => packageItem(c, have(c.id)))),
     h('button', {className: 'main wide', onclick: () => { step = null; go('home'); }}, packages.length ? t('Done') : t('Skip for now')));
 }
 
@@ -408,10 +409,23 @@ async function picker(type) {
   dialog(h('div', {className: 'row'}, h('h2', {}, type === 'addon' ? t('Add add-on') : t('Add integration')), h('button', {onclick: close, 'aria-label': t('Close')}, '✕')), search, box,
     h('button', {className: 'link', onclick: () => { close(); $('file').click(); }}, t('Install from a file')));
 }
-function store(type) {
+// What the hub has seen on the home network and is not set up yet. Adding it needs no typing.
+async function foundCard() {
+  const {found, looking} = await api('GET', '/found').catch(() => ({found: []}));
+  if (looking && step) setTimeout(() => step === firstStep && !$('dlg').open && step(), 3500);
+  await loadCatalog();
+  if (!found.length) return null;
+  const change = body => async () => { try { await api('POST', '/found', body); } catch (e) { alertBox(e.message); } refresh(); };
+  return h('div', {className: 'card', style: 'margin-bottom:12px'}, h('h2', {}, t('Found on your network')), h('div', {className: 'list'}, found.map(f => {
+    const c = catalog.find(c => c.id === f.id) || {category: 'other'};
+    return h('div', {className: 'item'}, h('span', {className: 'icon', 'aria-hidden': 'true'}, ICONS[c.category]), h('span', {className: 'grow'}, h('b', {}, f.name), h('div', {className: 'dim'}, f.devices.map(d => d.name).join(', '))),
+      h('button', {onclick: change({id: f.id, ignore: true})}, t('Ignore')), h('button', {className: 'main', onclick: f.installed ? change({id: f.id}) : () => add(c)}, t('Add')));
+  })));
+}
+async function store(type) {
   const mine = packages.filter(p => p.type === type), addon = type === 'addon', button = h('button', {className: 'main', onclick: () => picker(type)}, '+ ' + (addon ? t('Add add-on') : t('Add integration')));
   loadCatalog();
-  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, addon ? t('Add-ons') : t('Integrations')), mine.length > 0 && button),
+  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, addon ? t('Add-ons') : t('Integrations')), mine.length > 0 && button), !addon && await foundCard(),
     mine.length ? h('div', {className: 'grid'}, mine.map(packageCard)) : h('div', {className: 'card'}, h('div', {}, addon ? t('Add-ons use the values from your integrations, for example to find the cheapest hours.') : t('Integrations connect the hub to your devices and to services such as weather and electricity prices.')), button)];
 }
 // ---- Automations: when this happens, if that is so, do these things, and put it back afterwards.

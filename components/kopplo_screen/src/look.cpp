@@ -290,7 +290,15 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
   seen_shape_ = core_.shape();
   seen_ = seen;
   if (settings || d->curves) return d;
-  if (package[0] == '/') { items_on_the_core_(*d, package); return d; }
+  if (package[0] == '/') {
+    items_on_the_core_(*d, package);
+    if (package == "/integration") for (const Finder::Match &m : core_.finder.matches()) {
+      ScreenFound f{m.id, m.name, "", m.installed};
+      for (const Neighbour &x : m.devices) f.devices += (f.devices.empty() ? "" : ", ") + x.name;
+      d->found.push_back(std::move(f));
+    }
+    return d;
+  }
   for (auto &kv : core_.packages()) {
     if (!package.empty() && package != kv.first) continue;
     ScreenCard c = card_(kv.second, !package.empty());

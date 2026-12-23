@@ -28,7 +28,7 @@ static void each(const std::string &json, const JsonDocument *filter, const std:
 
 void Catalog::add_(const std::string &json, bool inside) {
   JsonDocument filter;
-  for (const char *k : {"id", "type", "name", "description", "category", "version", "countries", "file"}) filter[k] = true;
+  for (const char *k : {"id", "type", "name", "description", "category", "version", "countries", "file", "discover"}) filter[k] = true;
   filter["translations"][language_] = true;
   each(json, &filter, [&](JsonObjectConst p) {
     Entry e;
@@ -52,6 +52,8 @@ void Catalog::add_(const std::string &json, bool inside) {
     e.description = say("description");
     e.category = p["category"] | "";
     for (JsonVariantConst c : p["countries"].as<JsonArrayConst>()) e.countries.push_back(c | "");
+    finds_.erase(e.id);
+    for (JsonVariantConst x : p["discover"].as<JsonArrayConst>()) if (Finder::valid(x | "")) { Finds &f = finds_[e.id]; f.name = e.name; f.patterns.push_back(x | ""); }
     all_[e.id] = std::move(e);
     return true;
   });
@@ -61,6 +63,7 @@ const std::map<std::string, Catalog::Entry> &Catalog::all() {
   if (all_.empty() || language_ != core_.language()) {
     language_ = core_.language();
     all_.clear();
+    read_ = true;
     if (built_in) add_(built_in(), true);
     add_(net_, false);
   }
@@ -82,6 +85,11 @@ const std::map<std::string, Catalog::Entry> &Catalog::all() {
     });
   }
   return all_;
+}
+
+const std::map<std::string, Catalog::Finds> &Catalog::finds() {
+  if (!read_ || language_ != core_.language()) { all(); forget(); }
+  return finds_;
 }
 
 std::string Catalog::newer(const std::string &id, const std::string &version) {
