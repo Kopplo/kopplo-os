@@ -132,6 +132,14 @@ int main(int argc, char **argv) {
   api.default_rotation = 270;
   screen_start(core, api, argc > 3 ? argv[3] : "{}");
 #endif
+  // A folder "sd" beside the settings is the card; without it there is none.
+  static const std::string sd = std::string(argv[1]) + "/sd";
+  core.history.card.path = sd;
+  core.history.card.mount = [](std::string &) { return access(sd.c_str(), W_OK) == 0 ? HistoryCard::Ok : HistoryCard::None; };
+  core.history.card.unmount = [] {};
+  core.history.card.space = [](uint64_t &total, uint64_t &free) { total = 15931539456; free = 15818293248; };
+  core.history.card.format = [](std::string &err) { err = "the simulator does not erase"; return false; };
+  std::thread([] { for (;;) std::this_thread::sleep_for(std::chrono::milliseconds(core.history.work())); }).detach();
   api.start();
   if (!core.start(err)) { std::cerr << err << std::endl; return 1; }
   std::thread([] {

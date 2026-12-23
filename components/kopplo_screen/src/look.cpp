@@ -111,6 +111,65 @@ void Screen::items_on_the_core_(ScreenData &d, const std::string &page) {
   }
 }
 
+// Worked out again once a minute, or when something else is asked for.
+std::shared_ptr<const std::vector<ScreenCurves>> Screen::curves_on_the_core_(const std::string &span) {
+  static constexpr size_t POINTS = 240;                // more than that nobody sees
+  auto chosen = core_.history.chosen();
+  std::string of = span;
+  for (auto &c : chosen) of += "," + c.first + std::to_string(c.second);
+  int64_t now = core_.platform().now();
+  if (curves_now_ && of == curves_of_ && now - curves_at_ >= 0 && now - curves_at_ < 60) return curves_now_;
+  auto out = std::make_shared<std::vector<ScreenCurves>>();
+  for (auto &c : chosen) {
+    const Entity *e = core_.entities().find(c.first);
+    History::Line l;
+    if (!e || !core_.history.line(c.first, span, 0, l) || l.at.empty()) continue;
+    if (l.meter && span == "year") {                   // a bar for each month
+      std::vector<int64_t> at;
+      std::vector<float> v;
+      for (size_t i = 0, month = 99; i < l.at.size(); i++) {
+        time_t t = (time_t) l.at[i];
+        tm x;
+        localtime_r(&t, &x);
+        if ((size_t) x.tm_mon != month) { month = x.tm_mon; at.push_back(l.at[i]); v.push_back(NAN); }
+        if (!std::isnan(l.mean[i])) v.back() = (std::isnan(v.back()) ? 0 : v.back()) + l.mean[i];
+      }
+      l.at = at;
+      l.mean = v;
+    }
+    ScreenCurves::Line x{core_.translate(e->package, e->name), c.second, {}, NAN, NAN, 0};
+    int n = 0;
+    for (size_t i = 0; i < l.mean.size(); i++) {
+      if (std::isnan(l.mean[i])) continue;
+      float lo = l.min.empty() ? l.mean[i] : l.min[i], hi = l.max.empty() ? l.mean[i] : l.max[i];
+      x.lo = n ? std::min(x.lo, lo) : lo;
+      x.hi = n ? std::max(x.hi, hi) : hi;
+      x.sum += l.mean[i];
+      n++;
+    }
+    if (n && !l.meter) x.sum /= n;
+    std::vector<int64_t> at;
+    size_t step = (l.at.size() + POINTS - 1) / POINTS;
+    for (size_t i = 0; i < l.at.size(); i += step) {
+      float s = 0;
+      int k = 0;
+      for (size_t j = i; j < std::min(i + step, l.at.size()); j++) if (!std::isnan(l.mean[j])) { s += l.mean[j]; k++; }
+      at.push_back(l.at[i]);
+      x.v.push_back(k ? s / k : NAN);
+    }
+    auto same = std::find_if(out->begin(), out->end(), [&](const ScreenCurves &o) { return o.meter == l.meter && o.yes_no == l.yes_no && (l.yes_no || o.unit == e->unit) && o.at.size() == at.size(); });
+    if (same == out->end()) {
+      out->emplace_back();
+      same = out->end() - 1;
+      same->unit = e->unit; same->meter = l.meter; same->yes_no = l.yes_no; same->at = at; same->end = l.end;
+    }
+    same->lines.push_back(std::move(x));
+  }
+  curves_of_ = of;
+  curves_at_ = now;
+  return curves_now_ = out;
+}
+
 // Null when nothing has changed since the last time.
 std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
   std::string network = api_.network_info ? "{" + api_.network_info() + "}" : "{}";
@@ -130,6 +189,12 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
   snprintf(rest, sizeof(rest), "/%d/%d/%d/%d/%u/%d", s.brightness, s.clock_after, s.off_after, s.rotation, (unsigned) api_.mcp.proposals().size(), api_.needs_setup());
   // Not the signal strength: it is never the same twice.
   std::string seen = package + "|" + address + "|" + (n["online"] | false ? "1" : "0") + (n["setup_name"] | "") + "|" + (n["ssid"] | "") + load + rest;
+  std::shared_ptr<const std::vector<ScreenCurves>> curves;
+  if (package.compare(0, 9, "/history/") == 0) {       // its values have no other use for the page, so it waits for new curves only
+    curves = curves_on_the_core_(package.substr(9));
+    seen += "|" + std::to_string(curves_at_) + "|" + std::to_string((uintptr_t) curves.get());
+    seen_rev_ = core_.entities().rev();
+  }
   if (core_.entities().rev() == seen_rev_ && core_.shape() == seen_shape_ && seen == seen_) return nullptr;
   seen_rev_ = core_.entities().rev();
   seen_shape_ = core_.shape();
@@ -164,6 +229,8 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
   }
   d->page = package;
   if (package == "/settings") return d;
+  d->curves = curves;
+  if (curves) return d;
   if (package[0] == '/') { items_on_the_core_(*d, package); return d; }
   for (auto &kv : core_.packages()) {
     if (!package.empty() && package != kv.first) continue;

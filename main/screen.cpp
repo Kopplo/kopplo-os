@@ -113,7 +113,9 @@ class Tab5Screen : public ScreenBoard {
  public:
   void try_touch();
   void try_parts();
-  int rounds{0};
+  int rounds{0}, page{0};
+  bool speed{false};
+  int64_t since{0};
   int64_t copying{0}, waiting{0};
 #endif
 };
@@ -399,14 +401,15 @@ void Tab5Screen::try_parts() {
 
 bool Tab5Screen::touch(int &x, int &y) {
 #if KOPPLO_SCREEN_TEST == 1
-  // A finger that drags the home page up and down and now and then looks into the settings.
-  int64_t ms = esp_timer_get_time() / 1000 - 20000;
-  if (ms < 0) return false;
-  int round = ms / 700, at = ms % 700, wide = lv_display_get_horizontal_resolution(display), high = lv_display_get_vertical_resolution(display);
-  if (round % 12 == 10 || round % 12 == 11) { x = round % 12 == 10 ? 790 : 80; y = 46; return at < 120; }
-  x = round % 5 ? wide / 4 : wide * 3 / 4;
-  y = round % 4 < 2 ? high - 60 - at * (high - 200) / 450 : 140 + at * (high - 200) / 450;
-  return at < 450;
+  // A finger that opens a page and drags it up and down, slowly or fast.
+  int64_t ms = esp_timer_get_time() / 1000 - since / 1000;
+  int wide = lv_display_get_horizontal_resolution(display), high = lv_display_get_vertical_resolution(display);
+  if (!since || ms < 200) return false;
+  if (ms < 1000) { const int at[] = {75, 190, 905}; x = at[page]; y = 46; return ms < 320; }
+  int time = speed ? 170 : 520, round = ms / (time + 180), at = ms % (time + 180);
+  x = wide / 4;
+  y = round % 4 < 2 ? high - 60 - at * (high - 200) / time : 140 + at * (high - 200) / time;
+  return at < time;
 #endif
   if (goodix_) {
     uint8_t s, b[4];
@@ -488,25 +491,35 @@ void Tab5Screen::try_touch() {
 
 // Only in a build for measuring: moves the page up and down for some seconds and tells how it went.
 static void measure(Screen &screen, Tab5Screen &board) {
-  static int64_t begin = 0, told = 0, drawing = 0;
-  static int part = 0;
+  static int64_t begin = 0, told = 0, drawing = 0, longest = 0;
+  static int part = -1;
   int64_t now = esp_timer_get_time();
   if (!begin) begin = told = now;
-  if (part > 13) return;
+  if (part >= 9) return;
   static bool tried = false;
-  if (!tried && now - begin > 15000000) { tried = true; board.try_parts(); }
+  if (!tried && now - begin > 15000000) { tried = true; board.try_parts(); told = esp_timer_get_time(); }
   lv_display_trigger_activity(board.display);
   int64_t t = esp_timer_get_time();
+  int before = board.rounds;
   uint32_t wait = screen.loop();
-  drawing += esp_timer_get_time() - t;
-  if (now - told > 5000000) {
+  t = esp_timer_get_time() - t;
+  drawing += t;
+  if (board.rounds != before) longest = std::max(longest, t);
+  if (tried && now - told > 5000000) {
+    static const char *const pages[] = {"home", "history", "settings"}, *const speeds[] = {"slow", "fast", "fast and held back"};
+    if (part >= 0) {
+      int n = std::max(1, board.rounds);
+      ESP_LOGI(TAG, "measured: %s, %s: %.1f pictures/s, each %d us (longest %d), %d us copying, %d us waiting; fast %u KB (least %u), large %u KB, stack %u, %s",
+               pages[part / 3], speeds[part % 3], board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) longest, (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
+               (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
+    }
     part++;
-    int n = std::max(1, board.rounds);
-    ESP_LOGI(TAG, "measured: %.1f pictures/s, each %d us in all, %d us copying, %d us waiting; fast %u KB (least %u), large %u KB, stack %u, %s",
-             board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
-             (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
+    board.page = part / 3 % 3;
+    board.speed = part % 3 > 0;
+    screen.fastest = part % 3 == 2 ? 2.5f : 0;
+    board.since = now;
     board.rounds = 0;
-    drawing = board.copying = board.waiting = 0;
+    drawing = board.copying = board.waiting = longest = 0;
     told = now;
   }
   vTaskDelay(pdMS_TO_TICKS(std::min<uint32_t>(wait, 5)) + 1);

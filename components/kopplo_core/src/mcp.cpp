@@ -21,6 +21,8 @@ static const Tool TOOLS[] = {
     {"list_values", "All current values, such as temperatures, power, prices and states. 'periods' says how many prices or forecast steps get_series has.",
      R"({"type":"object","properties":{"package":{"type":"string","description":"Only this package"},"search":{"type":"string","description":"Only ids and names that contain this"}}})", false},
     {"get_series", "The prices or the forecast of one value: a list of [start, end, value] with times in seconds since 1970.", R"({"type":"object","properties":{"id":{"type":"string"}},"required":["id"]})", false},
+    {"get_history", "What values were: for each value the mean, least and most in each step, or for meters what was used. 'at' has the time each began, in seconds since 1970, or only the first when 'step' says how many seconds each lasts. Day gives five minutes, week and month hours, year days.",
+     R"({"type":"object","properties":{"ids":{"type":"array","items":{"type":"string"},"description":"At most 24"},"span":{"type":"string","enum":["day","week","month","year"]},"back":{"type":"integer","description":"1 = the period before, and so on"}},"required":["ids","span"]})", false},
     {"list_packages", "Installed integrations and add-ons: state, problems, settings (never passwords), permissions and use of memory and processor.", R"({"type":"object","properties":{}})", false},
     {"get_log", "The latest messages from the packages and the hub, oldest first.", R"({"type":"object","properties":{"package":{"type":"string"}}})", false},
     {"package_guide", "How to write a package: the manifest, the Lua functions and the rules. Read it before proposing one.", R"({"type":"object","properties":{}})", false},
@@ -184,6 +186,11 @@ McpResponse Mcp::handle(const McpRequest &r) {
         }
       }
       say = text(d);
+    } else if (tool == "get_history") {
+      std::vector<std::string> ids;
+      for (JsonVariantConst v : a["ids"].as<JsonArrayConst>()) ids.push_back(v | "");
+      std::string err;
+      if (!core_.history.json(ids, a["span"] | "day", a["back"] | 0, say, err)) { ok = false; say = err; }
     } else if (tool == "get_series") {
       Entity *e = core_.entities().find(id);
       if (!e) { ok = false; say = "No such value"; }

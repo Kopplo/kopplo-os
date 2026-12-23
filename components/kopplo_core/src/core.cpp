@@ -132,6 +132,7 @@ uint32_t Core::loop() {
   }
   for (auto &id : restart) { start_package_(id); next = 0; }
   next = std::min(next, automations.loop());
+  next = std::min(next, history.loop());
   measure_();
   std::lock_guard<std::mutex> l(mu_);
   return queue_.empty() ? next : 0;
@@ -273,6 +274,7 @@ bool Core::uninstall(const std::string &id, std::string &err) {
   unlink(path_("pkg", id + ".prev").c_str());
   if (unlink(path_("pkg", id + ".kpkg").c_str()) != 0) { err = "could not remove the file"; return false; }
   packages_.erase(it);
+  history.forget(id);
   log('I', id, "removed");
   if (disabled_.erase(id)) return save_state_(err);
   return true;

@@ -50,6 +50,7 @@ static void core_task(void *) {
   }
   network_start(api.needs_setup());
   web_start(core, api);
+  card_start(core);
   ESP_LOGI("kopplo", "Kopplo OS %s is running, %u KB free", esp_app_get_description()->version, (unsigned) (esp_get_free_heap_size() / 1024));
 
   esp_task_wdt_add(nullptr);

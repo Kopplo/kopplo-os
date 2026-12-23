@@ -165,6 +165,8 @@ std::string Api::hub_json_(const ApiRequest &r) const {
     d["uptime"] = core_.platform().micros() / 1000000;
     d["time"] = core_.platform().now();
     d["proposals"] = mcp.proposals().size();
+    JsonArray h = d["history"].to<JsonArray>();
+    for (auto &c : core_.history.chosen()) { JsonArray x = h.add<JsonArray>(); x.add(c.first); x.add(c.second); }
     if (use_screen) put_screen(d["screen"].to<JsonObject>(), screen_);
   }
   std::string s;
@@ -387,6 +389,29 @@ ApiResponse Api::handle(const ApiRequest &r) {
       return out;
     }
     return fail(404, "Not found");
+  }
+  if (path == "/api/history" && m == "GET") {           // ?day&back=0&ids=a.b,c.d
+    std::vector<std::string> ids;
+    std::string span = query.substr(0, query.find('&'));
+    size_t b = query.find("&back="), i = query.find("&ids=");
+    for (size_t a = i == std::string::npos ? query.size() : i + 5; a < query.size();) {
+      size_t e = std::min(query.find_first_of(",&", a), query.size());
+      ids.push_back(query.substr(a, e - a));
+      a = e + 1;
+    }
+    if (!core_.history.json(ids, span, b == std::string::npos ? 0 : atoi(query.c_str() + b + 6), out.body, err)) return fail(400, err);
+    return out;
+  }
+  if (path == "/api/history" && m == "PUT") {
+    if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    History::Chosen c;
+    for (JsonVariantConst v : in["chosen"].as<JsonArrayConst>()) c.emplace_back(v[0] | "", v[1] | 0);
+    return result(core_.history.choose(c, err), err);
+  }
+  if (path == "/api/card" && m == "GET") { out.body = core_.history.card_json(); return out; }
+  if (path == "/api/card" && m == "POST") {
+    if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    return result(core_.history.ask_card(in["do"] | "", err), err);
   }
   if (path == "/api/log" && m == "GET") { out.body = core_.log_json(); return out; }
   if (path == "/api/ai" || path.compare(0, 8, "/api/ai/") == 0) return ai_(m, path.size() > 8 ? path.substr(8) : "", r.body);

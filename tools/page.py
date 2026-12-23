@@ -12,7 +12,7 @@ WEB = pathlib.Path(__file__).resolve().parent.parent / "web"
 
 def texts(page):
     found = re.findall(r"\bt\('((?:[^'\\]|\\.)*)'", page)
-    for name in ("CATEGORIES", "states", "WIFI_ERRORS"):
+    for name in ("CATEGORIES", "states", "WIFI_ERRORS", "SPANS"):
         found += re.findall(r"'([A-Z][^']*)'", re.search(rf"const {name} = \{{(.*?)\}};", page).group(1))
     found += re.findall(r'<span>([^<]+)</span></button>', page)
     return sorted(set(found))

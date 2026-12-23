@@ -8,6 +8,7 @@ void *board_i2c();                                     // the bus with the board
 void screen_start(kopplo::Core &core, kopplo::Api &api);   // the hub's own screen, where there is one; before api.start()
 kopplo::Platform &esp_platform();
 bool storage_mount(std::string &err);
+void card_start(kopplo::Core &core);                    // history on the storage and the memory card; after the network
 std::string board_load();                              // JSON members: processor, memory, storage
 
 // All on the core's thread.

@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kopplo OS</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--text:#1c1f23;--dim:#66707a;--line:#e1e4e8;--main:#0b7285;--on-main:#fff;--bad:#c92a2a;--ok:#2b8a3e;--warn:#a15c00}
-@media(prefers-color-scheme:dark){:root{--bg:#111417;--card:#1c2126;--text:#e8eaed;--dim:#9aa5b1;--line:#2d343b;--main:#3bc9db;--on-main:#06232a;--bad:#ff8787;--ok:#69db7c;--warn:#ffc078}}
+:root{--bg:#f4f5f7;--card:#fff;--text:#1c1f23;--dim:#66707a;--line:#e1e4e8;--main:#0b7285;--on-main:#fff;--bad:#c92a2a;--ok:#2b8a3e;--warn:#a15c00;--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600;--c4:#ee7fac;--c5:#008a17;--c6:#6a4ce2;--c7:#ec4647}
+@media(prefers-color-scheme:dark){:root{--bg:#111417;--card:#1c2126;--text:#e8eaed;--dim:#9aa5b1;--line:#2d343b;--main:#3bc9db;--on-main:#06232a;--bad:#ff8787;--ok:#69db7c;--warn:#ffc078;--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05;--c4:#e24d8b;--c5:#0aac23;--c6:#9887ef;--c7:#eb6263}}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
 nav{display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;position:sticky;top:0;overflow-x:auto;z-index:1}
 nav b{margin-right:auto;padding:8px 16px 8px 0;white-space:nowrap}
@@ -46,11 +46,16 @@ section{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}h3{mar
 .code i{font-style:normal}.l1{color:var(--dim)}.l2{color:var(--ok)}.l3{color:var(--main);font-weight:600}.l4{color:#9c5ddb}.l5{color:var(--warn)}.out{margin-top:12px}.ids{display:flex;flex-wrap:wrap;gap:4px;max-height:180px;overflow:auto}.ids button{font:12px ui-monospace,monospace;min-height:30px;padding:2px 8px}
 .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.gauges.one{grid-template-columns:1fr;gap:10px;min-height:190px}.gauge>div:first-child{display:flex;justify-content:space-between}.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0}.track i{display:block;height:100%;border-radius:4px;background:var(--main);transition:width .6s}.track .high{background:var(--warn)}.track .full{background:var(--bad)}
 table{width:100%;border-collapse:collapse;margin-top:16px}th{font-size:13px;color:var(--dim);font-weight:400}th,td{text-align:right;padding:8px 0 8px 10px;vertical-align:top;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}
+.filters{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}.filters .tabs{margin:0;flex:1 1 260px}.when{display:flex;align-items:center;gap:4px;white-space:nowrap}.when span{min-width:120px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.chips button{font-size:14px;display:flex;align-items:center;gap:8px;text-align:left}.key{display:inline-block;width:14px;height:3px;border-radius:2px;flex:none;vertical-align:middle;margin-right:8px}.key.bar{height:10px;border-radius:3px}
+.plot{position:relative;touch-action:pan-y;outline-offset:4px}.plot svg{display:block;width:100%;overflow:visible}.plot text{fill:var(--dim);font-size:12px}.plot .grid0{stroke:var(--line);stroke-width:1}.plot .l{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.plot .cross{stroke:var(--dim);stroke-width:1}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0003;max-width:min(260px,70%);z-index:1}.tip b{margin-right:6px}.stale{opacity:.45;transition:opacity .2s .15s}
+.sums{margin-top:8px;font-size:14px}.sums td,.sums th{padding:6px 0 6px 10px}.sums tr:last-child td{border:0}.name{border:0;background:none;padding:0;min-height:0;font:inherit;text-align:left}.name:hover{color:var(--main)}
 @media(max-width:640px){nav{top:auto;bottom:0;position:fixed;left:0;right:0;padding:6px 4px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);gap:0}
-nav b{display:none}nav button{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:4px 2px}main{padding-bottom:96px}.narrow{margin:2vh auto}
+nav b{display:none}nav button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;font-size:11px;padding:4px 0;letter-spacing:-.01em}main{padding-bottom:96px}.narrow{margin:2vh auto}
 dialog,dialog.big{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}}
 </style>
-<nav id="nav" hidden><b>Kopplo OS</b><button data-p="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-p="integration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg><span>Integrations</span></button><button data-p="automation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.6 6H14a4 4 0 0 1 4 4v5.4M15 13l3 2.6 3-2.6"/></svg><span>Automations</span></button><button data-p="addon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v7H4zM14 14h7v7h-7zM17.5 3v8M13.5 7h8"/></svg><span>Add-ons</span></button><button data-p="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button></nav>
+<nav id="nav" hidden><b>Kopplo OS</b><button data-p="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-p="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 15l4-5 3 3 6-7"/></svg><span>History</span></button><button data-p="integration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg><span>Integrations</span></button><button data-p="automation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.6 6H14a4 4 0 0 1 4 4v5.4M15 13l3 2.6 3-2.6"/></svg><span>Automations</span></button><button data-p="addon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v7H4zM14 14h7v7h-7zM17.5 3v8M13.5 7h8"/></svg><span>Add-ons</span></button><button data-p="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button></nav>
 <main id="main"></main><div id="lost" role="status" hidden></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".kpkg" hidden><input type="file" id="restore" accept=".json" hidden>
 <script>
 'use strict';
@@ -296,7 +301,7 @@ async function home() {
   const cards = await Promise.all(packages.filter(p => entities.some(e => e.id.startsWith(p.id + '.'))).map(async p => {
     const mine = entities.filter(e => e.id.startsWith(p.id + '.')).sort((a, b) => a.order - b.order), all = open.has(p.id) || mine.length <= 7;
     const charts = await Promise.all(mine.filter(e => e.periods).map(e => chart(e).catch(() => null)));
-    return h('div', {className: 'card'}, h('h2', {}, p.name), p.status && h('div', {className: 'warn dim'}, p.status), h('div', {}, (all ? mine : mine.slice(0, 6)).map(e => h('div', {className: 'row'}, h('span', {}, e.name), cell(e)))), charts,
+    return h('div', {className: 'card'}, h('h2', {}, p.name), p.status && h('div', {className: 'warn dim'}, p.status), h('div', {}, (all ? mine : mine.slice(0, 6)).map(e => h('div', {className: 'row'}, h('span', {}, drawable(e) ? h('button', {className: 'name', title: t('History'), onclick: () => moreInfo(e)}, e.name) : e.name), cell(e)))), charts,
       mine.length > 7 && h('button', {className: 'link', onclick: () => { all ? open.delete(p.id) : open.add(p.id); refresh(); }}, all ? t('Show less') : t('Show all {0}', mine.length)));
   }));
   return [h('h1', {}, hub.name || t('Home')), hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'), cards.length ? h('div', {className: 'grid'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))];
@@ -793,6 +798,168 @@ function screenCard() {
     pick(t('Show a clock after'), 'clock_after', [0, 60, 120, 300, 600, 1800], after), pick(t('Turn off after'), 'off_after', [0, 300, 600, 900, 1800, 3600], after),
     pick(t('Turn the picture'), 'rotation', [0, 90, 180, 270], v => v + '°')));
 }
+// ---- What the values were: lines, one chart for each unit, and bars for what meters have used.
+const SPANS = {day: 'Day', week: 'Week', month: 'Month', year: 'Year'};
+const drawable = e => !e.writable && !e.periods && e.class !== 'timestamp' && (typeof e.value === 'number' || typeof e.value === 'boolean') || e.writable && typeof e.value === 'number' || e.type === 'switch';
+const owner = id => packages.find(p => id.startsWith(p.id + '.'));
+const number = n => n.toLocaleString([], {maximumFractionDigits: Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 10 ? 1 : 2});
+const svg = (name, at, ...inside) => { const x = document.createElementNS('http://www.w3.org/2000/svg', name); for (const [k, v] of Object.entries(at)) x.setAttribute(k, v); x.append(...inside); return x; };
+const HISTORY = {span: 'day', back: 0};                  // hub.history: [id, color] of the chosen values; the color stays with the value
+
+// Round numbers for the axis.
+function ticks(lo, hi, n) {
+  const raw = (hi - lo) / n || 1, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].find(k => k * p >= raw) * p, out = [];
+  for (let v = Math.floor(lo / step) * step; v < hi + step * .999; v += step) out.push(+v.toPrecision(12));
+  return out;
+}
+// Times worth a mark: whole hours, days or months at home, as many as there is room for.
+function marks(from, to, room) {
+  const out = [], days = (to - from) / 86400, d = new Date(from * 1000), say = o => x => x.toLocaleString(region(), o);
+  if (days > 100) { d.setDate(1); d.setHours(0, 0, 0, 0); const every = room < 6 ? 3 : room < 12 ? 2 : 1; for (d.setMonth(d.getMonth() + 1); d / 1000 < to; d.setMonth(d.getMonth() + every)) out.push([d / 1000, say({month: 'short'})(d)]); return out; }
+  if (days > 1.5) { d.setHours(0, 0, 0, 0); const every = Math.max(1, Math.ceil(days / room)); for (d.setDate(d.getDate() + 1); d / 1000 < to; d.setDate(d.getDate() + every)) out.push([d / 1000, say(days > 8 ? {day: 'numeric', month: 'numeric'} : {weekday: 'short'})(d)]); return out; }
+  const every = [1, 2, 3, 4, 6, 12].find(k => 24 / k <= room) || 12;
+  for (d.setMinutes(0, 0, 0); d / 1000 < to; d.setHours(d.getHours() + 1)) if (d / 1000 >= from && d.getHours() % every === 0) out.push([d / 1000, say({hour: '2-digit', minute: '2-digit'})(d)]);
+  return out;
+}
+const whenText = (s, end) => { const a = new Date(s * 1000), n = end - s; return n > 86400 * 20 ? a.toLocaleString(region(), {month: 'long', year: 'numeric'}) : n > 80000 ? a.toLocaleDateString(region(), {weekday: 'short', day: 'numeric', month: 'short'}) : a.toLocaleString(region(), {weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'}); };
+
+// One chart: series of {e, color, at, end, mean, min, max, used, yes_no, meter} that share a unit.
+function plot(list) {
+  const {at, end, meter, yes_no} = list[0], unit = list[0].e.unit || '', n = at.length, box = h('div', {className: 'plot', tabIndex: 0, role: 'img', 'aria-label': list.map(s => s.e.name).join(', ')}), tip = h('div', {className: 'tip', hidden: true});
+  const value = (s, i) => (meter ? s.used : s.mean)[i], slotEnd = i => i + 1 < n ? at[i + 1] : end;
+  const all = list.flatMap(s => meter ? s.used : list.length === 1 && s.min ? [...s.min, ...s.max] : s.mean).filter(v => v != null);
+  if (!all.length) return h('div', {className: 'dim', style: 'padding:24px 0'}, t('Nothing was recorded in this time.'));
+  let W = 0, H = 220, L, x, cross = null, now = -1;
+  const draw = () => {
+    W = box.clientWidth; if (!W) return;
+    const T = 10, B = 24, from = at[0], g = [];
+    H = yes_no ? list.length * 34 + B + T : W < 500 ? 200 : 240;
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (meter) lo = Math.min(0, lo); else if (hi - lo < 1e-9) { const pad = Math.abs(hi) * .05 || 1; lo -= pad; hi += pad; }
+    const ys = yes_no ? [] : ticks(lo, hi, 4);
+    if (!yes_no) { lo = ys[0]; hi = ys[ys.length - 1]; }
+    const words = ys.map(v => v.toLocaleString([], {maximumFractionDigits: 6}));
+    L = yes_no ? 0 : Math.max(...words.map(w => w.length)) * 7 + 10;
+    x = s => L + (s - from) / (end - from) * (W - L);
+    const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    ys.forEach((v, i) => g.push(svg('line', {class: 'grid0', x1: L, x2: W, y1: y(v), y2: y(v)}), svg('text', {x: L - 8, y: y(v) + 4, 'text-anchor': 'end'}, words[i])));
+    const half = meter && end - from > 1.5 * 86400 ? (end - from) / n / 2 : 0;     // a bar stands for the whole day: its name goes under it
+    for (const [s, w] of marks(from - 1, end, (W - L) / 58)) { const X = x(s + half); g.push(svg('text', {x: Math.min(Math.max(X, L + 16), W - 16), y: H - 6, 'text-anchor': 'middle'}, w)); }
+    list.forEach((s, k) => {
+      const color = `var(--c${s.color})`;
+      if (yes_no) return s.mean.forEach((v, i) => { const X = x(at[i]); g.push(svg('rect', {x: X, y: T + k * 34, width: Math.max(.5, x(slotEnd(i)) - X + .3), height: 22, fill: v ? color : 'var(--line)', opacity: v == null ? 0 : v ? .35 + .65 * v : 1})); });
+      if (meter) return s.used.forEach((v, i) => {
+        if (v == null) return;
+        const a = x(at[i]), room = x(slotEnd(i)) - a - 2, w = Math.min(24, Math.max(1, room / list.length - (list.length > 1 ? 2 : 0))), X = a + (room + 2) / 2 + (k - list.length / 2) * (w + (list.length > 1 ? 2 : 0)), top = y(Math.max(0, v)), tall = Math.abs(y(v) - y(0)), r = Math.min(4, w / 2, tall);
+        g.push(svg('path', {d: `M${X} ${top + tall}v${r - tall}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${tall - r}z`, fill: color}));
+      });
+      let line = '', open = false, band = [], bands = '';
+      const flush = () => { if (band.length > 1) bands += 'M' + band.map(p => `${p[0]} ${p[1]}`).join('L') + 'L' + band.reverse().map(p => `${p[0]} ${p[2]}`).join('L') + 'z'; band = []; };
+      s.mean.forEach((v, i) => {
+        if (v == null) { open = false; return flush(); }
+        const X = x((at[i] + slotEnd(i)) / 2).toFixed(1), alone = !open && s.mean[i + 1] == null;
+        line += (open ? 'L' : 'M') + X + ' ' + y(v).toFixed(1) + (alone ? 'h.1' : ''); open = true;
+        if (list.length === 1 && s.min) band.push([X, y(s.max[i]).toFixed(1), y(s.min[i]).toFixed(1)]);
+      });
+      flush();
+      if (bands) g.push(svg('path', {d: bands, fill: color, opacity: .16}));
+      g.push(svg('path', {class: 'l', d: line, stroke: color}));
+    });
+    cross = svg('line', {class: 'cross', y1: T, y2: H - B, visibility: 'hidden'}); g.push(cross);
+    box.replaceChildren(svg('svg', {height: H, viewBox: `0 0 ${W} ${H}`}, ...g), tip);
+  };
+  const point = i => {
+    now = i; tip.hidden = i < 0; if (!cross) return;
+    cross.setAttribute('visibility', i < 0 || meter ? 'hidden' : 'visible'); if (i < 0) return;
+    const X = x((at[i] + slotEnd(i)) / 2); cross.setAttribute('x1', X); cross.setAttribute('x2', X);
+    const say = (s, v) => v == null ? '–' : yes_no ? percent(v * 100) : number(v) + (unit && ' ' + unit);
+    tip.replaceChildren(h('div', {className: 'dim'}, whenText(at[i], slotEnd(i))), ...list.map(s => h('div', {}, h('i', {className: 'key', style: `background:var(--c${s.color})`}), h('b', {}, say(s, value(s, i))), list.length > 1 || yes_no ? s.e.name + (yes_no ? ' ' + t('was on') : '') : s.min && s.min[i] != null ? h('span', {className: 'dim'}, t('{0} to {1}', number(s.min[i]), number(s.max[i]))) : '')));
+    const left = X > W / 2; tip.style.left = left ? '' : X + 12 + 'px'; tip.style.right = left ? W - X + 12 + 'px' : '';
+  };
+  const find = ev => { const s = at[0] + (ev.clientX - box.getBoundingClientRect().left - L) / (W - L) * (end - at[0]); let i = 0; while (i < n - 1 && slotEnd(i) <= s) i++; point(i); };
+  box.onpointermove = find; box.onpointerdown = find; box.onpointerleave = () => point(-1); box.onblur = () => point(-1);
+  box.onkeydown = ev => { const d = {ArrowLeft: -1, ArrowRight: 1}[ev.key]; if (d) { ev.preventDefault(); point(Math.min(n - 1, Math.max(0, now < 0 ? n - 1 : now + d))); } };
+  new ResizeObserver(() => box.clientWidth !== W && draw()).observe(box);
+  return box;
+}
+// Below a chart: what each color is, and the numbers that count.
+function sums(list) {
+  const {meter, yes_no} = list[0], cut = (s, f) => { const v = (meter ? s.used : s.mean).filter(x => x != null); return v.length ? f(v, s) : null; }, some = a => a.filter(x => x != null), add = v => v.reduce((a, b) => a + b, 0), text = v => v == null ? '–' : yes_no ? percent(v * 100) : number(v);
+  const heads = meter ? [t('Total'), t('Most')] : yes_no ? [t('On')] : [t('Least'), t('Mean'), t('Most')];
+  const of = s => meter ? [cut(s, add), cut(s, v => Math.max(...v))] : yes_no ? [cut(s, v => add(v) / v.length)] : [cut(s, () => Math.min(...some(s.min))), cut(s, v => add(v) / v.length), cut(s, () => Math.max(...some(s.max)))];
+  return h('table', {className: 'sums'}, h('thead', {}, h('tr', {}, h('th', {}, list[0].e.unit || ''), heads.map(x => h('th', {}, x)))), h('tbody', {}, list.map(s => h('tr', {}, h('td', {}, h('i', {className: 'key' + (meter || yes_no ? ' bar' : ''), style: `background:var(--c${s.color})`}), s.e.name, h('span', {className: 'dim'}, ' ' + (owner(s.e.id)?.name || ''))), of(s).map(v => h('td', {}, text(v)))))));
+}
+// Asks the hub and gives back the charts, and the same numbers for a file.
+async function curves(chosen, span, back) {
+  const known = chosen.filter(([id]) => entity(id));
+  if (!known.length) return [[], []];
+  const {series} = await api('GET', `/history?${span}&back=${back}&ids=${known.map(c => c[0]).join(',')}`), groups = new Map();
+  for (const s of series) {
+    if (s.step) s.at = (s.used || s.mean).map((_, i) => s.at[0] + i * s.step);
+    s.e = entity(s.id); s.color = known.find(c => c[0] === s.id)[1];
+    if (s.meter && span === 'year') {                    // a bar for each month
+      const months = [];
+      s.at.forEach((a, i) => { const d = new Date(a * 1000), key = d.getFullYear() * 12 + d.getMonth(); let m = months[months.length - 1]; if (!m || m.key !== key) months.push(m = {key, at: a, v: null}); if (s.used[i] != null) m.v = (m.v || 0) + s.used[i]; });
+      s.at = months.map(m => m.at); s.used = months.map(m => m.v);
+    }
+    const key = s.yes_no ? 'yes' : (s.meter ? 'm' : 'v') + (s.e.unit || '') + s.at.length;
+    groups.set(key, [...(groups.get(key) || []), s]);
+  }
+  return [[...groups.values()].map(list => h('div', {}, plot(list), sums(list))), series];
+}
+const spanTabs = (now, pick) => h('div', {className: 'tabs', role: 'tablist'}, Object.entries(SPANS).map(([k, text]) => h('button', {role: 'tab', 'aria-selected': String(k === now), onclick: () => pick(k)}, t(text))));
+// Tapping a value: how it has been, as in Home Assistant.
+async function moreInfo(e, span = 'day') {
+  const box = h('div', {style: 'min-height:290px'}), fill = async k => { span = k; tabs.replaceWith(tabs = spanTabs(k, fill)); box.classList.add('stale'); try { box.replaceChildren(...(await curves([[e.id, 0]], k, 0))[0]); } catch (x) { box.replaceChildren(x.message); } box.classList.remove('stale'); };
+  let tabs = spanTabs(span, fill);
+  dialog(h('div', {className: 'row'}, h('h2', {}, e.name), closeX()), h('div', {style: 'font-size:28px;font-weight:600;margin-top:4px'}, show(e)[0]), tabs, box, h('button', {onclick: () => { choose([...hub.history.map(x => x[0]).filter(x => x !== e.id && entity(x)).slice(0, 7), e.id]).then(() => { close(); go('history'); }, x => alertBox(x.message)); }}, t('Compare with others')));
+  $('dlg').classList.add('big');
+  await fill(span);
+}
+async function choose(ids) {
+  const old = hub.history, used = new Set(old.filter(c => ids.includes(c[0])).map(c => c[1])), free = [0, 1, 2, 3, 4, 5, 6, 7].filter(c => !used.has(c));
+  hub.history = ids.map(id => old.find(c => c[0] === id) || [id, free.shift()]);
+  await api('PUT', '/history', {chosen: hub.history});
+}
+function chooseValues() {
+  const all = entities.filter(drawable), box = h('div', {style: 'max-height:52vh;overflow:auto'}), picked = new Set(hub.history.map(c => c[0]).filter(entity)), count = h('div', {className: 'dim'}), search = h('input', {type: 'search', placeholder: t('Search'), 'aria-label': t('Search'), oninput: () => fill()});
+  const fill = () => {
+    const q = search.value.toLowerCase(), full = picked.size >= 8;
+    count.textContent = t('{0} of 8 chosen', picked.size);
+    box.replaceChildren(...packages.map(p => [p, all.filter(e => e.id.startsWith(p.id + '.') && (p.name + ' ' + e.name).toLowerCase().includes(q))]).filter(x => x[1].length).map(([p, list]) => h('div', {}, h('h3', {style: 'margin:12px 0 2px'}, p.name), list.map(e => h('label', {className: 'tick', style: 'margin:0;color:var(--text)'}, h('span', {}, e.name, h('span', {className: 'dim'}, e.unit ? '  ' + e.unit : '')), h('input', {type: 'checkbox', checked: picked.has(e.id), disabled: full && !picked.has(e.id), onchange: ev => { const top = box.scrollTop; ev.target.checked ? picked.add(e.id) : picked.delete(e.id); fill(); box.scrollTop = top; }}))))));
+  };
+  fill();
+  dialog(h('div', {className: 'row'}, h('h2', {}, t('Choose values')), count), search, box, h('div', {className: 'actions'}, h('button', {className: 'main', onclick: () => choose([...picked]).then(() => { close(); refresh(); }, x => alertBox(x.message))}, t('Show')), h('button', {onclick: close}, t('Cancel'))));
+}
+function saveTable(series) {
+  const times = [...new Set(series.flatMap(s => s.at))].sort((a, b) => a - b), maps = series.map(s => new Map(s.at.map((a, i) => [a, (s.meter ? s.used : s.mean)[i]]))), q = x => '"' + String(x).replace(/"/g, '""') + '"';
+  const text = [[q(t('Time')), ...series.map(s => q((owner(s.id)?.name || '') + ' ' + s.e.name + (s.e.unit ? ' (' + s.e.unit + ')' : '')))].join(','), ...times.map(a => [new Date(a * 1000).toISOString(), ...maps.map(m => m.get(a) ?? '')].join(','))].join('\n');
+  h('a', {href: URL.createObjectURL(new Blob(['\ufeff' + text], {type: 'text/csv'})), download: `kopplo-history-${new Date(times[0] * 1000).toISOString().slice(0, 10)}.csv`}).click();
+}
+async function historyPage() {
+  const S = HISTORY, some = entities.filter(drawable);
+  const chosen = hub.history.filter(c => entity(c[0])), [charts, series] = await curves(chosen, S.span, S.back), set = (span, back) => { S.span = span; S.back = back; for (const c of document.querySelectorAll('[data-c]')) c.classList.add('stale'); refresh(); };
+  const first = series[0], label = !first ? '' : S.span === 'day' && !S.back ? t('Last 24 hours') : [first.at[0], first.end - 1].map(x => new Date(x * 1000).toLocaleDateString(region(), S.span === 'year' ? {month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'})).join(' – ');
+  watching = () => { if (page !== 'history') watching = null; else if (!S.back && Date.now() - full > 60000 && !document.querySelector('.plot:hover,.plot:focus')) return refresh(); };
+  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, t('History')), some.length > 0 && h('button', {className: 'main', onclick: chooseValues}, t('Choose values'))),
+    chosen.length > 0 && h('div', {className: 'filters'}, spanTabs(S.span, k => set(k, 0)), h('div', {className: 'when'}, h('button', {'aria-label': t('Earlier'), onclick: () => set(S.span, S.back + 1)}, '‹'), h('span', {className: 'dim'}, label), h('button', {'aria-label': t('Later'), disabled: !S.back, onclick: () => set(S.span, S.back - 1)}, '›'))),
+    charts.length ? h('div', {}, charts.map(c => { c.className = 'card'; c.dataset.c = ''; c.style.marginBottom = '12px'; return c; })) : h('div', {className: 'card'}, h('div', {}, some.length ? t('Choose the values you want to see as curves.') : t('Here you see how your values change over time. Add an integration first.'))),
+    charts.length > 0 && h('button', {onclick: () => saveTable(series)}, t('Save as a table'))];
+}
+async function memoryCard(box) {
+  const c = await api('GET', '/card'), key = JSON.stringify(c);
+  if (box.dataset.k === key) return;
+  box.dataset.k = key;
+  if (c.state === 'no_slot') return box.replaceChildren();
+  const ask = what => async () => { try { await api('POST', '/card', {do: what}); } catch (e) { alertBox(e.message); } box.dataset.k = ''; memoryCard(box); }, erase = () => confirmBox(t('Erase the memory card?'), t('Everything on the card is deleted, also what did not come from the hub. This cannot be undone.'), t('Erase'), () => api('POST', '/card', {do: 'format'}));
+  const size = n => n >= 1e9 ? number(n / 1e9) + ' GB' : number(n / 1e6) + ' MB', day = s => new Date(+s.slice(0, 4), s.slice(4, 6) - 1, +s.slice(6)).toLocaleDateString(region(), {dateStyle: 'medium'});
+  const [text, look] = {ready: [t('Recording'), 'ok'], none: [t('No card'), 'dim'], checking: [t('Looking at it'), 'dim'], formatting: [t('Erasing'), 'dim'], format: [t('Wrong format'), 'warn'], broken: [t('Does not work'), 'bad'], stopped: [t('Not in use'), 'warn']}[c.state];
+  const help = {none: t('Put in a microSD card to keep more. One of 4 to 32 GB is right as it comes from the shop.'), format: t('The card is not in the FAT32 format. The hub can erase it and give it the right one.'), broken: t('The hub cannot read and write this card reliably. Try another card.'), stopped: t('The hub restarted while it looked at this card, so it leaves it alone now.')}[c.state];
+  box.replaceChildren(row(t('Memory card'), text, look), ...(c.state === 'ready' ? [row(t('Free'), t('{0} of {1}', size(c.free), size(c.total))), row(t('Used by history'), size(c.used)), c.since ? row(t('Recorded since'), day(c.since)) : row(t('Recorded since'), t('Just started'), 'dim')] : []),
+    ...(help ? [h('div', {className: 'dim', style: 'margin-top:8px'}, help)] : []), ...(c.state === 'broken' && c.error ? [h('div', {className: 'dim'}, c.error)] : []),
+    h('div', {className: 'actions', style: 'margin-top:10px'}, ['none', 'format', 'broken', 'stopped'].includes(c.state) && h('button', {onclick: ask('again')}, t('Look again')), ['ready', 'format', 'broken'].includes(c.state) && h('button', {className: c.state === 'format' ? 'main' : '', onclick: erase}, t('Erase and format'))));
+}
+
 function settings() {
   const d = Math.floor(hub.uptime / 86400), hr = Math.floor(hub.uptime / 3600) % 24;
   const edit = () => { const [fields, values] = homeFields(); dialog(h('h2', {}, t('Your home')), form(fields, t('Save'), async () => { await api('PUT', '/hub', values()); close(); await refresh(); }, true)); };
@@ -809,7 +976,9 @@ function settings() {
   };
   const usage = h('div', {className: 'gauges one'});
   resources(usage).catch(() => {});
-  watching = () => page === 'settings' ? resources(usage) : watching = null;
+  const cardBox = h('div', {});
+  memoryCard(cardBox).catch(() => {});
+  watching = () => page === 'settings' ? Promise.all([resources(usage), memoryCard(cardBox)]) : watching = null;
   return [h('h1', {}, t('Settings')), h('div', {className: 'grid'},
     h('div', {className: 'card'}, h('h2', {}, t('Your home')), h('div', {}, row(t('Name'), hub.name || t('Home')), row(t('Town'), hub.place || t('Not set'), hub.place ? '' : 'dim'), row(t('Country'), hub.country ? countryName(hub.country) : t('Not set'), hub.country ? '' : 'dim'),
       Object.keys(LANGUAGES).length > 0 && row(t('Language'), languageName(hub.language)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString(region(), {dateStyle: 'medium', timeStyle: 'short'}) : t('Not set'), hub.time ? '' : 'warn')), h('button', {onclick: edit}, t('Change'))),
@@ -818,6 +987,7 @@ function settings() {
     h('div', {className: 'card'}, h('h2', {}, t('Resources')), usage, h('button', {onclick: resourceDialog}, t('Show every package'))),
     h('div', {className: 'card'}, h('h2', {}, t('This hub')), h('div', {}, row(t('Version'), hub.version || t('Simulator')), row(t('Running for'), t('{0} d {1} h', d, hr)))),
     h('div', {className: 'card'}, h('h2', {}, t('AI access')), h('div', {className: 'dim'}, t('Let your own AI read the hub and write integrations for you.')), hub.proposals > 0 && h('div', {className: 'warn'}, t('{0} waiting for your approval', hub.proposals)), h('button', {className: hub.proposals ? 'main' : '', onclick: aiDialog}, t('Open'))),
+    h('div', {className: 'card'}, h('h2', {}, t('History')), h('div', {className: 'dim'}, t('The hub remembers every hour for five weeks and every day for a year. On a memory card it keeps every five minutes, for years.')), cardBox),
     hub.tailscale && h('div', {className: 'card'}, h('h2', {}, t('Access from outside')), h('div', {className: 'dim'}, t('Reach the hub when you are away, through your own Tailscale network.')), hub.tailscale.on && row(t('Tailscale'), hub.tailscale.state === 'connected' ? hub.tailscale.address : t({connecting: 'Connecting', failed: 'Not connected'}[hub.tailscale.state]), hub.tailscale.state === 'connected' ? 'ok' : 'warn'), h('button', {onclick: tailscaleDialog}, hub.tailscale.on ? t('Open') : t('Set up'))),
     h('div', {className: 'card'}, h('h2', {}, t('Care')), h('div', {className: 'actions'}, h('button', {onclick: backup}, t('Make a backup')), h('button', {onclick: () => $('restore').click()}, t('Restore a backup')), h('button', {onclick: logDialog}, t('Log')), h('button', {onclick: restart}, t('Restart')))),
     h('div', {className: 'card'}, h('h2', {}, t('Account')), h('div', {className: 'actions'}, h('button', {onclick: password}, t('Change password')), h('button', {onclick: async () => { await api('POST', '/logout'); login(); }}, t('Log out')), h('button', {className: 'bad', onclick: reset}, t('Start over')))))];
@@ -837,7 +1007,7 @@ async function refresh() {
     if (n !== drawing) return;
     if (!hub.ready) return homeStep();
     if (step) return await step();
-    const body = page === 'home' ? await home() : page === 'settings' ? settings() : page === 'automation' ? await automationPage() : await store(page);
+    const body = page === 'home' ? await home() : page === 'settings' ? settings() : page === 'history' ? await historyPage() : page === 'automation' ? await automationPage() : await store(page);
     if (n !== drawing) return;
     const first = $('nav').hidden;                     // right after logging in: the password field still has the cursor
     $('nav').hidden = false;

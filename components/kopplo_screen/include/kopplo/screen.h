@@ -43,6 +43,14 @@ struct ScreenItem {                                    // a line in the list of 
   char look{0};
   bool script{false}, on{false}, can_turn{true}, can_run{false};
 };
+struct ScreenCurves {                                  // one chart on the history page: the values that share a unit
+  struct Line { std::string name; int color; std::vector<float> v; float lo, hi, sum; };
+  std::string unit;
+  bool meter{false}, yes_no{false};
+  std::vector<int64_t> at;
+  int64_t end{0};
+  std::vector<Line> lines;
+};
 using Texts = std::map<std::string, std::string>;
 struct ScreenData {                                    // one look at the hub, never changed once it is made
   std::string name, version, address, network, setup_name, load;
@@ -53,6 +61,7 @@ struct ScreenData {                                    // one look at the hub, n
   std::vector<ScreenCard> cards;
   std::string page;                                    // what was asked for
   std::vector<ScreenItem> items;
+  std::shared_ptr<const std::vector<ScreenCurves>> curves;
 };
 
 class ScreenBoard {
@@ -70,6 +79,7 @@ class Screen {
   // {"sv": {"English text": "translation"}}; before start(). It has to stay where it is.
   const char *languages{"{}"};
   bool look_only{false};                               // nothing is switched, set or run: for tests with a pretended finger
+  float fastest{0};                                    // how far a page follows the finger, in pixels per ms; 0 = all the way
   void start(lv_display_t *display);                   // LVGL is running and the display exists
   uint32_t loop();                                     // ms until it wants to be called again
   void use(const ScreenSettings &s);                   // from any thread
@@ -77,7 +87,7 @@ class Screen {
   State state() const { return state_; }
 
  private:
-  enum class Page { Home, Package, Integrations, Automations, Addons, Settings };
+  enum class Page { Home, Package, History, Integrations, Automations, Addons, Settings };
   struct Shown { lv_obj_t *label, *control; std::string text; char look; };
 
   // On the core's thread
@@ -99,6 +109,10 @@ class Screen {
   void header_();
   void menu_(lv_obj_t *parent, const lv_font_t *font);
   void list_();
+  void history_();
+  void curves_(lv_obj_t *parent, size_t which);
+  void draw_curves_(lv_event_t *e, const ScreenCurves &c, int at);
+  std::shared_ptr<const std::vector<ScreenCurves>> curves_on_the_core_(const std::string &span);
   void home_();
   void settings_page_();
   void setup_();
@@ -126,10 +140,12 @@ class Screen {
   lv_font_t *small_{nullptr}, *normal_{nullptr}, *title_{nullptr}, *big_{nullptr}, *huge_{nullptr};
   State state_{State::Awake};
   Page page_{Page::Home}, from_{Page::Home};           // from_: where a package's page was opened
-  std::string package_, drawn_;
+  std::string package_, drawn_, span_{"day"};
   bool redraw_{true};                                  // later in loop(), never while an object handles a touch
   bool swallow_{false};                                // the touch that woke the screen does nothing else
   int x_{0}, y_{0};
+  bool down_{false};
+  uint32_t read_at_{0};
   std::shared_ptr<const ScreenData> data_;
   std::map<std::string, Shown> shown_;
   std::map<std::string, lv_obj_t *> charts_;
@@ -149,7 +165,9 @@ class Screen {
   uint32_t seen_rev_{0}, seen_shape_{0};
   std::string seen_;                                   // the rest that was seen, to tell whether anything is new
   std::shared_ptr<const Texts> texts_;
-  std::string texts_language_;
+  std::string texts_language_, curves_of_;
+  int64_t curves_at_{0};
+  std::shared_ptr<const std::vector<ScreenCurves>> curves_now_;
 };
 
 }  // namespace kopplo

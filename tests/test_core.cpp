@@ -11,6 +11,7 @@
 #include <unistd.h>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -809,11 +810,77 @@ static void test_automations() {
   { std::string live = c->live_json(0); CHECK_HAS(live, ".t\""); JsonDocument j; deserializeJson(j, live); live = c->live_json(j["rev"]); CHECK_HAS(live, "\"values\":[]"); warm(11); CHECK_HAS(c->live_json(j["rev"]), ".t\",11"); }
 }
 
+static void test_history() {
+  setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1); tzset();
+  Fake f; Dir d, sd; std::string err;
+  std::string body = body_of(R"({"id":"meter","name":"Meter","version":"1.0.0"})",
+    "kopplo.entity{key='t', name='T', unit='°C'} kopplo.entity{key='e', name='E', unit='kWh', class='energy'} kopplo.entity{key='on', name='On', type='binary_sensor'} kopplo.entity{key='w', name='W', type='text'} "
+    "local n = 0 local function go() n = n + 1 kopplo.update('t', 20 + n % 2) kopplo.update('e', 1000 + n * 0.1) kopplo.update('on', n % 4 == 0) kopplo.update('w', 'x') end go() kopplo.every(150, go)");
+  HistoryCard::Result what = HistoryCard::Ok;
+  int mounts = 0;
+  auto make = [&] {
+    auto c = std::make_unique<Core>(f, d.p);
+    c->history.card.path = sd.p;
+    c->history.card.mount = [&](std::string &e) { mounts++; if (what != HistoryCard::Ok) e = "why"; return what; };
+    c->history.card.unmount = [] {};
+    c->history.card.space = [](uint64_t &t, uint64_t &fr) { t = 16000; fr = 9000; };
+    c->history.card.format = [&](std::string &) { what = HistoryCard::Ok; return true; };
+    CHECK(c->start(err));
+    return c;
+  };
+  // An hour takes 360 steps here, with both threads taking turns.
+  auto pass = [&](Core &c, int seconds) { for (int s = 0; s < seconds; s += 10) { f.skew += 10000; f.epoch += 10; for (int i = 0; i < 3; i++) c.loop(); c.history.work(); } c.loop(); };
+  f.epoch = 1766404800;                                 // Monday 13:00
+  auto c = make();
+  CHECK(c->install(pack(f, body), false, err));
+  pass(*c, 3 * 3600);
+  History::Line l;
+  auto good = [](const std::vector<float> &v) { int n = 0; for (float x : v) n += !std::isnan(x); return n; };
+  CHECK(c->history.line("meter.t", "day", 0, l) && l.mean.size() == 288 && good(l.mean) >= 36 && good(l.mean) <= 37);
+  CHECK(std::fabs(l.mean[280] - 20.5) < .1 && l.min[280] == 20 && l.max[280] == 21);
+  CHECK(c->history.line("meter.e", "day", 0, l) && l.meter && l.mean.size() == 24 && std::fabs(l.mean[22] - 2.4) < .15);
+  CHECK(c->history.line("meter.on", "day", 0, l) && l.yes_no && l.mean[280] >= 0 && l.mean[280] <= 1);
+  CHECK(!c->history.line("meter.t", "decade", 0, l));
+  std::string out;
+  CHECK(c->history.json({"meter.t", "nope", "meter.w"}, "week", 0, out, err)); CHECK_HAS(out, "\"mean\":[null"); { JsonDocument j; CHECK(!deserializeJson(j, out) && j["series"].size() == 2); }
+  CHECK_HAS(c->history.card_json(), "\"ready\""); CHECK_HAS(c->history.card_json(), "\"since\":\"20251222\"");
+  CHECK(sd.files("KOPPLO/M") == 1 && sd.files("KOPPLO/H") == 1 && d.files("history/H") == 1 && d.files("history/M") == 0);
+  // a restart in the middle of an hour, with half a record at the end of the file: it goes on where it was
+  if (system(("printf 'KH\\001' >> " + sd.p + "/KOPPLO/M/20251222.BIN").c_str())) {}
+  pass(*c, 1500); c.reset(); f.epoch += 600; c = make(); pass(*c, 3 * 3600);
+  CHECK(c->history.line("meter.t", "day", 0, l) && good(l.mean) >= 36 + 5 + 35 && good(l.mean) <= 36 + 5 + 37);
+  CHECK(c->history.line("meter.t", "week", 0, l) && l.mean.size() == 168 && good(l.mean) == 7);
+  // the card comes out for an hour and back: nothing is missing on it
+  { std::string was = sd.p; if (system(("mv " + was + "/KOPPLO " + was + "/away; touch " + was + "/KOPPLO").c_str())) {} what = HistoryCard::None;
+    pass(*c, 3600); CHECK_HAS(c->history.card_json(), "\"none\"");
+    if (system(("rm " + was + "/KOPPLO; mv " + was + "/away " + was + "/KOPPLO").c_str())) {} what = HistoryCard::Ok; pass(*c, 300); CHECK_HAS(c->history.card_json(), "\"ready\""); }
+  // days, over midnight and the change to summer time, from the hub's own storage alone
+  c.reset(); sd.~Dir(); new (&sd) Dir; what = HistoryCard::NoFormat; c = make(); pass(*c, 3 * 86400);
+  CHECK_HAS(c->history.card_json(), "\"format\"");
+  CHECK(c->history.line("meter.e", "week", 0, l) && l.mean.size() == 7 && std::fabs(l.mean[5] - 57.6) < 1.5);
+  CHECK(l.at[6] - l.at[5] == 86400 && l.end == l.at[6] + 86400);
+  c.reset(); c = make(); pass(*c, 60);
+  CHECK(c->history.line("meter.e", "week", 0, l) && std::fabs(l.mean[5] - 57.6) < 1.5);
+  CHECK(!c->history.ask_card("eat", err) && c->history.ask_card("format", err)); pass(*c, 60); CHECK_HAS(c->history.card_json(), "\"ready\"");
+  // a card that restarts the hub is left alone until the owner says so
+  c.reset(); if (system(("echo 1 > " + d.p + "/card_try").c_str())) {} int before = mounts; c = make(); pass(*c, 900); CHECK(mounts == before); CHECK_HAS(c->history.card_json(), "\"stopped\"");
+  CHECK(c->history.ask_card("again", err)); pass(*c, 30); CHECK(mounts == before + 1); CHECK_HAS(c->history.card_json(), "\"ready\"");
+  // summer time: the day has 23 hours
+  f.epoch = 1774821600;                                 // 2026-03-30 00:00
+  c.reset(); c = make(); pass(*c, 3600); CHECK(c->history.line("meter.t", "year", 0, l) && l.at.size() == 365 && l.at[364] - l.at[363] == 82800);
+  // what is on the page: something sensible until the owner has chosen
+  { auto now = c->history.chosen(); CHECK(now.size() == 1 && now[0].first == "meter.t"); CHECK(!c->history.choose({{"nope", 0}}, err)); CHECK(c->history.choose({{"meter.e", 3}, {"meter.t", 0}}, err));
+    c.reset(); c = make(); pass(*c, 60); now = c->history.chosen(); CHECK(now.size() == 2 && now[0].first == "meter.e" && now[0].second == 3); }
+  // the memory goes back
+  c.reset(); CHECK(f.used == 0);
+  unsetenv("TZ"); tzset();
+}
+
 int main(int argc, char **argv) {   // argument: run only the tests whose name contains it
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

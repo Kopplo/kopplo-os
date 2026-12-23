@@ -4,10 +4,10 @@ if(target STREQUAL "esp32p4")                           # its Wi-Fi is on a seco
   set(wifi espressif__esp_hosted espressif__esp_wifi_remote)
 endif()
 
-idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "tailscale.cpp" "board.cpp" "screen.cpp"
+idf_component_register(SRCS "main.cpp" "platform_esp.cpp" "network.cpp" "web.cpp" "tailscale.cpp" "board.cpp" "card.cpp" "screen.cpp"
                        PRIV_REQUIRES kopplo_core kopplo_screen arduinojson nvs_flash esp_http_client esp_http_server esp-tls mbedtls
                                      esp_wifi esp_netif lwip esp_event app_update esp_timer esp_psram esp_driver_i2c spi_flash
-                                     esp_lcd esp_driver_ledc esp_driver_ppa esp_mm esp_hw_support
+                                     esp_lcd esp_driver_ledc esp_driver_ppa esp_mm esp_hw_support fatfs sdmmc esp_driver_sdspi esp_driver_spi esp_driver_gpio
                                      joltwallet__littlefs espressif__mdns microlink ${wifi})
 target_compile_options(${COMPONENT_LIB} PRIVATE -fexceptions)
 idf_component_get_property(esp_lcd esp_lcd COMPONENT_DIR)

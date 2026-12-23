@@ -31,3 +31,6 @@ CONFIG_LV_USE_QRCODE=y
 CONFIG_LV_BUILD_EXAMPLES=n
 CONFIG_LV_BUILD_DEMOS=n
 CONFIG_LCD_DSI_ISR_IRAM_SAFE=n
+# The program runs from the RAM: that is several times faster than the flash, and writing to the flash
+# (settings, history) no longer stops everything else for a moment.
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y

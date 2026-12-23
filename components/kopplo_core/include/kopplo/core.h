@@ -10,6 +10,7 @@
 #include <vector>
 #include "kopplo/automations.h"
 #include "kopplo/entity.h"
+#include "kopplo/history.h"
 #include "kopplo/package.h"
 #include "kopplo/platform.h"
 #include "kopplo/script.h"
@@ -43,8 +44,9 @@ class Core {
   static constexpr size_t MEMORY_RESERVE = 4 * 1024 * 1024;   // never given to packages
   static constexpr size_t MAX_PACKAGES = 40;
 
-  Core(Platform &platform, std::string root) : automations(*this, root), platform_(platform), root_(std::move(root)) {}
+  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), platform_(platform), root_(std::move(root)) {}
   Automations automations;
+  History history;
   ~Core();
 
   bool start(std::string &err);
