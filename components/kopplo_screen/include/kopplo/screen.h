@@ -38,6 +38,11 @@ struct ScreenCard {
   std::vector<ScreenValue> values;
   std::vector<ScreenChart> charts;
 };
+struct ScreenItem {                                    // a line in the list of integrations, automations or add-ons
+  std::string id, name, below;
+  char look{0};
+  bool script{false}, on{false}, can_turn{true}, can_run{false};
+};
 using Texts = std::map<std::string, std::string>;
 struct ScreenData {                                    // one look at the hub, never changed once it is made
   std::string name, version, address, network, setup_name, load;
@@ -46,6 +51,8 @@ struct ScreenData {                                    // one look at the hub, n
   ScreenSettings settings;
   std::shared_ptr<const Texts> texts;
   std::vector<ScreenCard> cards;
+  std::string page;                                    // what was asked for
+  std::vector<ScreenItem> items;
 };
 
 class ScreenBoard {
@@ -69,7 +76,7 @@ class Screen {
   State state() const { return state_; }
 
  private:
-  enum class Page { Home, Package, Settings };
+  enum class Page { Home, Package, Integrations, Automations, Addons, Settings };
   struct Shown { lv_obj_t *label, *control; std::string text; char look; };
 
   // On the core's thread
@@ -85,7 +92,12 @@ class Screen {
   void draw_();                                        // the whole page again
   void refresh_();                                     // only what differs
   std::string structure_() const;
+  std::string wanted_() const;                         // what to ask the core for
+  void items_on_the_core_(ScreenData &d, const std::string &page);
+  bool wide_() const { return lv_display_get_horizontal_resolution(display_) > lv_display_get_vertical_resolution(display_); }
   void header_();
+  void menu_(lv_obj_t *parent, const lv_font_t *font);
+  void list_();
   void home_();
   void settings_page_();
   void setup_();
@@ -112,7 +124,7 @@ class Screen {
   lv_display_t *display_{nullptr};
   lv_font_t *small_{nullptr}, *normal_{nullptr}, *title_{nullptr}, *big_{nullptr}, *huge_{nullptr};
   State state_{State::Awake};
-  Page page_{Page::Home};
+  Page page_{Page::Home}, from_{Page::Home};           // from_: where a package's page was opened
   std::string package_, drawn_;
   bool redraw_{true};                                  // later in loop(), never while an object handles a touch
   bool swallow_{false};                                // the touch that woke the screen does nothing else

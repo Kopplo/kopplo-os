@@ -839,10 +839,11 @@ async function refresh() {
     if (step) return await step();
     const body = page === 'home' ? await home() : page === 'settings' ? settings() : page === 'automation' ? await automationPage() : await store(page);
     if (n !== drawing) return;
+    const first = $('nav').hidden;                     // right after logging in: the password field still has the cursor
     $('nav').hidden = false;
     for (const b of $('nav').querySelectorAll('button')) b.toggleAttribute('aria-current', b.dataset.p === page);
     // Not under somebody who is typing.
-    if (!$('main').contains(document.activeElement) || !/INPUT|SELECT/.test(document.activeElement.tagName))
+    if (first || !$('main').contains(document.activeElement) || !/INPUT|SELECT/.test(document.activeElement.tagName))
       $('main').replaceChildren(...(hub.safe_mode ? [h('div', {className: 'card bad', style: 'margin-bottom:12px'}, t('Safe mode: the hub restarted several times, so packages are not running. Remove the one you added last, then restart the hub.'))] : []), ...body.filter(Boolean));
   } catch (e) { if ($('nav').hidden || n !== drawing) return; contact(false); timer = setTimeout(refresh, 5000); return; }
   contact(true); full = Date.now();

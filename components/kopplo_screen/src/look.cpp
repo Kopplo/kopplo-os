@@ -68,6 +68,49 @@ ScreenCard Screen::card_(const Installed &p, bool all) {
   return c;
 }
 
+// Installed packages of one kind, or the automations and the owner's own scripts.
+void Screen::items_on_the_core_(ScreenData &d, const std::string &page) {
+  bool automations = page == "/automation";
+  if (automations) for (auto &kv : core_.automations.all()) {
+    const Automation &a = kv.second;
+    ScreenItem i;
+    i.id = a.id;
+    i.name = a.name;
+    i.on = a.on;
+    // What an AI has written is looked at on the web page first: there is room for all of it there.
+    i.can_turn = a.on || a.by.empty();
+    i.can_run = a.by.empty();
+    if (!i.can_turn) { i.below = tc_("Suggested by your AI. Look at it on the web page, then turn it on there."); i.look = 'w'; }
+    else if (a.running) i.below = tc_("Running now");
+    else if (a.active) { i.below = tc_("Active now"); i.look = 'o'; }
+    else if (!a.last_run) i.below = tc_("Has not run yet");
+    else {
+      char b[24];
+      time_t t = (time_t) a.last_run;
+      tm x;
+      localtime_r(&t, &x);
+      strftime(b, sizeof(b), "%Y-%m-%d %H:%M", &x);
+      i.below = std::string(b) + (a.result.empty() ? "" : "  ·  " + tc_(a.result.c_str()));
+    }
+    d.items.push_back(std::move(i));
+  }
+  for (auto &kv : core_.packages()) {
+    const Installed &p = kv.second;
+    if (p.manifest.type != (automations ? "script" : page.substr(1))) continue;
+    ScreenItem i;
+    i.id = kv.first;
+    i.name = p.manifest.name;
+    i.script = true;
+    i.on = p.enabled;
+    if (!p.enabled) i.below = tc_("Off");
+    else if (p.state == PackageState::Error) { i.below = p.error; i.look = 'b'; }
+    else if (p.state == PackageState::NeedsSetup) { i.below = tc_("Needs its settings. Open the hub's web page."); i.look = 'w'; }
+    else if (p.script && !p.script->status().empty()) { i.below = core_.translate(kv.first, p.script->status()); i.look = 'w'; }
+    else { i.below = tc_("Running"); i.look = 'o'; }
+    d.items.push_back(std::move(i));
+  }
+}
+
 // Null when nothing has changed since the last time.
 std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
   std::string network = api_.network_info ? "{" + api_.network_info() + "}" : "{}";
@@ -119,7 +162,9 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
     deserializeJson(h, "{" + api_.hub_info() + "}");
     d->version = h["version"] | "";
   }
+  d->page = package;
   if (package == "/settings") return d;
+  if (package[0] == '/') { items_on_the_core_(*d, package); return d; }
   for (auto &kv : core_.packages()) {
     if (!package.empty() && package != kv.first) continue;
     ScreenCard c = card_(kv.second, !package.empty());

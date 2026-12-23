@@ -57,6 +57,7 @@ class Automations {
 
   // id "" makes a new one, and comes back as its id.
   bool save(std::string &id, JsonObjectConst j, const std::string &by, std::string &err);
+  bool turn(const std::string &id, bool on, std::string &err);
   bool remove(const std::string &id, std::string &err);
   bool run(const std::string &id, std::string &err);   // does `then` now, whatever the conditions say
   void clear();

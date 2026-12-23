@@ -10,7 +10,7 @@ namespace kopplo {
 // The colours of the web page's dark side.
 static constexpr uint32_t BG = 0x111417, CARD = 0x1C2126, TEXT = 0xE8EAED, DIM = 0x9AA5B1, LINE = 0x2D343B, MAIN = 0x3BC9DB, ON_MAIN = 0x06232A,
                           BAD = 0xFF8787, OK = 0x69DB7C, WARN = 0xFFC078;
-static constexpr int GAP = 20, PAD = 24, HEADER = 92;
+static constexpr int GAP = 20, PAD = 24, HEADER = 92, MENU = 88;
 static uint32_t color_of(char look) { return look == 'd' ? DIM : look == 'o' ? OK : look == 'w' ? WARN : look == 'b' ? BAD : TEXT; }
 
 static std::string find_text(const Texts *texts, const char *text) {
@@ -93,6 +93,16 @@ static void switch_look(lv_obj_t *s) {
   lv_obj_set_style_bg_color(s, lv_color_hex(LINE), 0);
   lv_obj_set_style_bg_color(s, lv_color_hex(MAIN), (lv_style_selector_t) LV_PART_INDICATOR | (lv_style_selector_t) LV_STATE_CHECKED);
   lv_obj_set_ext_click_area(s, 14);
+}
+
+static lv_obj_t *qr(lv_obj_t *parent, const std::string &s, int size) {
+  lv_obj_t *q = lv_qrcode_create(parent);
+  lv_qrcode_set_size(q, size);
+  lv_qrcode_set_dark_color(q, lv_color_hex(0));
+  lv_qrcode_set_light_color(q, lv_color_hex(0xFFFFFF));
+  lv_qrcode_set_quiet_zone(q, true);
+  lv_qrcode_update(q, s.data(), s.size());
+  return q;
 }
 
 // ---------------------------------------------------------------- start and loop
@@ -196,8 +206,17 @@ void Screen::state_to_(State s) {
   board_.backlight(s == State::Clock ? std::max(2, settings_.brightness / 8) : settings_.brightness);
 }
 
+std::string Screen::wanted_() const {
+  switch (page_) {
+    case Page::Settings: return "/settings";
+    case Page::Integrations: return "/integration";
+    case Page::Automations: return "/automation";
+    case Page::Addons: return "/addon";
+    default: return package_;
+  }
+}
 void Screen::ask_() {
-  std::string package = page_ == Page::Settings && state_ == State::Awake ? "/settings" : package_;
+  std::string package = state_ == State::Awake ? wanted_() : "";
   waiting_ = true;
   core_.post([this, package] {
     std::shared_ptr<const ScreenData> d;
@@ -220,6 +239,7 @@ void Screen::take_() {
 
 // ---------------------------------------------------------------- pages
 void Screen::go_(Page p, const std::string &package) {
+  if (p == Page::Package && page_ != Page::Package) from_ = page_;
   page_ = p;
   package_ = package;
   asked_ = 0;
@@ -229,8 +249,9 @@ void Screen::go_(Page p, const std::string &package) {
 // What decides which objects there are; everything else can be changed in place.
 std::string Screen::structure_() const {
   const ScreenData &d = *data_;
-  std::string s = std::to_string((int) page_) + package_ + (d.setup ? "S" + d.setup_name + d.address : "") + (d.safe_mode ? "!" : "") + std::to_string(d.proposals) + d.name;
+  std::string s = std::to_string((int) page_) + package_ + d.page + (d.setup ? "S" + d.setup_name + d.address : "") + (d.safe_mode ? "!" : "") + std::to_string(d.proposals) + d.name;
   if (page_ == Page::Settings) return s + d.address + d.network + d.version;
+  for (const ScreenItem &i : d.items) s += "\n" + i.id + "\t" + i.name + "\t" + i.below + i.look + (i.on ? '1' : '0') + (i.can_turn ? '1' : '0');
   for (const ScreenCard &c : d.cards) {
     s += "\n" + c.id + c.note + std::to_string(c.total);
     for (const ScreenValue &v : c.values) s += "\t" + v.id + v.name + v.control + std::to_string(v.options.size());
@@ -256,13 +277,15 @@ void Screen::draw_() {
   body_ = lv_obj_create(page);
   lv_obj_remove_style_all(body_);
   lv_obj_set_pos(body_, 0, HEADER);
-  lv_obj_set_size(body_, lv_display_get_horizontal_resolution(display_), lv_display_get_vertical_resolution(display_) - HEADER);
+  lv_obj_set_size(body_, lv_display_get_horizontal_resolution(display_), lv_display_get_vertical_resolution(display_) - HEADER - (wide_() ? 0 : MENU));
   lv_obj_set_scroll_dir(body_, LV_DIR_VER);
   lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_ROW);
   lv_obj_set_style_pad_hor(body_, GAP, 0);
   lv_obj_set_style_pad_bottom(body_, GAP, 0);
   lv_obj_set_style_pad_gap(body_, GAP, 0);
-  if (page_ == Page::Settings) settings_page_(); else home_();
+  if (page_ == Page::Settings) settings_page_();
+  else if (data_->page != wanted_()) {}                // the answer is on its way
+  else if (page_ == Page::Home || page_ == Page::Package) home_(); else list_();
   lv_obj_update_layout(body_);
   if (scrolled) lv_obj_scroll_to_y(body_, scrolled, LV_ANIM_OFF);
   if (board_.mover) board_.mover->watch(body_);
@@ -274,20 +297,93 @@ void Screen::header_() {
   lv_obj_t *h = box_(lv_screen_active(), LV_FLEX_FLOW_ROW);
   lv_obj_set_size(h, LV_PCT(100), HEADER);
   lv_obj_set_style_pad_hor(h, GAP, 0);
-  std::string title = page_ == Page::Settings ? t_("Settings") : page_ == Page::Package && !data_->cards.empty() ? data_->cards[0].name : data_->name.empty() ? t_("Home") : data_->name;
-  if (page_ != Page::Home) button_(h, "‹  " + t_("Back"), [this] { go_(Page::Home); });
-  lv_obj_t *l = text_(h, title, title_, TEXT);
+  if (wide_()) menu_(h, normal_);
+  lv_obj_t *l = text_(h, wide_() || data_->name.empty() ? "" : data_->name, title_, TEXT);
   lv_label_set_long_mode(l, LV_LABEL_LONG_MODE_DOTS);
   lv_obj_set_height(l, lv_font_get_line_height(title_));
   lv_obj_set_flex_grow(l, 1);
-  lv_obj_set_style_pad_left(l, page_ == Page::Home ? 8 : 0, 0);
   header_state_ = text_(h, "", small_, WARN);
   header_time_ = text_(h, "", title_, DIM);
-  if (page_ == Page::Home) button_(h, t_("Settings"), [this] { go_(Page::Settings); });
+  if (wide_()) return;
+  h = box_(lv_screen_active(), LV_FLEX_FLOW_ROW);      // standing: the menu is at the bottom, as on a phone
+  lv_obj_set_size(h, LV_PCT(100), MENU);
+  lv_obj_align(h, LV_ALIGN_BOTTOM_MID, 0, 0);
+  lv_obj_set_style_bg_color(h, lv_color_hex(CARD), 0);
+  lv_obj_set_style_bg_opa(h, LV_OPA_COVER, 0);
+  lv_obj_set_style_pad_hor(h, 8, 0);
+  menu_(h, small_);
+}
+
+// The same as on the web page.
+void Screen::menu_(lv_obj_t *parent, const lv_font_t *font) {
+  lv_obj_t *m = box_(parent, LV_FLEX_FLOW_ROW);
+  lv_obj_set_style_pad_gap(m, wide_() ? 4 : 0, 0);
+  if (wide_()) {
+    lv_obj_set_width(m, LV_SIZE_CONTENT);
+    lv_obj_set_flex_align(m, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  }
+  Page here = page_ == Page::Package ? from_ : page_;
+  const std::pair<Page, std::string> all[] = {{Page::Home, t_("Home")}, {Page::Integrations, t_("Integrations")}, {Page::Automations, t_("Automations")}, {Page::Addons, t_("Add-ons")}, {Page::Settings, t_("Settings")}};
+  for (auto &[page, name] : all) {
+    Page to = page;
+    lv_obj_t *b = button_(m, name, [this, to] { go_(to); });
+    lv_obj_t *l = lv_obj_get_child(b, 0);
+    lv_obj_set_style_text_font(l, font, 0);
+    lv_obj_set_style_text_color(l, lv_color_hex(page == here ? MAIN : DIM), 0);
+    lv_obj_set_style_bg_color(b, lv_color_hex(LINE), 0);
+    lv_obj_set_style_bg_opa(b, page == here ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+    lv_obj_set_style_pad_hor(b, wide_() ? 18 : 8, 0);
+  }
+}
+
+// Integrations, automations or add-ons. Adding and changing needs typing, so that is on the web page.
+void Screen::list_() {
+  lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_COLUMN);
+  bool automations = page_ == Page::Automations;
+  for (const ScreenItem &i : data_->items) {
+    lv_obj_t *o = box_(body_, LV_FLEX_FLOW_ROW);
+    card_look(o);
+    lv_obj_t *words = box_(o, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_width(words, 1);
+    lv_obj_set_flex_grow(words, 1);
+    lv_obj_set_style_pad_gap(words, 6, 0);
+    lv_obj_set_width(text_(words, i.name, title_, TEXT), LV_PCT(100));
+    lv_obj_set_width(text_(words, i.below, small_, i.look ? color_of(i.look) : DIM), LV_PCT(100));
+    std::string id = i.id;
+    bool script = i.script;
+    if (script) {
+      lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_set_style_bg_color(o, lv_color_hex(0x252C33), LV_STATE_PRESSED);
+      on_(o, LV_EVENT_CLICKED, [this, id](lv_event_t *) { go_(Page::Package, id); });
+    }
+    if (i.can_run) button_(o, t_("Run now"), [this, id] {
+      core_.post([this, id] { std::string err; if (!core_.automations.run(id, err)) core_.log('W', "screen", err); core_.touch(); });
+      asked_ = 0;
+    });
+    if (!i.can_turn) continue;
+    lv_obj_t *s = lv_switch_create(o);
+    switch_look(s);
+    if (i.on) lv_obj_add_state(s, LV_STATE_CHECKED);
+    on_(s, LV_EVENT_VALUE_CHANGED, [this, id, script](lv_event_t *e) {
+      bool on = lv_obj_has_state((lv_obj_t *) lv_event_get_target(e), LV_STATE_CHECKED);
+      core_.post([this, id, script, on] {
+        std::string err;
+        if (!(script ? core_.set_enabled(id, on, err) : core_.automations.turn(id, on, err))) core_.log('W', "screen", err);
+        core_.touch();
+      });
+      asked_ = 0;
+    });
+  }
+  lv_obj_t *c = box_(body_, LV_FLEX_FLOW_ROW);
+  card_look(c);
+  std::string address = "http://" + (data_->address.empty() ? std::string("kopplo.local") : data_->address);
+  lv_obj_t *l = text_(c, (automations ? t_("Make and change automations on the hub's web page. Scan this with your phone:") : t_("Add and set up more on the hub's web page. Scan this with your phone:")) + "\n\n" + address, normal_, DIM);
+  lv_obj_set_flex_grow(l, 1);
+  qr(c, address, 180);
 }
 
 void Screen::home_() {
-  bool wide = lv_display_get_horizontal_resolution(display_) > lv_display_get_vertical_resolution(display_), all = page_ == Page::Package;
+  bool wide = wide_(), all = page_ == Page::Package;
   std::vector<lv_obj_t *> column;
   std::vector<int> height;
   for (int i = 0; i < (wide && !all ? 2 : 1); i++) {
@@ -305,9 +401,14 @@ void Screen::home_() {
     lv_obj_set_width(l, LV_PCT(100));
     height[0] += 130;
   };
+  if (all) {
+    lv_obj_t *r = box_(column[0], LV_FLEX_FLOW_ROW);
+    button_(r, "‹  " + t_("Back"), [this] { go_(from_); });
+    lv_obj_set_flex_grow(text_(r, data_->cards.empty() ? "" : data_->cards[0].name, title_, TEXT), 1);
+  }
   if (data_->safe_mode) notice(t_("Safe mode: the hub restarted several times, so packages are not running. Open the hub's web page to remove the one you added last."), BAD);
   if (data_->proposals) notice(t_("Your AI has made something. Open the hub's web page to look at it and decide."), MAIN);
-  if (data_->cards.empty()) notice(all ? t_("This is no longer installed.") : fill(t_("Nothing here yet. Add your first integration on the hub's web page: {0}"), data_->address.empty() ? "http://kopplo.local" : "http://" + data_->address), TEXT);
+  if (data_->cards.empty()) notice(all ? t_("Nothing to show. It is off, or it has no values yet.") : fill(t_("Nothing here yet. Add your first integration on the hub's web page: {0}"), data_->address.empty() ? "http://kopplo.local" : "http://" + data_->address), TEXT);
   for (const ScreenCard &c : data_->cards) {
     size_t i = std::min_element(height.begin(), height.end()) - height.begin();
     draw_card_(column[i], c, all);
@@ -580,18 +681,8 @@ void Screen::save_() {
   });
 }
 
-static lv_obj_t *qr(lv_obj_t *parent, const std::string &s, int size) {
-  lv_obj_t *q = lv_qrcode_create(parent);
-  lv_qrcode_set_size(q, size);
-  lv_qrcode_set_dark_color(q, lv_color_hex(0));
-  lv_qrcode_set_light_color(q, lv_color_hex(0xFFFFFF));
-  lv_qrcode_set_quiet_zone(q, true);
-  lv_qrcode_update(q, s.data(), s.size());
-  return q;
-}
-
 void Screen::settings_page_() {
-  bool wide = lv_display_get_horizontal_resolution(display_) > lv_display_get_vertical_resolution(display_);
+  bool wide = wide_();
   if (!wide) lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_COLUMN);
   auto card = [&](const std::string &title) {
     lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
@@ -644,7 +735,7 @@ void Screen::settings_page_() {
 
 // ---------------------------------------------------------------- a new hub: how to reach it
 void Screen::setup_() {
-  bool wide = lv_display_get_horizontal_resolution(display_) > lv_display_get_vertical_resolution(display_);
+  bool wide = wide_();
   lv_obj_t *p = box_(lv_screen_active(), LV_FLEX_FLOW_COLUMN);
   lv_obj_set_size(p, LV_PCT(100), LV_PCT(100));
   lv_obj_set_flex_align(p, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);

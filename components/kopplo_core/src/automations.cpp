@@ -175,6 +175,16 @@ bool Automations::save(std::string &id, JsonObjectConst j, const std::string &by
   return store_(err);
 }
 
+bool Automations::turn(const std::string &id, bool on, std::string &err) {
+  auto it = items_.find(id);
+  if (it == items_.end()) { err = "No such automation"; return false; }
+  JsonDocument d;
+  write_(it->second, d.to<JsonObject>());
+  d["on"] = on;
+  std::string same = id, by = on ? "" : it->second.by;
+  return save(same, d.as<JsonObjectConst>(), by, err);
+}
+
 bool Automations::remove(const std::string &id, std::string &err) {
   auto it = items_.find(id);
   if (it == items_.end()) { err = "No such automation"; return false; }
