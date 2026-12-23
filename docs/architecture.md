@@ -32,6 +32,8 @@ Package settings, including secrets, are stored unencrypted in the hub's flash: 
 `components/kopplo_screen` draws it with LVGL for any size; `main/screen.cpp` is the board's side: picture, backlight and touch. A board without a screen leaves both out.
 
 - The screen has its own thread. It asks the core with `Core::post()` at most once a second, gets one finished `ScreenData` with only what is on the page, or nothing when nothing has changed, and never waits. If the screen fails, the hub does everything else as usual.
+- A task, such as adding an integration, is a panel over the page (`panels.cpp`, `tasks.cpp`, `rules.cpp`). It uses the same requests as the web page, given straight to `Api::handle()` on the core's thread with `on_screen` set. That flag stands in for a login and can never come from the network. Removing things, Wi-Fi and passwords ask for the hub's password first, which is then remembered for five minutes or until the clock shows. Packages written by an AI can only be approved on the web page.
+- `Core::catalog` is the list of packages to add. It comes from the firmware and from the internet like on the web page, is read one package at a time, and its memory is given back when the page is left.
 - What has not changed is not drawn. When the clock shows, it asks every fifth second; when the screen is off, it only looks for a finger.
 - Texts are written `t_("English")` in the code and are translated in `web/lang/*.json` with those of the web page.
 - `python tools/build.py <board> -DKOPPLO_SCREEN_TEST=1` builds a firmware that scrolls by itself after 20 seconds and writes pictures per second and memory to the serial log. Build with `=0` afterwards.

@@ -29,12 +29,12 @@ static const char *const ALL =
   "WFWallis & Futuna|EHWestern Sahara|YEYemen|ZMZambia|ZWZimbabwe|";
 
 std::string country_name(const std::string &code) {
-  for (const char *c = ALL; code.size() == 2 && *c; c = strchr(c, '|') + 1) if (!strncmp(c, code.c_str(), 2)) return std::string(c + 2, strchr(c, '|'));
+  for (const char *c = ALL; code.size() == 2 && *c; c = strchr(c, '|') + 1) if (!strncmp(c, code.c_str(), 2)) return std::string(c + 2, strchr(c, '|') - c - 2);
   return code;
 }
 std::string country_rows(const std::function<std::string(const std::string &code, const std::string &name)> &row) {
   std::string s;
-  for (const char *c = ALL; *c; c = strchr(c, '|') + 1) s += row(std::string(c, 2), std::string(c + 2, strchr(c, '|')));
+  for (const char *c = ALL; *c; c = strchr(c, '|') + 1) s += row(std::string(c, 2), std::string(c + 2, strchr(c, '|') - c - 2));
   return s;
 }
 

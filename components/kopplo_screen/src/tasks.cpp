@@ -357,7 +357,7 @@ void Screen::resources_() {
         auto three = [&](lv_obj_t *r, const std::string &key, const std::string &b, const std::string &c, uint32_t color) {
           for (auto &x : {std::make_pair("c", b), std::make_pair("m", c)}) {
             lv_obj_t *l = text_(r, x.second, normal_, color);
-            lv_obj_set_width(l, 130);
+            lv_obj_set_width(l, 150);
             lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_RIGHT, 0);
             if (!key.empty()) (*labels)[key + x.first] = l;
           }

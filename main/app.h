@@ -28,3 +28,4 @@ void tailscale_forget();
 std::string tailscale_info();                          // JSON members
 
 void web_start(kopplo::Core &core, kopplo::Api &api);
+std::string shipped_packages();                       // packages.json, as it came with the firmware

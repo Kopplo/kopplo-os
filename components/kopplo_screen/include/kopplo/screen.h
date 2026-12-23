@@ -127,14 +127,14 @@ class Screen {
   std::string value_rows_(const std::function<bool(const Entity &)> &fits);
   void facts_on_the_core_(ScreenData &d);
   std::vector<ScreenCurves> curves_of_the_(const History::Chosen &chosen, const std::string &span, int back);
-  ApiResponse api_on_the_core_(const char *method, const std::string &path, const std::string &body);
+  ApiResponse api_on_the_core_(const std::string &method, const std::string &path, const std::string &body);
   static bool drawable_(const Entity &e);
 
   // Questions to the hub and their answers. An answer comes on the screen's thread, unless the panel that asked is gone.
   void later_(uint32_t panel, std::function<void()> fn);
   void ask_core_(std::function<std::function<void()>()> job);
-  void call_(const char *method, const std::string &path, const std::string &body, Answer done);
-  void send_(const char *method, const std::string &path, const std::string &body, std::function<void()> then);
+  void call_(const std::string &method, const std::string &path, const std::string &body, Answer done);
+  void send_(const std::string &method, const std::string &path, const std::string &body, std::function<void()> then);
   void do_inbox_();
 
   Panel *panel_at_(uint32_t number);

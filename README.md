@@ -2,7 +2,7 @@
 
 A small, neutral hub for heating, charging, solar and electricity prices. It runs directly on an ESP32 with external RAM: no Linux, no server, no cloud account.
 
-The core knows no device, brand or country. Everything else is a package that you install, set up and remove on the hub's own web page:
+The core knows no device, brand or country. Everything else is a package that you install, set up and remove on the hub's own web page, or on its own screen if it has one:
 
 - **Integrations** talk to a device or a service, such as a weather forecast.
 - **Add-ons** use the values from your integrations, such as "when is electricity cheapest today?".
@@ -13,7 +13,7 @@ The core knows no device, brand or country. Everything else is a package that yo
 
 ![The hub's own screen](docs/images/screen.png)
 
-The M5Stack Tab5 shows the same on its own screen, with touch: values, charts, switches, a clock as screen saver and the settings.
+The M5Stack Tab5 has the same pages with the same buttons on its own screen, with touch and a keyboard, and a clock as screen saver. Only the Lab, backups and other things that need a computer are left to the web page. Whoever stands by the screen can use it; to remove something, or to change Wi-Fi or passwords, it asks for the hub's password.
 
 ![An automation, the Lab and the use of resources, on a phone](docs/images/automations.png)
 

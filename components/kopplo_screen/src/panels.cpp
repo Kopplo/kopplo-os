@@ -16,7 +16,7 @@ void Screen::ask_core_(std::function<std::function<void()>()> job) {
     try { if (auto fn = job()) later_(panel, std::move(fn)); } catch (const std::exception &) { core_.log('W', "screen", "Not enough memory"); }
   });
 }
-ApiResponse Screen::api_on_the_core_(const char *method, const std::string &path, const std::string &body) {
+ApiResponse Screen::api_on_the_core_(const std::string &method, const std::string &path, const std::string &body) {
   ApiRequest r;
   r.method = method;
   r.path = path;
@@ -24,14 +24,14 @@ ApiResponse Screen::api_on_the_core_(const char *method, const std::string &path
   r.on_screen = true;
   return api_.handle(r);
 }
-void Screen::call_(const char *method, const std::string &path, const std::string &body, Answer done) {
-  if (look_only && *method != 'G') return;
+void Screen::call_(const std::string &method, const std::string &path, const std::string &body, Answer done) {
+  if (look_only && method != "GET") return;
   ask_core_([this, method, path, body, done = std::move(done)]() -> std::function<void()> {
     auto a = std::make_shared<ApiResponse>(api_on_the_core_(method, path, body));
     return [a, done] { JsonDocument d; deserializeJson(d, a->body); done(a->status, d); };
   });
 }
-void Screen::send_(const char *method, const std::string &path, const std::string &body, std::function<void()> then) {
+void Screen::send_(const std::string &method, const std::string &path, const std::string &body, std::function<void()> then) {
   call_(method, path, body, [this, then = std::move(then)](int status, JsonDocument &d) {
     asked_ = 0;
     if (status == 200) then(); else wrong_(t_(d["error"] | "It did not work"));

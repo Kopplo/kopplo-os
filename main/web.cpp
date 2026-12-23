@@ -7,6 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "lwip/sockets.h"
+#include "miniz.h"
 
 using namespace kopplo;
 
@@ -55,6 +56,20 @@ static esp_err_t packages(httpd_req_t *r) {
   httpd_resp_set_type(r, "application/json");
   httpd_resp_set_hdr(r, "Content-Encoding", "gzip");
   return httpd_resp_send(r, (const char *) packages_start, packages_end - packages_start);
+}
+
+// For the hub's own screen, which has no browser to unpack it. The chip's ROM can do it.
+std::string shipped_packages() {
+  // What pack.py writes: ten bytes, the packed text, then a checksum and the text's length.
+  size_t in = packages_end - packages_start - 18, n;
+  uint32_t length;
+  memcpy(&length, packages_start + 10 + in + 4, 4);
+  std::string out(n = length, 0);
+  auto state = std::make_unique<tinfl_decompressor>();
+  tinfl_init(state.get());
+  auto *to = (uint8_t *) out.data();
+  if (tinfl_decompress(state.get(), packages_start + 10, &in, to, to, &n, TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF) != TINFL_STATUS_DONE) out.clear();
+  return out;
 }
 
 // The setup page asks for this at the hub's new address, to know when the phone is back on the home

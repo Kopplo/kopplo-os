@@ -306,7 +306,7 @@ std::vector<lv_obj_t *> Screen::columns_(int most) {
 }
 // Something that is done at once. Only a mistake is told.
 void Screen::act_(const std::string &method, const std::string &path, const std::string &body) {
-  call_(method.c_str(), path, body, [this](int status, JsonDocument &d) { asked_ = 0; if (status != 200) tell_(t_("That did not work"), t_(d["error"] | "")); });
+  call_(method, path, body, [this](int status, JsonDocument &d) { asked_ = 0; if (status != 200) tell_(t_("That did not work"), t_(d["error"] | "")); });
 }
 
 // Integrations, automations or add-ons, with the same buttons as on the web page.

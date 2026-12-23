@@ -405,7 +405,8 @@ bool Tab5Screen::touch(int &x, int &y) {
   int64_t ms = esp_timer_get_time() / 1000 - since / 1000;
   int wide = lv_display_get_horizontal_resolution(display), high = lv_display_get_vertical_resolution(display);
   if (!since || ms < 200) return false;
-  if (ms < 1000) { const int at[] = {75, 190, 905}; x = at[page]; y = 46; return ms < 320; }
+  if (ms < 1000) { const int at[] = {75, 190, 370, 905, 370}; x = at[page]; y = 46; return ms < 320; }
+  if (page == 4 && ms < 2000) { x = wide - 150; y = 130; return ms > 1200 && ms < 1320; }     // "Add integration"
   int time = speed ? 170 : 520, round = ms / (time + 180), at = ms % (time + 180);
   x = wide / 4;
   y = round % 4 < 2 ? high - 60 - at * (high - 200) / time : 140 + at * (high - 200) / time;
@@ -495,7 +496,7 @@ static void measure(Screen &screen, Tab5Screen &board) {
   static int part = -1;
   int64_t now = esp_timer_get_time();
   if (!begin) begin = told = now;
-  if (part >= 6) return;
+  if (part >= 10) return;
   static bool tried = false;
   if (!tried && now - begin > 15000000) { tried = true; board.try_parts(); told = esp_timer_get_time(); }
   lv_display_trigger_activity(board.display);
@@ -506,7 +507,7 @@ static void measure(Screen &screen, Tab5Screen &board) {
   drawing += t;
   if (board.rounds != before) longest = std::max(longest, t);
   if (tried && now - told > 5000000) {
-    static const char *const pages[] = {"home", "history", "settings"}, *const speeds[] = {"slow", "fast"};
+    static const char *const pages[] = {"home", "history", "integrations", "settings", "adding one"}, *const speeds[] = {"slow", "fast"};
     if (part >= 0) {
       int n = std::max(1, board.rounds);
       ESP_LOGI(TAG, "measured: %s, %s: %.1f pictures/s, each %d us (longest %d), %d us copying, %d us waiting; fast %u KB (least %u), large %u KB, stack %u, %s",
@@ -514,7 +515,7 @@ static void measure(Screen &screen, Tab5Screen &board) {
                (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
     }
     part++;
-    board.page = part / 2 % 3;
+    board.page = part / 2 % 5;
     board.speed = part % 2 > 0;
     board.since = now;
     board.rounds = 0;
