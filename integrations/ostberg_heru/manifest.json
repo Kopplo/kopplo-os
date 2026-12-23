@@ -8,6 +8,7 @@
   "countries": [],
   "license": "Apache-2.0",
   "source": "Östberg HERU IQC Modbus register list, checked against a real unit",
+  "api": 2,
   "memory_kb": 192,
   "permissions": {
     "lan": true

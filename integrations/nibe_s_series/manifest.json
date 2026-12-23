@@ -8,6 +8,7 @@
   "countries": [],
   "license": "Apache-2.0",
   "source": "NIBE S-series Modbus registers (as exported from the pump, menu 7.5.9)",
+  "api": 2,
   "memory_kb": 192,
   "permissions": {
     "lan": true

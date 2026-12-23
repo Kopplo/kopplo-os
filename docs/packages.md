@@ -41,6 +41,7 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
 - `category`: `energy_price`, `weather`, `heating`, `ventilation`, `charging`, `solar_battery`, `meter`, `energy`, `climate`, `notification` or `other`.
 - `countries`: two letter codes when it only works in some countries. Empty means everywhere.
 - All texts are in English. `id` and `key` never change, because other packages and the owner's rules depend on them.
+- `api`: 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
 - `memory_kb`: 48 to 1024. The simulator shows how much is really used; leave a third free.
 - `hosts`: exact names on the internet, https only. `lan`: private addresses on the home network.
 - `read` and `control`: values of other packages, as `package.key`, `package.*` or `*`. Control includes read.
