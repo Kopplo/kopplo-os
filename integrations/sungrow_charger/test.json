@@ -1,0 +1,67 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "21202": [
+      1600
+    ],
+    "21211": [
+      0
+    ]
+  },
+  "input_registers": {
+    "21299": [
+      61660,
+      65,
+      2301,
+      158,
+      2312,
+      157,
+      2293,
+      159,
+      10900,
+      0,
+      8250,
+      0
+    ],
+    "21316": [
+      3
+    ]
+  },
+  "expect": {
+    "energy": 4321.5,
+    "voltage_1": 230.1,
+    "current_1": 15.8,
+    "voltage_2": 231.2,
+    "current_2": 15.7,
+    "voltage_3": 229.3,
+    "current_3": 15.9,
+    "power": 10900,
+    "session": 8.25,
+    "status": "Charging",
+    "limit": 16,
+    "charge": true
+  },
+  "changes": [
+    {
+      "set": "limit",
+      "to": 10,
+      "writes": {
+        "21202": [
+          1000
+        ]
+      }
+    },
+    {
+      "set": "charge",
+      "to": false,
+      "writes": {
+        "21211": [
+          1
+        ]
+      }
+    }
+  ]
+}

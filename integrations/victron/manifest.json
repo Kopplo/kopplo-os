@@ -24,7 +24,7 @@
       "label": "Modbus number of the device",
       "type": "number",
       "min": 0,
-      "max": 247,
+      "max": 255,
       "default": 100
     },
     {

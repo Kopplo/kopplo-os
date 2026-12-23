@@ -1,0 +1,57 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "5009": [
+      0,
+      1,
+      3600,
+      3610,
+      3620,
+      10830,
+      2,
+      16
+    ]
+  },
+  "expect": {
+    "mode": "Manual",
+    "charge": true,
+    "power_1": 3600,
+    "power_2": 3610,
+    "power_3": 3620,
+    "power": 10830,
+    "status": "Charging",
+    "limit": 16
+  },
+  "changes": [
+    {
+      "set": "limit",
+      "to": 10,
+      "writes": {
+        "5016": [
+          10
+        ]
+      }
+    },
+    {
+      "set": "charge",
+      "to": false,
+      "writes": {
+        "5010": [
+          0
+        ]
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Automatic",
+      "writes": {
+        "5009": [
+          1
+        ]
+      }
+    }
+  ]
+}

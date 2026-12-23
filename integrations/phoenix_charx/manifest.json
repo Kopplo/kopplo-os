@@ -1,0 +1,39 @@
+{
+  "id": "phoenix_charx",
+  "type": "integration",
+  "name": "Phoenix Contact CHARX",
+  "version": "1.0.0",
+  "description": "Chargers with the Phoenix Contact CHARX controller, such as LadeFoxx and Veton.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Phoenix Contact CHARX SEC Modbus registers, checked against evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the charger",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "connector",
+      "label": "Number of the outlet",
+      "type": "number",
+      "min": 1,
+      "max": 12,
+      "default": 1
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

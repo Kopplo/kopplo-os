@@ -5,8 +5,10 @@
 --     {"limit", "Limit", "A", "current", 200, "u16", 0.1, min = 6, max = 16, step = 1},      min and max: it can be changed
 --     {"boost", "Boost", nil, nil, 201, "u16", on = 1, off = 0, write = true},                 a switch; without write only shown
 --   }}
--- kind: u16 i16 u32 i32 u64 f32 and s1 to s32 (a text of so many registers); with "l" at the end the low half comes first; "coil" and "bit".
+-- kind: u16 i16 u32 i32 u64 f32 f64 and s1 to s32 (a text of so many registers); with "l" at the end the low half comes first; "coil" and "bit".
 -- after = function(v): called after each round with all the values, for sums. model = "A": only when the setting model says so.
+-- For devices that forget: again = 30 writes the last order again so often, alive = {address, value} writes this along with it.
+-- least = 6 with min = 0: what is less becomes 0. to = address when it is written elsewhere than read, single = true as one register. shift (for all): added to every address.
 -- also for one value: input = true, unit, scale = function(raw), none = the number that means "no value", slow = true, bits = mask, device.
 --@use contact
 local function registers(t)
@@ -15,7 +17,7 @@ local function registers(t)
   if rtu == nil then rtu = t.rtu end
   local h, p = host:match("^(.-):(%d+)$")
   if h then host, port = h, math.tointeger(tonumber(p)) end
-  local SIZE = {u16 = 1, i16 = 1, u32 = 2, i32 = 2, f32 = 2, u64 = 4, coil = 1, bit = 1}
+  local SIZE = {u16 = 1, i16 = 1, u32 = 2, i32 = 2, f32 = 2, u64 = 4, f64 = 4, coil = 1, bit = 1}
   local line, busy, round, wait, blocks, last = contact(), false, 0, 0, {}, {}
   local function ask(v, more, done)
     more.host, more.port, more.unit, more.rtu = host, port, v.unit or unit, rtu
@@ -48,11 +50,19 @@ local function registers(t)
   local read, blocks_of
   local function about(v)
     local a = {name = v[2], unit = v[3], class = v[4], device = v.device or t.device, type = v.type}
+    local repeating
     local function write(list)
-      ask(v, {start = v.address, write = list, many = v.many or t.many}, function(res)
-        if res.error then kopplo.log("The device did not accept the change", v[2], res.error) end
-        kopplo.after(1, function() read({v.block}, 1) end)
-      end)
+      local to = {start = (v.to or v.address), write = list, many = v.many or t.many}
+      local function send(first)
+        ask(v, {start = to.start, write = to.write, many = to.many}, function(res)
+          if first and res.error then kopplo.log("The device did not accept the change", v[2], res.error) end
+          if first then kopplo.after(1, function() read({v.block}, 1) end) end
+        end)
+        if v.alive then ask(v, {start = v.alive[1], write = {v.alive[2]}}, function() end) end
+      end
+      send(true)
+      if repeating then kopplo.cancel(repeating) end
+      if v.again then repeating = kopplo.every(v.again, send) end
     end
     if v.on then
       a.type = v.write and "switch" or "binary_sensor"
@@ -70,10 +80,11 @@ local function registers(t)
     elseif v.min then
       a.type, a.min, a.max, a.step = "number", v.min, v.max, v.step or 1
       a.on_set = function(x)
+        if v.least and x < v.least then x = 0 end
         local raw = v.raw and v.raw(x) or math.floor(x / v.factor + 0.5)
-        if v.size == 1 then return write({raw & 0xFFFF}) end
+        if v.size == 1 or v.single then return write({raw & 0xFFFF}) end
         local parts = {}
-        local b = string.pack(v.format, v.kind == "f32" and x / v.factor or raw)
+        local b = string.pack(v.format, v.kind:sub(1, 1) == "f" and x / v.factor or raw)
         for i = 1, #b, 2 do parts[#parts + 1] = string.unpack(">I2", b, i) end
         if v.low then for i = 1, #parts // 2 do parts[i], parts[#parts + 1 - i] = parts[#parts + 1 - i], parts[i] end end
         write(parts)
@@ -81,10 +92,10 @@ local function registers(t)
     end
     return a
   end
-  local FORMAT = {u16 = ">I2", i16 = ">i2", u32 = ">I4", i32 = ">i4", u64 = ">I8", f32 = ">f"}
+  local FORMAT = {u16 = ">I2", i16 = ">i2", u32 = ">I4", i32 = ">i4", u64 = ">I8", f64 = ">d", f32 = ">f"}
   local list = {}
   for i, v in ipairs(t.values) do if not v.model or v.model == option("model") then
-    v.address, v.kind, v.factor = v[5], v[6] or "u16", v[7] or 1
+    v.address, v.kind, v.factor = v[5] + (t.shift or 0), v[6] or "u16", v[7] or 1
     if v.kind:sub(-1) == "l" then v.low, v.kind = true, v.kind:sub(1, -2) end
     v.text = v.kind:match("^s%d+$") and true
     v.coil = v.kind == "coil" or v.kind == "bit"
