@@ -108,7 +108,10 @@ class Tab5Screen : public ScreenBoard {
   std::atomic<uint32_t> refreshes_{0}, refreshed_at_{0};           // of the glass; us
   uint32_t begun_{0}, begun_at_{0}, took_{0};          // the last picture: at which refresh, when, and how long it took to draw
   bool free_{false}, drew_{false};                     // the picture that is not shown may be drawn into
-  int pace_{1}, calm_{0}, reach_{110};                 // refreshes for each picture; how many in a row were quick; rows
+  static constexpr int LEAST = 48, MOST = 160;
+  int pace_{1}, calm_{0}, patience_{8}, reach_{90}, moved_{0};     // refreshes for each picture; how many in a row were quick, and how many it takes; rows
+  void judge_();
+  lv_area_t copying_to_{};
   esp_lcd_panel_handle_t panel_{nullptr};
   ppa_client_handle_t turner_{nullptr};
   esp_async_fbcpy_handle_t copier_[2]{};               // in turns: one is still tidying up when it says it is done
@@ -128,6 +131,7 @@ class Tab5Screen : public ScreenBoard {
   bool speed{false};
   int64_t since{0};
   int64_t copying{0}, waiting{0};
+  int64_t spent{0};
   int took[5]{}, uneven{0};                            // pictures that were shown for one refresh, two, ...; and how often that changed
   uint32_t before{0};
 #endif
@@ -300,21 +304,26 @@ void Tab5Screen::copy_(const lv_area_t &from, const lv_area_t &to) {
     return woken == pdTRUE;
   };
   copy_turn_ = 1 - copy_turn_;
+  copying_to_ = to;
   copying_ = true;
   if (ESP_ERROR_CHECK_WITHOUT_ABORT(esp_async_fbcpy(copier_[copy_turn_], &c, done, copied_)) != ESP_OK) { copying_ = false; spoilt_ = true; }
 }
 
-// Pictures that take one refresh and then two are seen as trembling. So one that was late makes all of them
-// take two, until there has been time to spare for a while.
+// Pictures that take one refresh and then two are seen as trembling. So a page that is too fast for one
+// refresh each moves less far at a time; if that is not enough, all pictures take two for a while.
+void Tab5Screen::judge_() {
+  if (!moved_) return;                                 // something else was drawn
+  bool late = took_ > (pace_ == 1 ? 16300 : 33500);
+  if (late && moved_ > LEAST) reach_ = std::clamp(moved_ * (pace_ == 1 ? 7 : 15) / 8, LEAST, MOST);
+  else if (late && pace_ == 1) { pace_ = 2; calm_ = 0; patience_ = std::min(patience_ * 2, 64); }
+  else if (moved_ >= reach_ && took_ < (pace_ == 1 ? 14500 : 29000)) reach_ = std::min(MOST, reach_ + 3);
+  if (pace_ == 1) { if (!late && ++calm_ > 200) patience_ = 8; return; }
+  if (took_ > 20000) calm_ = 0;                        // with one refresh for each there is half as much to draw
+  else if (++calm_ >= patience_) { pace_ = 1; calm_ = 0; reach_ = std::min(reach_, 90); }
+}
+
 uint32_t Tab5Screen::next_picture() {
-  if (drew_) {
-    drew_ = false;
-    if (took_ > 16500) { pace_ = 2; calm_ = 0; }
-    else if (took_ > 14000) calm_ = 0;
-    else if (++calm_ >= 12) pace_ = 1;
-    if (took_ > 33500) reach_ = std::max(40, reach_ * 3 / 4);
-    else if (took_ < 27000) reach_ = std::min(200, reach_ + 4);
-  }
+  if (drew_) { drew_ = false; judge_(); }
   // It begins right at a refresh, so the time from one to the next is always the same.
   while (!free_ || refreshes_ - begun_ < (uint32_t) pace_ || (uint32_t) esp_timer_get_time() - refreshed_at_ > 3000) {
     if (xSemaphoreTake(refreshed_, pdMS_TO_TICKS(40)) != pdTRUE) break;
@@ -346,6 +355,7 @@ void Tab5Screen::begin_() {
   lv_area_t page;
   int by = 0;
   bool moved = mover_.take(page, by);                  // may change what LVGL is about to draw
+  moved_ = std::abs(by);
   now_.clear();
   for (uint32_t i = 0; i < display->inv_p; i++) if (!display->inv_area_joined[i]) now_.push_back(on_glass_(display->inv_areas[i]));
   if (moved) now_.push_back(on_glass_(page));
@@ -354,6 +364,15 @@ void Tab5Screen::begin_() {
   if (!moved) return;
   lv_area_t from = page, to = page;
   if (by > 0) { from.y1 += by; to.y2 -= by; } else { from.y2 += by; to.y1 -= by; }
+  // What comes into view is drawn in whole tiles, so it reaches a few rows into what is moved. Leaving those
+  // out here lets the drawing go on while the engine still moves the rest.
+  lv_area_t both = page;
+  int spare = by > 0 ? (to.y2 + 1) & 7 : -to.y1 & 7;
+  if (by > 0) both.y1 = to.y2 + 1 - spare; else both.y2 = to.y1 - 1 + spare;
+  lv_area_t drawn = on_glass_(both);
+  if (spare && std::any_of(now_.begin(), now_.end() - 1, [&drawn](const lv_area_t &n) { return n.x1 <= drawn.x1 && n.y1 <= drawn.y1 && n.x2 >= drawn.x2 && n.y2 >= drawn.y2; })) {
+    if (by > 0) { from.y2 -= spare; to.y2 -= spare; } else { from.y1 += spare; to.y1 += spare; }
+  }
   copy_(on_glass_(from), on_glass_(to));
 }
 
@@ -389,7 +408,8 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   c.mode = PPA_TRANS_MODE_NON_BLOCKING;
   c.user_data = turned_strip_;                         // given when it is done
   bool last = lv_display_flush_is_last(display);
-  copied_all_();                                       // what is drawn goes over what was moved
+  // What is drawn goes over what was moved. The part that came into view is not touched by the move, so both go on at once.
+  if (lv_area_is_on(&g, &copying_to_)) copied_all_();
   turned_all_();
   if (stuck_) turn_by_hand_(a, strip);
   else {
@@ -401,11 +421,15 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   int64_t t0 = esp_timer_get_time();
 #endif
   turned_all_();
+  copied_all_();
   shown_ = 1 - shown_;
   esp_lcd_panel_draw_bitmap(panel_, 0, 0, W, H, glass_[shown_]);
   took_ = (uint32_t) esp_timer_get_time() - begun_at_;
   free_ = false;
   drew_ = true;
+#if KOPPLO_SCREEN_TEST
+  spent += took_;
+#endif
   xSemaphoreTake(refreshed_, 0);                       // only a refresh from now on shows that the other one is free
   before_.swap(now_);
   lv_display_flush_ready(display);
@@ -449,10 +473,10 @@ void Tab5Screen::try_parts() {
     esp_err_t e = esp_async_memcpy_install_gdma_axi(&mc, &m);
     t = esp_timer_get_time();
     for (int i = 0; i < 5 && e == ESP_OK; i++) {
-      e = esp_async_memcpy(m, glass_[1 - shown_], glass_[shown_] + 24, PICTURE - 128, [](async_memcpy_handle_t, async_memcpy_event_t *, void *s) { BaseType_t w = pdFALSE; xSemaphoreGiveFromISR((SemaphoreHandle_t) s, &w); return w == pdTRUE; }, both);
+      e = esp_async_memcpy(m, glass_[1 - shown_], glass_[shown_] + 24, PICTURE / 8, [](async_memcpy_handle_t, async_memcpy_event_t *, void *s) { BaseType_t w = pdFALSE; xSemaphoreGiveFromISR((SemaphoreHandle_t) s, &w); return w == pdTRUE; }, both);
       if (e == ESP_OK) xSemaphoreTake(both, pdMS_TO_TICKS(200));
     }
-    ESP_LOGI(TAG, "measured: copy the whole picture as one row, 12 dots along: %d us, %s", (int) ((esp_timer_get_time() - t) / 5), esp_err_to_name(e));
+    ESP_LOGI(TAG, "measured: copy an eighth of the picture as one row, 12 dots along: %d us, %s", (int) ((esp_timer_get_time() - t) / 5), esp_err_to_name(e));
     if (m) esp_async_memcpy_uninstall(m);
   }
   run("move 616x1280 by 12", {104, 0, W - 1, H - 1}, {92, 0, W - 13, H - 1});
@@ -625,15 +649,15 @@ static bool measure(Screen &screen, Tab5Screen &board) {
       ESP_LOGI(TAG, "measured: %s, %s: %.1f pictures/s, each %d us (longest %d), %d us copying, %d us waiting; fast %u KB (least %u), large %u KB, stack %u, %s",
                pages[part / 2], speeds[part % 2], board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) longest, (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
                (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
-      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms; shown for 1 refresh %d, 2: %d, 3: %d, 4: %d, more: %d; pace changed %d times; reach %d rows", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000),
-               board.took[0], board.took[1], board.took[2], board.took[3], board.took[4], board.uneven, board.reach());
+      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms; shown for 1 refresh %d, 2: %d, 3: %d, 4: %d, more: %d; pace changed %d times; reach %d rows, %d us of work each", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000),
+               board.took[0], board.took[1], board.took[2], board.took[3], board.took[4], board.uneven, board.reach(), (int) (board.spent / n));
     }
     part++;
     board.page = part / 2 % 5;
     board.speed = part % 2 > 0;
     board.since = now;
     board.rounds = 0;
-    drawing = board.copying = board.waiting = longest = 0;
+    drawing = board.spent = board.copying = board.waiting = longest = 0;
     moved = gap = seen = pictures = board.uneven = 0;
     memset(board.took, 0, sizeof(board.took));
     told = now;
