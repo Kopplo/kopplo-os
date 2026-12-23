@@ -172,5 +172,6 @@ A text that is missing is shown in English. The check says so when a text has ch
 - Say so when something is unavailable. An old value that looks new is worse than none.
 - Ask services politely: no more often than their data changes, and wait longer after each failure.
 - Never write a password to the log.
+- To see what your package asks its device, and what comes back, open Settings, Log, *Find a fault* on the hub's page. It writes down every request for half an hour, without what stands after a question mark, and the whole log can be saved as a file. An AI sees the same with `get_log`.
 - Names of brands only to say what the package works with.
 - If you use knowledge from another project, name it in `source` and respect its license.

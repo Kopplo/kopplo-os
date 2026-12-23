@@ -528,9 +528,12 @@ int Script::l_http_(lua_State *L) {
   Core *core = &s->core_;
   std::string id = s->manifest_.id;
   uint32_t gen = s->generation_;
-  core->platform().http(std::move(r), [core, id, gen, ref](HttpResponse res) {
+  // Without what stands after the question mark: that can be a password.
+  std::string what = core->detailed(id) ? r.method + " " + r.url.substr(0, r.url.find('?')) : "";
+  core->platform().http(std::move(r), [core, id, gen, ref, what, now](HttpResponse res) {
     auto shared = std::make_shared<HttpResponse>(std::move(res));
-    core->post([core, id, gen, ref, shared]() {
+    core->post([core, id, gen, ref, shared, what, now]() {
+      if (!what.empty()) core->detail(id, what + " -> " + (shared->error.empty() ? std::to_string(shared->status) + ", " + std::to_string(shared->body.size()) + " bytes" : shared->error) + ", " + std::to_string(core->platform().millis() - now) + " ms");
       if (Script *x = core->script(id, gen)) x->on_http(ref, *shared);
     });
   });
@@ -642,9 +645,12 @@ int Script::l_modbus_(lua_State *L) {
   Core *core = &s->core_;
   std::string id = s->manifest_.id;
   uint32_t gen = s->generation_;
-  core->platform().modbus(std::move(r), [core, id, gen, ref](ModbusResponse res) {
+  const uint32_t now = core->platform().millis();
+  std::string what = core->detailed(id) ? "Modbus " + r.host + " unit " + std::to_string(r.unit) + (r.values.empty() ? ", read " : ", write ") + std::to_string(r.start) + " x " + std::to_string(r.values.empty() ? r.count : r.values.size()) : "";
+  core->platform().modbus(std::move(r), [core, id, gen, ref, what, now](ModbusResponse res) {
     auto shared = std::make_shared<ModbusResponse>(std::move(res));
-    core->post([core, id, gen, ref, shared]() {
+    core->post([core, id, gen, ref, shared, what, now]() {
+      if (!what.empty()) core->detail(id, what + " -> " + (shared->error.empty() ? std::to_string(shared->data.size()) + " bytes" : shared->error) + ", " + std::to_string(core->platform().millis() - now) + " ms");
       if (Script *x = core->script(id, gen)) x->on_modbus(ref, *shared);
     });
   });
@@ -915,6 +921,7 @@ int Script::on_hook(const std::string &secret, const std::string &method, const 
 void Script::on_link(int slot, LinkEvent event, int type, const std::string &data) {
   auto it = plugs_.find(slot);
   if (it == plugs_.end()) return;
+  if (core_.detailed(manifest_.id)) core_.detail(manifest_.id, "connection " + std::to_string(slot) + (event == LinkEvent::Open ? " open" : event == LinkEvent::Data ? ": " + std::to_string(data.size()) + " bytes" : " closed: " + data));
   struct Arg { int ref; LinkEvent event; int type; const std::string *data; } arg{it->second.ref, event, type, &data};
   if (event == LinkEvent::Closed) plugs_.erase(it);
   lua_pushcfunction(L_, [](lua_State *L) -> int {

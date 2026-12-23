@@ -467,6 +467,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     return result(core_.history.ask_card(in["do"] | "", err), err);
   }
   if (path == "/api/log" && m == "GET") { out.body = core_.log_json(); return out; }
+  if (path == "/api/log/details" && m == "GET") { out.body = core_.details_json(); return out; }
   if (path == "/api/ai" || path.compare(0, 8, "/api/ai/") == 0) return ai_(m, path.size() > 8 ? path.substr(8) : "", r.body);
   if (path.compare(0, 15, "/api/proposals/") == 0 && m == "DELETE") { mcp.forget(path.substr(15)); return out; }
   if (path == "/api/packages" && m == "GET") { out.body = core_.packages_json(); return out; }
@@ -515,6 +516,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     if (m == "DELETE" && action.empty()) return result(core_.uninstall(id, err), err);
     if (m == "POST" && action == "enable") return result(core_.set_enabled(id, true, err), err);
     if (m == "POST" && action == "disable") return result(core_.set_enabled(id, false, err), err);
+    if (m == "POST" && (action == "details" || action == "no_details")) return result(core_.set_detailed(id, action == "details"), "Not installed");
     if (m == "POST" && action == "rollback") return result(core_.rollback(id, err), err);
     if (m == "PUT" && action == "settings") {
       if (deserializeJson(in, r.body) || !in.is<JsonObject>()) return fail(400, "Bad request");

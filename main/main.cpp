@@ -69,6 +69,16 @@ static void core_task(void *) {
       ESP_LOGI("kopplo", "free memory: %u KB fast (least %u), %u KB large", (unsigned) (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
                (unsigned) (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), (unsigned) (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
     }
+    if (static int64_t looked = 0; esp_timer_get_time() - looked > 60000000) {
+      looked = esp_timer_get_time();
+      const unsigned fast = heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024, piece = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024;
+      ESP_LOGI("kopplo", "fast memory: %u KB free, %u KB in one piece", fast, piece);
+      if (fast < 40) core.log('W', "hub", "Little fast memory left: " + std::to_string(fast) + " KB, " + std::to_string(piece) + " KB in one piece");
+      if (!restart_at && network_online() && network_stuck()) {
+        core.log('E', "hub", "The Wi-Fi chip does not answer, so the hub restarts");
+        restart_at = looked;
+      }
+    }
     if (restart_at && esp_timer_get_time() > restart_at) { core.before_restart(); esp_restart(); }
     firmware_check(network_online() || api.needs_setup());
 #ifdef KOPPLO_TEST_BLUETOOTH                           // from second 40 to 80 the hub listens to whatever is in the air

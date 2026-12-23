@@ -113,6 +113,7 @@ void Screen::thermostats_(std::vector<ScreenCard> &cards) {
       if (cards[k].id.empty() || package(cards[k]) != all.id || cards[k].room != all.room || !parts(cards[k], q)) continue;
       ScreenValue v = *q.target;
       v.name = cards[k].name;
+      v.card = cards[k].id;
       v.beside = q.now->text;
       v.beside_look = q.heating && q.heating->value.available() && q.heating->value.num ? 'w' : 0;
       all.values.push_back(std::move(v));
@@ -399,9 +400,12 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
     cards_of_(kv.second, dev == std::string::npos ? "" : package.substr(dev), !package.empty() && devices.size() < 2, d->cards);
   }
   // By room, in the order of their names; without a room last.
-  if (package.empty()) {
+  if (package.find('/') == std::string::npos) {
     std::stable_sort(d->cards.begin(), d->cards.end(), [](const ScreenCard &a, const ScreenCard &b) { return a.room.empty() != b.room.empty() ? b.room.empty() : a.room < b.room; });
     thermostats_(d->cards);
+    if (!package.empty() && core_.packages().count(package)) d->title = core_.device_name(package, "");
+    // All of them belong to this package, so the floor is a better name for the card.
+    if (!package.empty()) for (ScreenCard &c : d->cards) if (c.id == package && !c.room.empty()) c.name = c.room;
   }
   return d;
 }

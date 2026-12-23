@@ -16,6 +16,11 @@ namespace kopplo {
 ModbusTcp::~ModbusTcp() { for (auto &l : links_) close_(l.second); }
 void ModbusTcp::close_(Link &l) { if (l.fd >= 0) ::close(l.fd); l.fd = -1; }
 
+void ModbusTcp::close_all() {
+  for (auto &l : links_) close_(l.second);
+  links_.clear();
+}
+
 void ModbusTcp::close_idle() {
   for (auto it = links_.begin(); it != links_.end();) {
     if (now_() - it->second.used > IDLE_MS) { close_(it->second); it = links_.erase(it); } else ++it;

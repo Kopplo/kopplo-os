@@ -873,8 +873,19 @@ $('restore').onchange = async ev => {
   }, async () => { await refresh(); if (ask.length) alertBox(t('Done. Type the passwords again for: {0}', packages.filter(p => ask.includes(p.id)).map(p => p.name).join(', '))); });
 };
 async function logDialog() {
-  const list = await api('GET', '/log'), box = h('div', {className: 'log'}, list.reverse().map(([time, level, from, text]) => h('div', {className: level === 'E' ? 'bad' : level === 'W' ? 'warn' : ''}, h('span', {className: 'dim'}, (time ? new Date(time * 1000).toLocaleTimeString(region()) : '') + ' ' + ((packages.find(p => p.id === from) || {}).name || from)), h('div', {}, text))));
-  dialog(h('div', {className: 'row'}, h('h2', {}, t('Log')), h('button', {onclick: close, 'aria-label': t('Close')}, '✕')), list.length ? box : h('div', {className: 'dim'}, t('Nothing has happened since the hub started.')), h('button', {onclick: logDialog}, t('Look again')));
+  const [list, more] = await Promise.all([api('GET', '/log'), api('GET', '/log/details')]), of = id => (packages.find(p => p.id === id) || {}).name || id;
+  const box = h('div', {className: 'log'}, list.slice().reverse().map(([time, level, from, text]) => h('div', {className: level === 'E' ? 'bad' : level === 'W' ? 'warn' : ''}, h('span', {className: 'dim'}, (time ? new Date(time * 1000).toLocaleTimeString(region()) : '') + ' ' + of(from)), h('div', {}, text))));
+  const pick = h('select', {'aria-label': t('Integration')}, packages.map(p => h('option', {value: p.id}, p.name)));
+  const save = () => {
+    const lines = [`Kopplo OS ${hub.version || ''}  ${new Date().toISOString()}`, `up ${hub.uptime} s`, '', ...packages.map(p => [p.id, p.version, p.state, p.error || p.status].filter(Boolean).join('  ')), '', ...list.map(([time, level, from, text]) => `${time ? new Date(time * 1000).toISOString() : '-'} ${level} ${from}: ${text}`), '', more.text];
+    h('a', {href: URL.createObjectURL(new Blob([lines.join('\n')], {type: 'text/plain'})), download: 'kopplo-log.txt'}).click();
+  };
+  dialog(h('div', {className: 'row'}, h('h2', {}, t('Log')), closeX()), list.length ? box : h('div', {className: 'dim'}, t('Nothing has happened since the hub started.')),
+    h('div', {className: 'actions'}, h('button', {onclick: logDialog}, t('Look again')), h('button', {onclick: save}, t('Save as a file'))),
+    packages.length && h('details', {open: !!(more.on.length || more.text)}, h('summary', {}, t('Find a fault')), h('div', {className: 'dim'}, t('The hub writes down every request of one integration for half an hour. Passwords are not in it, but addresses in your home are.')),
+      more.on.map(id => h('div', {className: 'row'}, of(id), h('button', {onclick: () => api('POST', `/packages/${id}/no_details`).then(logDialog)}, t('Stop')))),
+      h('div', {className: 'row'}, pick, h('button', {onclick: () => api('POST', `/packages/${pick.value}/details`).then(logDialog)}, t('Start'))),
+      more.text && h('pre', {className: 'log'}, more.text.trimEnd().split('\n').reverse().join('\n'))));
 }
 function tailscaleDialog() {
   const s = hub.tailscale, link = (url, text) => h('a', {href: url, target: '_blank', rel: 'noreferrer'}, text);
@@ -903,7 +914,9 @@ function screenCard() {
 }
 // ---- What the values were: lines, one chart for each unit, and bars for what meters have used.
 const SPANS = {day: 'Day', week: 'Week', month: 'Month', year: 'Year'};
-const drawable = e => !e.writable && !e.periods && e.class !== 'timestamp' && (typeof e.value === 'number' || typeof e.value === 'boolean') || e.writable && typeof e.value === 'number' || e.type === 'switch';
+// While a device does not answer there is no value, but its unit tells what it was, and its history is still there.
+const numeric = e => typeof e.value === 'number' || e.value == null && !!(e.unit || e.type === 'number');
+const drawable = e => !e.writable && !e.periods && e.class !== 'timestamp' && (numeric(e) || typeof e.value === 'boolean' || e.value == null && e.type === 'binary_sensor') || e.writable && numeric(e) || e.type === 'switch';
 const owner = id => packages.find(p => id.startsWith(p.id + '.'));
 const number = n => n.toLocaleString([], {maximumFractionDigits: Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 10 ? 1 : 2});
 const svg = (name, at, ...inside) => { const x = document.createElementNS('http://www.w3.org/2000/svg', name); for (const [k, v] of Object.entries(at)) x.setAttribute(k, v); x.append(...inside); return x; };

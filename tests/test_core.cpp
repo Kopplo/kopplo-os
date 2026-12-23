@@ -317,6 +317,17 @@ static void test_network() {
   CHECK(c.set_enabled("demo", false, err) && c.set_enabled("demo", true, err));
   f.waiting[2].second(r); run(f, c, 1);
   CHECK(c.packages().at("demo").script->error() == "not enough memory");
+
+  // The requests are written down only when the owner asks for it, and without what can be a password.
+  f.hold = false;
+  CHECK(c.details().empty() && !c.set_detailed("nobody", true) && c.set_detailed("demo", true));
+  CHECK(c.install(simple(f, "kopplo.http({url='https://a.example.com/v1?key=geheim'}, function() end)", R"("permissions":{"hosts":["a.example.com"]})"), false, err));
+  run(f, c, 1);
+  CHECK_HAS(c.details(), "demo: GET https://a.example.com/v1 -> ");
+  CHECK(c.details().find("geheim") == std::string::npos && c.details_json().find("\"on\":[\"demo\"]") != std::string::npos);
+  for (int i = 0; i < 2000; i++) c.detail("demo", std::string(60, 'x') + std::to_string(i));
+  CHECK(c.details().size() <= 32 * 1024); CHECK_HAS(c.details(), "x1999\n");
+  CHECK(c.set_detailed("demo", false) && !c.detailed("demo"));
 }
 
 static void test_safe_mode() {

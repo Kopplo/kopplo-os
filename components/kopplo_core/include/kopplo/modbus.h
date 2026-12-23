@@ -39,6 +39,7 @@ class ModbusTcp {
   ~ModbusTcp();
   ModbusResponse transact(const ModbusRequest &r);
   void close_idle();                                   // call now and then
+  void close_all();
   size_t open() const { return links_.size(); }
 
  private:

@@ -36,6 +36,8 @@ class Platform : public Crypto {
   virtual int link_open(LinkRequest req, LinkHandler handler) = 0;
   virtual bool link_send(int id, int type, const std::string &data) = 0;
   virtual void link_close(int id) = 0;
+  // Before a restart: says goodbye to the devices. Many take one client only, and would wait for the old one.
+  virtual void hang_up() {}
   // The Bluetooth radio, as HCI packets with their kind in the first byte, see ble.h. false: this hub has none.
   // `wake`: the radio chip did not answer, so ask it to start its Bluetooth. `heard` is called from any thread.
   virtual bool ble_open(bool /*wake*/, std::function<void(const uint8_t *, size_t)> /*heard*/) { return false; }

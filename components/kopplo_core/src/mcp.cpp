@@ -219,6 +219,7 @@ McpResponse Mcp::handle(const McpRequest &r) {
       say = ok ? "Saved, but turned off. The owner finds it on the hub's page under Automations and turns it on there." : err;
     } else if (tool == "get_log") {
       say = core_.log_json(package);
+      if (!core_.details().empty()) say += "\n\n" + core_.details();
     } else if (tool == "package_guide") {
       say = guide;
     } else if (tool == "read_package") {

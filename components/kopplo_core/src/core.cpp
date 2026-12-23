@@ -105,6 +105,7 @@ bool Core::start(std::string &err) {
 void Core::before_restart() {
   std::string err;
   write_file(root_ + "/boot", "0", err);
+  platform_.hang_up();
 }
 
 void Core::post(std::function<void()> fn) {
@@ -582,6 +583,40 @@ std::string Core::log_json(const std::string &package) const {
     x.add(l.tag);
     x.add(l.text);
   }
+  std::string s;
+  serializeJson(doc, s);
+  return s;
+}
+
+bool Core::detailed(const std::string &package) const {
+  auto it = detailed_.find(package);
+  return it != detailed_.end() && platform_.millis() - it->second < DETAILS_MS;
+}
+void Core::detail(const std::string &package, const std::string &text) {
+  if (!detailed(package)) return;
+  if (details_.capacity() < MAX_DETAILS) details_.reserve(MAX_DETAILS);
+  time_t t = (time_t) platform_.now();
+  tm l;
+  localtime_r(&t, &l);
+  char at[40];
+  snprintf(at, sizeof(at), "%02d:%02d:%02d.%03u ", l.tm_hour, l.tm_min, l.tm_sec, (unsigned) (platform_.millis() % 1000));
+  std::string line = at + package + ": " + text.substr(0, 300);
+  for (char &c : line) if ((unsigned char) c < 32) c = ' ';
+  if (details_.size() + line.size() + 1 > MAX_DETAILS) details_.erase(0, details_.find('\n', MAX_DETAILS / 4) + 1);
+  details_ += line + "\n";
+}
+bool Core::set_detailed(const std::string &package, bool on) {
+  if (!on) { detailed_.erase(package); return true; }
+  if (!packages_.count(package)) return false;
+  detailed_[package] = platform_.millis();
+  detail(package, "from here on every request is written down");
+  return true;
+}
+std::string Core::details_json() const {
+  JsonDocument doc;
+  doc["on"].to<JsonArray>();
+  for (auto &d : detailed_) if (detailed(d.first)) doc["on"].add(d.first);
+  doc["text"] = details_;
   std::string s;
   serializeJson(doc, s);
   return s;

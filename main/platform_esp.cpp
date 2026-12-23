@@ -91,6 +91,7 @@ void modbus_task(void *arg) {
   for (;;) {
     ModbusJob *raw;
     if (xQueueReceive(queue, &raw, pdMS_TO_TICKS(30000)) != pdTRUE) { client.close_idle(); continue; }
+    if (!raw) { client.close_all(); vTaskSuspend(nullptr); }     // the hub is about to restart
     std::unique_ptr<ModbusJob> job(raw);
     ModbusResponse res;
     if (network_online()) res = client.transact(job->req); else res.error = "no connection";
@@ -208,6 +209,10 @@ class EspPlatform : public Platform {
     r.error = "too many requests";
     job->done(std::move(r));
     delete job;
+  }
+  void hang_up() override {
+    ModbusJob *none = nullptr;
+    if (modbus_queue_ && xQueueSendToFront(modbus_queue_, &none, 0) == pdTRUE) vTaskDelay(pdMS_TO_TICKS(1500));    // a question may be on its way
   }
   void *big_realloc(void *p, size_t n) override { return heap_caps_realloc(p, n, MALLOC_CAP_SPIRAM); }
   void big_free(void *p) override { heap_caps_free(p); }

@@ -132,6 +132,12 @@ class Core {
   // The latest messages, [[time, level, package, text], ...]. In memory only.
   std::string log_json(const std::string &package = "") const;
   void log(char level, const std::string &tag, const std::string &text);
+  // Every request of a package, for half an hour after the owner asked for it. Never what was sent: it can hold passwords.
+  bool detailed(const std::string &package) const;
+  void detail(const std::string &package, const std::string &text);
+  bool set_detailed(const std::string &package, bool on);
+  std::string details_json() const;
+  const std::string &details() const { return details_; }
   bool package_file(const std::string &id, std::string &out) const { return packages_.count(id) && read_file(path_("pkg", id + ".kpkg"), out, MAX_PACKAGE_BYTES); }
 
   Platform &platform() { return platform_; }
@@ -162,6 +168,10 @@ class Core {
   struct LogLine { int64_t time; char level; std::string tag, text; };
   static constexpr size_t MAX_LOG = 150;
   std::deque<LogLine> log_;
+  static constexpr size_t MAX_DETAILS = 32 * 1024;     // one piece, from the start
+  static constexpr uint32_t DETAILS_MS = 1800000;
+  std::map<std::string, uint32_t> detailed_;           // since when
+  std::string details_;
   Platform &platform_;
   std::string root_;
   EntityStore entities_;

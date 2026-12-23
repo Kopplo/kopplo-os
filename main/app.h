@@ -19,6 +19,7 @@ void network_search(kopplo::Core &core, const std::vector<std::string> &question
 std::string network_info();                            // JSON members
 std::string network_list();                            // JSON: the Wi-Fi networks around; looks again as well
 bool network_online();                                 // from any thread
+bool network_stuck();                                  // the radio chip has not answered for minutes: only a restart helps
 void network_forget();
 uint32_t network_check();                              // does what is due; call again within this many ms
 

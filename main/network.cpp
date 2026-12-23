@@ -335,6 +335,23 @@ void network_search(kopplo::Core &core, const std::vector<std::string> &question
   if (xTaskCreate(work, "search", 6144, job, 2, nullptr) != pdPASS) { delete job; core.post([&core] { core.finder.heard({}, true); }); }
 }
 
+// The radio chip is asked now and then, not each time the page is drawn: when it is silent, a question holds up
+// the core for five seconds.
+static int silent = 0;
+static int signal_now() {
+  static int last = 0;
+  static int64_t next = 0;
+  if (esp_timer_get_time() < next) return last;
+  const bool ok = esp_wifi_sta_get_rssi(&last) == ESP_OK;
+  if (ok) silent = 0; else { last = 0; silent++; ESP_LOGW("network", "the radio chip does not answer (%d)", silent); }
+  next = esp_timer_get_time() + (ok ? 10000000 : 60000000);
+  return last;
+}
+bool network_stuck() {
+  signal_now();                                        // also when nobody looks at a page
+  return silent >= 4;
+}
+
 std::string network_info() {
   JsonDocument d;
   d["online"] = online.load();
@@ -348,8 +365,7 @@ std::string network_info() {
     char b[20];
     snprintf(b, sizeof(b), IPSTR, IP2STR(&ip.ip));
     d["address"] = b;
-    int signal;
-    if (esp_wifi_sta_get_rssi(&signal) == ESP_OK) d["signal"] = signal;
+    if (int signal = signal_now()) d["signal"] = signal;
   }
   std::string s;
   serializeJson(d, s);

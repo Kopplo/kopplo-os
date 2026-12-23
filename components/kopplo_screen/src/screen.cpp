@@ -115,7 +115,7 @@ uint32_t Screen::loop() {
     board_.rotate(settings_.rotation);
     if (state_ == State::Awake) board_.backlight(settings_.brightness);
     redraw_ = true;
-    went_ = lv_tick_get() - 1000;                      // the old page has the wrong shape now: don't wait for the answer
+    went_ = lv_tick_get() - 3000;                      // the old page has the wrong shape now: don't wait for the answer
   }
   if (state_ == State::Off) {                          // nothing is drawn: only look for a finger
     if (!board_.touch(x_, y_)) return 80;
@@ -143,9 +143,10 @@ uint32_t Screen::loop() {
   spent[0] = lv_tick_get() - now;
   if (redraw_ && data_ && state_ == State::Awake && panels_.empty()) {
     // The answer comes in an instant. Until then the page stays, and only the menu shows that the finger was felt.
-    if (data_->page != wanted_() && now - went_ < 400 && body_) light_menu_(); else { redraw_ = false; draw_(); }
+    if (data_->page != wanted_() && now - went_ < 3000 && body_) light_menu_(); else { redraw_ = false; draw_(); }
   }
   spent[1] = lv_tick_get() - now - spent[0];
+  if (spent[1] > 400) core_.post([this, ms = spent[1], page = wanted_()] { core_.log('I', "screen", "The page " + (page.empty() ? "home" : page) + " took " + std::to_string(ms) + " ms to build"); });
   uint32_t wait = move_(idle >= 3 ? 40 : 8);
   if (moving_ && state_ == State::Awake) return wait;
   if (state_ == State::Clock) return 60;
@@ -244,6 +245,7 @@ void Screen::take_() {
 // ---------------------------------------------------------------- pages
 void Screen::go_(Page p, const std::string &package) {
   if (p == Page::Package && page_ != Page::Package) from_ = page_;
+  above_ = p == Page::Package && page_ == p && package_.find('/') == std::string::npos && package.find('/') != std::string::npos ? package_ : "";
   page_ = p;
   package_ = package;
   asked_ = 0;
@@ -370,8 +372,7 @@ std::vector<lv_obj_t *> Screen::columns_(int most) {
   std::vector<lv_obj_t *> all;
   for (int i = 0; i < (wide_() ? most : 1); i++) {
     lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_width(c, 1);
-    lv_obj_set_flex_grow(c, 1);
+    if (most == 1) lv_obj_set_width(c, LV_PCT(100)); else { lv_obj_set_width(c, 1); lv_obj_set_flex_grow(c, 1); }
     lv_obj_set_style_pad_gap(c, GAP, 0);
     all.push_back(c);
   }
@@ -479,7 +480,7 @@ void Screen::card_of_(lv_obj_t *parent, const ScreenItem &i) {
 
 void Screen::home_() {
   bool all = page_ == Page::Package;
-  bool several = all && data_->cards.size() > 1;       // the devices of one package
+  bool several = all && (data_->cards.size() > 1 || (!data_->cards.empty() && data_->cards[0].id.find('/') == std::string::npos));     // the devices of one package
   lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_ROW_WRAP);
   auto column = columns_(all ? 1 : 2);
   std::vector<int> height(column.size());
@@ -492,8 +493,8 @@ void Screen::home_() {
   };
   if (all) {
     lv_obj_t *r = box_(column[0], LV_FLEX_FLOW_ROW);
-    button_(r, "‹  " + t_("Back"), [this] { go_(from_); });
-    lv_obj_set_flex_grow(text_(r, data_->cards.empty() ? "" : several ? "" : data_->cards[0].name, title_, TEXT), 1);
+    button_(r, "‹  " + t_("Back"), [this] { if (above_.empty()) go_(from_); else go_(Page::Package, std::string(above_)); });
+    lv_obj_set_flex_grow(text_(r, data_->cards.empty() ? "" : several ? data_->title : data_->cards[0].name, title_, TEXT), 1);
     if (data_->cards.size() == 1 && data_->cards[0].total) button_(r, t_("Names and room"), [this, id = data_->cards[0].id] { names_(id); });
   }
   if (data_->safe_mode) notice(t_("Safe mode: the hub restarted several times, so packages are not running. Remove the one you added last, under Integrations."), BAD);
@@ -502,13 +503,19 @@ void Screen::home_() {
   if (data_->cards.empty() && !all) button_(column[0], "+ " + t_("Add integration"), [this] { go_(Page::Integrations); add_("integration"); }, true);
   if (several) { column = columns_(2); height.assign(column.size(), 0); }
   std::string room;
+  bool beside = false;                                 // rooms with one card stand side by side, each under its own name
   for (const ScreenCard &c : data_->cards) {
     if (!all && !data_->cards[0].room.empty() && (c.room != room || &c == &data_->cards[0])) {
       room = c.room;
       if (&c == &data_->cards[0] && !height[0]) for (lv_obj_t *o : column) lv_obj_delete(o);   // no notices: nothing above the first room
-      text_(box_(body_, LV_FLEX_FLOW_ROW), room.empty() ? t_("Everything else") : room, title_, TEXT);
-      column = columns_(2);
-      height.assign(column.size(), 0);
+      bool alone = wide_() && std::count_if(data_->cards.begin(), data_->cards.end(), [&](const ScreenCard &x) { return x.room == room; }) == 1;
+      if (!alone || !beside) {
+        if (!alone) text_(box_(body_, LV_FLEX_FLOW_ROW), room.empty() ? t_("Everything else") : room, title_, TEXT);
+        column = columns_(2);
+        height.assign(column.size(), 0);
+      }
+      beside = alone;
+      if (alone) text_(column[std::min_element(height.begin(), height.end()) - height.begin()], room.empty() ? t_("Everything else") : room, title_, TEXT);
     }
     size_t i = std::min_element(height.begin(), height.end()) - height.begin();
     draw_card_(column[i], c, all && !several);
@@ -551,8 +558,12 @@ void Screen::row_(lv_obj_t *parent, const ScreenValue &v) {
     if (!v.beside.empty()) lv_obj_set_style_pad_hor(b, 0, 0);
   };
   if (!v.beside.empty()) { lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_DOTS); lv_obj_set_height(n, lv_font_get_line_height(normal_)); }
+  if (!v.beside.empty()) lv_obj_set_style_pad_gap(r, 8, 0);
   if (!v.beside.empty()) shown_["~" + id] = {text_(r, "", normal_, TEXT), nullptr, "", 0};
-  if (page_ == Page::Package && (v.kind == 'n' || v.kind == 'b') && v.control != "button") {
+  if (!v.card.empty()) {
+    lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);         // the room's own page
+    on_(r, LV_EVENT_CLICKED, [this, card = v.card](lv_event_t *) { go_(Page::Package, card); });
+  } else if (page_ == Page::Package && (v.kind == 'n' || v.kind == 'b') && v.control != "button") {
     lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);         // how it has been
     on_(r, LV_EVENT_CLICKED, [this, id, name](lv_event_t *) { info_(id, name); });
   }
@@ -602,7 +613,7 @@ void Screen::row_(lv_obj_t *parent, const ScreenValue &v) {
     });
     lv_obj_set_style_bg_opa(type, LV_OPA_TRANSP, 0);
     lv_obj_set_style_pad_hor(type, 6, 0);
-    if (!v.beside.empty()) lv_obj_set_style_min_width(type, 120, 0);
+    if (!v.beside.empty()) lv_obj_set_style_min_width(type, 112, 0);
     s.label = lv_obj_get_child(type, 0);
     narrow(button_(r, "+", [step] { step(1); }));
   } else if (v.control == "text") {

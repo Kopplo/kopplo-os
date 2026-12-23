@@ -602,7 +602,8 @@ void Screen::erase_card_() {
 
 // ---------------------------------------------------------------- what the values were
 bool Screen::drawable_(const Entity &e) {
-  bool number = e.value.type == ValueType::Number, yes_no = e.value.type == ValueType::Bool;
+  // While a device does not answer there is no value, but its unit tells what it was, and its history is still there.
+  bool gone = !e.value.available(), number = e.value.type == ValueType::Number || (gone && (!e.unit.empty() || e.type == "number")), yes_no = e.value.type == ValueType::Bool || (gone && e.type == "binary_sensor");
   return (!e.writable && e.series.empty() && e.device_class != "timestamp" && (number || yes_no)) || (e.writable && number) || e.type == "switch";
 }
 void Screen::choose_values_() {

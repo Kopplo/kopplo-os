@@ -30,6 +30,7 @@ struct ScreenValue {
   char kind{'t'};                                      // b yes or no, n number, o one of its options, t text
   std::string beside;                                  // shown before the control: how warm it is
   char beside_look{0};
+  std::string card;                                    // the page behind the row, when it stands for a whole device
 };
 struct ScreenChart {
   std::string id, name, unit;
@@ -73,6 +74,7 @@ struct ScreenData {                                    // one look at the hub, n
   std::shared_ptr<const Texts> texts;
   std::vector<ScreenCard> cards;
   std::string page;                                    // what was asked for
+  std::string title;                                   // of a package with several devices
   std::vector<ScreenItem> items;
   std::vector<ScreenFound> found;
   int searched{-1};                                    // devices that answered; -1: not searched, -2: searching, -3: cannot
@@ -262,6 +264,7 @@ class Screen {
   uint32_t went_{0};                                  // when another page was asked for
   std::vector<std::pair<Page, lv_obj_t *>> menu_buttons_;
   Page page_{Page::Home}, from_{Page::Home};           // from_: where a package's page was opened
+  std::string above_;                                  // the package whose devices were shown before this one
   std::string package_, drawn_, span_{"day"};
   bool redraw_{true};                                  // later in loop(), never while an object handles a touch
   bool swallow_{false};                                // the touch that woke the screen does nothing else
