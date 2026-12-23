@@ -1,0 +1,39 @@
+{
+  "id": "solarlog",
+  "type": "integration",
+  "name": "Solar-Log",
+  "version": "1.0.0",
+  "description": "Solar-Log data loggers over Modbus TCP: production, consumption and totals.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Solar-Log Modbus TCP description, checked against evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the logger",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Modbus number of the device",
+      "type": "number",
+      "min": 0,
+      "max": 247,
+      "default": 1
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

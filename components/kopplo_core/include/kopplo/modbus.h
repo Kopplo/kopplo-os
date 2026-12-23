@@ -5,8 +5,11 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
+#include "kopplo/lanes.h"
 
 namespace kopplo {
 
@@ -19,6 +22,8 @@ struct ModbusRequest {
   uint32_t timeout_ms{5000};
   bool rtu{false};                                     // as on the RS485 wire, with a checksum
   uint32_t settle_ms{0};                               // some devices need a rest after connecting
+  uint32_t pause_ms{0};                                // and some a rest between two questions
+  bool urgent{false};                                  // somebody waits for it: before the routine readings
 };
 struct ModbusResponse {
   std::string data;                                    // the registers as they came: two bytes each, high byte first
@@ -53,6 +58,29 @@ class ModbusTcp {
   Sleep sleep_;
   std::map<std::string, Link> links_;
   uint16_t transaction_{0};
+};
+
+// Several devices side by side, each with its own connection and one question at a time. As many threads as should
+// be able to wait at once call work() over and over; two or three are plenty.
+class ModbusPool {
+ public:
+  static constexpr size_t MAX_WAITING = 48;
+  ModbusPool(ModbusTcp::Clock now, ModbusTcp::Sleep sleep) : now_(std::move(now)), sleep_(std::move(sleep)) {}
+  void ask(ModbusRequest req, ModbusDone done);
+  void work(bool online, uint32_t ms);
+  void hang_up(uint32_t ms);                           // before a restart: ends what is on its way and says goodbye
+  size_t open() const { std::lock_guard<std::mutex> l(mu_); return lines_.size(); }
+
+ private:
+  struct Job { ModbusRequest req; ModbusDone done; };
+  struct Line { ModbusTcp tcp; uint32_t used; bool busy; };
+  Line &line_(const std::string &lane);
+  void tidy_();
+  ModbusTcp::Clock now_;
+  ModbusTcp::Sleep sleep_;
+  Lanes<Job> lanes_{MAX_WAITING};
+  mutable std::mutex mu_;
+  std::map<std::string, std::unique_ptr<Line>> lines_;
 };
 
 }  // namespace kopplo

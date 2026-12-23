@@ -440,18 +440,28 @@ void Screen::resources_() {
   };
 }
 void Screen::log_() {
-  call_("GET", "/api/log", "", [this](int, JsonDocument &d) {
+  call_("GET", "/api/faults", "", [this](int, JsonDocument &d) {
     Panel &p = panel_(t_("Log"), false, "Close");
-    JsonArrayConst all = d.as<JsonArrayConst>();
-    if (!all.size()) words_(p.body, t_("Nothing has happened since the hub started."), DIM);
+    JsonArrayConst all = d["faults"].as<JsonArrayConst>();
+    words_(p.body, t_("Faults and warnings"), TEXT, title_);
+    if (!all.size()) words_(p.body, t_("None. They are kept here, also over a restart."), DIM);
     int n = 0;
-    for (size_t i = all.size(); i-- > 0 && n < 60; n++) {
-      std::string level = all[i][1] | "";
-      int64_t t = all[i][0] | (int64_t) 0;
+    for (size_t i = all.size(); i-- > 0 && n < 40; n++) {
+      std::string level = all[i][2] | "";
+      int64_t t = all[i][1] | (int64_t) 0;
+      const uint32_t times = all[i][5] | 1u;
       lv_obj_t *b = box_(p.body, LV_FLEX_FLOW_COLUMN);
       lv_obj_set_style_pad_gap(b, 2, 0);
-      words_(b, (t ? hour_text(t, data_->clock_12h, true) + "  " : "") + (all[i][2] | ""), DIM, small_);
-      words_(b, all[i][3] | "", level == "E" ? BAD : level == "W" ? WARN : TEXT, small_);
+      words_(b, (t ? hour_text(t, data_->clock_12h, true) + "  " : "") + (all[i][3] | "") + (times > 1 ? "  " + fill(t_("{0} times"), std::to_string(times)) : ""), DIM, small_);
+      words_(b, all[i][4] | "", level == "E" ? BAD : level == "W" ? WARN : TEXT, small_);
+    }
+    if (d["packages"].size()) words_(p.body, t_("Contact with the devices, last 24 hours"), TEXT, title_);
+    for (JsonObjectConst x : d["packages"].as<JsonArrayConst>()) {
+      const uint32_t ok = x["ok"] | 0u, bad = x["failed"] | 0u;
+      lv_obj_t *b = box_(p.body, LV_FLEX_FLOW_COLUMN);
+      lv_obj_set_style_pad_gap(b, 2, 0);
+      words_(b, x["name"] | "", TEXT);
+      words_(b, bad ? fill(t_("{0} of {1} failed"), {std::to_string(bad), std::to_string(ok + bad)}) + ": " + (x["why"] | "") : fill(t_("{0} answers, all well"), std::to_string(ok)), bad > ok ? BAD : bad * 20 > ok ? WARN : DIM, small_);
     }
   });
 }

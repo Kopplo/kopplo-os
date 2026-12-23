@@ -1,6 +1,7 @@
 // The parts of kopplo::Crypto that OpenSSL does on a computer. Used by the tests and the simulator.
 #pragma once
 #include <openssl/evp.h>
+#include <openssl/hmac.h>
 #include <string>
 
 inline std::string openssl_x25519(const std::string &secret, const std::string &other) {
@@ -38,5 +39,35 @@ inline bool openssl_chacha(bool seal, const std::string &key, uint64_t nonce, co
             (!seal || EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_AEAD_GET_TAG, 16, &tag[0]) == 1);
   EVP_CIPHER_CTX_free(c);
   if (seal) text += tag;
+  return ok;
+}
+
+inline std::string openssl_hash(const std::string &kind, const std::string &data, const std::string &key) {
+  const EVP_MD *md = kind == "md5" ? EVP_md5() : kind == "sha1" ? EVP_sha1() : kind == "sha256" ? EVP_sha256() : nullptr;
+  if (!md) return "";
+  uint8_t out[64];
+  unsigned n = 0;
+  if (key.empty()) EVP_Digest(data.data(), data.size(), out, &n, md, nullptr);
+  else HMAC(md, key.data(), (int) key.size(), (const uint8_t *) data.data(), data.size(), out, &n);
+  return std::string((const char *) out, n);
+}
+
+inline bool openssl_aes(const std::string &mode, bool seal, const std::string &key, const std::string &iv, const std::string &also, std::string &text) {
+  const bool big = key.size() == 32, gcm = mode == "gcm";
+  const EVP_CIPHER *kind = mode == "ecb" ? (big ? EVP_aes_256_ecb() : EVP_aes_128_ecb()) : mode == "cbc" ? (big ? EVP_aes_256_cbc() : EVP_aes_128_cbc()) :
+                           mode == "ctr" ? (big ? EVP_aes_256_ctr() : EVP_aes_128_ctr()) : (big ? EVP_aes_256_gcm() : EVP_aes_128_gcm());
+  if (gcm && !seal && text.size() < 16) return false;
+  const size_t size = gcm && !seal ? text.size() - 16 : text.size();
+  std::string tag = gcm && !seal ? text.substr(size) : std::string(16, '\0'), out(size + 32, '\0');
+  EVP_CIPHER_CTX *c = EVP_CIPHER_CTX_new();
+  int n = 0, more = 0, skip;
+  bool ok = EVP_CipherInit_ex(c, kind, nullptr, (const uint8_t *) key.data(), iv.empty() ? nullptr : (const uint8_t *) iv.data(), seal) == 1 &&
+            EVP_CIPHER_CTX_set_padding(c, 0) == 1 && (!gcm || seal || EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_AEAD_SET_TAG, 16, &tag[0]) == 1) &&
+            (also.empty() || EVP_CipherUpdate(c, nullptr, &skip, (const uint8_t *) also.data(), (int) also.size()) == 1) &&
+            EVP_CipherUpdate(c, (uint8_t *) &out[0], &n, (const uint8_t *) text.data(), (int) size) == 1 &&
+            EVP_CipherFinal_ex(c, (uint8_t *) &out[0] + n, &more) == 1 && (!gcm || !seal || EVP_CIPHER_CTX_ctrl(c, EVP_CTRL_AEAD_GET_TAG, 16, &tag[0]) == 1);
+  EVP_CIPHER_CTX_free(c);
+  out.resize(n + more);
+  text = gcm && seal ? out + tag : out;
   return ok;
 }

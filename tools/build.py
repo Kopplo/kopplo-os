@@ -6,7 +6,7 @@
 Result: dist/kopplo-os-<version>-<board>.bin       to update over the network or at 0x20000
         dist/kopplo-os-<version>-<board>-full.bin  everything, to flash an empty board at 0x0
 """
-import json, os, pathlib, shutil, subprocess, sys
+import json, os, pathlib, re, shutil, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 boards = sorted(p.stem for p in (root / "boards").glob("*.defaults"))
@@ -33,4 +33,12 @@ shutil.copy(build / "kopplo-os.bin", dist / f"{name}.bin")
 flash = json.loads((build / "flasher_args.json").read_text())
 files = [x for addr, f in sorted(flash["flash_files"].items(), key=lambda t: int(t[0], 16)) for x in (addr, str(build / f))]
 subprocess.run([sys.executable, "-m", "esptool", "--chip", target, "merge_bin", "-o", str(dist / f"{name}-full.bin"), *flash["write_flash_args"], *files], check=True)
+# The Wi-Fi chip and the screen need the fast memory. When it was nearly full, the hub lost its Wi-Fi: see docs/architecture.md.
+MOST_FAST_KB = 230
+if int(re.search(r"^CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=(\d+)", (build / "sdkconfig").read_text("utf-8"), re.M)[1]) > 64:
+    sys.exit("CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL must be small, otherwise a large home fills the fast memory")
+sizes = json.loads(subprocess.run([sys.executable, "-m", "esp_idf_size", "--format", "json2", str(build / "kopplo-os.map")], check=True, stdout=subprocess.PIPE).stdout)
+fast = next(x["used"] for x in sizes["layout"] if x["name"] == "DIRAM") // 1024
+print(f"Fast memory taken from the start: {fast} KB of at most {MOST_FAST_KB}")
+if fast > MOST_FAST_KB: sys.exit("This version takes too much of the fast memory")
 print("Done:", dist / f"{name}.bin")

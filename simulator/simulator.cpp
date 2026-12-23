@@ -52,6 +52,8 @@ struct Pc : Platform {
     send(d);
   }
   std::string x25519(const std::string &secret, const std::string &other) override { return openssl_x25519(secret, other); }
+  std::string hash(const std::string &kind, const std::string &data, const std::string &key) override { return openssl_hash(kind, data, key); }
+  bool aes(const std::string &mode, bool seal, const std::string &key, const std::string &iv, const std::string &also, std::string &text) override { return openssl_aes(mode, seal, key, iv, also, text); }
   bool chacha(bool seal, const std::string &key, uint64_t nonce, const std::string &also, std::string &text) override { return openssl_chacha(seal, key, nonce, also, text); }
   Links links{*this, [] { return (uint32_t) (clock_us() / 1000); }};
   std::once_flag linked;
@@ -63,13 +65,11 @@ struct Pc : Platform {
   }
   bool link_send(int id, int type, const std::string &data) override { return links.send(id, type, data); }
   void link_close(int id) override { links.close(id); }
-  std::mutex modbus_mu;
+  ModbusPool pool{[] { return (uint32_t) (clock_us() / 1000); }, [](uint32_t ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }};
+  std::once_flag pooled;
   void modbus(ModbusRequest r, ModbusDone done) override {
-    std::thread([this, r, done] {
-      static ModbusTcp client([] { return (uint32_t) (clock_us() / 1000); }, [](uint32_t ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); });
-      std::lock_guard<std::mutex> l(modbus_mu);
-      done(client.transact(r));
-    }).detach();
+    std::call_once(pooled, [this] { for (int i = 0; i < 3; i++) std::thread([this] { for (;;) pool.work(true, 1000); }).detach(); });
+    pool.ask(std::move(r), std::move(done));
   }
   void *big_realloc(void *p, size_t n) override {
     size_t old = p ? malloc_usable_size(p) : 0;

@@ -1,0 +1,70 @@
+-- A device or service that answers with JSON.
+--@use contact
+-- pick(d, "a.b.1.c"): the value deep inside, or nil. Lists begin at 1.
+local function pick(d, path)
+  for part in path:gmatch("[^.]+") do
+    if type(d) ~= "table" then return nil end
+    d = d[math.tointeger(tonumber(part)) or part]
+  end
+  return d
+end
+-- show_all(d, {{"path.in.it", "key", "Name", "W", "power", factor or map or function, type=, device=, ...}, ...}, prefix, device)
+-- Texts that are numbers count as numbers when there is a unit.
+local function show_all(d, list, prefix, device)
+  for _, v in ipairs(list) do
+    local x, f = pick(d, v[1]), v[6]
+    if v[4] and type(x) == "string" then x = tonumber(x) end
+    if x ~= nil then
+      if type(f) == "number" then x = type(x) == "number" and tonumber(string.format("%.4f", x * f)) or nil
+      elseif type(f) == "table" then x = f[x]
+      elseif f then x = f(x, d) end
+    end
+    if type(x) == "table" then x = nil end
+    show((prefix or "") .. v[2], x, {name = v[3], unit = v[4], class = v[5], type = v.type, device = v.device or device, min = v.min, max = v.max, step = v.step, options = v.options, on_set = v.on_set})
+  end
+end
+-- request{url=, method=, headers=, json= or body=, own_certificate=, timeout=, max_body=}, function(d, res) end; d is nil when it went wrong
+local function request(r, done)
+  local headers = {}
+  for k, v in pairs(r.headers or {}) do headers[k] = v end
+  if r.json then headers["Content-Type"] = "application/json" end
+  kopplo.http({url = r.url, method = r.method or (r.json or r.body) and "POST" or "GET", headers = headers, body = r.json and kopplo.json_encode(r.json) or r.body,
+    timeout = r.timeout or 10, max_body = r.max_body or 65536, own_certificate = r.own_certificate}, function(res)
+    local d = res.status >= 200 and res.status < 300 and (kopplo.json_decode(res.body)) or nil
+    done(type(d) == "table" and d or nil, res)
+  end)
+end
+-- poll{who = "The meter", every = 30, url = or request = function() return {...} end, use = function(d) end}: `use` may return a
+-- text when the answer is not what it should be. Gives a function that asks at once, for after a change.
+local function poll(p)
+  local line, busy, wait = p.line or contact(p.keys), false, 0
+  local function ask(quiet)
+    if busy then return end
+    if not quiet and wait > 0 then wait = wait - 1 return end
+    local r = p.request and p.request() or {url = p.url, headers = p.headers, own_certificate = p.own_certificate, max_body = p.max_body}
+    if r.skip then return end
+    busy = true
+    wait = line.rest()
+    request(r, function(d, res)
+      busy = false
+      if (res.status == 401 or res.status == 403) then
+        if p.refused then p.refused(res) end
+        return line.failed(p.denied or p.who .. " refuses the login")
+      end
+      if not d then return line.failed(p.who .. " does not answer: %s", res.error or (res.status == 200 and "not understood" or "HTTP " .. res.status)) end
+      local wrong = p.use(d, res)
+      if wrong then return line.failed(p.who .. " does not answer: %s", wrong) end
+      line.ok()
+    end)
+  end
+  kopplo.after(p.first or 1, ask)
+  kopplo.every(p.every or option("interval") or 30, ask)
+  return function() ask(true) end
+end
+-- order(r, name, again): sends a change and tells the log when it was refused; then reads again.
+local function order(r, name, again)
+  request(r, function(_, res)
+    if res.status < 200 or res.status > 299 then kopplo.log("The device did not accept the change", name, res.error or "HTTP " .. res.status) end
+    if again then kopplo.after(1, again) end
+  end)
+end

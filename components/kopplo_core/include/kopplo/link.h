@@ -18,6 +18,10 @@ class Crypto {
   virtual void random(void *out, size_t n) = 0;
   virtual std::string digest(const std::string &data) = 0;                                       // SHA-256
   virtual std::string x25519(const std::string &secret, const std::string &other) = 0;           // no other: the public half; empty: refused
+  // "md5", "sha1" or "sha256"; with a key the HMAC of it. Empty: no such kind.
+  virtual std::string hash(const std::string &kind, const std::string &data, const std::string &key) = 0;
+  // AES as "ecb", "cbc", "ctr" or "gcm" (its tag at the end), in place and without padding. false: it could not be done, or was not made with this key.
+  virtual bool aes(const std::string &mode, bool seal, const std::string &key, const std::string &iv, const std::string &also, std::string &text) = 0;
   // ChaCha20-Poly1305 with the tag at the end, in place. false: the text was not made with this key.
   virtual bool chacha(bool seal, const std::string &key, uint64_t nonce, const std::string &also, std::string &text) = 0;
 };

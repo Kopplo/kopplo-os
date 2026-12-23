@@ -1,0 +1,39 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "input_registers": {
+    "10": [
+      1500,
+      1400
+    ],
+    "22": [
+      2000
+    ],
+    "24": [
+      19
+    ],
+    "28": [
+      48
+    ],
+    "70": [
+      350,
+      0
+    ],
+    "148": [
+      65432,
+      0
+    ]
+  },
+  "expect": {
+    "solar_1": 1500,
+    "solar_2": 1400,
+    "battery_power": -2000,
+    "battery_temperature": 19,
+    "battery": 48,
+    "grid": -350,
+    "solar_total": 6543.2,
+    "solar": 2900
+  }
+}

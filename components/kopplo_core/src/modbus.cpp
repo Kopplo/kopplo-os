@@ -209,4 +209,58 @@ ModbusResponse ModbusTcp::transact(const ModbusRequest &r) {
   return out;
 }
 
+// ---------------------------------------------------------------- several at once
+void ModbusPool::ask(ModbusRequest req, ModbusDone done) {
+  const std::string lane = req.host + ":" + std::to_string(req.port);
+  const bool urgent = req.urgent;
+  Job job{std::move(req), std::move(done)};
+  if (lanes_.put(lane, urgent, std::move(job))) return;
+  ModbusResponse r;
+  r.error = "too many requests";
+  job.done(std::move(r));
+}
+
+void ModbusPool::tidy_() {
+  for (auto it = lines_.begin(); it != lines_.end();) it = !it->second->busy && now_() - it->second->used > ModbusTcp::IDLE_MS ? lines_.erase(it) : std::next(it);
+}
+ModbusPool::Line &ModbusPool::line_(const std::string &lane) {
+  auto &l = lines_[lane];
+  if (l) return *l;
+  l.reset(new Line{ModbusTcp(now_, sleep_), now_(), true});
+  while (lines_.size() > ModbusTcp::MAX_OPEN) {        // the one that has been quiet the longest makes room
+    auto old = lines_.end();
+    for (auto it = lines_.begin(); it != lines_.end(); ++it) if (!it->second->busy && (old == lines_.end() || now_() - it->second->used > now_() - old->second->used)) old = it;
+    if (old == lines_.end()) break;
+    lines_.erase(old);
+  }
+  return *l;
+}
+
+void ModbusPool::work(bool online, uint32_t ms) {
+  { std::lock_guard<std::mutex> l(mu_); tidy_(); }
+  std::string lane;
+  Job job;
+  if (!lanes_.take(lane, job, ms)) return;
+  ModbusResponse r;
+  if (online) {
+    Line *line;
+    { std::lock_guard<std::mutex> l(mu_); line = &line_(lane); line->busy = true; }
+    r = line->tcp.transact(job.req);
+    if (job.req.pause_ms) sleep_(std::min<uint32_t>(job.req.pause_ms, 1000));
+    std::lock_guard<std::mutex> l(mu_);
+    line->busy = false;
+    line->used = now_();
+  } else {
+    r.error = "no connection";
+  }
+  lanes_.done(lane);
+  job.done(std::move(r));
+}
+
+void ModbusPool::hang_up(uint32_t ms) {
+  lanes_.close(ms);
+  std::lock_guard<std::mutex> l(mu_);
+  for (auto it = lines_.begin(); it != lines_.end();) it = it->second->busy ? std::next(it) : lines_.erase(it);
+}
+
 }  // namespace kopplo

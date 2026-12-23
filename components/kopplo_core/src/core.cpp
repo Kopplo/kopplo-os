@@ -76,6 +76,9 @@ bool Core::start(std::string &err) {
   std::string s;
   int boots = read_file(root_ + "/boot", s, 16) ? atoi(s.c_str()) : 0;
   safe_mode_ = boots >= CRASHES_BEFORE_SAFE_MODE;
+  journal.load();
+  const std::string why = platform_.start_reason();
+  if (!why.empty()) { platform_.log('W', "hub", why); journal.add('W', "hub", why); }
   if (!write_file(root_ + "/boot", std::to_string(boots + 1), err)) return false;
   if (safe_mode_) log('W', "core", "safe mode: packages are not started");
 
@@ -115,6 +118,7 @@ bool Core::start(std::string &err) {
 void Core::before_restart() {
   std::string err;
   write_file(root_ + "/boot", "0", err);
+  journal.save();
   platform_.hang_up();
 }
 
@@ -153,6 +157,7 @@ uint32_t Core::loop() {
   next = std::min(next, history.loop());
   next = std::min(next, updates.loop());
   measure_();
+  next = std::min(next, journal.work());
   std::lock_guard<std::mutex> l(mu_);
   return queue_.empty() ? next : 0;
 }
@@ -425,6 +430,7 @@ bool Core::uninstall(const std::string &id, std::string &err) {
   if (unlink(path_("pkg", id + ".kpkg").c_str()) != 0) { err = "could not remove the file"; return false; }
   packages_.erase(it);
   history.forget(id);
+  journal.forget(id);
   auto mine = [&](const std::string &c) { return c.size() > id.size() && c.compare(0, id.size(), id) == 0 && (c[id.size()] == '/' || c[id.size()] == '@'); };
   HomeCards &h = home_cards_;
   h.order.erase(std::remove_if(h.order.begin(), h.order.end(), mine), h.order.end());
@@ -603,11 +609,46 @@ void Core::changed_(const Entity &e) {
 }
 
 // ---------------------------------------------------------------- JSON
-void Core::log(char level, const std::string &tag, const std::string &text) {
+void Core::log(char level, const std::string &tag, const std::string &text, bool keep) {
   platform_.log(level, tag, text);
+  if (keep || level != 'I') journal.add(level, tag, text);
   if (!log_.empty() && log_.back().tag == tag && log_.back().text == text.substr(0, 300)) { log_.back().time = platform_.now(); return; }
   if (log_.size() >= MAX_LOG) log_.pop_front();
   log_.push_back({platform_.now(), level, tag, text.substr(0, 300)});
+}
+void Core::answered(const std::string &id, uint32_t generation, const std::string &key, const std::string &fault, uint32_t asked) {
+  if (!script(id, generation)) return;
+  journal.tally(id, fault.empty(), fault, platform_.millis() - asked);
+  if (fault.empty() || key.empty()) return;
+  const Entity *e = entities_.find(id + "." + key);
+  log('W', id, "\"" + (e ? full_name(*e) : key) + "\" could not be changed: " + fault);
+}
+std::string Core::faults_json() const {
+  JsonDocument doc;
+  JsonArray a = doc["faults"].to<JsonArray>();
+  for (auto &l : journal.lines()) {
+    JsonArray x = a.add<JsonArray>();
+    x.add(l.first); x.add(l.last); x.add(std::string(1, l.level)); x.add(l.from); x.add(l.text); x.add(l.times);
+  }
+  a = doc["packages"].to<JsonArray>();
+  for (auto &h : journal.health()) {
+    auto p = packages_.find(h.first);
+    if (p == packages_.end()) continue;
+    uint32_t ok, bad;
+    journal.count(h.first, ok, bad);
+    JsonObject o = a.add<JsonObject>();
+    o["id"] = h.first;
+    o["name"] = translate(h.first, p->second.manifest.name);
+    o["ok"] = ok;
+    o["failed"] = bad;
+    o["last_ok"] = h.second.last_ok;
+    o["usual_ms"] = (uint32_t) h.second.usual;
+    o["slowest_ms"] = h.second.slowest;
+    if (h.second.last_bad) { o["last_failed"] = h.second.last_bad; o["why"] = h.second.why; }
+  }
+  std::string s;
+  serializeJson(doc, s);
+  return s;
 }
 std::string Core::log_json(const std::string &package) const {
   JsonDocument doc;

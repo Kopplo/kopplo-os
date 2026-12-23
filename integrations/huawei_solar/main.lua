@@ -61,7 +61,7 @@ local function write(what, list)
     if not list[i] then
       return kopplo.after(3, again)
     end
-    kopplo.modbus({host = host, unit = unit, start = list[i][1], write = {table.unpack(list[i], 2)}, timeout = 10, settle = 1}, function(res)
+    kopplo.modbus({host = host, unit = unit, start = list[i][1], write = {table.unpack(list[i], 2)}, timeout = 10, settle = 1, pause = 100}, function(res)
       if res.data then return kopplo.after(0.1, function() one(i + 1) end) end
       kopplo.log("The inverter did not accept the change", what, res.error)
       kopplo.after(3, again)
@@ -196,7 +196,7 @@ local function read(i, attempt)
   local b = blocks[i]
   if not b then fresh = false return finish() end
   if (b.battery and has_battery == false and round % 60 ~= 1) or (b.every and round % b.every ~= 1 and not fresh) or (b.once and b.done) then return read(i + 1, 1) end
-  kopplo.modbus({host = host, unit = unit, start = b.start, count = b.count, timeout = 10, settle = 1}, function(res)
+  kopplo.modbus({host = host, unit = unit, start = b.start, count = b.count, timeout = 10, settle = 1, pause = 100}, function(res)
     if res.data then
       b.use(reader(b.start, res.data))
       b.done = true

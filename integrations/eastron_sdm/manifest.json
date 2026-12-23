@@ -1,0 +1,46 @@
+{
+  "id": "eastron_sdm",
+  "type": "integration",
+  "name": "Eastron SDM630 and SDM72",
+  "version": "1.0.0",
+  "description": "Eastron three-phase electricity meters SDM630, SDM72D-M v2 and SDM54 through an RS485 adapter.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Eastron SDM630 Modbus protocol, checked against mbmd (BSD)",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the meter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Modbus number of the device",
+      "type": "number",
+      "min": 0,
+      "max": 247,
+      "default": 1
+    },
+    {
+      "key": "rtu",
+      "label": "Connected through an RS485 adapter that passes on Modbus RTU",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

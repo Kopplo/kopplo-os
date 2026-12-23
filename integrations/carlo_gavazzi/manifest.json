@@ -1,0 +1,56 @@
+{
+  "id": "carlo_gavazzi",
+  "type": "integration",
+  "name": "Carlo Gavazzi EM24 and EM340",
+  "version": "1.0.0",
+  "description": "Carlo Gavazzi electricity meters EM24, EM330, EM340 and ET340, directly over the network or through an RS485 adapter.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Carlo Gavazzi EM24 and EM330/EM340 communication protocols, checked against mbmd (BSD)",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the meter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Modbus number of the device",
+      "type": "number",
+      "min": 0,
+      "max": 247,
+      "default": 1
+    },
+    {
+      "key": "model",
+      "label": "Family",
+      "type": "select",
+      "options": [
+        "EM330, EM340 and ET340",
+        "EM24"
+      ],
+      "default": "EM330, EM340 and ET340"
+    },
+    {
+      "key": "rtu",
+      "label": "Connected through an RS485 adapter that passes on Modbus RTU",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

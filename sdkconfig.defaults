@@ -48,3 +48,8 @@ CONFIG_LWIP_MAX_ACTIVE_TCP=32
 
 # The memory card: sectors as on the card, so that every open file takes little memory
 CONFIG_FATFS_SECTOR_512=y
+
+# Devices at home often have a certificate they made themselves. Only a request that says so is let through without a check;
+# everything on the internet is still checked against the usual list.
+CONFIG_ESP_TLS_INSECURE=y
+CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY=y

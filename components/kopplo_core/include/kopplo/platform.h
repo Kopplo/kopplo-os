@@ -15,6 +15,8 @@ struct HttpRequest {
   std::map<std::string, std::string> headers;
   uint32_t timeout_ms{15000};
   size_t max_body{65536};   // the platform must stop reading above this and report an error
+  bool own_certificate{false};      // a device at home that has made its own: nobody can vouch for it
+  bool urgent{false};       // somebody waits for it: before the routine readings
 };
 struct HttpResponse {
   int status{0};            // 0 = no answer, see error
@@ -29,6 +31,7 @@ class Platform : public Crypto {
   virtual int64_t now() = 0;                    // epoch seconds, 0 while the clock is not set
   virtual void log(char level, const std::string &tag, const std::string &text) = 0;
   // Starts the request and returns at once. `done` is called later, from any thread.
+  // One at a time for each device, and several devices side by side, see lanes.h.
   // Redirects must NOT be followed: the core only checked the address it was given.
   virtual void http(HttpRequest req, HttpDone done) = 0;
   virtual void modbus(ModbusRequest req, ModbusDone done) = 0;      // the same way
@@ -47,6 +50,7 @@ class Platform : public Crypto {
   virtual void *big_realloc(void *p, size_t size) = 0;
   virtual void big_free(void *p) = 0;
   virtual size_t big_free_bytes() = 0;          // what is left of that memory
+  virtual std::string start_reason() { return ""; }      // why it started, when that was not planned
   // ECDSA P-256 / SHA-256 signature (DER) made with the Kopplo release key `key_id`.
   virtual bool verify(const std::string &data, const std::string &signature, int key_id) = 0;
 

@@ -470,6 +470,8 @@ ApiResponse Api::handle(const ApiRequest &r) {
     return result(core_.history.ask_card(in["do"] | "", err), err);
   }
   if (path == "/api/log" && m == "GET") { out.body = core_.log_json(); return out; }
+  if (path == "/api/faults" && m == "GET") { out.body = core_.faults_json(); return out; }
+  if (path == "/api/faults" && m == "DELETE") { core_.journal.clear(); return out; }
   if (path == "/api/log/details" && m == "GET") { out.body = core_.details_json(); return out; }
   if (path == "/api/ai" || path.compare(0, 8, "/api/ai/") == 0) return ai_(m, path.size() > 8 ? path.substr(8) : "", r.body);
   if (path.compare(0, 15, "/api/proposals/") == 0 && m == "DELETE") { mcp.forget(path.substr(15)); return out; }

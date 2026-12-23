@@ -17,7 +17,7 @@
 
 namespace kopplo {
 
-static constexpr int CORE_API = 5;                     // raised when packages need something new
+static constexpr int CORE_API = 6;                     // raised when packages need something new
 static constexpr size_t MAX_PACKAGE_BYTES = 128 * 1024;
 
 struct SettingDef {

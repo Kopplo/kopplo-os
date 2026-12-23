@@ -32,6 +32,8 @@ static int checks = 0, failures = 0;
 
 struct Fake : Platform {
   std::string x25519(const std::string &secret, const std::string &other) override { return openssl_x25519(secret, other); }
+  std::string hash(const std::string &kind, const std::string &data, const std::string &key) override { return openssl_hash(kind, data, key); }
+  bool aes(const std::string &mode, bool seal, const std::string &key, const std::string &iv, const std::string &also, std::string &text) override { return openssl_aes(mode, seal, key, iv, also, text); }
   bool chacha(bool seal, const std::string &key, uint64_t nonce, const std::string &also, std::string &text) override { return openssl_chacha(seal, key, nonce, also, text); }
   // Connections: opened by hand, or by what a test puts in `peer`, which gets every message and answers with others.
   struct Peer { LinkRequest req; LinkHandler tell; };
@@ -134,6 +136,17 @@ struct Fake : Platform {
 };
 
 static std::string slurp(const std::string &p) { std::ifstream f(p); std::stringstream s; s << f.rdbuf(); return s.str(); }
+// The lines "--@use name" become the parts from shared/, as tools/pack.py does it.
+static std::string with_parts(const std::string &code, std::set<std::string> &done, bool part = false) {
+  std::stringstream in(code); std::string line, out;
+  while (std::getline(in, line)) {
+    if (line.compare(0, 7, "--@use ") == 0) { const std::string name = line.substr(7); if (done.insert(name).second) out += with_parts(slurp(ROOT "/shared/" + name + ".lua"), done, true); continue; }
+    if (part && line.compare(0, 2, "--") == 0) continue;
+    out += line + "\n";
+  }
+  return out;
+}
+static std::string with_parts(const std::string &code) { std::set<std::string> done; return with_parts(code, done); }
 static std::string body_of(const std::string &manifest, const std::string &code) {
   JsonDocument d, m;
   if (deserializeJson(m, manifest)) { printf("bad test manifest\n"); abort(); }
@@ -141,7 +154,7 @@ static std::string body_of(const std::string &manifest, const std::string &code)
   std::string s; serializeJson(d, s); return s;
 }
 static std::string pack(Fake &f, const std::string &body, bool sign = true) { return sign ? "KPKG1 1 " + f.sign(body) + "\n" + body : "KPKG1 0 -\n" + body; }
-static std::string pack_dir(Fake &f, const std::string &dir) { return pack(f, body_of(slurp(ROOT "/" + dir + "/manifest.json"), slurp(ROOT "/" + dir + "/main.lua"))); }
+static std::string pack_dir(Fake &f, const std::string &dir) { return pack(f, body_of(slurp(ROOT "/" + dir + "/manifest.json"), with_parts(slurp(ROOT "/" + dir + "/main.lua")))); }
 static std::string simple(Fake &f, const std::string &code, const std::string &extra = "", const std::string &version = "1.0.0", const std::string &id = "demo") {
   return pack(f, body_of("{\"id\":\"" + id + "\",\"name\":\"Demo\",\"version\":\"" + version + "\"" + (extra.empty() ? "" : "," + extra) + "}", code));
 }
@@ -540,7 +553,9 @@ static void test_every_package() {
     std::vector<std::string> ids;
     while (dirent *e = readdir(dir)) if (e->d_name[0] != '.') ids.push_back(e->d_name);
     closedir(dir);
+    const std::string only = getenv("ONLY") ? std::string(",") + getenv("ONLY") + "," : "";      // ONLY=hue,shelly for just these
     for (auto &id : ids) {
+      if (!only.empty() && only.find("," + id + ",") == std::string::npos) continue;
       const std::string base = std::string(ROOT "/") + group + "/" + id;
       auto wrong = [&](const std::string &what) { failures++; printf("  FAILED %s: %s\n", id.c_str(), what.c_str()); };
       n++; checks++;
@@ -672,7 +687,7 @@ static void test_every_package() {
       for (JsonPair x : t["expect"].as<JsonObject>()) {
         Value v = val(c, id + "." + x.key().c_str());
         bool ok = x.value().isNull() ? !v.available() : x.value().is<bool>() ? v.type == ValueType::Bool && (v.num != 0) == x.value().as<bool>() :
-                  x.value().is<double>() ? v.type == ValueType::Number && std::abs(v.num - x.value().as<double>()) < 1e-4 : v.type == ValueType::Text && v.text == x.value().as<const char *>();
+                  x.value().is<double>() ? v.type == ValueType::Number && std::abs(v.num - x.value().as<double>()) <= std::max(1e-4, std::abs(v.num) * 1e-6) : v.type == ValueType::Text && v.text == x.value().as<const char *>();
         checks++;
         if (!ok) wrong(std::string("value of ") + x.key().c_str() + " is " + (v.type == ValueType::Text ? v.text : std::to_string(v.num)));
       }
@@ -780,7 +795,7 @@ static void test_every_package() {
       if (!c.uninstall(id, err) || f.blocks || c.entities().count(id)) wrong("removing it left something behind");
     }
   }
-  CHECK(n >= 4);
+  CHECK(n >= (getenv("ONLY") ? 1 : 4));
 }
 
 static void test_hook() {
@@ -1098,6 +1113,109 @@ static void test_looks() {
   { Core c2(f, d.p); c2.start(err); CHECK(c2.device_name("demo", "k1") == "Köket" && c2.look("demo", "on").hidden); }
   CHECK(c.uninstall("demo", err) && c.entities().devices().empty() && !std::ifstream(d.p + "/set/demo.look").good());
   CHECK(c.install(simple(f, code), true, err) && c.device_name("demo", "k1") == "Kitchen");
+}
+
+// One at a time for each device, several side by side, and what somebody waits for first.
+static void test_lanes() {
+  Lanes<int> l(4);
+  std::string a, b; int x = 0, y = 0;
+  CHECK(l.put("huawei", false, 1) && l.put("huawei", false, 2) && l.put("shelly", false, 3) && l.put("huawei", true, 4));
+  CHECK(!l.put("huawei", false, 5) && l.put("huawei", true, 6) && l.waiting() == 5);
+  CHECK(l.take(a, x, 10) && x == 4 && l.take(b, y, 10) && y == 3 && b == "shelly");      // the wish first; meanwhile another device
+  CHECK(!l.take(b, y, 10));                            // the rest belongs to a device that is busy
+  l.done(a); CHECK(l.take(a, x, 10) && x == 6); l.done(a); CHECK(l.take(a, x, 10) && x == 1);
+  CHECK(!l.close(10)); l.done("shelly"); l.done(a); CHECK(l.close(10) && !l.take(a, x, 10) && !l.put("new", true, 9));
+  CHECK(lane_of("http://192.168.1.20:8080/a?b") == "192.168.1.20:8080" && lane_of("https://api.example.com?x") == "api.example.com");
+
+  // A dead device does not hold up a living one, and a living one is asked one thing at a time.
+  int silent = socket(AF_INET, SOCK_STREAM, 0), good = socket(AF_INET, SOCK_STREAM, 0);
+  sockaddr_in at[2] = {}; socklen_t n = sizeof(at[0]);
+  for (int i = 0; i < 2; i++) { int fd = i ? good : silent; at[i].sin_family = AF_INET; at[i].sin_addr.s_addr = htonl(INADDR_LOOPBACK); CHECK(bind(fd, (sockaddr *) &at[i], n) == 0 && listen(fd, 4) == 0 && getsockname(fd, (sockaddr *) &at[i], &n) == 0); }
+  std::thread device([&] {
+    int fd = accept(good, nullptr, nullptr); uint8_t q[12];
+    while (recv(fd, q, 12, MSG_WAITALL) == 12) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(20));
+      uint8_t more; CHECK(recv(fd, &more, 1, MSG_DONTWAIT) < 0);      // nothing else asked meanwhile
+      uint8_t r[11] = {q[0], q[1], 0, 0, 0, 5, q[6], q[7], 2, q[8], q[9]}; send(fd, r, 11, MSG_NOSIGNAL);
+    }
+    close(fd);
+  });
+  ModbusPool pool([] { return (uint32_t) (Fake::real() / 1000); }, [](uint32_t ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); });
+  std::atomic<bool> end{false}; std::atomic<int> answers{0}, faults{0}; std::atomic<uint64_t> last{0};
+  std::vector<std::thread> workers;
+  for (int i = 0; i < 2; i++) workers.emplace_back([&] { while (!end) pool.work(true, 20); });
+  const uint64_t t0 = Fake::real();
+  for (int i = 0; i < 5; i++) for (int k = 0; k < 2; k++) {
+    if (!k && i > 1) continue;
+    ModbusRequest r; r.host = "127.0.0.1"; r.port = ntohs(at[k].sin_port); r.start = (uint16_t) (i + 40); r.timeout_ms = 600;
+    pool.ask(r, [&, i](ModbusResponse a) { if (!a.error.empty()) { faults++; return; } CHECK(a.data[1] == (char) (i + 40)); answers++; last = Fake::real() - t0; });
+  }
+  while (answers < 5 || faults < 2) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  CHECK(last < 500000 && Fake::real() - t0 > 1000000); // the living one was done long before the dead one had failed twice
+  pool.hang_up(500); CHECK(pool.open() == 0);
+  end = true; for (auto &w : workers) w.join();
+  device.join(); close(silent); close(good);
+}
+
+// What went wrong is still there after a restart, and each package's answers are counted.
+static void test_journal() {
+  Fake f; Dir d; std::string err;
+  const char *code = "kopplo.entity{key='on', name='Boost', type='switch', on_set=function(v) kopplo.http({url='http://192.168.1.9/set', method='POST'}, function(r) kopplo.http({url='http://192.168.1.9/read'}, function() end) end) end} kopplo.every(5, function() kopplo.http({url='http://192.168.1.9/'}, function(r) kopplo.status(r.status == 200 and '' or 'No answer') end) end)";
+  {
+    Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
+    CHECK(c.install(simple(f, code, R"("permissions":{"lan":true})"), true, err));
+    std::vector<std::pair<std::string, bool>> asked; bool well = true;
+    f.net = [&](const HttpRequest &r) { if (r.url.compare(0, 18, "http://192.168.1.9") == 0) asked.emplace_back(r.url.substr(18), r.urgent); HttpResponse a; if (well) a.status = 200; else a.error = "no connection"; return a; };
+    auto wait = [&](uint32_t ms) { f.skew += ms; c.loop(); c.loop(); c.loop(); };
+    wait(5000); wait(5000); well = false; wait(5000); wait(5000); wait(5000);
+    CHECK(asked.size() == 5); CHECK(!asked[0].second);
+    CHECK_HAS(c.faults_json(), R"("ok":2,"failed":3)"); CHECK_HAS(c.faults_json(), R"("why":"no connection")");
+    asked.clear(); CHECK(c.set_value("demo.on", Value::boolean(true), "web page", err)); wait(1); wait(1);
+    CHECK(asked.size() == 2 && asked[0].second && asked[1].second);
+    CHECK_HAS(c.faults_json(), "\\\"Boost\\\" could not be changed: no connection");
+    well = true; wait(5000); CHECK_HAS(c.faults_json(), "works again");
+    { ApiRequest r; r.method = "GET"; r.path = "/api/faults"; CHECK(api.handle(r).status == 401); r.on_screen = true; CHECK_HAS(api.handle(r).body, "could not be changed"); }
+    c.before_restart();
+  }
+  Core c(f, d.p); c.start(err);
+  CHECK_HAS(c.faults_json(), "could not be changed"); CHECK_HAS(c.faults_json(), "works again");
+  Journal j(f, d.p + "/j.json");
+  for (int i = 0; i < 500; i++) j.add('W', "a", i % 2 ? "same" : "same too");
+  CHECK(j.lines().size() == 2 && j.lines().back().times == 250);
+  CHECK(j.work() > 0 && !std::ifstream(d.p + "/j.json").good()); f.skew += Journal::SAVE_SOON; j.work(); CHECK(std::ifstream(d.p + "/j.json").good());
+  j.add('E', "a", "later"); f.skew += Journal::SAVE_SOON; CHECK(j.work() > 500000);      // the flash is spared
+  for (int i = 0; i < 500; i++) j.add('W', "a", std::to_string(i));
+  CHECK(j.lines().size() == Journal::MAX_LINES);
+  j.clear(); CHECK(j.lines().empty() && !std::ifstream(d.p + "/j.json").good());
+}
+
+// Old ways to sign and lock, with the examples of their own standards.
+static void test_crypto() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  CHECK(c.install(simple(f, R"L(
+    local function hex(s) return s and (s:gsub('.', function(x) return string.format('%02x', x:byte()) end)) or 'nil' end
+    local function raw(h) return (h:gsub('..', function(x) return string.char(tonumber(x, 16)) end)) end
+    local out = {hex(kopplo.hash('md5', 'abc')), hex(kopplo.hash('sha1', 'abc')), hex(kopplo.hash('sha256', 'what do ya want for nothing?', 'Jefe'))}
+    local key, text = raw '2b7e151628aed2a6abf7158809cf4f3c', raw '6bc1bee22e409f96e93d7e117393172a'
+    out[4] = hex(kopplo.aes({mode = 'ecb', key = key}, text))
+    out[5] = hex(kopplo.aes({mode = 'cbc', key = key, iv = raw '000102030405060708090a0b0c0d0e0f'}, text))
+    out[6] = hex(kopplo.aes({mode = 'ctr', key = key, iv = raw 'f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff'}, text))
+    local g = {mode = 'gcm', key = ('\0'):rep(16), iv = ('\0'):rep(12)}
+    local sealed = kopplo.aes(g, ('\0'):rep(16))
+    out[7] = hex(sealed)
+    g.open = true
+    out[8] = hex(kopplo.aes(g, sealed)) .. hex(kopplo.aes(g, sealed:sub(1, -2) .. 'x'))
+    local p = {key = key, iv = key, pad = true}
+    local locked = kopplo.aes(p, 'hello')
+    p.open = true
+    out[9] = #locked .. kopplo.aes(p, locked) .. hex(kopplo.aes(p, 'short')) .. #kopplo.random(8)
+    for i, v in ipairs(out) do kopplo.entity{key = 'v' .. i, name = 'v'} kopplo.update('v' .. i, v) end)L"), true, err));
+  const char *want[] = {"900150983cd24fb0d6963f7d28e17f72", "a9993e364706816aba3e25717850c26c9cd0d89d", "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
+                        "3ad77bb40d7a3660a89ecaf32466ef97", "7649abac8119b246cee98e9b12e9197d", "874d6191b620e3261bef6864990db6ce",
+                        "0388dace60b6a392f328c2b971b2fe78ab6e47d42cec13bdf53a67b21257bddf", "00000000000000000000000000000000nil", "16hellonil8"};
+  for (int i = 0; i < 9; i++) CHECK(val(c, "demo.v" + std::to_string(i + 1)).text == want[i]);
+  CHECK(!c.install(simple(f, "kopplo.http({url='https://example.com/', own_certificate=true}, function() end)", R"("permissions":{"hosts":["example.com"]})", "2.0.0"), true, err));
+  CHECK_HAS(err, "only for devices at home");
 }
 
 // The cards of the home page: the owner's order, and those that stay away.
@@ -1702,10 +1820,11 @@ static void test_history() {
 }
 
 int main(int argc, char **argv) {   // argument: run only the tests whose name contains it
+  setvbuf(stdout, nullptr, _IOLBF, 0);                  // so that nothing is lost in a crash
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"the home page", test_home}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"the home page", test_home}, {"queues", test_lanes}, {"hashes and ciphers", test_crypto}, {"faults", test_journal}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

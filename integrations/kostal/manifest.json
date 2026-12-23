@@ -1,0 +1,39 @@
+{
+  "id": "kostal",
+  "type": "integration",
+  "name": "Kostal Plenticore",
+  "version": "1.0.0",
+  "description": "Kostal Plenticore and Piko IQ inverters over Modbus TCP: solar, house, grid and battery.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Kostal interface description Modbus (TCP) and SunSpec, checked against evcc (MIT)",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the inverter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Modbus number of the device",
+      "type": "number",
+      "min": 0,
+      "max": 247,
+      "default": 71
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

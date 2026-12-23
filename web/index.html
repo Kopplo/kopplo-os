@@ -929,15 +929,24 @@ $('restore').onchange = async ev => {
   }, async () => { await refresh(); if (ask.length) alertBox(t('Done. Type the passwords again for: {0}', packages.filter(p => ask.includes(p.id)).map(p => p.name).join(', '))); });
 };
 async function logDialog() {
-  const [list, more] = await Promise.all([api('GET', '/log'), api('GET', '/log/details')]), of = id => (packages.find(p => p.id === id) || {}).name || id;
+  const [list, more, kept] = await Promise.all([api('GET', '/log'), api('GET', '/log/details'), api('GET', '/faults')]), of = id => (packages.find(p => p.id === id) || {}).name || id;
   const box = h('div', {className: 'log'}, list.slice().reverse().map(([time, level, from, text]) => h('div', {className: level === 'E' ? 'bad' : level === 'W' ? 'warn' : ''}, h('span', {className: 'dim'}, (time ? new Date(time * 1000).toLocaleTimeString(region()) : '') + ' ' + of(from)), h('div', {}, text))));
+  const at = time => { const d = new Date(time * 1000); return !time ? '' : d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString(region()) : d.toLocaleString(region(), {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); };
+  const health = kept.packages.map(p => { const share = p.failed / ((p.ok + p.failed) || 1); return {...p, share, tone: share > .5 ? 'bad' : share > .05 ? 'warn' : ''}; }).sort((a, b) => b.share - a.share);
+  const doing = h('div', {className: 'log'}, health.map(p => h('div', {}, h('div', {className: 'row'}, h('span', {}, p.name), h('span', {className: p.tone || 'dim'}, p.failed ? t('{0} of {1} failed', p.failed, p.ok + p.failed) : t('{0} answers, all well', p.ok))),
+    h('div', {className: 'dim'}, [p.usual_ms >= 50 && t('usually {0} s', (p.usual_ms / 1000).toFixed(1)), p.failed > 0 && t('last failure {0}: {1}', at(p.last_failed), p.why)].filter(Boolean).join(' · ')))));
+  const faults = h('div', {className: 'log'}, kept.faults.slice().reverse().map(([first, last, level, from, text, times]) => h('div', {className: level === 'E' ? 'bad' : level === 'W' ? 'warn' : ''}, h('span', {className: 'dim'}, at(last) + ' ' + of(from) + (times > 1 ? ' · ' + t('{0} times since {1}', times, at(first)) : '')), h('div', {}, text))));
+  const clear = () => confirmBox(t('Clear the faults?'), t('Nothing else changes.'), t('Clear'), () => api('DELETE', '/faults'), logDialog);
   const pick = h('select', {'aria-label': t('Integration')}, packages.map(p => h('option', {value: p.id}, p.name)));
   const save = () => {
-    const lines = [`Kopplo OS ${hub.version || ''}  ${new Date().toISOString()}`, `up ${hub.uptime} s`, '', ...packages.map(p => [p.id, p.version, p.state, p.error || p.status].filter(Boolean).join('  ')), '', ...list.map(([time, level, from, text]) => `${time ? new Date(time * 1000).toISOString() : '-'} ${level} ${from}: ${text}`), '', more.text];
+    const lines = [`Kopplo OS ${hub.version || ''}  ${new Date().toISOString()}`, `up ${hub.uptime} s`, '', ...packages.map(p => [p.id, p.version, p.state, p.error || p.status].filter(Boolean).join('  ')), 'requests in the last 24 hours:', ...kept.packages.map(p => `${p.id}  ok ${p.ok}  failed ${p.failed}  usually ${p.usual_ms} ms  slowest ${p.slowest_ms} ms  ${p.why || ''}`), '', 'faults:', ...kept.faults.map(([first, last, level, from, text, times]) => `${last ? new Date(last * 1000).toISOString() : '-'} ${level} ${from}: ${text}${times > 1 ? ` (${times} times)` : ''}`), '', 'since the start:', ...list.map(([time, level, from, text]) => `${time ? new Date(time * 1000).toISOString() : '-'} ${level} ${from}: ${text}`), '', more.text];
     h('a', {href: URL.createObjectURL(new Blob([lines.join('\n')], {type: 'text/plain'})), download: 'kopplo-log.txt'}).click();
   };
-  dialog(h('div', {className: 'row'}, h('h2', {}, t('Log')), closeX()), list.length ? box : h('div', {className: 'dim'}, t('Nothing has happened since the hub started.')),
-    h('div', {className: 'actions'}, h('button', {onclick: logDialog}, t('Look again')), h('button', {onclick: save}, t('Save as a file'))),
+  dialog(h('div', {className: 'row'}, h('h2', {}, t('Log')), closeX()),
+    h('h3', {}, t('Faults and warnings')), kept.faults.length ? faults : h('div', {className: 'dim'}, t('None. They are kept here, also over a restart.')),
+    health.length > 0 && [h('h3', {}, t('Contact with the devices, last 24 hours')), doing],
+    h('details', {}, h('summary', {}, t('Everything since the hub started')), list.length ? box : h('div', {className: 'dim'}, t('Nothing has happened since the hub started.'))),
+    h('div', {className: 'actions'}, h('button', {onclick: logDialog}, t('Look again')), h('button', {onclick: save}, t('Save as a file')), kept.faults.length > 0 && h('button', {onclick: clear}, t('Clear'))),
     packages.length && h('details', {open: !!(more.on.length || more.text)}, h('summary', {}, t('Find a fault')), h('div', {className: 'dim'}, t('The hub writes down every request of one integration for half an hour. Passwords are not in it, but addresses in your home are.')),
       more.on.map(id => h('div', {className: 'row'}, of(id), h('button', {onclick: () => api('POST', `/packages/${id}/no_details`).then(logDialog)}, t('Stop')))),
       h('div', {className: 'row'}, pick, h('button', {onclick: () => api('POST', `/packages/${pick.value}/details`).then(logDialog)}, t('Start'))),

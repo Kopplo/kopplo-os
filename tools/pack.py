@@ -39,10 +39,20 @@ def problems(folder, m, words, code):
             if k not in known: yield f"translations/{lang}.json: this text is no longer used: {k!r}"
             elif not isinstance(v, str) or k.count("%s") != v.count("%s"): yield f"translations/{lang}.json: %s does not match in {k!r}"
 
+def use(code, done=None):
+    """Puts the parts from shared/ in the place of the lines "--@use name", each of them once and without its remarks."""
+    done = set() if done is None else done
+    def part(m):
+        if m[1] in done: return ""
+        done.add(m[1])
+        text = (ROOT / "shared" / f"{m[1]}.lua").read_text("utf-8")
+        return use(re.sub(r"(?m)^[ \t]*--(?!@use ).*\n", "", text), done).rstrip("\n")
+    return re.sub(r"(?m)^--@use (\w+)$", part, code)
+
 def load(folder):
     folder = pathlib.Path(folder).resolve()
     m = json.loads((folder / "manifest.json").read_text("utf-8"))
-    code = (folder / "main.lua").read_text("utf-8")
+    code = use((folder / "main.lua").read_text("utf-8"))
     words = {p.stem: json.loads(p.read_text("utf-8")) for p in sorted((folder / "translations").glob("*.json"))}
     return m, code, words, list(problems(folder, m, words, code))
 

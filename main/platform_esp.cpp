@@ -9,13 +9,17 @@
 #include "esp_littlefs.h"
 #include "esp_log.h"
 #include "esp_random.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
-#include "freertos/queue.h"
+#include "freertos/idf_additions.h"
 #include "freertos/task.h"
 #include "keys.h"
+#include "kopplo/lanes.h"
+#include "mbedtls/aes.h"
 #include "mbedtls/chachapoly.h"
 #include "mbedtls/ecp.h"
+#include "mbedtls/gcm.h"
 #include "mbedtls/md.h"
 #include "mbedtls/pk.h"
 #include "mbedtls/pkcs5.h"
@@ -32,20 +36,25 @@ namespace {
 
 struct Job { HttpRequest req; HttpDone done; };
 
-// One request at a time: each https connection costs about 40 KB while it is open.
+// A few at once, but one at a time for each address, see lanes.h. These tasks mostly wait, so their stacks and
+// buffers are in the slow memory; the fast memory is for the Wi-Fi and the screen.
+constexpr int HTTP_TASKS = 3, MODBUS_TASKS = 3;
+void waiting_task(TaskFunction_t fn, const char *name, uint32_t stack, void *arg) {
+  if (xTaskCreateWithCaps(fn, name, stack, arg, 4, nullptr, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) ESP_LOGE(name, "no memory for the task");
+}
 void http_task(void *arg) {
-  auto queue = static_cast<QueueHandle_t>(arg);
+  auto &lanes = *static_cast<Lanes<std::unique_ptr<Job>> *>(arg);
   for (;;) {
-    Job *raw;
-    xQueueReceive(queue, &raw, portMAX_DELAY);
-    std::unique_ptr<Job> job(raw);
+    std::string lane;
+    std::unique_ptr<Job> job;
+    if (!lanes.take(lane, job, 60000)) continue;
     HttpResponse res;
     // Packages start before the Wi-Fi does. Better a late answer than an error.
     for (int i = 0; i < 100 && !network_online(); i++) vTaskDelay(pdMS_TO_TICKS(200));
     esp_http_client_config_t cfg = {};
     cfg.url = job->req.url.c_str();
     cfg.timeout_ms = (int) job->req.timeout_ms;
-    cfg.crt_bundle_attach = esp_crt_bundle_attach;
+    if (job->req.own_certificate) cfg.skip_cert_common_name_check = true; else cfg.crt_bundle_attach = esp_crt_bundle_attach;
     cfg.disable_auto_redirect = true;                  // the core only checked this address
     cfg.buffer_size = 2048;
     cfg.buffer_size_tx = 2048;
@@ -80,23 +89,13 @@ void http_task(void *arg) {
       }
       esp_http_client_cleanup(c);
     }
+    lanes.done(lane);
     job->done(std::move(res));
   }
 }
 
-struct ModbusJob { ModbusRequest req; ModbusDone done; };
 void modbus_task(void *arg) {
-  auto queue = static_cast<QueueHandle_t>(arg);
-  static ModbusTcp client([] { return (uint32_t) (esp_timer_get_time() / 1000); }, [](uint32_t ms) { vTaskDelay(pdMS_TO_TICKS(ms)); });
-  for (;;) {
-    ModbusJob *raw;
-    if (xQueueReceive(queue, &raw, pdMS_TO_TICKS(30000)) != pdTRUE) { client.close_idle(); continue; }
-    if (!raw) { client.close_all(); vTaskSuspend(nullptr); }     // the hub is about to restart
-    std::unique_ptr<ModbusJob> job(raw);
-    ModbusResponse res;
-    if (network_online()) res = client.transact(job->req); else res.error = "no connection";
-    job->done(std::move(res));
-  }
+  for (;;) static_cast<ModbusPool *>(arg)->work(network_online(), 30000);
 }
 
 void link_task(void *arg) {
@@ -163,6 +162,47 @@ class EspPlatform : public Platform {
     mbedtls_ecp_group_free(&g);
     return ok ? std::string((const char *) out, 32) : "";
   }
+  std::string hash(const std::string &kind, const std::string &data, const std::string &key) override {
+    const auto *md = mbedtls_md_info_from_type(kind == "md5" ? MBEDTLS_MD_MD5 : kind == "sha1" ? MBEDTLS_MD_SHA1 : kind == "sha256" ? MBEDTLS_MD_SHA256 : MBEDTLS_MD_NONE);
+    if (!md) return "";
+    std::string out(mbedtls_md_get_size(md), '\0');
+    auto *in = (const uint8_t *) data.data();
+    auto *to = (uint8_t *) &out[0];
+    const int bad = key.empty() ? mbedtls_md(md, in, data.size(), to) : mbedtls_md_hmac(md, (const uint8_t *) key.data(), key.size(), in, data.size(), to);
+    return bad ? "" : out;
+  }
+  bool aes(const std::string &mode, bool seal, const std::string &key, const std::string &iv, const std::string &also, std::string &text) override {
+    auto *k = (const uint8_t *) key.data();
+    const unsigned bits = key.size() * 8;
+    if (mode == "gcm") {
+      if (!seal && text.size() < 16) return false;
+      const size_t size = seal ? text.size() : text.size() - 16;
+      text.resize(size + 16);
+      auto *p = (uint8_t *) &text[0];
+      auto *ad = (const uint8_t *) also.data(), *v = (const uint8_t *) iv.data();
+      mbedtls_gcm_context g;
+      mbedtls_gcm_init(&g);
+      const bool ok = mbedtls_gcm_setkey(&g, MBEDTLS_CIPHER_ID_AES, k, bits) == 0 &&
+                      (seal ? mbedtls_gcm_crypt_and_tag(&g, MBEDTLS_GCM_ENCRYPT, size, v, iv.size(), ad, also.size(), p, p, 16, p + size)
+                            : mbedtls_gcm_auth_decrypt(&g, size, v, iv.size(), ad, also.size(), p + size, 16, p, p)) == 0;
+      mbedtls_gcm_free(&g);
+      if (!seal) text.resize(size);
+      return ok;
+    }
+    mbedtls_aes_context c;
+    mbedtls_aes_init(&c);
+    auto *p = (uint8_t *) &text[0];
+    uint8_t v[16] = {}, block[16];
+    std::copy_n(iv.data(), std::min<size_t>(16, iv.size()), (char *) v);
+    const int way = seal ? MBEDTLS_AES_ENCRYPT : MBEDTLS_AES_DECRYPT;
+    bool ok = (seal || mode == "ctr" ? mbedtls_aes_setkey_enc(&c, k, bits) : mbedtls_aes_setkey_dec(&c, k, bits)) == 0;
+    size_t at = 0;
+    if (mode == "cbc") ok = ok && mbedtls_aes_crypt_cbc(&c, way, text.size(), v, p, p) == 0;
+    else if (mode == "ctr") ok = ok && mbedtls_aes_crypt_ctr(&c, text.size(), &at, v, block, p, p) == 0;
+    else for (size_t i = 0; ok && i + 16 <= text.size(); i += 16) ok = mbedtls_aes_crypt_ecb(&c, way, p + i, p + i) == 0;
+    mbedtls_aes_free(&c);
+    return ok;
+  }
   bool chacha(bool seal, const std::string &key, uint64_t nonce, const std::string &also, std::string &text) override {
     uint8_t iv[12] = {};
     for (int i = 0; i < 8; i++) iv[4 + i] = (uint8_t) (nonce >> (8 * i));
@@ -187,32 +227,30 @@ class EspPlatform : public Platform {
     ESP_LOG_LEVEL(level == 'E' ? ESP_LOG_ERROR : level == 'W' ? ESP_LOG_WARN : ESP_LOG_INFO, tag.c_str(), "%s", text.c_str());
   }
   void http(HttpRequest req, HttpDone done) override {
-    if (!queue_) {
-      queue_ = xQueueCreate(16, sizeof(Job *));
-      xTaskCreate(http_task, "http", 8192, queue_, 4, nullptr);
-    }
-    auto *job = new Job{std::move(req), std::move(done)};
-    if (xQueueSend(queue_, &job, 0) == pdTRUE) return;
+    if (!http_on_) for (int i = 0; i < HTTP_TASKS; i++) waiting_task(http_task, "http", 8192, &http_);
+    http_on_ = true;
+    const std::string lane = lane_of(req.url);
+    const bool urgent = req.urgent;
+    auto job = std::make_unique<Job>(Job{std::move(req), std::move(done)});
+    if (http_.put(lane, urgent, std::move(job))) return;
     HttpResponse r;
     r.error = "too many requests";
     job->done(std::move(r));
-    delete job;
   }
   void modbus(ModbusRequest req, ModbusDone done) override {
-    if (!modbus_queue_) {                              // only on hubs that use it
-      modbus_queue_ = xQueueCreate(32, sizeof(ModbusJob *));
-      xTaskCreate(modbus_task, "modbus", 4096, modbus_queue_, 4, nullptr);
-    }
-    auto *job = new ModbusJob{std::move(req), std::move(done)};
-    if (xQueueSend(modbus_queue_, &job, 0) == pdTRUE) return;
-    ModbusResponse r;
-    r.error = "too many requests";
-    job->done(std::move(r));
-    delete job;
+    if (!modbus_on_) for (int i = 0; i < MODBUS_TASKS; i++) waiting_task(modbus_task, "modbus", 6144, &modbus_);      // only on hubs that use it
+    modbus_on_ = true;
+    modbus_.ask(std::move(req), std::move(done));
   }
-  void hang_up() override {
-    ModbusJob *none = nullptr;
-    if (modbus_queue_ && xQueueSendToFront(modbus_queue_, &none, 0) == pdTRUE) vTaskDelay(pdMS_TO_TICKS(1500));    // a question may be on its way
+  void hang_up() override { if (modbus_on_) modbus_.hang_up(1500); }
+  std::string start_reason() override {
+    switch (esp_reset_reason()) {
+      case ESP_RST_PANIC: return "The hub started again after a fault in its software";
+      case ESP_RST_INT_WDT: case ESP_RST_TASK_WDT: case ESP_RST_WDT: return "The hub started again because it had stopped answering";
+      case ESP_RST_BROWNOUT: return "The hub started again because the power was too weak";
+      case ESP_RST_POWERON: return "The hub started after a power cut or because it was switched on";
+      default: return "";
+    }
   }
   void *big_realloc(void *p, size_t n) override { return heap_caps_realloc(p, n, MALLOC_CAP_SPIRAM); }
   void big_free(void *p) override { heap_caps_free(p); }
@@ -254,7 +292,9 @@ class EspPlatform : public Platform {
   eh_host_bt_mcu_hci_tx_fn_t ble_tx_{nullptr};
 #endif
   TaskHandle_t link_task_{nullptr};
-  QueueHandle_t queue_{nullptr}, modbus_queue_{nullptr};
+  Lanes<std::unique_ptr<Job>> http_{32};
+  ModbusPool modbus_{[] { return (uint32_t) (esp_timer_get_time() / 1000); }, [](uint32_t ms) { vTaskDelay(pdMS_TO_TICKS(ms)); }};
+  bool http_on_{false}, modbus_on_{false};
 };
 
 }  // namespace

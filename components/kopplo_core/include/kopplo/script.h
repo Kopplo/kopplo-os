@@ -27,6 +27,11 @@ class Script {
   static constexpr uint32_t CALL_MS = 400;             // longest single run
   static constexpr uint32_t START_MS = 2000;           // loading the code
   static constexpr int MAX_TIMERS = 32, MAX_HTTP = 2, HTTP_PER_MINUTE = 60, MAX_MODBUS = 4, MAX_LINKS = 8;
+  static constexpr int EXTRA = 2;                      // more of them, for what somebody waits for
+
+  // Somebody has set a value: what the package asks its device because of that goes first. `left`: how many
+  // steps further it still counts, so that a long round of readings afterwards does not.
+  struct Wish { std::string key; int left{0}; };
 
   Script(Core &core, const Package &pkg, std::map<std::string, Value> settings, uint32_t generation);
   ~Script();
@@ -37,8 +42,8 @@ class Script {
   static bool check_syntax(Platform &platform, const std::string &code, std::string &err);
   void run_due();                                      // timers that are due
   uint32_t next_due_ms() const;                        // ms until the next timer
-  void on_http(int ref, const HttpResponse &res);
-  void on_modbus(int ref, const ModbusResponse &res);
+  void on_http(int ref, const HttpResponse &res, const Wish &wish);
+  void on_modbus(int ref, const ModbusResponse &res, const Wish &wish);
   void on_link(int slot, LinkEvent event, int type, const std::string &data);
   void on_visit(int slot, int link, LinkEvent event, int type, const std::string &data);
   void on_ble(const Advert *a);                        // nullptr: this hub does not hear Bluetooth
@@ -60,7 +65,7 @@ class Script {
   uint32_t generation() const { return generation_; }
 
  private:
-  struct Timer { int id; int ref; uint32_t due, every; };
+  struct Timer { int id; int ref; uint32_t due, every; Wish wish; };
   struct Watch { std::string id; int ref; };
 
   static void *alloc_(void *ud, void *p, size_t osize, size_t nsize);
@@ -82,6 +87,9 @@ class Script {
   static int l_send_(lua_State *L);
   static int l_disconnect_(lua_State *L);
   static int l_base64_(lua_State *L);
+  static int l_hash_(lua_State *L);
+  static int l_aes_(lua_State *L);
+  static int l_random_(lua_State *L);
   static int l_every_(lua_State *L);
   static int l_after_(lua_State *L);
   static int l_cancel_(lua_State *L);
@@ -101,6 +109,7 @@ class Script {
   static int l_on_change_(lua_State *L);
 
   int add_timer_(lua_State *L, bool repeat);
+  Wish next_wish_() const { return wish_.left > 0 ? Wish{wish_.key, wish_.left - 1} : Wish{}; }
   Entity &own_entity_(lua_State *L, int arg);
   bool call_(int nargs, uint32_t limit_ms);            // function and arguments are on the stack
 
@@ -130,6 +139,7 @@ class Script {
   uint32_t hooks_{0}, hooks_from_{0};
   int next_timer_{1}, http_open_{0}, modbus_open_{0};
   std::deque<uint32_t> http_times_;
+  Wish wish_;
 };
 
 }  // namespace kopplo

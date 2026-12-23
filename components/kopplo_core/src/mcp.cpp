@@ -24,6 +24,7 @@ static const Tool TOOLS[] = {
     {"get_history", "What values were: for each value the mean, least and most in each step, or for meters what was used. 'at' has the time each began, in seconds since 1970, or only the first when 'step' says how many seconds each lasts. Day gives five minutes, week and month hours, year days.",
      R"({"type":"object","properties":{"ids":{"type":"array","items":{"type":"string"},"description":"At most 24"},"span":{"type":"string","enum":["day","week","month","year"]},"back":{"type":"integer","description":"1 = the period before, and so on"}},"required":["ids","span"]})", false},
     {"list_packages", "Installed integrations and add-ons: state, problems, settings (never passwords), permissions and use of memory and processor.", R"({"type":"object","properties":{}})", false},
+    {"get_faults", "Warnings and errors, kept over a restart: [first time, last time, level, package, text, how many times]. And for each package how many requests to its devices were answered and how many failed in the last 24 hours, with the latest reason. Start here when something does not work.", R"({"type":"object","properties":{}})", false},
     {"get_log", "The latest messages from the packages and the hub, oldest first.", R"({"type":"object","properties":{"package":{"type":"string"}}})", false},
     {"package_guide", "How to write a package: the manifest, the Lua functions and the rules. Read it before proposing one.", R"({"type":"object","properties":{}})", false},
     {"read_package", "The manifest and Lua code of an installed package, to learn from or to improve.", R"({"type":"object","properties":{"package":{"type":"string"}},"required":["package"]})", false},
@@ -217,6 +218,8 @@ McpResponse Mcp::handle(const McpRequest &r) {
       if (old != core_.automations.all().end() && (old->second.by.empty() || old->second.on)) { d["replaces"] = id; mine.clear(); }
       ok = core_.automations.save(mine, d.as<JsonObjectConst>(), r.client, err);
       say = ok ? "Saved, but turned off. The owner finds it on the hub's page under Automations and turns it on there." : err;
+    } else if (tool == "get_faults") {
+      say = core_.faults_json();
     } else if (tool == "get_log") {
       say = core_.log_json(package);
       if (!core_.details().empty()) say += "\n\n" + core_.details();

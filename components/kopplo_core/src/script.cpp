@@ -56,6 +56,7 @@ bool Script::call_(int nargs, uint32_t limit_ms) {
   deadline_ = pf.millis() + limit_ms;
   uint64_t t0 = pf.micros();
   int r = lua_pcall(L_, nargs, 0, 0);
+  wish_ = {};
   // Reading an answer leaves a lot behind. Lua would keep it until its next round; cleaning up when
   // the memory has grown by half keeps every package small. It counts as the package's own time.
   if (usage_.memory > clean_ + clean_ / 2 + 16384) { lua_gc(L_, LUA_GCCOLLECT); clean_ = usage_.memory; }
@@ -86,7 +87,7 @@ int Script::setup_(lua_State *L) {
   for (auto &f : base) lua_register(L, f.name, f.func);
   static const luaL_Reg api[] = {
       {"entity", l_entity_}, {"update", l_update_}, {"series", l_series_}, {"setting", l_setting_}, {"status", l_status_},
-      {"http", l_http_}, {"modbus", l_modbus_}, {"connect", l_connect_}, {"send", l_send_}, {"disconnect", l_disconnect_}, {"listen", l_listen_}, {"webhook", l_webhook_}, {"bluetooth", l_bluetooth_}, {"offer", l_offer_}, {"base64", l_base64_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
+      {"http", l_http_}, {"modbus", l_modbus_}, {"connect", l_connect_}, {"send", l_send_}, {"disconnect", l_disconnect_}, {"listen", l_listen_}, {"webhook", l_webhook_}, {"bluetooth", l_bluetooth_}, {"offer", l_offer_}, {"base64", l_base64_}, {"hash", l_hash_}, {"aes", l_aes_}, {"random", l_random_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
       {"json_decode", l_json_decode_}, {"json_encode", l_json_encode_}, {"log", l_print_}, {"get", l_get_}, {"keep", l_keep_}, {"kept", l_kept_},
       {"get_series", l_get_series_}, {"set", l_set_}, {"on_change", l_on_change_}, {nullptr, nullptr}};
   luaL_newlib(L, api);
@@ -205,7 +206,9 @@ static void push_value(lua_State *L, const Value &v) {
 }
 static std::string field(lua_State *L, int t, const char *name, const char *def = "") {
   lua_getfield(L, t, name);
-  std::string s = lua_type(L, -1) == LUA_TSTRING ? lua_tostring(L, -1) : def;
+  size_t n = 0;
+  const char *p = lua_type(L, -1) == LUA_TSTRING ? lua_tolstring(L, -1, &n) : nullptr;      // may hold any byte
+  std::string s = p ? std::string(p, n) : def;
   lua_pop(L, 1);
   if (s.size() > 4096) luaL_error(L, "'%s' is too long", name);
   return s;
@@ -325,7 +328,7 @@ int Script::l_status_(lua_State *L) {
   if (out.size() > 200) out.resize(200);
   if (out == s->status_) return 0;
   s->status_ = out;
-  if (out.empty()) s->core_.log('I', s->manifest_.id, "works again"); else s->core_.log('W', s->manifest_.id, out);
+  if (out.empty()) s->core_.log('I', s->manifest_.id, "works again", true); else s->core_.log('W', s->manifest_.id, out);
   s->core_.touch();
   return 0;
 }
@@ -415,7 +418,7 @@ int Script::add_timer_(lua_State *L, bool repeat) {
   lua_settop(L, 2);
   int ref = luaL_ref(L, LUA_REGISTRYINDEX);
   uint32_t ms = (uint32_t) (sec * 1000);
-  timers_.push_back({next_timer_, ref, core_.platform().millis() + ms, repeat ? ms : 0});
+  timers_.push_back({next_timer_, ref, core_.platform().millis() + ms, repeat ? ms : 0, repeat ? Wish{} : next_wish_()});
   lua_pushinteger(L, next_timer_++);
   return 1;
 }
@@ -467,6 +470,7 @@ void Script::run_due() {
     auto it = std::find_if(timers_.begin(), timers_.end(), [id](const Timer &t) { return t.id == id; });
     if (it == timers_.end()) continue;                 // cancelled by an earlier one
     lua_rawgeti(L_, LUA_REGISTRYINDEX, it->ref);
+    wish_ = it->wish;
     if (it->every) {
       it->due = now + it->every;
     } else {
@@ -513,12 +517,17 @@ int Script::l_http_(lua_State *L) {
     if (n > 32768) return luaL_error(L, "the body is too long");
     r.body.assign(p, n);
   }
+  lua_getfield(L, 1, "own_certificate");
+  r.own_certificate = lua_toboolean(L, -1);
+  if (r.own_certificate && lane_of(r.url).find_first_not_of("0123456789.:") != std::string::npos) return luaL_error(L, "own_certificate is only for devices at home");
   if (lua_getfield(L, 1, "timeout") == LUA_TNUMBER) r.timeout_ms = (uint32_t) (std::min(60.0, std::max(1.0, (double) lua_tonumber(L, -1))) * 1000);
   if (lua_getfield(L, 1, "max_body") == LUA_TNUMBER) r.max_body = (size_t) std::min(262144.0, std::max(256.0, (double) lua_tonumber(L, -1)));
 
   uint32_t now = s->core_.platform().millis();
   while (!s->http_times_.empty() && now - s->http_times_.front() > 60000) s->http_times_.pop_front();
-  if (s->http_open_ >= MAX_HTTP || s->http_times_.size() >= (size_t) HTTP_PER_MINUTE) return luaL_error(L, "too many requests at once");
+  r.urgent = s->wish_.left > 0;
+  const int more = r.urgent ? EXTRA : 0;
+  if (s->http_open_ >= MAX_HTTP + more || s->http_times_.size() >= (size_t) (HTTP_PER_MINUTE + 5 * more)) return luaL_error(L, "too many requests at once");
   lua_settop(L, 2);
   int ref = luaL_ref(L, LUA_REGISTRYINDEX);
   s->http_times_.push_back(now);
@@ -530,17 +539,23 @@ int Script::l_http_(lua_State *L) {
   uint32_t gen = s->generation_;
   // Without what stands after the question mark: that can be a password.
   std::string what = core->detailed(id) ? r.method + " " + r.url.substr(0, r.url.find('?')) : "";
-  core->platform().http(std::move(r), [core, id, gen, ref, what, now](HttpResponse res) {
+  const bool write = r.method != "GET";
+  const Wish wish = s->next_wish_();
+  core->platform().http(std::move(r), [core, id, gen, ref, what, now, write, wish](HttpResponse res) {
     auto shared = std::make_shared<HttpResponse>(std::move(res));
-    core->post([core, id, gen, ref, shared, what, now]() {
+    core->post([core, id, gen, ref, shared, what, now, write, wish]() {
+      // 401 is how a service says that the key it gave is too old: part of the routine.
+      const bool well = shared->status && (shared->status < 400 || shared->status == 401);
+      core->answered(id, gen, write ? wish.key : "", well ? "" : shared->status ? "HTTP " + std::to_string(shared->status) : shared->error.empty() ? "no answer" : shared->error, now);
       if (!what.empty()) core->detail(id, what + " -> " + (shared->error.empty() ? std::to_string(shared->status) + ", " + std::to_string(shared->body.size()) + " bytes" : shared->error) + ", " + std::to_string(core->platform().millis() - now) + " ms");
-      if (Script *x = core->script(id, gen)) x->on_http(ref, *shared);
+      if (Script *x = core->script(id, gen)) x->on_http(ref, *shared, wish);
     });
   });
   return 0;
 }
 
-void Script::on_http(int ref, const HttpResponse &res) {
+void Script::on_http(int ref, const HttpResponse &res, const Wish &wish) {
+  wish_ = wish;
   http_open_--;
   // Making the table can run out of the package's memory, so it happens inside a protected call.
   struct Arg { int ref; const HttpResponse *res; } arg{ref, &res};
@@ -575,6 +590,50 @@ static bool from_base64(const std::string &s, std::string &out) {
   return true;
 }
 
+// Many devices want what they are told signed or locked in one of these old ways.
+int Script::l_hash_(lua_State *L) {                    // kopplo.hash("sha256", data, [key]) -> bytes
+  size_t n, k;
+  const char *kind = luaL_checkstring(L, 1), *p = luaL_checklstring(L, 2, &n), *key = luaL_optlstring(L, 3, "", &k);
+  if (n > 65536 || k > 1024) return luaL_error(L, "the text is too long");
+  const std::string out = self_(L)->core_.platform().hash(kind, std::string(p, n), std::string(key, k));
+  if (out.empty()) return luaL_error(L, "the kind must be md5, sha1 or sha256");
+  lua_pushlstring(L, out.data(), out.size());
+  return 1;
+}
+int Script::l_aes_(lua_State *L) {                     // kopplo.aes({mode=, key=, iv=, also=, open=, pad=}, data) -> bytes, or nil
+  luaL_checktype(L, 1, LUA_TTABLE);
+  size_t n;
+  const char *p = luaL_checklstring(L, 2, &n);
+  if (n > 65536) return luaL_error(L, "the text is too long");
+  const std::string mode = field(L, 1, "mode", "cbc"), key = field(L, 1, "key"), iv = field(L, 1, "iv"), also = field(L, 1, "also");
+  lua_getfield(L, 1, "open");
+  const bool open = lua_toboolean(L, -1);
+  lua_getfield(L, 1, "pad");                           // PKCS#7
+  const bool pad = lua_toboolean(L, -1), blocks = mode == "ecb" || mode == "cbc";
+  if (!blocks && mode != "ctr" && mode != "gcm") return luaL_error(L, "mode must be ecb, cbc, ctr or gcm");
+  if (key.size() != 16 && key.size() != 32) return luaL_error(L, "the key must be 16 or 32 bytes");
+  if (iv.size() != (mode == "ecb" ? 0u : mode == "gcm" ? 12u : 16u)) return luaL_error(L, "wrong length of iv");
+  std::string text(p, n);
+  if (pad && !open) { const size_t more = 16 - n % 16; text.append(more, (char) more); }
+  if (blocks && text.size() % 16) { if (open) return 0; return luaL_error(L, "the length must be a multiple of 16"); }
+  if (!self_(L)->core_.platform().aes(mode, !open, key, iv, also, text)) return 0;
+  if (pad && open) {
+    const size_t more = text.empty() ? 0 : (unsigned char) text.back();
+    if (more < 1 || more > 16 || more > text.size()) return 0;
+    text.resize(text.size() - more);
+  }
+  lua_pushlstring(L, text.data(), text.size());
+  return 1;
+}
+int Script::l_random_(lua_State *L) {                  // that many bytes nobody can guess
+  const lua_Integer n = luaL_checkinteger(L, 1);
+  if (n < 1 || n > 256) return luaL_error(L, "1 to 256 bytes");
+  std::string s((size_t) n, '\0');
+  self_(L)->core_.platform().random(&s[0], s.size());
+  lua_pushlstring(L, s.data(), s.size());
+  return 1;
+}
+
 int Script::l_base64_(lua_State *L) {
   static const char d[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   size_t n;
@@ -592,7 +651,7 @@ int Script::l_base64_(lua_State *L) {
   return 1;
 }
 
-// kopplo.modbus({host=, port=, unit=, input=, bits=, start=, count=, write=, timeout=, settle=, rtu=}, function(res) end)
+// kopplo.modbus({host=, port=, unit=, input=, bits=, start=, count=, write=, timeout=, settle=, pause=, rtu=}, function(res) end)
 // res.data: the registers as text, for string.unpack; res.error when it did not work
 int Script::l_modbus_(lua_State *L) {
   auto *s = self_(L);
@@ -612,6 +671,7 @@ int Script::l_modbus_(lua_State *L) {
   r.count = (uint16_t) number("count", 1, 1, 125);
   r.timeout_ms = number("timeout", 5, 1, 20) * 1000;
   r.settle_ms = number("settle", 0, 0, 5) * 1000;
+  r.pause_ms = number("pause", 0, 0, 1000);
   lua_getfield(L, 1, "rtu");
   r.rtu = lua_toboolean(L, -1);
   lua_getfield(L, 1, "input");
@@ -637,7 +697,8 @@ int Script::l_modbus_(lua_State *L) {
   std::string err;
   if (!url_allowed("http://" + r.host + "/", s->manifest_.permissions, err)) return luaL_error(L, "%s", err.c_str());
   if (r.host.find_first_not_of("0123456789.") != std::string::npos) return luaL_error(L, "the address must be like 192.168.1.20");
-  if (s->modbus_open_ >= MAX_MODBUS) return luaL_error(L, "too many requests at once");
+  r.urgent = s->wish_.left > 0;
+  if (s->modbus_open_ >= MAX_MODBUS + (r.urgent ? EXTRA : 0)) return luaL_error(L, "too many requests at once");
   lua_settop(L, 2);
   int ref = luaL_ref(L, LUA_REGISTRYINDEX);
   s->modbus_open_++;
@@ -647,17 +708,20 @@ int Script::l_modbus_(lua_State *L) {
   uint32_t gen = s->generation_;
   const uint32_t now = core->platform().millis();
   std::string what = core->detailed(id) ? "Modbus " + r.host + " unit " + std::to_string(r.unit) + (r.values.empty() ? ", read " : ", write ") + std::to_string(r.start) + " x " + std::to_string(r.values.empty() ? r.count : r.values.size()) : "";
-  core->platform().modbus(std::move(r), [core, id, gen, ref, what, now](ModbusResponse res) {
+  const bool write = !r.values.empty();
+  const Wish wish = s->next_wish_();
+  core->platform().modbus(std::move(r), [core, id, gen, ref, what, now, write, wish](ModbusResponse res) {
     auto shared = std::make_shared<ModbusResponse>(std::move(res));
-    core->post([core, id, gen, ref, shared, what, now]() {
+    core->post([core, id, gen, ref, shared, what, now, write, wish]() {
+      core->answered(id, gen, write ? wish.key : "", shared->error, now);
       if (!what.empty()) core->detail(id, what + " -> " + (shared->error.empty() ? std::to_string(shared->data.size()) + " bytes" : shared->error) + ", " + std::to_string(core->platform().millis() - now) + " ms");
-      if (Script *x = core->script(id, gen)) x->on_modbus(ref, *shared);
+      if (Script *x = core->script(id, gen)) x->on_modbus(ref, *shared, wish);
     });
   });
   return 0;
 }
 
-void Script::on_modbus(int ref, const ModbusResponse &res) {
+void Script::on_modbus(int ref, const ModbusResponse &res, const Wish &wish) {
   modbus_open_--;
   if (ref == LUA_REFNIL) return;
   struct Arg { int ref; const ModbusResponse *res; } arg{ref, &res};
@@ -673,6 +737,7 @@ void Script::on_modbus(int ref, const ModbusResponse &res) {
     return 0;
   });
   lua_pushlightuserdata(L_, &arg);
+  wish_ = wish;
   call_(1, CALL_MS);
 }
 
@@ -923,7 +988,8 @@ void Script::on_link(int slot, LinkEvent event, int type, const std::string &dat
   if (it == plugs_.end()) return;
   if (core_.detailed(manifest_.id)) core_.detail(manifest_.id, "connection " + std::to_string(slot) + (event == LinkEvent::Open ? " open" : event == LinkEvent::Data ? ": " + std::to_string(data.size()) + " bytes" : " closed: " + data));
   struct Arg { int ref; LinkEvent event; int type; const std::string *data; } arg{it->second.ref, event, type, &data};
-  if (event == LinkEvent::Closed) plugs_.erase(it);
+  if (event == LinkEvent::Open) core_.journal.tally(manifest_.id, true, "", 0);
+  if (event == LinkEvent::Closed) { core_.journal.tally(manifest_.id, false, data.empty() ? "the connection was lost" : data, 0); plugs_.erase(it); }
   lua_pushcfunction(L_, [](lua_State *L) -> int {
     auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
     lua_rawgeti(L, LUA_REGISTRYINDEX, a->ref);
@@ -941,6 +1007,7 @@ void Script::on_link(int slot, LinkEvent event, int type, const std::string &dat
 void Script::on_set(const std::string &key, const Value &v) {
   auto it = setters_.find(key);
   if (it == setters_.end()) return;
+  wish_ = {key, 4};
   struct Arg { int ref; const Value *v; } arg{it->second, &v};
   lua_pushcfunction(L_, [](lua_State *L) -> int {
     auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
