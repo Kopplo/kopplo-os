@@ -102,6 +102,11 @@ bool Core::start(std::string &err) {
   return true;
 }
 
+void Core::before_restart() {
+  std::string err;
+  write_file(root_ + "/boot", "0", err);
+}
+
 void Core::post(std::function<void()> fn) {
   { std::lock_guard<std::mutex> l(mu_); queue_.push_back(std::move(fn)); }
   if (wake_) wake_();

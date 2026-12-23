@@ -46,6 +46,7 @@ void Firmware::look() {
       file_ = std::move(f);
       error_ = newer() && file_.version == went_back ? "It did not start well, so the hub went back" : "";
       core_.touch();
+      core_.post([this] { core_.updates.list(); });    // and it is counted
     });
   });
 }

@@ -63,6 +63,7 @@ class Core {
   ~Core();
 
   bool start(std::string &err);
+  void before_restart();                               // one that somebody wanted: it does not count as a crash
   uint32_t loop();                                     // returns ms until there is something to do
   void post(std::function<void()> fn);                 // from any thread: run on the core's thread
   void on_wake(std::function<void()> fn) { wake_ = std::move(fn); }

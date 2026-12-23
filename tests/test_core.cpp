@@ -307,6 +307,7 @@ static void test_safe_mode() {
   }
   Core c(f, d.p); c.start(err);
   CHECK(!c.safe_mode() && c.packages().at("demo").state == PackageState::Running);
+  for (int i = 0; i < 6; i++) { Core n(f, d.p); n.start(err); CHECK(!n.safe_mode()); n.before_restart(); }      // updates and the like
 }
 
 static void test_power_cut() {
@@ -869,7 +870,7 @@ static void test_firmware() {
   FirmwareFile got; std::shared_ptr<std::atomic<int>> percent; std::function<void(std::string)> done;
   c.firmware.write = [&](const FirmwareFile &x, std::shared_ptr<std::atomic<int>> p, std::function<void(std::string)> fn) { got = x; percent = p; done = fn; };
   c.firmware.restart = [&] { restarted++; };
-  auto later = [&](uint32_t s) { f.skew += s * 1000; c.loop(); c.loop(); };
+  auto later = [&](uint32_t s) { f.skew += s * 1000; for (int i = 0; i < 4; i++) c.loop(); };
   c.loop(); later(61);
   CHECK(looked == 1 && asked == std::string(Firmware::PLACE) + "tab.txt" && c.firmware.found() == "1.3.0" && c.updates.count() == 1);
   CHECK_HAS(call("GET").body, R"({"id":"kopplo_os","name":"Kopplo OS","have":"1.2.0","version":"1.3.0"})");

@@ -69,7 +69,7 @@ static void core_task(void *) {
       ESP_LOGI("kopplo", "free memory: %u KB fast (least %u), %u KB large", (unsigned) (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
                (unsigned) (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), (unsigned) (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
     }
-    if (restart_at && esp_timer_get_time() > restart_at) esp_restart();
+    if (restart_at && esp_timer_get_time() > restart_at) { core.before_restart(); esp_restart(); }
     firmware_check(network_online() || api.needs_setup());
 #if KOPPLO_SCREEN_TEST
     static bool searched = false;
