@@ -104,6 +104,7 @@ uint32_t Screen::loop() {
     board_.rotate(settings_.rotation);
     if (state_ == State::Awake) board_.backlight(settings_.brightness);
     redraw_ = true;
+    went_ = lv_tick_get() - 1000;                      // the old page has the wrong shape now: don't wait for the answer
   }
   if (state_ == State::Off) {                          // nothing is drawn: only look for a finger
     if (!board_.touch(x_, y_)) return 80;
