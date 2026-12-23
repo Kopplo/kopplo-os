@@ -1,7 +1,6 @@
 {
   "settings": {
-    "address": "192.168.1.43",
-    "control": true
+    "address": "192.168.1.43"
   },
   "answers": [
     {
@@ -32,6 +31,10 @@
         "amp": 16,
         "frc": 0
       }
+    },
+    {
+      "url": "http://192.168.1.43/api/set?",
+      "body": {}
     }
   ],
   "expect": {
@@ -43,5 +46,23 @@
     "allowed": true,
     "mode": "Automatic",
     "current_limit": 16
-  }
+  },
+  "changes": [
+    {
+      "set": "current_limit",
+      "to": 10,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.43/api/set?amp=10"
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Stopped",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.43/api/set?frc=1"
+      }
+    }
+  ]
 }

@@ -38,8 +38,19 @@
                           "TankWaterTemperature": 49.5,
                           "SetTankWaterTemperature": 50,
                           "RoomTemperatureZone1": -39,
-                          "SetTemperatureZone1": 20
-                        }
+                          "SetTemperatureZone1": 20,
+                          "ForcedHotWaterMode": false,
+                          "OperationModeZone1": 2,
+                          "SetHeatFlowTemperatureZone1": 27,
+                          "MaxTankTemperature": 60,
+                          "CanHeat": true,
+                          "CanCool": false,
+                          "HasZone2": true,
+                          "RoomTemperatureZone2": 21.5,
+                          "SetTemperatureZone2": 21
+                        },
+                        "DeviceID": 77,
+                        "BuildingID": 88
                       }
                     ]
                   }
@@ -50,6 +61,27 @@
           }
         }
       ]
+    },
+    {
+      "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Device/Get?id=77&buildingID=88",
+      "body": {
+        "EffectiveFlags": 0,
+        "DeviceID": 77,
+        "DeviceType": 1,
+        "Power": true,
+        "SetTankWaterTemperature": 50,
+        "SetTemperatureZone1": 20,
+        "ForcedHotWaterMode": false,
+        "WeatherObservations": [],
+        "ErrorMessage": null
+      }
+    },
+    {
+      "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Device/SetAtw",
+      "method": "POST",
+      "body": {
+        "DeviceID": 77
+      }
     }
   ],
   "expect": {
@@ -57,6 +89,92 @@
     "outdoor": -4,
     "supply": 34.5,
     "hot_water": 49.5,
-    "room": null
-  }
+    "power": true,
+    "hot_water_target": 50,
+    "hot_water_now": false,
+    "method": "Weather curve",
+    "supply_target": 27,
+    "room2": 21.5,
+    "room2_target": 21
+  },
+  "changes": [
+    {
+      "set": "hot_water_target",
+      "to": 47.5,
+      "sends": {
+        "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Device/SetAtw",
+        "body": {
+          "DeviceID": 77,
+          "HasPendingCommand": true,
+          "EffectiveFlags": 281474976710688,
+          "SetTankWaterTemperature": 47.5
+        }
+      }
+    },
+    {
+      "set": "hot_water_now",
+      "to": true,
+      "sends": {
+        "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Device/SetAtw",
+        "body": {
+          "DeviceID": 77,
+          "HasPendingCommand": true,
+          "EffectiveFlags": 65536,
+          "ForcedHotWaterMode": true
+        }
+      }
+    },
+    {
+      "set": "power",
+      "to": false,
+      "sends": {
+        "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Device/SetAtw",
+        "body": {
+          "DeviceID": 77,
+          "HasPendingCommand": true,
+          "EffectiveFlags": 1,
+          "Power": false
+        }
+      }
+    },
+    {
+      "set": "method",
+      "to": "Fixed supply temperature",
+      "sends": {
+        "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Device/SetAtw",
+        "body": {
+          "DeviceID": 77,
+          "HasPendingCommand": true,
+          "EffectiveFlags": 8,
+          "OperationModeZone1": 1
+        }
+      }
+    },
+    {
+      "set": "supply_target",
+      "to": 35,
+      "sends": {
+        "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Device/SetAtw",
+        "body": {
+          "DeviceID": 77,
+          "HasPendingCommand": true,
+          "EffectiveFlags": 281474976710656,
+          "SetHeatFlowTemperatureZone1": 35
+        }
+      }
+    },
+    {
+      "set": "room2_target",
+      "to": 22,
+      "sends": {
+        "url": "https://app.melcloud.com/Mitsubishi.Wifi.Client/Device/SetAtw",
+        "body": {
+          "DeviceID": 77,
+          "HasPendingCommand": true,
+          "EffectiveFlags": 34359738880,
+          "SetTemperatureZone2": 22
+        }
+      }
+    }
+  ]
 }

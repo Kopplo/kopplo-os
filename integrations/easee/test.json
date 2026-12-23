@@ -15,6 +15,25 @@
       }
     },
     {
+      "url": "https://api.easee.com/api/chargers/EXAMPLE1/settings",
+      "method": "POST",
+      "status": 202,
+      "body": []
+    },
+    {
+      "url": "https://api.easee.com/api/chargers/EXAMPLE1/commands/",
+      "method": "POST",
+      "status": 202,
+      "body": []
+    },
+    {
+      "url": "https://api.easee.com/api/chargers/EXAMPLE1/config",
+      "body": {
+        "isEnabled": true,
+        "maxChargerCurrent": 32
+      }
+    },
+    {
       "url": "https://api.easee.com/api/chargers",
       "body": [
         {
@@ -41,7 +60,10 @@
                   "inCurrentT3": 10.6,
                   "inCurrentT4": 10.5,
                   "inCurrentT5": 10.7,
-                  "reasonForNoCurrent": 0
+                  "reasonForNoCurrent": 0,
+                  "dynamicChargerCurrent": 32,
+                  "smartCharging": false,
+                  "lockCablePermanently": true
                 }
               }
             ]
@@ -115,6 +137,70 @@
     "limit_reason": "Nothing",
     "grid_power": 8100,
     "grid_current_l1": 12.5,
-    "bought_total": 5000.5
-  }
+    "bought_total": 5000.5,
+    "charging": true,
+    "current_limit": 32,
+    "smart_charging": false,
+    "cable_lock": true,
+    "enabled": true
+  },
+  "changes": [
+    {
+      "set": "charging",
+      "to": false,
+      "sends": {
+        "url": "https://api.easee.com/api/chargers/EXAMPLE1/commands/pause_charging",
+        "body": {}
+      }
+    },
+    {
+      "set": "charging",
+      "to": true,
+      "sends": {
+        "url": "https://api.easee.com/api/chargers/EXAMPLE1/commands/resume_charging",
+        "body": {}
+      }
+    },
+    {
+      "set": "current_limit",
+      "to": 10,
+      "sends": {
+        "url": "https://api.easee.com/api/chargers/EXAMPLE1/commands/set_dynamic_charger_current",
+        "body": {
+          "amps": 10,
+          "minutes": 0
+        }
+      }
+    },
+    {
+      "set": "smart_charging",
+      "to": true,
+      "sends": {
+        "url": "https://api.easee.com/api/chargers/EXAMPLE1/settings",
+        "body": {
+          "smartCharging": true
+        }
+      }
+    },
+    {
+      "set": "cable_lock",
+      "to": false,
+      "sends": {
+        "url": "https://api.easee.com/api/chargers/EXAMPLE1/commands/lock_state",
+        "body": {
+          "state": false
+        }
+      }
+    },
+    {
+      "set": "enabled",
+      "to": false,
+      "sends": {
+        "url": "https://api.easee.com/api/chargers/EXAMPLE1/settings",
+        "body": {
+          "enabled": false
+        }
+      }
+    }
+  ]
 }

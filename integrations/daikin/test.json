@@ -13,7 +13,11 @@
     },
     {
       "url": "http://192.168.1.47/aircon/get_control_info",
-      "body": "ret=OK,pow=1,mode=4,adv=,stemp=22.0,shum=0"
+      "body": "ret=OK,pow=1,mode=4,adv=,stemp=22.0,shum=0,dt3=25.0,dh3=0,f_rate=A,f_dir=0"
+    },
+    {
+      "url": "http://192.168.1.47/aircon/set_control_info?",
+      "body": "ret=OK,adv="
     }
   ],
   "expect": {
@@ -22,6 +26,41 @@
     "d112233_compressor": 44,
     "d112233_on": true,
     "d112233_mode": "Heating",
-    "d112233_target": 22
-  }
+    "d112233_target": 22,
+    "d112233_fan": "Automatic"
+  },
+  "changes": [
+    {
+      "set": "d112233_target",
+      "to": 20.5,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.47/aircon/set_control_info?pow=1&mode=4&stemp=20.5&shum=0&f_rate=A&f_dir=0"
+      }
+    },
+    {
+      "set": "d112233_mode",
+      "to": "Cooling",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.47/aircon/set_control_info?pow=1&mode=3&stemp=25.0&shum=0"
+      }
+    },
+    {
+      "set": "d112233_on",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.47/aircon/set_control_info?pow=0&mode=4&stemp=22.0"
+      }
+    },
+    {
+      "set": "d112233_fan",
+      "to": "Silent",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.47/aircon/set_control_info?pow=1&mode=4&stemp=22.0&shum=0&f_rate=B"
+      }
+    }
+  ]
 }

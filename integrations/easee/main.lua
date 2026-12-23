@@ -75,6 +75,29 @@ local function get(path, done, again)
   end)
 end
 
+-- What the owner changes: sent, and read back a little later.
+local poll
+local config_at = 0
+local function change(path, body)
+  return function(value)
+    with_token(function()
+      call("POST", "/api/chargers/" .. charger .. path(value), body and body(value) or {}, function(res)
+        if res.status < 200 or res.status > 299 then kopplo.log("Easee did not accept the change", res.error or res.status) end
+        kopplo.after(5, function() poll() end)
+      end)
+    end)
+  end
+end
+local function settings() return "/settings" end
+local function controls()
+  kopplo.entity{key = "charging", name = "Charging allowed", type = "switch", on_set = change(function(on) return on and "/commands/resume_charging" or "/commands/pause_charging" end)}
+  kopplo.entity{key = "current_limit", name = "Highest current", type = "number", unit = "A", class = "current", min = 0, max = 32, step = 1,
+    on_set = change(function() return "/commands/set_dynamic_charger_current" end, function(v) return {amps = math.floor(v + 0.5), minutes = 0} end)}
+  kopplo.entity{key = "smart_charging", name = "Smart charging", type = "switch", on_set = change(settings, function(on) return {smartCharging = on} end)}
+  kopplo.entity{key = "cable_lock", name = "Cable always locked", type = "switch", on_set = change(function() return "/commands/lock_state" end, function(on) return {state = on} end)}
+  kopplo.entity{key = "enabled", name = "Charger in use", type = "switch", on_set = change(function() config_at = 0 return "/settings" end, function(on) return {enabled = on} end)}
+end
+
 -- Which charger, and on which site is it? Asked once.
 local function find(done)
   if charger then return done() end
@@ -92,6 +115,7 @@ local function find(done)
             for _, c in ipairs(circuit.chargers or {}) do
               if c.id == id then
                 charger, site = id, s.id
+                controls()
                 equalizer = s.equalizers and s.equalizers[1] and s.equalizers[1].id
                 if equalizer then
                   sensor("grid_power", "Power from the grid (minus: sold)", "W", "power")
@@ -115,6 +139,14 @@ local function finish()
   busy, failures = false, 0
   kopplo.status()
 end
+local function read_config(done)                        -- seldom changes
+  if kopplo.now() < config_at then return done() end
+  get("/api/chargers/" .. charger .. "/config", function(d)
+    config_at = kopplo.now() + 600
+    kopplo.update("enabled", d.isEnabled)
+    done()
+  end)
+end
 local function read_equalizer()
   if not equalizer then return finish() end
   get("/state/" .. equalizer .. "/observations?ids=31,32,33,40,41,45,46", function(d)
@@ -128,7 +160,7 @@ local function read_equalizer()
   end)
 end
 
-local function poll()
+poll = function()
   if busy or not kopplo.now() or kopplo.now() < pause_until then return end
   busy = true
   find(function()
@@ -148,7 +180,11 @@ local function poll()
       kopplo.update("allowed_current", s.outputCurrent)
       kopplo.update("limit_reason", REASON[s.reasonForNoCurrent or 0] or "Something else")
       for n = 1, 3 do kopplo.update("current_l" .. n, s["inCurrentT" .. (n + 2)]) end
-      read_equalizer()
+      kopplo.update("current_limit", s.dynamicChargerCurrent and math.min(32, s.dynamicChargerCurrent))
+      kopplo.update("charging", s.dynamicChargerCurrent and s.dynamicChargerCurrent > 0)
+      kopplo.update("smart_charging", s.smartCharging)
+      kopplo.update("cable_lock", s.lockCablePermanently)
+      read_config(read_equalizer)
     end)
   end)
 end

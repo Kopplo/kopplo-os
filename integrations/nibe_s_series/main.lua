@@ -21,9 +21,36 @@ local LIST = {
   {"input", 1975, "alarm", "Alarm number", nil, nil, ">i2", 1},
   {"holding", 18, "degree_minutes", "Degree minutes", nil, nil, ">i2", 10},
 }
+-- What can be changed. Shown when the pump has it: address, key, name, unit, class, format, divide by, lowest, highest, step
+local CHANGE = {
+  {30, "heating_offset", "Heating, offset", nil, nil, ">i2", 1, -10, 10, 1},
+  {26, "heating_curve", "Heating curve", nil, nil, ">i2", 1, 0, 15, 1},
+  {206, "room_target", "Room, set to", "°C", "temperature", ">i2", 10, 5, 30, 0.5},
+  {56, "hot_water_demand", "Hot water demand", nil, nil, ">i2", {[0] = "Small", [1] = "Medium", [2] = "Large", [4] = "Smart control"}},
+  {104, "ventilation", "Ventilation", nil, nil, ">I2", {[0] = "Normal", [1] = "Speed 1", [2] = "Speed 2", [3] = "Speed 3", [4] = "Speed 4"}},
+  {2743, "operating_mode", "Operating mode", nil, nil, ">I2", {[0] = "Automatic", [1] = "Manual", [2] = "Additional heat only"}},
+}
 for _, v in ipairs(LIST) do kopplo.entity{key = v[3], name = v[4], unit = v[5], class = v[6]} end
 
 local missing, round, failures, busy = {}, 0, 0, false
+local declared = {}
+for _, c in ipairs(CHANGE) do LIST[#LIST + 1] = {"holding", c[1], c[2], c[3], c[4], c[5], c[6], c[7], change = c} end
+
+local function declare(v)
+  local c, words = v.change, type(v[8]) == "table" and v[8]
+  declared[v[3]] = true
+  local options = {}
+  for n = 0, 4 do if words and words[n] then options[#options + 1] = words[n] end end
+  kopplo.entity{key = v[3], name = v[4], unit = v[5], class = v[6], type = words and "select" or "number", options = words and options or nil,
+    min = c[8], max = c[9], step = c[10], on_set = function(to)
+      local n = not words and math.floor(to * v[8] + 0.5) or nil
+      for k, w in pairs(words or {}) do if w == to then n = k end end
+      kopplo.modbus({host = host, start = v[2], write = {n}, many = true}, function(res)
+        if res.data then kopplo.update(v[3], to)
+        else kopplo.log("The heat pump did not accept the change", v[4], res.error) end
+      end)
+    end}
+end
 
 local function value(v, data)
   local n
@@ -56,7 +83,8 @@ local function step(i, answered)
       return
     end
     missing[v[3]] = not res.data
-    kopplo.update(v[3], res.data and value(v, res.data))
+    if v.change and res.data and not declared[v[3]] then declare(v) end
+    if not v.change or declared[v[3]] then kopplo.update(v[3], res.data and value(v, res.data)) end
     kopplo.after(0.05, function() step(i + 1, answered or res.data) end)
   end)
 end

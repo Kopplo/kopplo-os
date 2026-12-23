@@ -1,4 +1,5 @@
-local url = "http://" .. kopplo.setting("address"):gsub("%s", "") .. "/api/v1/data"
+local base = "http://" .. kopplo.setting("address"):gsub("%s", "") .. "/api"
+local url = base .. "/v1/data"
 -- name in the answer, key, name, unit, class
 local VALUES = {
   {"active_power_w", "power", "Power", "W", "power"},
@@ -17,6 +18,29 @@ for i = 1, 3 do
 end
 local known, fails, busy = {}, 0, false
 
+-- Only the energy socket can be switched.
+local socket
+local function state(change)
+  kopplo.http({url = base .. "/v1/state", method = change and "PUT" or "GET", timeout = 5, max_body = 2048, body = change and kopplo.json_encode(change) or nil,
+    headers = change and {["Content-Type"] = "application/json"} or nil}, function(res)
+      local d = res.status == 200 and kopplo.json_decode(res.body)
+      if type(d) ~= "table" then
+        if change then kopplo.log("The socket did not accept the change. It may be locked.", res.error or res.status) end
+        return
+      end
+      if change then return state() end
+      if not known.on then
+        known.on, known.lock, known.light = true, true, true
+        kopplo.entity{key = "on", name = "Socket on", type = "switch", on_set = function(on) state({power_on = on}) end}
+        kopplo.entity{key = "lock", name = "Locked on", type = "switch", on_set = function(on) state({switch_lock = on}) end}
+        kopplo.entity{key = "light", name = "Status light", type = "number", unit = "%", min = 0, max = 100, step = 1, on_set = function(v) state({brightness = math.floor(v * 2.55 + 0.5)}) end}
+      end
+      kopplo.update("on", d.power_on)
+      kopplo.update("lock", d.switch_lock)
+      kopplo.update("light", d.brightness and math.floor(d.brightness / 2.55 + 0.5))
+    end)
+end
+
 local function poll()
   if busy then return end
   busy = true
@@ -32,6 +56,14 @@ local function poll()
     end
     fails = 0
     kopplo.status()
+    if socket == nil then
+      socket = false
+      kopplo.http({url = base, timeout = 5, max_body = 2048}, function(x)
+        local about = x.status == 200 and kopplo.json_decode(x.body)
+        socket = type(about) == "table" and about.product_type == "HWE-SKT"
+        if socket then state() end
+      end)
+    elseif socket then state() end
     for _, v in ipairs(VALUES) do
       local x = d[v[1]]
       if type(x) == "number" then

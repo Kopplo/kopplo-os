@@ -1,7 +1,6 @@
 {
   "settings": {
-    "addresses": "192.168.1.42",
-    "control": true
+    "addresses": "192.168.1.42"
   },
   "answers": [
     {
@@ -33,6 +32,12 @@
           "POWER": "ON"
         }
       }
+    },
+    {
+      "url": "http://192.168.1.42/cm?cmnd=Power",
+      "body": {
+        "POWER": "OFF"
+      }
     }
   ],
   "expect": {
@@ -40,5 +45,15 @@
     "tddee01_power": 860,
     "tddee01_today": 0.25,
     "tddee01_ds18b20_temperature": 21.5
-  }
+  },
+  "changes": [
+    {
+      "set": "tddee01_switch",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.42/cm?cmnd=Power"
+      }
+    }
+  ]
 }

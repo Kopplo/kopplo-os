@@ -1,4 +1,4 @@
-local base, control = "http://" .. kopplo.setting("address"):gsub("%s", "") .. "/api", kopplo.setting("control")
+local base = "http://" .. kopplo.setting("address"):gsub("%s", "") .. "/api"
 local key, known, busy, fails, round = kopplo.kept("key"), {}, false, 0, 0
 local poll
 
@@ -24,8 +24,8 @@ local function lights(d)
     if type(s) == "table" then
       local id, there = "light" .. n, s.reachable ~= false
       if known[id] or there then
-        put(id, l.name, s.on == true and there, control and {type = "switch", on_set = function(v) light(n, {on = v}) end} or {type = "binary_sensor"})
-        if s.bri and control then
+        put(id, l.name, s.on == true and there, {type = "switch", on_set = function(v) light(n, {on = v}) end})
+        if s.bri then
           put(id .. "_level", l.name .. ", brightness", math.floor(s.bri / 2.54 + 0.5), {type = "number", unit = "%", min = 1, max = 100, step = 1,
             on_set = function(v) light(n, {on = true, bri = math.max(1, math.floor(v * 2.54 + 0.5))}) end})
         end

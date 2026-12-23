@@ -53,6 +53,27 @@ local function get(path, done, again)
     end)
   end)
 end
+-- What the owner changes: sent, and read back a little later.
+local poll
+local function post(path, body)
+  with_token(function()
+    kopplo.http({url = BASE .. path, method = "POST", timeout = 20, body = body and kopplo.json_encode(body) or "",
+      headers = {Accept = "application/json", ["Content-Type"] = "application/json", Authorization = "Bearer " .. token}}, function(res)
+        if res.status < 200 or res.status > 299 then kopplo.log("Zaptec did not accept the change", res.error or res.status) end
+        kopplo.after(5, function() poll() end)
+      end)
+  end)
+end
+local function controls(limit)
+  local function current(key, name, field)
+    kopplo.entity{key = key, name = name, type = "number", unit = "A", class = "current", min = 0, max = limit, step = 1,
+      on_set = function(v) post("/api/chargers/" .. charger .. "/update", {[field] = math.floor(v + 0.5)}) end}
+  end
+  kopplo.entity{key = "charging", name = "Charging allowed", type = "switch",
+    on_set = function(on) post("/api/chargers/" .. charger .. "/sendCommand/" .. (on and 507 or 506)) end}
+  current("current_limit", "Highest current", "maxChargeCurrent")
+  current("lowest_current", "Lowest current", "minChargeCurrent")
+end
 local function find(done)
   if charger then return done() end
   get("/api/chargers", function(d)
@@ -61,11 +82,12 @@ local function find(done)
       if not charger and (want == "" or tostring(c.Name):lower() == want or tostring(c.DeviceId):lower() == want) then charger = c.Id end
     end
     if not charger then return stop("No such charger in this account", nil, 600) end
+    controls(32)
     done()
   end)
 end
 
-local function poll()
+poll = function()
   if busy or not kopplo.now() or kopplo.now() < pause_until then return end
   busy = true
   find(function()
@@ -80,6 +102,9 @@ local function poll()
       kopplo.update("session_energy", n(553))
       kopplo.update("total_energy", tonumber((s[554] or ""):match('"RV"%s*:%s*([%d%.]+)')))      -- a signed meter value, OCMF
       kopplo.update("allowed_current", n(708))
+      kopplo.update("charging", s[718] ~= "1")          -- final stop
+      kopplo.update("current_limit", n(510) and math.min(32, n(510)))
+      kopplo.update("lowest_current", n(511))
       for i = 1, 3 do
         kopplo.update("voltage_l" .. i, n(500 + i))
         kopplo.update("current_l" .. i, n(506 + i))

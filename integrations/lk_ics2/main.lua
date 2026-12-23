@@ -17,6 +17,14 @@ local function text(hex)                                -- "4BF66B" is "Kök", i
 end
 local function degrees(v) v = tonumber(v) return v and v ~= 0 and v / 100 or nil end
 
+local poll
+local function set_room(i, to)
+  kopplo.http({url = string.format("http://%s/update.cgi?tid=%d&set_room_deg=%d&_=%d", host, i, math.floor(to * 100 + 0.5), kopplo.now() // 1), headers = {Authorization = login}, timeout = 15}, function(res)
+    if res.status ~= 200 then kopplo.log("The floor heating did not accept the change", res.error or res.status) end
+    kopplo.after(3, function() poll() end)
+  end)
+end
+
 local function show(d)
   local sum, n, heating = 0, 0, 0
   for i, on in ipairs(d.active) do
@@ -27,7 +35,8 @@ local function show(d)
         local name = text(d.name[i])
         if name == "" then name = "Room " .. i end
         kopplo.entity{key = key .. "_temperature", name = name, unit = "°C", class = "temperature"}
-        kopplo.entity{key = key .. "_target", name = name .. ", set to", unit = "°C", class = "temperature"}
+        kopplo.entity{key = key .. "_target", name = name .. ", set to", unit = "°C", class = "temperature",
+          type = "number", min = 5, max = 30, step = 0.5, on_set = function(v) set_room(i, v) end}
         kopplo.entity{key = key .. "_heating", name = name .. ", heating", type = "binary_sensor", class = "heat"}
       end
       local t = degrees(d.get_room_deg[i])
@@ -44,7 +53,7 @@ local function show(d)
   return true
 end
 
-local function poll()
+poll = function()
   kopplo.http({url = "http://" .. host .. "/main.json", headers = {Authorization = login}, timeout = 15}, function(res)
     if res.status == 401 or res.status == 403 then return kopplo.status("The password is wrong") end
     local d = res.status == 200 and kopplo.json_decode(res.body)

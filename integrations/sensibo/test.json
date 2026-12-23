@@ -1,7 +1,6 @@
 {
   "settings": {
-    "key": "abc123",
-    "control": true
+    "key": "abc123"
   },
   "answers": [
     {
@@ -32,6 +31,11 @@
           }
         ]
       }
+    },
+    {
+      "url": "https://home.sensibo.com/api/v2/pods/ABC999/acStates/",
+      "method": "PATCH",
+      "body": {}
     }
   ],
   "expect": {
@@ -40,5 +44,40 @@
     "abc999_on": true,
     "abc999_target": 25,
     "abc999_mode": "Heating"
-  }
+  },
+  "changes": [
+    {
+      "set": "abc999_on",
+      "to": false,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://home.sensibo.com/api/v2/pods/ABC999/acStates/on?",
+        "body": {
+          "newValue": false
+        }
+      }
+    },
+    {
+      "set": "abc999_target",
+      "to": 22,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://home.sensibo.com/api/v2/pods/ABC999/acStates/targetTemperature?",
+        "body": {
+          "newValue": 22
+        }
+      }
+    },
+    {
+      "set": "abc999_mode",
+      "to": "Cooling",
+      "sends": {
+        "method": "PATCH",
+        "url": "https://home.sensibo.com/api/v2/pods/ABC999/acStates/mode?",
+        "body": {
+          "newValue": "cool"
+        }
+      }
+    }
+  ]
 }

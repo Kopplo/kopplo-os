@@ -36,6 +36,10 @@
           "456E747265"
         ]
       }
+    },
+    {
+      "url": "http://192.168.1.23/update.cgi?tid=",
+      "body": {}
     }
   ],
   "expect": {
@@ -45,5 +49,23 @@
     "room1_target": 21,
     "average_temperature": 21.1,
     "rooms_heating": 1
-  }
+  },
+  "changes": [
+    {
+      "set": "room1_target",
+      "to": 21.5,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.23/update.cgi?tid=1&set_room_deg=2150&"
+      }
+    },
+    {
+      "set": "room2_target",
+      "to": 19,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.23/update.cgi?tid=2&set_room_deg=1900&"
+      }
+    }
+  ]
 }

@@ -1,9 +1,13 @@
 {
   "settings": {
-    "address": "192.168.1.45",
-    "control": true
+    "address": "192.168.1.45"
   },
   "answers": [
+    {
+      "url": "http://192.168.1.45/api/abc-1/lights/1/state",
+      "method": "PUT",
+      "body": []
+    },
     {
       "url": "http://192.168.1.45/api/abc-1/lights",
       "body": {
@@ -79,5 +83,30 @@
     "sensor6": 21.34,
     "sensor7": false,
     "sensor7_battery": 90
-  }
+  },
+  "changes": [
+    {
+      "set": "light1",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.45/api/abc-1/lights/1/state",
+        "body": {
+          "on": false
+        }
+      }
+    },
+    {
+      "set": "light1_level",
+      "to": 60,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.45/api/abc-1/lights/1/state",
+        "body": {
+          "on": true,
+          "bri": 152
+        }
+      }
+    }
+  ]
 }

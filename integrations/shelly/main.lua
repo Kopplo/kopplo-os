@@ -1,5 +1,4 @@
 -- Generation 1 answers at /status, generation 2 and later at /rpc/Shelly.GetStatus.
-local control = kopplo.setting("control")
 local devices, queue, busy = {}, {}, false
 for a in kopplo.setting("addresses"):gmatch("[%d%.]+") do
   if #devices < 8 then devices[#devices + 1] = {host = a, failures = 0, known = {}} end
@@ -37,7 +36,7 @@ local function put(d, part, name, unit, class, value, switch)
     d.known[key] = true
     local e = {key = key, name = d.name .. ", " .. name, unit = unit, class = class}
     if type(value) == "boolean" then e.type = "binary_sensor" end
-    if switch and control then
+    if switch then
       e.type = "switch"
       e.on_set = function(on) ask(d.host, switch(on), function() poll(d) end) end
     end

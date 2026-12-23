@@ -2,7 +2,7 @@
   "id": "tasmota",
   "type": "integration",
   "name": "Tasmota",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Plugs, switches and sensors with Tasmota firmware, read directly over the home network. No broker is needed.",
   "category": "energy",
   "countries": [],
@@ -23,12 +23,6 @@
       "key": "password",
       "label": "Password of the devices, if they have one",
       "type": "secret"
-    },
-    {
-      "key": "control",
-      "label": "Allow switching on and off from the hub",
-      "type": "bool",
-      "default": false
     },
     {
       "key": "interval",

@@ -49,7 +49,7 @@ The M5Stack Tab5 shows the same on its own screen, with touch: values, charts, s
 | Energy-Charts, Elpriset just nu, Open-Meteo | internet | yes |
 | Cheapest hours | add-on | yes |
 
-All of them only read. Shelly, Tasmota, Philips Hue, Sensibo and go-e can also be controlled when you allow it in their settings.
+The integrations follow the ones in Home Assistant. MELCloud, NIBE, myUplink, LK, HERU, Easee, Zaptec, go-e, Huawei, Daikin, Sensibo, Shelly, Tasmota, Philips Hue and the HomeWizard socket can also be controlled, by you, by automations and by an AI you allow it. Most have only been tried against recorded answers, so watch the first change you make.
 
 ## Made for every country
 

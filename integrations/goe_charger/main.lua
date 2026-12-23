@@ -1,5 +1,5 @@
 local base = "http://" .. kopplo.setting("address"):gsub("%s", "") .. "/api/"
-local control, busy, fails = kopplo.setting("control"), false, 0
+local busy, fails = false, 0
 local poll
 local function set(what) kopplo.http({url = base .. "set?" .. what, timeout = 8, max_body = 4096}, function(res)
   if res.status ~= 200 then kopplo.log("The charger did not accept", what, res.error or res.status) end
@@ -13,10 +13,10 @@ sensor("total_energy", "Energy in total", "kWh", "energy")
 for i = 1, 3 do sensor("current_l" .. i, "Charging current, phase " .. i, "A", "current") end
 kopplo.entity{key = "allowed", name = "Allowed to charge", type = "binary_sensor"}
 local MODES = {[0] = "Automatic", "Stopped", "Charge"}
-kopplo.entity{key = "mode", name = "Charging mode", type = control and "select" or "sensor", options = control and {"Automatic", "Stopped", "Charge"} or nil,
-  on_set = control and function(v) for i = 0, 2 do if MODES[i] == v then set("frc=" .. i) end end end or nil}
-kopplo.entity{key = "current_limit", name = "Current limit", type = control and "number" or "sensor", unit = "A", class = "current", min = control and 6 or nil, max = control and 32 or nil,
-  on_set = control and function(v) set("amp=" .. math.floor(v)) end or nil}
+kopplo.entity{key = "mode", name = "Charging mode", type = "select", options = {"Automatic", "Stopped", "Charge"},
+  on_set = function(v) for i = 0, 2 do if MODES[i] == v then set("frc=" .. i) end end end}
+kopplo.entity{key = "current_limit", name = "Current limit", type = "number", unit = "A", class = "current", min = 6, max = 32,
+  on_set = function(v) set("amp=" .. math.floor(v)) end}
 local ALL = {"status", "power", "session_energy", "total_energy", "current_l1", "current_l2", "current_l3", "allowed", "mode", "current_limit"}
 local CAR = {[0] = "Unknown", "No car connected", "Charging", "Waiting", "Completed", "Error"}
 

@@ -17,6 +17,7 @@
 #include <fstream>
 #include <functional>
 #include <map>
+#include <set>
 #include <sstream>
 #include <thread>
 #include "kopplo/api.h"
@@ -380,8 +381,12 @@ static void test_every_package() {
       Fake f; Dir d; std::string err;
       f.epoch = t["now"] | (int64_t) 1798027200;
       setenv("TZ", t["time_zone"] | "UTC0", 1); tzset();
+      std::vector<HttpRequest> sent;
+      std::map<int, int> written;
+      bool changing = false;
       f.net = [&](const HttpRequest &r) {
         HttpResponse x;
+        sent.push_back(r);
         for (JsonObject a : t["answers"].as<JsonArray>()) {
           std::string url = a["url"] | "";
           if (r.url.compare(0, url.size(), url) != 0 || r.method != std::string(a["method"] | "GET")) continue;
@@ -396,7 +401,11 @@ static void test_every_package() {
       // "registers": {"40001": [1, 2]} are the device's holding registers, "input_registers" the others.
       f.bus = [&](const ModbusRequest &r) {
         ModbusResponse x;
-        if (r.function > 4) { wrong("wrote to the device"); return x; }
+        if (r.function > 4) {
+          if (!changing) wrong("wrote to the device");
+          for (size_t i = 0; i < r.values.size(); i++) written[r.start + (int) i] = r.values[i];
+          return x;
+        }
         std::map<int, int> regs;
         for (JsonPair p : t[r.function == 1 ? "coils" : r.function == 2 ? "discrete_inputs" : r.function == 4 ? "input_registers" : "registers"].as<JsonObject>()) {
           int at = atoi(p.key().c_str());
@@ -453,6 +462,39 @@ static void test_every_package() {
         checks++;
         if (!e || e->series.size() != x.value().as<size_t>()) wrong(std::string("number of periods in ") + x.key().c_str());
       }
+      // What the owner changes, and what has to go to the device then.
+      std::set<std::string> tried;
+      changing = true;
+      for (JsonObject x : t["changes"].as<JsonArray>()) {
+        std::string key = x["set"] | "";
+        JsonVariantConst to = x["to"];
+        checks++;
+        tried.insert(key);
+        sent.clear(); written.clear();
+        Value v = to.is<bool>() ? Value::boolean(to.as<bool>()) : to.is<double>() ? Value::number(to.as<double>()) : Value::string(to.as<const char *>());
+        if (!c.set_value(id + "." + key, v, "test", err)) { wrong("setting " + key + ": " + err); continue; }
+        run(f, c, x["seconds"] | 6);
+        if (JsonObjectConst want = x["sends"]) {
+          bool found = false;
+          std::string seen;
+          for (const HttpRequest &r : sent) {
+            std::string url = want["url"] | "";
+            JsonDocument b;
+            deserializeJson(b, r.body);
+            if (r.method != "GET") seen += " " + r.method + " " + r.url + " " + r.body;
+            bool ok = r.method == std::string(want["method"] | "POST") && r.url.compare(0, url.size(), url) == 0;
+            for (JsonPairConst kv : want["body"].as<JsonObjectConst>()) ok = ok && b[kv.key()] == kv.value();
+            found |= ok;
+          }
+          if (!found) wrong("setting " + key + " did not send what it should, but:" + seen);
+        }
+        for (JsonPairConst kv : x["writes"].as<JsonObjectConst>()) {
+          int at = atoi(kv.key().c_str());
+          for (int n : kv.value().as<JsonArrayConst>()) { if (!written.count(at) || written[at] != (n & 0xFFFF)) wrong("setting " + key + ": register " + std::to_string(at) + " is " + (written.count(at) ? std::to_string(written[at]) : "not written")); at++; }
+        }
+        if (u.errors) wrong(p.script->error());
+      }
+      for (auto &e : c.entities().all()) if (e.second.package == id && e.second.writable && !tried.count(e.second.key)) wrong("no change of " + e.second.key + " in test.json");
       if (!c.uninstall(id, err) || f.blocks || c.entities().count(id)) wrong("removing it left something behind");
     }
   }

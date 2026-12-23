@@ -9,17 +9,40 @@ local function parts(res)
   for k, v in res.body:gmatch("([%w_]+)=([^,]*)") do d[k] = v end
   return d.ret == "OK" and d or nil
 end
+local MODES, FANS = {{"0", "Automatic"}, {"4", "Heating"}, {"3", "Cooling"}, {"2", "Drying"}, {"6", "Fan"}}, {{"A", "Automatic"}, {"B", "Silent"}, {"3", "1"}, {"4", "2"}, {"5", "3"}, {"6", "4"}, {"7", "5"}}
+local function words(list) local w = {} for i, x in ipairs(list) do w[i] = x[2] end return w end
+local function code(list, word) for _, x in ipairs(list) do if x[2] == word then return x[1] end end end
+local function word(list, c) for _, x in ipairs(list) do if x[1] == c then return x[2] end end end
 local MODE = {["0"] = "Automatic", ["1"] = "Automatic", ["7"] = "Automatic", ["2"] = "Drying", ["3"] = "Cooling", ["4"] = "Heating", ["6"] = "Fan"}
 local function report()
   for _, d in ipairs(devices) do if d.fails >= 3 then return kopplo.status("%s does not answer, or has a newer adapter that is not supported yet", d.host) end end
   kopplo.status()
 end
-local function put(d, part, name, value, unit, class)
+local poll
+-- The unit wants all of it back with the change in it.
+local function change(d, what, value)
+  local c = d.control
+  if not c then return end
+  c[what] = value
+  if what == "mode" then                                -- it remembers a temperature for each mode
+    c.stemp, c.shum = c["dt" .. value] or c.stemp, c["dh" .. value] or c.shum
+  end
+  local q = "pow=" .. (c.pow or "0") .. "&mode=" .. (c.mode or "0") .. "&stemp=" .. (c.stemp or "") .. "&shum=" .. (c.shum or "0")
+  if c.f_rate then q = q .. "&f_rate=" .. c.f_rate end
+  if c.f_dir then q = q .. "&f_dir=" .. c.f_dir end
+  kopplo.http({url = "http://" .. d.host .. "/aircon/set_control_info?" .. q, timeout = 8, max_body = 4096}, function(res)
+    if not parts(res) then kopplo.log(d.name .. " did not accept the change", res.error or res.status) end
+    kopplo.after(2, function() poll(d) end)
+  end)
+end
+local function put(d, part, name, value, unit, class, extra)
   local key = d.key .. "_" .. part
   if value == nil and not known[key] then return end
   if not known[key] then
     known[key] = d
-    kopplo.entity{key = key, name = d.name .. ", " .. name, unit = unit, class = class, type = type(value) == "boolean" and "binary_sensor" or nil}
+    local e = extra or {}
+    e.key, e.name, e.unit, e.class = key, d.name .. ", " .. name, unit, class
+    kopplo.entity(e)
   end
   kopplo.update(key, value)
 end
@@ -32,7 +55,7 @@ local function ask(d, path, done)
     report()
   end)
 end
-local function poll(d)
+poll = function(d)
   if d.busy then return end
   d.busy = true
   if not d.key then
@@ -51,9 +74,12 @@ local function poll(d)
       put(d, "outdoor", "outdoor temperature", tonumber(s.otemp), "°C", "temperature")
       put(d, "humidity", "indoor humidity", tonumber(s.hhum), "%", "humidity")
       put(d, "compressor", "compressor", tonumber(s.cmpfreq), "Hz", "frequency")
-      put(d, "on", "on", c.pow == "1")
-      put(d, "mode", "mode", c.pow == "1" and MODE[c.mode] or "Off")
-      put(d, "target", "set temperature", tonumber(c.stemp), "°C", "temperature")
+      d.control = c
+      put(d, "on", "on", c.pow == "1", nil, nil, {type = "switch", on_set = function(on) change(d, "pow", on and "1" or "0") end})
+      put(d, "mode", "mode", MODE[c.mode], nil, nil, {type = "select", options = words(MODES), on_set = function(v) change(d, "mode", code(MODES, v)) end})
+      put(d, "target", "set temperature", tonumber(c.stemp), "°C", "temperature", {type = "number", min = 10, max = 32, step = 0.5,
+        on_set = function(v) change(d, "stemp", string.format("%.1f", v)) end})
+      put(d, "fan", "fan", word(FANS, c.f_rate), nil, nil, {type = "select", options = words(FANS), on_set = function(v) change(d, "f_rate", code(FANS, v)) end})
       report()
     end)
   end)

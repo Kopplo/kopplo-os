@@ -2,7 +2,7 @@
   "id": "zaptec",
   "type": "integration",
   "name": "Zaptec",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Status, power and energy from a Zaptec charger. Uses Zaptec's cloud service.",
   "category": "charging",
   "countries": [],

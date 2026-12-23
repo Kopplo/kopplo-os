@@ -601,7 +601,9 @@ int Script::l_modbus_(lua_State *L) {
       r.values.push_back((uint16_t) v);
       lua_pop(L, 1);
     }
-    r.function = n == 1 ? 6 : 16;
+    lua_getfield(L, 1, "many");                        // some devices only know the function for several registers
+    bool many = n > 1 || lua_toboolean(L, -1);
+    r.function = r.function == 1 ? (many ? 15 : 5) : many ? 16 : 6;
   }
   r.host = field(L, 1, "host");
   std::string err;

@@ -5,6 +5,14 @@ kopplo.entity{key = "online", name = "Connected to myUplink", type = "binary_sen
 local CLASS = {["°C"] = "temperature", kWh = "energy", MWh = "energy", W = "power", kW = "power", A = "current", Hz = "frequency"}
 local function escape(s) return (s:gsub("[^%w%-_%.~]", function(c) return string.format("%%%02X", c:byte()) end)) end
 
+-- Of the hundreds of settings, the ones that are changed in daily life.
+local USEFUL = {"offset", "curve", "hot water", "lux", "comfort", "room", "ventilation", "fan", "holiday", "away", "operating mode"}
+local function useful(name)
+  name = name:lower()
+  for _, w in ipairs(USEFUL) do if name:find(w, 1, true) then return true end end
+end
+local scopes, scope = {"READSYSTEM%20WRITESYSTEM", "READSYSTEM"}, 1
+
 local step
 local function failed(text, value)
   fails = fails + 1
@@ -12,6 +20,8 @@ local function failed(text, value)
   if fails == 3 then for key in pairs(known) do kopplo.update(key, nil) end end
   kopplo.after(math.min(3600, 60 * 2 ^ fails), step)
 end
+local show
+local function capital(s) return s:sub(1, 1):upper() .. s:sub(2) end
 local function get(path, done)
   kopplo.http({url = BASE .. path, timeout = 30, max_body = 262144, headers = {Authorization = "Bearer " .. token, Accept = "application/json", ["Accept-Language"] = "en-GB"}}, function(res)
     if res.status == 200 then return done(res.body) end
@@ -20,19 +30,52 @@ local function get(path, done)
   end)
 end
 
+local function change(id, value)
+  if not token then return end
+  kopplo.http({url = BASE .. "v2/devices/" .. device .. "/points", method = "PATCH", timeout = 30, max_body = 16384, body = kopplo.json_encode({[id] = tostring(value)}),
+    headers = {Authorization = "Bearer " .. token, Accept = "application/json", ["Content-Type"] = "application/json"}}, function(res)
+      if res.status == 200 then return kopplo.after(10, function() get("v2/devices/" .. device .. "/points?parameters=" .. wanted, function(body) show(body, true) end) end) end
+      kopplo.log("myUplink did not accept the change. Some makers want a subscription for it.", res.error or res.status)
+    end)
+end
+-- How a setting is shown, the way Home Assistant does it: two words off and on make a switch, other words a list, limits a number.
+local function control(id, p, words)
+  if #words == 2 and tostring(words[1].value) == "0" and tostring(words[2].value) == "1" then
+    return {type = "switch", on_set = function(on) change(id, on and 1 or 0) end}
+  elseif #words > 1 then
+    local options = {}
+    for i, w in ipairs(words) do options[i] = capital(w.text) end
+    return {type = "select", options = options, on_set = function(to)
+      for _, w in ipairs(words) do if capital(w.text) == to then change(id, w.value) end end
+    end}
+  elseif type(p.minValue) == "number" and type(p.maxValue) == "number" and p.maxValue > p.minValue then
+    local scale = tonumber(p.scaleValue) or 1
+    return {type = "number", min = p.minValue * scale, max = p.maxValue * scale, step = (tonumber(p.stepValue) or 1) * scale, on_set = function(to)
+      change(id, to == math.floor(to) and math.floor(to) or to)
+    end}
+  end
+end
+
 -- Every model has its own list, often with hundreds of rows. The ones that say how it is doing
 -- are kept: those with a unit, and those with words for their states.
-local function show(body)
-  local first, ids, n = wanted == nil, {}, 0
+show = function(body, extra)
+  local first, ids, n, settings = wanted == nil, {}, 0, 0
   for text in body:gmatch("%b{}") do                      -- one row at a time, the whole list is large
-    if n >= 40 then break end
+    if n >= 60 then break end
     local p = kopplo.json_decode(text)
     if type(p) == "table" and p.parameterId then
       local id, unit, words = tostring(p.parameterId), p.parameterUnit or "", type(p.enumValues) == "table" and p.enumValues or {}
       local value = p.value
       if value == -32768 then value = nil end             -- no such sensor
       local name = tostring(p.parameterName):gsub("\xC2\xAD", "")
-      if first and id:match("^%d+$") and value ~= nil and (CLASS[unit] or unit == "%" or (#words > 1 and not p.writable) or name:lower():find("degree minutes", 1, true)) then
+      local c = first and p.writable and settings < 20 and useful(name) and id:match("^%d+$") and value ~= nil and control(id, p, words)
+      if c and not known["p" .. id] then
+        c.key, c.name, c.unit, c.class = "p" .. id, name, c.type == "number" and unit ~= "" and unit or nil, c.type == "number" and CLASS[unit] or nil
+        kopplo.entity(c)
+        known["p" .. id] = c.type
+        ids[#ids + 1] = id
+        n, settings = n + 1, settings + 1
+      elseif first and n - settings < 40 and id:match("^%d+$") and value ~= nil and (CLASS[unit] or unit == "%" or (#words > 1 and not p.writable) or name:lower():find("degree minutes", 1, true)) then
         local key = "p" .. id
         if not known[key] then
           known[key] = true
@@ -43,8 +86,9 @@ local function show(body)
       end
       if known["p" .. id] then
         for _, w in ipairs(words) do
-          if tonumber(w.value) == value then value = w.text:sub(1, 1):upper() .. w.text:sub(2) break end
+          if tonumber(w.value) == value then value = capital(w.text) break end
         end
+        if known["p" .. id] == "switch" then value = p.value == 1 end
         kopplo.update("p" .. id, value)
       end
     end
@@ -53,6 +97,7 @@ local function show(body)
     if #ids == 0 then return failed("The heat pump shows no values in myUplink") end
     wanted = table.concat(ids, ",")
   end
+  if extra then return end
   fails = 0
   kopplo.status()
   kopplo.after(INTERVAL, step)
@@ -61,9 +106,10 @@ end
 step = function()
   if not token or kopplo.now() > expires then
     return kopplo.http({url = BASE .. "oauth/token", method = "POST", timeout = 20, max_body = 8192, headers = {["Content-Type"] = "application/x-www-form-urlencoded"},
-      body = "grant_type=client_credentials&scope=READSYSTEM&client_id=" .. escape(kopplo.setting("client")) .. "&client_secret=" .. escape(kopplo.setting("secret"))}, function(res)
+      body = "grant_type=client_credentials&scope=" .. scopes[scope] .. "&client_id=" .. escape(kopplo.setting("client")) .. "&client_secret=" .. escape(kopplo.setting("secret"))}, function(res)
         local d = res.status == 200 and kopplo.json_decode(res.body)
         if type(d) ~= "table" or not d.access_token then
+          if res.status == 400 and scope == 1 then scope = 2 return step() end      -- only allowed to read
           if res.status >= 400 and res.status < 404 then return failed("myUplink does not accept the client identifier or the secret") end
           return failed("No contact with myUplink: %s", res.error or res.status)
         end

@@ -103,6 +103,75 @@
     "recovery": 100,
     "heating": 0,
     "filter_days": 87,
-    "alarm": false
-  }
+    "alarm": false,
+    "power": true,
+    "boost": true,
+    "away": false,
+    "overpressure": false
+  },
+  "changes": [
+    {
+      "set": "setpoint",
+      "to": 22,
+      "writes": {
+        "1": [
+          22
+        ]
+      }
+    },
+    {
+      "set": "power",
+      "to": false,
+      "writes": {
+        "0": [
+          0
+        ]
+      }
+    },
+    {
+      "set": "overpressure",
+      "to": true,
+      "writes": {
+        "1": [
+          1
+        ]
+      }
+    },
+    {
+      "set": "boost",
+      "to": true,
+      "writes": {
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "set": "away",
+      "to": true,
+      "writes": {
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "set": "clear_alarms",
+      "to": true,
+      "writes": {
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "set": "filter_changed",
+      "to": true,
+      "writes": {
+        "5": [
+          1
+        ]
+      }
+    }
+  ]
 }

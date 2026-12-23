@@ -50,6 +50,21 @@
   "registers": {
     "18": [
       64336
+    ],
+    "30": [
+      65534
+    ],
+    "26": [
+      7
+    ],
+    "206": [
+      215
+    ],
+    "56": [
+      1
+    ],
+    "2743": [
+      0
     ]
   },
   "expect": {
@@ -61,6 +76,58 @@
     "power": 1850,
     "degree_minutes": -120,
     "alarm": 0,
-    "hot_water_top": 51.2
-  }
+    "hot_water_top": 51.2,
+    "heating_offset": -2,
+    "heating_curve": 7,
+    "room_target": 21.5,
+    "hot_water_demand": "Medium",
+    "operating_mode": "Automatic"
+  },
+  "changes": [
+    {
+      "set": "heating_offset",
+      "to": -3,
+      "writes": {
+        "30": [
+          -3
+        ]
+      }
+    },
+    {
+      "set": "heating_curve",
+      "to": 8,
+      "writes": {
+        "26": [
+          8
+        ]
+      }
+    },
+    {
+      "set": "room_target",
+      "to": 20.5,
+      "writes": {
+        "206": [
+          205
+        ]
+      }
+    },
+    {
+      "set": "hot_water_demand",
+      "to": "Smart control",
+      "writes": {
+        "56": [
+          4
+        ]
+      }
+    },
+    {
+      "set": "operating_mode",
+      "to": "Manual",
+      "writes": {
+        "2743": [
+          1
+        ]
+      }
+    }
+  ]
 }

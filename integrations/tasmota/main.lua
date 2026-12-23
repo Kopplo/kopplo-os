@@ -1,4 +1,4 @@
-local control, password = kopplo.setting("control"), kopplo.setting("password")
+local password = kopplo.setting("password")
 local devices, queue, busy = {}, {}, false
 for a in kopplo.setting("addresses"):gmatch("[%d%.]+") do
   if #devices < 8 then devices[#devices + 1] = {host = a, fails = 0, known = {}} end
@@ -30,11 +30,8 @@ local function put(d, part, name, unit, class, value, relay)
     d.known[key] = true
     local e = {key = key, name = d.name .. ", " .. name, unit = unit, class = class}
     if relay then
-      e.type = "binary_sensor"
-      if control then
-        e.type = "switch"
-        e.on_set = function(on) ask(d.host, relay .. (on and " On" or " Off"), function() poll(d) end) end
-      end
+      e.type = "switch"
+      e.on_set = function(on) ask(d.host, relay .. (on and " On" or " Off"), function() poll(d) end) end
     end
     kopplo.entity(e)
   end

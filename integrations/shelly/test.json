@@ -1,7 +1,6 @@
 {
   "settings": {
-    "addresses": "192.168.1.31, 192.168.1.32",
-    "control": true
+    "addresses": "192.168.1.31, 192.168.1.32"
   },
   "answers": [
     {
@@ -73,6 +72,18 @@
           "tC": 48.1
         }
       }
+    },
+    {
+      "url": "http://192.168.1.31/rpc/Switch.Set",
+      "body": {
+        "was_on": true
+      }
+    },
+    {
+      "url": "http://192.168.1.32/relay/",
+      "body": {
+        "ison": true
+      }
     }
   ],
   "expect": {
@@ -85,5 +96,31 @@
     "s040506_meter1_power": 60.5,
     "s040506_meter1_energy": 2,
     "s040506_temperature": 48.1
-  }
+  },
+  "changes": [
+    {
+      "set": "s010203_switch0",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.31/rpc/Switch.Set?id=0&on=false"
+      }
+    },
+    {
+      "set": "s040506_switch0",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.32/relay/0?turn=on"
+      }
+    },
+    {
+      "set": "s040506_switch1",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.32/relay/1?turn=off"
+      }
+    }
+  ]
 }

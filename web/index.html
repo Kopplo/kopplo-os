@@ -466,7 +466,7 @@ function starters() {
     ['➕', t('Start from nothing'), t('Build it step by step'), {name: '', when: [], then: []}]];
 }
 function newAutomation() {
-  if (!writable().length) return dialog(h('h2', {}, t('Nothing to control yet')), h('div', {}, t('An automation needs something it can change, such as a switch. Integrations only read until you allow more: open one that can control its device and turn on control in its settings.')),
+  if (!writable().length) return dialog(h('h2', {}, t('Nothing to control yet')), h('div', {}, t('An automation needs something it can change, such as a switch. Add an integration that can control its device first.')),
     h('div', {className: 'actions'}, h('button', {className: 'main', onclick: () => { close(); go('integration'); }}, t('Integrations')), h('button', {onclick: close}, t('Close'))));
   dialog(h('div', {className: 'row'}, h('h2', {}, t('New automation')), closeX()), h('div', {className: 'list'}, starters().map(([i, a, b, x]) => h('button', {type: 'button', className: 'item', onclick: () => editAutomation({on: true, if: [], after: [], ...x})}, h('span', {className: 'icon'}, i), h('span', {className: 'grow'}, h('b', {}, a), h('span', {className: 'dim'}, b)), '›'))));
 }

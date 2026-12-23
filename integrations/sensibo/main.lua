@@ -1,5 +1,5 @@
 local BASE, auth = "https://home.sensibo.com/api/v2/", "apiKey=" .. kopplo.setting("key"):gsub("[^%w%-_]", "")
-local control, known, busy, fails, wait_until = kopplo.setting("control"), {}, false, 0, 0
+local known, busy, fails, wait_until = {}, false, 0, 0
 local MODE = {heat = "Heating", cool = "Cooling", fan = "Fan", dry = "Drying", auto = "Automatic"}
 local poll
 
@@ -44,10 +44,11 @@ poll = function()
       local m, s = type(p.measurements) == "table" and p.measurements or {}, type(p.acState) == "table" and p.acState or {}
       put(id, room, "temperature", "temperature", m.temperature, {unit = "°C", class = "temperature"})
       put(id, room, "humidity", "humidity", m.humidity, {unit = "%", class = "humidity"})
-      put(id, room, "on", "on", s.on, control and {type = "switch", on_set = function(v) change(p.id, "on", v) end} or {type = "binary_sensor"})
-      put(id, room, "target", "set temperature", s.targetTemperature, control and {type = "number", unit = "°C", class = "temperature", min = 10, max = 32, step = 1,
-        on_set = function(v) change(p.id, "targetTemperature", math.floor(v + 0.5)) end} or {unit = "°C", class = "temperature"})
-      put(id, room, "mode", "mode", s.on == false and "Off" or MODE[s.mode] or s.mode)
+      put(id, room, "on", "on", s.on, {type = "switch", on_set = function(v) change(p.id, "on", v) end})
+      put(id, room, "target", "set temperature", s.targetTemperature, {type = "number", unit = "°C", class = "temperature", min = 10, max = 32, step = 1,
+        on_set = function(v) change(p.id, "targetTemperature", math.floor(v + 0.5)) end})
+      put(id, room, "mode", "mode", MODE[s.mode], {type = "select", options = {"Automatic", "Heating", "Cooling", "Drying", "Fan"},
+        on_set = function(v) for m, word in pairs(MODE) do if word == v then change(p.id, "mode", m) end end end})
       put(id, room, "fan", "fan", s.fanLevel)
       put(id, room, "co2", "carbon dioxide", m.co2, {unit = "ppm", class = "carbon_dioxide"})
     end

@@ -46,6 +46,18 @@
         {
           "StateId": 554,
           "ValueAsString": "OCMF|{\"RD\":[{\"RV\":1520.25,\"RU\":\"kWh\"}]}"
+        },
+        {
+          "StateId": 718,
+          "ValueAsString": "0"
+        },
+        {
+          "StateId": 510,
+          "ValueAsString": "16"
+        },
+        {
+          "StateId": 511,
+          "ValueAsString": "6"
         }
       ]
     },
@@ -61,6 +73,16 @@
           }
         ]
       }
+    },
+    {
+      "url": "https://api.zaptec.com/api/chargers/00000000-0000-0000-0000-000000000001/sendCommand/",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://api.zaptec.com/api/chargers/00000000-0000-0000-0000-000000000001/update",
+      "method": "POST",
+      "body": {}
     }
   ],
   "expect": {
@@ -72,6 +94,47 @@
     "voltage_l1": 231.4,
     "current_l1": 15.9,
     "current_l2": null,
-    "allowed_current": 16
-  }
+    "allowed_current": 16,
+    "charging": true,
+    "current_limit": 16,
+    "lowest_current": 6
+  },
+  "changes": [
+    {
+      "set": "charging",
+      "to": false,
+      "sends": {
+        "url": "https://api.zaptec.com/api/chargers/00000000-0000-0000-0000-000000000001/sendCommand/506",
+        "body": {}
+      }
+    },
+    {
+      "set": "charging",
+      "to": true,
+      "sends": {
+        "url": "https://api.zaptec.com/api/chargers/00000000-0000-0000-0000-000000000001/sendCommand/507",
+        "body": {}
+      }
+    },
+    {
+      "set": "current_limit",
+      "to": 10,
+      "sends": {
+        "url": "https://api.zaptec.com/api/chargers/00000000-0000-0000-0000-000000000001/update",
+        "body": {
+          "maxChargeCurrent": 10
+        }
+      }
+    },
+    {
+      "set": "lowest_current",
+      "to": 8,
+      "sends": {
+        "url": "https://api.zaptec.com/api/chargers/00000000-0000-0000-0000-000000000001/update",
+        "body": {
+          "minChargeCurrent": 8
+        }
+      }
+    }
+  ]
 }

@@ -18,7 +18,6 @@ sensor("battery_charged_today", "Battery charged today", "kWh", "energy")
 sensor("battery_discharged_today", "Battery discharged today", "kWh", "energy")
 sensor("status", "Inverter status")
 sensor("battery_status", "Battery status")
-sensor("battery_mode", "Battery mode")
 sensor("inverter_temperature", "Inverter temperature", "°C", "temperature")
 sensor("grid_frequency", "Grid frequency", "Hz", "frequency")
 for i = 1, 3 do sensor("grid_power_l" .. i, "Power from the grid, phase " .. i, "W", "power") end
@@ -47,6 +46,76 @@ local function status_text(code)
   if STATUS[code] then return STATUS[code] end
   if code >= 0x300 and code <= 0x30F then return "Shut down" end
   return "Unknown"
+end
+
+-- What can be changed: the same settings as in Home Assistant's Huawei Solar.
+local start
+local busy, fresh = false, false                        -- fresh: read the settings again in the next round
+local function again()
+  if busy then return kopplo.after(2, again) end
+  fresh = true
+  start()
+end
+local function write(what, list)
+  local function one(i)
+    if not list[i] then
+      return kopplo.after(3, again)
+    end
+    kopplo.modbus({host = host, unit = unit, start = list[i][1], write = {table.unpack(list[i], 2)}, timeout = 10, settle = 1}, function(res)
+      if res.data then return kopplo.after(0.1, function() one(i + 1) end) end
+      kopplo.log("The inverter did not accept the change", what, res.error)
+      kopplo.after(3, again)
+    end)
+  end
+  one(1)
+end
+local function wide(v) v = math.floor(v + 0.5) return v >> 16 & 0xFFFF, v & 0xFFFF end       -- 32 bits
+
+local known, most = {}, {charge = 5000, discharge = 5000}
+local forced = {power = 2000, minutes = 60}
+local function number(key, name, unit_, class, min, max, step, on_set)
+  if not known[key] then known[key] = true kopplo.entity{key = key, name = name, unit = unit_, class = class, type = "number", min = min, max = max, step = step, on_set = on_set} end
+end
+local function select(key, name, words, first, last, on_set)
+  if known[key] then return end
+  known[key] = true
+  local options = {}
+  for i = first, last do options[#options + 1] = words[i] end
+  kopplo.entity{key = key, name = name, type = "select", options = options, on_set = function(to)
+    for i = first, last do if words[i] == to then on_set(i) end end
+  end}
+end
+local sell_watts = 0
+local FORCE = {[0] = "No", "Charge", "Discharge"}
+local SELL, SELL_CODE = {"No limit", "Sell nothing", "Up to a set power"}, {0, 5, 6}
+
+local function battery_settings(r)
+  select("battery_mode", "Battery mode", MODE, 0, 6, function(i) write("Battery mode", {{47086, i}}) end)
+  number("battery_max_charge", "Highest charging power", "W", "power", 0, most.charge, 100, function(v) write("Highest charging power", {{47075, wide(v)}}) end)
+  number("battery_max_discharge", "Highest discharging power", "W", "power", 0, most.discharge, 100, function(v) write("Highest discharging power", {{47077, wide(v)}}) end)
+  number("battery_full_at", "Stop charging at", "%", nil, 90, 100, 1, function(v) write("Stop charging at", {{47081, math.floor(v * 10 + 0.5)}}) end)
+  number("battery_empty_at", "Stop discharging at", "%", nil, 0, 20, 1, function(v) write("Stop discharging at", {{47082, math.floor(v * 10 + 0.5)}}) end)
+  number("grid_charge_until", "Charge from the grid until", "%", nil, 20, 100, 1, function(v) write("Charge from the grid until", {{47088, math.floor(v * 10 + 0.5)}}) end)
+  if not known.grid_charge then
+    known.grid_charge = true
+    kopplo.entity{key = "grid_charge", name = "Charge from the grid", type = "switch", on_set = function(on) write("Charge from the grid", {{47087, on and 1 or 0}}) end}
+  end
+  number("force_power", "Force the battery, power", "W", "power", 0, math.max(most.charge, most.discharge), 100, function(v) forced.power = v kopplo.update("force_power", v) end)
+  number("force_minutes", "Force the battery, minutes", "min", nil, 1, 1440, 1, function(v) forced.minutes = v kopplo.update("force_minutes", v) end)
+  select("force", "Force the battery", FORCE, 0, 2, function(i)
+    if i == 0 then return write("Force the battery", {{47100, 0}}) end
+    local power = math.min(forced.power, i == 1 and most.charge or most.discharge)
+    write("Force the battery", {{i == 1 and 47247 or 47249, wide(power)}, {47083, math.floor(forced.minutes)}, {47246, 0}, {47100, i}})
+  end)
+  put("force_power", forced.power)
+  put("force_minutes", forced.minutes)
+  put("battery_mode", MODE[r(47086, ">I2") // 1 | 0])
+  put("battery_max_charge", math.min(most.charge, r(47075, ">I4")))
+  put("battery_max_discharge", math.min(most.discharge, r(47077, ">I4")))
+  put("battery_full_at", r(47081, ">I2", 10))
+  put("battery_empty_at", r(47082, ">I2", 10))
+  put("grid_charge", r(47087, ">I2") == 1)
+  put("grid_charge_until", r(47088, ">I2", 10))
 end
 
 local blocks = {
@@ -87,12 +156,27 @@ local blocks = {
     put("battery_charged_today", r(37784, ">I4", 100))
     put("battery_discharged_today", r(37786, ">I4", 100))
   end},
-  {start = 47086, count = 1, battery = true, every = 20, use = function(r)
-    put("battery_mode", MODE[r(47086, ">I2") // 1 | 0] or "Unknown")
+  {start = 37046, count = 4, battery = true, once = true, use = function(r)
+    for i, k in ipairs{"charge", "discharge"} do
+      local v = r(37044 + 2 * i, ">I4") // 1 | 0
+      if v > 0 and v < 100000 then most[k] = v end
+    end
+  end},
+  {start = 47075, count = 14, battery = true, every = 20, use = battery_settings},
+  {start = 47100, count = 1, battery = true, every = 4, use = function(r) put("force", FORCE[r(47100, ">I2") // 1 | 0]) end},
+  {start = 47415, count = 3, every = 20, use = function(r)
+    local mode = r(47415, ">I2")
+    sell_watts = math.max(0, r(47416, ">i4"))
+    select("sell_limit", "Limit selling", SELL, 1, 3, function(i)
+      write("Limit selling", i == 3 and {{47416, wide(sell_watts)}, {47415, 6}} or {{47415, SELL_CODE[i]}, {47416, 0, 0}})
+    end)
+    number("sell_limit_power", "Limit selling, highest power", "W", "power", 0, 50000, 100, function(v) write("Limit selling, highest power", {{47416, wide(v)}, {47415, 6}}) end)
+    put("sell_limit", mode == 0 and SELL[1] or mode == 5 and SELL[2] or mode == 6 and SELL[3] or nil)
+    put("sell_limit_power", sell_watts)
   end},
 }
 
-local round, failures, busy = 0, 0, false
+local round, failures = 0, 0
 
 local function finish(err)
   busy = false
@@ -108,11 +192,12 @@ end
 
 local function read(i, attempt)
   local b = blocks[i]
-  if not b then return finish() end
-  if (b.battery and has_battery == false and round % 60 ~= 1) or (b.every and round % b.every ~= 1) then return read(i + 1, 1) end
+  if not b then fresh = false return finish() end
+  if (b.battery and has_battery == false and round % 60 ~= 1) or (b.every and round % b.every ~= 1 and not fresh) or (b.once and b.done) then return read(i + 1, 1) end
   kopplo.modbus({host = host, unit = unit, start = b.start, count = b.count, timeout = 10, settle = 1}, function(res)
     if res.data then
       b.use(reader(b.start, res.data))
+      b.done = true
       if b.start == 37760 then has_battery = true end
       return kopplo.after(0.05, function() read(i + 1, 1) end)
     end
@@ -126,7 +211,7 @@ local function read(i, attempt)
   end)
 end
 
-local function start()
+start = function()
   if busy then return end
   busy, round = true, round + 1
   read(1, 1)

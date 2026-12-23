@@ -5,6 +5,11 @@
   },
   "answers": [
     {
+      "url": "https://api.myuplink.com/v2/devices/pump-r-1234-aa/points",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
       "url": "https://api.myuplink.com/oauth/token",
       "method": "POST",
       "body": {
@@ -106,7 +111,11 @@
           "writable": true,
           "value": 1,
           "strVal": "1",
-          "enumValues": []
+          "enumValues": [],
+          "minValue": -10,
+          "maxValue": 10,
+          "stepValue": 1,
+          "scaleValue": "1"
         },
         {
           "category": "X {1}",
@@ -127,6 +136,75 @@
           "value": 55,
           "strVal": "55",
           "enumValues": []
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "47041",
+          "parameterName": "Hot water demand",
+          "parameterUnit": "",
+          "writable": true,
+          "value": 1,
+          "strVal": "1",
+          "minValue": 0,
+          "maxValue": 2,
+          "stepValue": 1,
+          "scaleValue": "1",
+          "enumValues": [
+            {
+              "value": "0",
+              "text": "small",
+              "icon": ""
+            },
+            {
+              "value": "1",
+              "text": "medium",
+              "icon": ""
+            },
+            {
+              "value": "2",
+              "text": "large",
+              "icon": ""
+            }
+          ]
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "50004",
+          "parameterName": "Tempo­rary lux",
+          "parameterUnit": "",
+          "writable": true,
+          "value": 0,
+          "strVal": "off",
+          "minValue": 0,
+          "maxValue": 1,
+          "stepValue": 1,
+          "scaleValue": "1",
+          "enumValues": [
+            {
+              "value": "0",
+              "text": "off",
+              "icon": ""
+            },
+            {
+              "value": "1",
+              "text": "on",
+              "icon": ""
+            }
+          ]
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "47398",
+          "parameterName": "Room sensor set point value",
+          "parameterUnit": "°C",
+          "writable": true,
+          "value": 21.5,
+          "strVal": "21.5",
+          "minValue": 50,
+          "maxValue": 300,
+          "stepValue": 5,
+          "scaleValue": "0.1",
+          "enumValues": []
         }
       ]
     }
@@ -139,6 +217,56 @@
     "p40940": -875,
     "p43108": 55,
     "alarm": false,
-    "online": true
-  }
+    "online": true,
+    "p47011": 1,
+    "p47041": "Medium",
+    "p50004": false,
+    "p47398": 21.5
+  },
+  "changes": [
+    {
+      "set": "p47011",
+      "to": -2,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.myuplink.com/v2/devices/pump-r-1234-aa/points",
+        "body": {
+          "47011": "-2"
+        }
+      }
+    },
+    {
+      "set": "p47041",
+      "to": "Large",
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.myuplink.com/v2/devices/pump-r-1234-aa/points",
+        "body": {
+          "47041": "2"
+        }
+      }
+    },
+    {
+      "set": "p50004",
+      "to": true,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.myuplink.com/v2/devices/pump-r-1234-aa/points",
+        "body": {
+          "50004": "1"
+        }
+      }
+    },
+    {
+      "set": "p47398",
+      "to": 20.5,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.myuplink.com/v2/devices/pump-r-1234-aa/points",
+        "body": {
+          "47398": "20.5"
+        }
+      }
+    }
+  ]
 }

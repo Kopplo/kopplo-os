@@ -2,7 +2,7 @@
   "id": "easee",
   "type": "integration",
   "name": "Easee",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Status, power and energy from an Easee charger, and the house current from its Equalizer. Uses Easee's cloud service.",
   "category": "charging",
   "countries": [],
