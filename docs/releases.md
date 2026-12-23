@@ -1,6 +1,6 @@
 # Releases
 
-1. Change `version.txt`, commit, and push a tag with the same number: `v0.2.0`.
+1. Change `version.txt`, commit to `main`, and press "Run workflow" on the page [Actions, Release](https://github.com/Kopplo/kopplo-os/actions/workflows/release.yml). Pushing a tag with the same number, such as `v0.2.0`, does the same.
 2. GitHub Actions runs the tests, builds every board, and makes the release.
 
 Packages do not wait for a release. When a change on `main` has passed its tests, they are published on the branch `packages`, and every hub's list shows them within a few minutes. The packages that existed when the firmware was built are inside it, for hubs without internet. Raise a package's `version` when you change it, or hubs will not see the update.

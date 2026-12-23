@@ -1,8 +1,10 @@
-# A tag such as v0.1.0 makes a GitHub release with the firmware.
+# "Run workflow" on the branch main, or a tag such as v0.1.0, makes a GitHub release with the firmware.
 name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+concurrency: release
 permissions:
   contents: read
 jobs:
@@ -15,8 +17,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - name: The tag and version.txt must agree
-        run: test "$GITHUB_REF_NAME" = "v$(cat version.txt)"
+      - name: The version, which must agree with the tag
+        run: |
+          version="v$(cat version.txt)"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "$version"; else test "$GITHUB_REF_NAME" = main; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v8
         with:
           pattern: firmware-*
@@ -25,7 +30,7 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" firmware/*.bin --generate-notes
+        run: gh release create "$VERSION" firmware/*.bin --target "$GITHUB_SHA" --generate-notes
       # The hubs look at the branch "firmware" for a newer version. Without the key nothing is offered to them.
       - name: Offer it to the hubs, signed
         env:
@@ -35,7 +40,7 @@ jobs:
           if [ -z "$SIGNING_KEY" ]; then echo "::warning::KOPPLO_SIGNING_KEY is not set, so the hubs are not offered this version"; exit 0; fi
           (umask 077; printf '%s\n' "$SIGNING_KEY" > "$RUNNER_TEMP/key.pem")
           for f in firmware/*-full.bin; do
-            board=$(basename "$f" -full.bin); board=${board#kopplo-os-${GITHUB_REF_NAME#v}-}
+            board=$(basename "$f" -full.bin); board=${board#kopplo-os-${VERSION#v}-}
             python3 tools/firmware.py "$board" --bin "${f%-full.bin}.bin" --key "$RUNNER_TEMP/key.pem" --key-id 1 -o "$RUNNER_TEMP/out"
           done
           rm -f "$RUNNER_TEMP/key.pem"
@@ -44,5 +49,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
-          git commit -qm "Kopplo OS $GITHUB_REF_NAME"
+          git commit -qm "Kopplo OS $VERSION"
           git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" firmware
