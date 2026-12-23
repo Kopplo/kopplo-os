@@ -621,6 +621,70 @@ static void test_api() {
   CHECK(slurp(d.p + "/auth.json").empty() && slurp(d.p + "/hub.json").empty() && slurp(d.p + "/set/open_meteo.json").empty());
 }
 
+// The hub's own screen asks the same questions as the page, without a login.
+static void test_screen_api() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  Api a(c, d.p); a.start();
+  bool on_screen = true;
+  auto call = [&](const char *m, const std::string &path, const std::string &body = "") { ApiRequest r; r.method = m; r.path = path; r.body = body; r.on_screen = on_screen; return a.handle(r); };
+  a.list_wifi = [] { return std::string("{}"); };
+  CHECK(call("GET", "/api/wifi").status == 200);                                             // a new hub: the Wi-Fi can be chosen on it
+  CHECK(call("POST", "/api/setup", R"({"password":"long enough"})").status == 200);
+  CHECK(call("GET", "/api/packages").status == 200 && call("GET", "/api/wifi").status == 200);
+  CHECK(call("POST", "/api/check", R"({"password":"wrong"})").status == 401 && call("POST", "/api/check", R"({"password":"long enough"})").status == 200);
+  for (int i = 0; i < 5; i++) call("POST", "/api/check", R"({"password":"wrong"})");
+  CHECK(call("POST", "/api/check", R"({"password":"long enough"})").status == 429);
+  on_screen = false;
+  CHECK(call("GET", "/api/packages").status == 401 && call("POST", "/api/check", R"({"password":"long enough"})").status == 401);
+  on_screen = true;
+  // What the hub knows is suggested, until there is a value.
+  std::string own = simple(f, "kopplo.entity{key='t', name='T', class='temperature'}", R"("settings":[{"key":"lat","label":"lat","type":"number","suggest":"latitude"},{"key":"zone","label":"zone","type":"select","options":["DE-LU","SE3","FR"],"suggest":"country"},{"key":"area","label":"area","type":"select","options":["SE1","SE2"],"suggest":"country"},{"key":"from","label":"from","type":"entity","class":"temperature"},{"key":"to","label":"to","type":"text"}])");
+  CHECK(call("POST", "/api/packages", own).status == 200);
+  CHECK(call("GET", "/api/packages/demo").body.find("\"suggested\":45") == std::string::npos);
+  call("PUT", "/api/hub", R"({"country":"LU","latitude":45.76,"longitude":4.8})");
+  std::string s = call("GET", "/api/packages/demo").body;
+  CHECK(s[0] == '{');
+  CHECK_HAS(s, "\"suggested\":45.76"); CHECK_HAS(s, "\"suggested\":\"DE-LU\""); CHECK_HAS(s, "\"suggested\":\"demo.t\"");
+  call("PUT", "/api/hub", R"({"country":"SE"})");
+  s = call("GET", "/api/packages/demo").body;
+  CHECK_HAS(s, "\"suggested\":\"SE3\""); CHECK(s.find("\"suggested\":\"SE1") == std::string::npos);
+  call("PUT", "/api/packages/demo/settings", R"({"lat":12})");
+  CHECK(call("GET", "/api/packages/demo").body.find("\"suggested\":45.76") == std::string::npos);
+}
+
+static void test_catalog() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  auto all = [](const std::string &one, const std::string &two) { return R"({"format":1,"packages":[{"id":"one","type":"integration","name":"One","description":"First","category":"other","countries":["SE"],"version":")" + one + R"(","translations":{"sv":{"First":"Ettan"}}, "content":"KPKG1 0 -\n{\"a\":[1]}","file":"one.kpkg"},{"id":"two","type":"addon","name":"Two","version":")" + two + R"(","content":"2","file":"two.kpkg"},{"id":"../x","version":"1.0.0","file":"x"},{"id":"bad","version":"9.0.0","file":"../bad"}]})"; };
+  std::vector<std::string> asked;
+  HttpResponse net;
+  f.net = [&](const HttpRequest &r) { asked.push_back(r.url); return net; };
+  std::string got, wrong;
+  auto take = [&](const std::string &file, const std::string &e) { got = file; wrong = e; };
+  c.catalog.built_in = [&] { return all("1.0.0", "1.2.0"); };
+  CHECK(c.catalog.all().size() == 3 && asked.size() == 1 && c.catalog.all().size() == 3 && asked.size() == 1);
+  c.loop();
+  CHECK(c.catalog.all().at("one").description == "First" && c.catalog.all().at("one").countries == std::vector<std::string>{"SE"});
+  CHECK(c.catalog.newer("one", "1.0.0").empty() && c.catalog.newer("one", "0.9.0") == "1.0.0" && c.catalog.newer("own", "0.1.0").empty());
+  c.catalog.file("one", take); CHECK(got == "KPKG1 0 -\n{\"a\":[1]}" && wrong.empty());
+  c.catalog.file("two", take); CHECK(got == "2" && asked.size() == 1);
+  c.catalog.file("nothing", take); CHECK(got.empty() && wrong == "Not found");
+  c.set_language("sv");
+  CHECK(c.catalog.all().at("one").description == "Ettan");
+  f.skew += 3700000;                                   // an hour later there is something new
+  net.status = 200; net.body = all("1.10.0", "1.1.9");
+  uint32_t shape = c.shape();
+  c.catalog.all(); c.loop();
+  CHECK(c.shape() != shape && c.catalog.newer("one", "1.9.0") == "1.10.0" && c.catalog.newer("two", "1.2.0").empty());
+  net.body = "new file"; asked.clear();
+  c.catalog.file("one", take); c.loop();
+  CHECK(got == "new file" && asked.size() == 1 && asked[0] == std::string(Catalog::PLACE) + "one.kpkg");
+  net.status = 404;
+  c.catalog.file("one", take); c.loop();
+  CHECK(got.empty() && !wrong.empty());
+  c.catalog.forget();
+  CHECK(c.catalog.newer("one", "1.9.0") == "1.10.0" && !c.catalog.all().count("bad.."));
+}
+
 // A small Modbus device on a real socket, to test the client against.
 static void test_modbus() {
   int server = socket(AF_INET, SOCK_STREAM, 0);
@@ -888,7 +952,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

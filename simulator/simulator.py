@@ -57,7 +57,9 @@ i.onpointerdown = e => { down = true; touch(e); }; i.onpointermove = e => down &
 class Hub:
     """Talks JSON lines with the C++ program."""
     def __init__(self, data):
-        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data, pack.shipped()[1], page.screen()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        files, digests = pack.shipped()
+        (pathlib.Path(data).parent / "packages.json").write_bytes(files)
+        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data, digests, page.screen()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.lock, self.waiting, self.n = threading.Lock(), {}, 0
         threading.Thread(target=self.read, daemon=True).start()
 

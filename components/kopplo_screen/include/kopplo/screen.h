@@ -25,6 +25,8 @@ struct ScreenValue {
   Value value;
   double min{0}, max{0}, step{0};
   std::vector<std::string> options;
+  std::string unit;
+  char kind{'t'};                                      // b yes or no, n number, o one of its options, t text
 };
 struct ScreenChart {
   std::string id, name, unit;
@@ -38,10 +40,16 @@ struct ScreenCard {
   std::vector<ScreenValue> values;
   std::vector<ScreenChart> charts;
 };
-struct ScreenItem {                                    // a line in the list of integrations, automations or add-ons
-  std::string id, name, below;
+struct ScreenItem {                                    // a card in the list of integrations, automations or add-ons
+  std::string id, name, state, text, note, small;      // state: at the right of the name; note: what is wrong
+  char look{0}, note_look{0};                          // of the state and the note
+  std::string update;                                  // the version it can be updated to
+  bool package{false}, on{false}, settings{false}, needs_settings{false}, active{false}, by_ai{false};
+};
+struct ScreenFact {                                    // something on the settings page
+  std::string key, text;
   char look{0};
-  bool script{false}, on{false}, can_turn{true}, can_run{false};
+  int part{-1};                                        // percent, drawn as a bar
 };
 struct ScreenCurves {                                  // one chart on the history page: the values that share a unit
   struct Line { std::string name; int color; std::vector<float> v; float lo, hi, sum; };
@@ -53,7 +61,7 @@ struct ScreenCurves {                                  // one chart on the histo
 };
 using Texts = std::map<std::string, std::string>;
 struct ScreenData {                                    // one look at the hub, never changed once it is made
-  std::string name, version, address, network, setup_name, load;
+  std::string name, address, setup_name;
   bool setup{false}, online{false}, safe_mode{false}, clock_12h{false};
   size_t proposals{0};
   ScreenSettings settings;
@@ -61,6 +69,8 @@ struct ScreenData {                                    // one look at the hub, n
   std::vector<ScreenCard> cards;
   std::string page;                                    // what was asked for
   std::vector<ScreenItem> items;
+  std::vector<ScreenFact> facts;
+  std::string shape;                                   // decides which facts and buttons there are
   std::shared_ptr<const std::vector<ScreenCurves>> curves;
 };
 
@@ -88,12 +98,98 @@ class Screen {
  private:
   enum class Page { Home, Package, History, Integrations, Automations, Addons, Settings };
   struct Shown { lv_obj_t *label, *control; std::string text; char look; };
+  // On top of the page, see panels.cpp
+  struct Panel {
+    uint32_t number{0};
+    lv_obj_t *screen{nullptr}, *page{nullptr}, *body{nullptr}, *buttons{nullptr}, *main{nullptr}, *error{nullptr}, *keys{nullptr}, *typing{nullptr};
+    std::vector<lv_obj_t *> fields;
+    std::function<void()> again;                       // every `pace` ms, while it is the one that shows
+    uint32_t pace{1000}, at{0};
+  };
+  enum class Typing { Text, Number, Secret };
+  struct Pick {
+    std::string title, hint, rows, none, button, sign;   // rows: made with row_text(); sign: instead of a tick
+    std::vector<std::string> chosen;
+    size_t most{1};                                    // more than one: ticks, and a button when ready
+    bool instead{false}, stay{false};                  // instead of the panel that shows; stay open after choosing
+    std::function<void(const std::vector<std::string> &)> done;
+  };
+  struct Draft;                                        // an automation that is being changed
+  using Answer = std::function<void(int status, JsonDocument &d)>;
 
   // On the core's thread
   std::shared_ptr<const ScreenData> look_(const std::string &package);
   ScreenCard card_(const Installed &p, bool all);
   ScreenValue value_(const Entity &e);
   std::string tc_(const char *text) const;             // t_ for the core's thread
+  std::string story_(const Automation &a);
+  std::string category_(const std::string &c) const;
+  std::string value_rows_(const std::function<bool(const Entity &)> &fits);
+  void facts_on_the_core_(ScreenData &d);
+  std::vector<ScreenCurves> curves_of_the_(const History::Chosen &chosen, const std::string &span, int back);
+  ApiResponse api_on_the_core_(const char *method, const std::string &path, const std::string &body);
+  static bool drawable_(const Entity &e);
+
+  // Questions to the hub and their answers. An answer comes on the screen's thread, unless the panel that asked is gone.
+  void later_(uint32_t panel, std::function<void()> fn);
+  void ask_core_(std::function<std::function<void()>()> job);
+  void call_(const char *method, const std::string &path, const std::string &body, Answer done);
+  void send_(const char *method, const std::string &path, const std::string &body, std::function<void()> then);
+  void do_inbox_();
+
+  Panel *panel_at_(uint32_t number);
+  Panel &panel_(const std::string &title, bool instead, const char *leave);
+  void main_(Panel &p, const std::string &s, std::function<void()> fn, bool bad = false);
+  void busy_(bool on);
+  void wrong_(const std::string &text);
+  void leave_(uint32_t number = 0);
+  void leave_all_();
+  void wait_(Panel &p, const std::string &s);
+  void tell_(const std::string &title, const std::string &text, bool instead = false);
+  Panel &confirm_(const std::string &title, const std::string &text, const std::string &button, bool bad, std::function<void()> fn, bool instead = false);
+  void owner_(std::function<void()> then);
+  lv_obj_t *words_(lv_obj_t *parent, const std::string &s, uint32_t color = 0xE8EAED, const lv_font_t *font = nullptr);
+  lv_obj_t *field_(Panel &p, const std::string &label, const std::string &value, Typing kind, const std::string &hint = "", lv_obj_t *parent = nullptr);
+  void type_in_(lv_obj_t *field);
+  void stop_typing_();
+  void key_(const std::string &s);
+  void type_(const std::string &title, const std::string &value, Typing kind, const std::string &below, std::function<bool(const std::string &, std::string &)> done);
+  lv_obj_t *choice_(lv_obj_t *parent, const std::string &label, const std::string &now, std::function<void(lv_obj_t *)> fn);
+  lv_obj_t *item_(lv_obj_t *parent, const std::string &name, const std::string &below, const std::string &right, std::function<void()> fn);
+  lv_obj_t *tick_(lv_obj_t *parent, const std::string &label, bool on);
+  static std::string row_text(const std::string &id, const std::string &group, const std::string &name, const std::string &note, const std::string &words = "", bool later = false);
+  void pick_(Pick p);
+
+  // What is done on panels, see tasks.cpp and rules.cpp
+  void add_(const std::string &type);
+  void install_(const std::string &id);
+  void remove_(const std::string &id, const std::string &name);
+  void package_settings_(const std::string &id, bool first);
+  void settings_form_(const std::string &id, std::shared_ptr<JsonDocument> d, std::shared_ptr<std::map<std::string, std::string>> rows);
+  void home_form_();
+  void town_(std::function<void(const std::string &, const std::string &, double, double)> done);
+  void wifi_();
+  void wifi_list_();
+  void wifi_join_(const std::string &ssid, bool secure, const std::string &error);
+  void resources_();
+  void log_();
+  void web_only_(Panel &p, const std::string &why);
+  void ai_();
+  void tailscale_();
+  void password_();
+  void restarting_();
+  void restart_();
+  void start_over_();
+  void erase_card_();
+  void choose_values_();
+  void info_(const std::string &id, const std::string &name, const std::string &span = "day");
+  void new_automation_();
+  void change_automation_(const std::string &id);
+  void edit_automation_(const std::string &from);
+  void draw_draft_(std::shared_ptr<Draft> d);
+  void time_(int now, std::function<void(int)> done);
+  std::vector<std::string> week_(bool core) const;
+  std::vector<std::pair<std::string, std::string>> spans_() const;
 
   std::string t_(const char *text) const;
   void ask_();
@@ -109,9 +205,12 @@ class Screen {
   void menu_(lv_obj_t *parent, const lv_font_t *font);
   void list_();
   void history_();
-  void curves_(lv_obj_t *parent, size_t which);
+  void curves_(lv_obj_t *parent, std::shared_ptr<const std::vector<ScreenCurves>> all, size_t which);
+  std::vector<lv_obj_t *> columns_(int most);
+  void card_of_(lv_obj_t *parent, const ScreenItem &i);
+  void act_(const std::string &method, const std::string &path, const std::string &body = "");
   void draw_curves_(lv_event_t *e, const ScreenCurves &c, int at);
-  std::shared_ptr<const std::vector<ScreenCurves>> curves_on_the_core_(const std::string &span);
+  std::shared_ptr<const std::vector<ScreenCurves>> curves_on_the_core_(const std::string &span, int back);
   void home_();
   void settings_page_();
   void setup_();
@@ -148,15 +247,22 @@ class Screen {
   std::map<std::string, lv_obj_t *> charts_;
   std::map<std::string, uint32_t> held_;               // just changed here: the hub's old value is not shown meanwhile
   lv_obj_t *body_{nullptr}, *clock_{nullptr}, *clock_time_{nullptr}, *clock_date_{nullptr}, *clock_values_{nullptr};
-  lv_obj_t *header_time_{nullptr}, *header_state_{nullptr}, *load_{nullptr};
+  lv_obj_t *header_time_{nullptr}, *header_state_{nullptr};
   uint32_t asked_{0};
   int64_t minute_{-1};
   ScreenSettings settings_;
+  int back_{0};                                        // history: so many days, weeks, months or years ago
+  bool lab_{false};                                    // automations: the owner's scripts instead
+  std::vector<std::unique_ptr<Panel>> panels_;         // the last one shows
+  lv_obj_t *base_{nullptr};                            // the page under them
+  uint32_t panel_number_{0}, open_until_{0};           // open_until_: the owner has typed the password not long ago
+  int shift_{0};
 
-  std::mutex mu_;                                      // guards the next three
+  std::mutex mu_;                                      // guards the next four
   std::shared_ptr<const ScreenData> next_;
   ScreenSettings new_settings_;
   bool have_settings_{false};
+  std::vector<std::pair<uint32_t, std::function<void()>>> inbox_;
   std::atomic<bool> waiting_{false};
   // Only on the core's thread:
   uint32_t seen_rev_{0}, seen_shape_{0};

@@ -484,10 +484,11 @@ std::string Core::live_json(uint32_t since) const {
   return s;
 }
 
-std::string Core::packages_json() const {
+std::string Core::packages_json(const std::string &only) const {
   JsonDocument doc;
   JsonArray a = doc.to<JsonArray>();
   for (auto &kv : packages_) {
+    if (!only.empty() && only != kv.first) continue;
     const Installed &p = kv.second;
     const Manifest &m = p.manifest;
     JsonObject o = a.add<JsonObject>();
@@ -518,7 +519,12 @@ std::string Core::packages_json() const {
       for (auto &x : d.options) s["options"].add(x);
       auto v = p.settings.find(d.key);
       if (d.type == "secret") s["set"] = v != p.settings.end();
-      else put_value(s["value"].to<JsonVariant>(), v == p.settings.end() ? d.fallback : v->second);
+      else {
+        const Value &now = v == p.settings.end() ? d.fallback : v->second;
+        put_value(s["value"].to<JsonVariant>(), now);
+        Value known = now.available() || !suggest ? Value() : suggest(d);
+        if (known.available()) put_value(s["suggested"].to<JsonVariant>(), known);
+      }
     }
     JsonObject u = o["usage"].to<JsonObject>();
     u["entities"] = entities_.count(m.id);

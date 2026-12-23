@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
-#include "kopplo/screen.h"
+#include "parts.h"
 
 namespace kopplo {
 
@@ -23,7 +23,9 @@ ScreenValue Screen::value_(const Entity &e) {
   v.id = e.id;
   v.name = core_.translate(e.package, e.name);
   v.value = e.value;
-  if (e.writable && e.type != "text") {
+  v.unit = e.unit;
+  v.kind = e.value.type == ValueType::Bool || e.type == "switch" || e.type == "binary_sensor" ? 'b' : !e.options.empty() ? 'o' : e.value.type == ValueType::Text || e.type == "text" ? 't' : 'n';
+  if (e.writable) {
     v.control = e.type;
     v.min = e.min; v.max = e.max; v.step = e.step > 0 ? e.step : 1;
     v.options = e.options;
@@ -70,60 +72,133 @@ ScreenCard Screen::card_(const Installed &p, bool all) {
 
 // Installed packages of one kind, or the automations and the owner's own scripts.
 void Screen::items_on_the_core_(ScreenData &d, const std::string &page) {
-  bool automations = page == "/automation";
-  if (automations) for (auto &kv : core_.automations.all()) {
+  auto moment = [this](int64_t s) {
+    time_t t = (time_t) s, now = time(nullptr);
+    tm x, y;
+    localtime_r(&t, &x);
+    localtime_r(&now, &y);
+    std::string day = x.tm_yday == y.tm_yday && x.tm_year == y.tm_year ? "" : std::to_string(x.tm_mday) + "/" + std::to_string(x.tm_mon + 1) + " ";
+    return day + hour_text(s, api_.clock_12h(), true);
+  };
+  if (page == "/automation") for (auto &kv : core_.automations.all()) {
     const Automation &a = kv.second;
     ScreenItem i;
     i.id = a.id;
     i.name = a.name;
     i.on = a.on;
-    // What an AI has written is looked at on the web page first: there is room for all of it there.
-    i.can_turn = a.on || a.by.empty();
-    i.can_run = a.by.empty();
-    if (!i.can_turn) { i.below = tc_("Suggested by your AI. Look at it on the web page, then turn it on there."); i.look = 'w'; }
-    else if (a.running) i.below = tc_("Running now");
-    else if (a.active) { i.below = tc_("Active now"); i.look = 'o'; }
-    else if (!a.last_run) i.below = tc_("Has not run yet");
-    else {
-      char b[24];
-      time_t t = (time_t) a.last_run;
-      tm x;
-      localtime_r(&t, &x);
-      strftime(b, sizeof(b), "%Y-%m-%d %H:%M", &x);
-      i.below = std::string(b) + (a.result.empty() ? "" : "  ·  " + tc_(a.result.c_str()));
-    }
+    i.active = a.active;
+    i.by_ai = !a.by.empty();
+    i.text = story_(a);
+    if (i.by_ai) { i.note = fill(tc_("Suggested by {0}"), a.by) + (a.on ? "" : ". " + tc_("Look at it, then turn it on.")); i.note_look = 'm'; }
+    std::string last = a.last_run ? moment(a.last_run) : "";
+    if (a.running) i.small = tc_("Running now");
+    else if (a.active) i.small = fill(tc_("Active since {0}"), last);
+    else if (last.empty()) i.small = tc_("Has not run yet");
+    else i.small = fill(tc_("Last time {0}"), last) + (a.result.empty() ? "" : ": " + tc_(a.result.c_str()));
     d.items.push_back(std::move(i));
   }
-  for (auto &kv : core_.packages()) {
+  else for (auto &kv : core_.packages()) {
     const Installed &p = kv.second;
-    if (p.manifest.type != (automations ? "script" : page.substr(1))) continue;
+    if (p.manifest.type != page.substr(1)) continue;
     ScreenItem i;
     i.id = kv.first;
-    i.name = p.manifest.name;
-    i.script = true;
+    i.package = true;
+    i.name = core_.translate(kv.first, p.manifest.name);
+    i.text = core_.translate(kv.first, p.manifest.description);
     i.on = p.enabled;
-    if (!p.enabled) i.below = tc_("Off");
-    else if (p.state == PackageState::Error) { i.below = p.error; i.look = 'b'; }
-    else if (p.state == PackageState::NeedsSetup) { i.below = tc_("Needs its settings. Open the hub's web page."); i.look = 'w'; }
-    else if (p.script && !p.script->status().empty()) { i.below = core_.translate(kv.first, p.script->status()); i.look = 'w'; }
-    else { i.below = tc_("Running"); i.look = 'o'; }
+    i.settings = !p.manifest.settings.empty();
+    switch (p.state) {
+      case PackageState::Running: i.state = tc_("Running"); i.look = 'o'; break;
+      case PackageState::Off: i.state = tc_("Off"); i.look = 'd'; break;
+      case PackageState::NeedsSetup: i.state = tc_("Needs settings"); i.look = 'w'; i.needs_settings = true; break;
+      default: i.state = tc_("Error"); i.look = 'b';
+    }
+    if (!p.error.empty()) { i.note = p.error; i.note_look = 'b'; }
+    else if (p.script && !p.script->status().empty()) { i.note = core_.translate(kv.first, p.script->status()); i.note_look = 'w'; }
+    i.small = fill(p.is_signed ? tc_("Version {0}") : tc_("Version {0}, not signed by Kopplo"), p.manifest.version);
+    if (p.manifest.type != "script") i.update = core_.catalog.newer(kv.first, p.manifest.version);
     d.items.push_back(std::move(i));
   }
 }
 
+// The settings page: the same facts as on the web page.
+void Screen::facts_on_the_core_(ScreenData &d) {
+  auto fact = [&d](const char *key, const std::string &text, char look = 0, int part = -1) { d.facts.push_back({key, text, look, part}); };
+  JsonDocument h, b, c;
+  deserializeJson(h, api_on_the_core_("GET", "/api/hub", "").body);
+  std::string name = h["name"] | "", place = h["place"] | "", country = h["country"] | "", tail = h["tailscale"]["state"] | "";
+  fact("name", name.empty() ? tc_("Home") : name);
+  fact("town", place.empty() ? tc_("Not set") : place, place.empty() ? 'd' : 0);
+  fact("country", country.empty() ? tc_("Not set") : country_name(country), country.empty() ? 'd' : 0);
+  time_t now = (time_t) core_.platform().now();
+  char day[16] = "";
+  tm l;
+  localtime_r(&now, &l);
+  strftime(day, sizeof(day), "%Y-%m-%d ", &l);
+  fact("clock", now ? day + hour_text(now, d.clock_12h, true) : tc_("Not set"), now ? 0 : 'w');
+  bool online = h["online"] | false;
+  int signal = h["signal"] | 0;
+  fact("network", online ? h["ssid"] | "" : tc_("Not connected"), online ? 0 : 'w');
+  if (signal) fact("signal", signal >= -60 ? tc_("Strong signal") : signal >= -75 ? tc_("Good signal") : tc_("Weak signal"), signal >= -75 ? 0 : 'w');
+  if (!d.address.empty()) fact("address", d.address);
+  if (api_.board_load) {
+    deserializeJson(b, "{" + api_.board_load() + "}");
+    double cpu = 0;
+    for (JsonVariantConst v : b["processor"].as<JsonArrayConst>()) cpu += v.as<double>() / b["processor"].size();
+    auto gauge = [&](const char *key, double used, double total) { if (total > 0) fact(key, std::to_string((int) std::lround(used / total * 100)) + " %", used / total > .9 ? 'b' : used / total > .75 ? 'w' : 0, (int) std::lround(used / total * 100)); };
+    gauge("processor", cpu, 100);
+    double memory = b["memory_total"] | 0.0, fast = b["fast_total"] | 0.0;
+    gauge("memory", memory - core_.platform().big_free_bytes(), memory);
+    gauge("fast", fast - (b["fast_free"] | 0.0), fast);
+    gauge("storage", b["storage_used"] | 0.0, b["storage_total"] | 0.0);
+  }
+  long up = h["uptime"] | 0L;
+  fact("version", h["version"] | tc_("Simulator"));
+  fact("uptime", fill(tc_("{0} d {1} h"), {std::to_string(up / 86400), std::to_string(up / 3600 % 24)}));
+  if (d.proposals) fact("proposals", fill(tc_("{0} waiting for your approval"), std::to_string(d.proposals)), 'w');
+  deserializeJson(c, core_.history.card_json());
+  std::string card = c["state"] | "no_slot";
+  if (card != "no_slot") {
+    auto size = [](double n) { char b[24]; if (n >= 1e9) snprintf(b, sizeof(b), "%.1f GB", n / 1e9); else snprintf(b, sizeof(b), "%.0f MB", n / 1e6); return std::string(b); };
+    if (card == "ready") {
+      fact("card", tc_("Recording"), 'o');
+      fact("card_free", fill(tc_("{0} of {1}"), {size(c["free"] | 0.0), size(c["total"] | 0.0)}));
+      std::string since = c["since"] | "";
+      fact("card_since", since.size() < 8 ? tc_("Just started") : since.substr(0, 4) + "-" + since.substr(4, 2) + "-" + since.substr(6));
+    } else if (card == "none") { fact("card", tc_("No card"), 'd'); fact("card_help", tc_("Put in a microSD card to keep more. One of 4 to 32 GB is right as it comes from the shop."), 'd'); }
+    else if (card == "checking") fact("card", tc_("Looking at it"), 'd');
+    else if (card == "formatting") fact("card", tc_("Erasing"), 'd');
+    else if (card == "format") { fact("card", tc_("Wrong format"), 'w'); fact("card_help", tc_("The card is not in the FAT32 format. The hub can erase it and give it the right one."), 'd'); }
+    else if (card == "stopped") { fact("card", tc_("Not in use"), 'w'); fact("card_help", tc_("The hub restarted while it looked at this card, so it leaves it alone now."), 'd'); }
+    else { fact("card", tc_("Does not work"), 'b'); fact("card_help", tc_("The hub cannot read and write this card reliably. Try another card."), 'd'); }
+  }
+  if (!h["tailscale"].isNull()) {
+    bool on = h["tailscale"]["on"] | false;
+    if (on) fact("tailscale", tail == "connected" ? h["tailscale"]["address"] | "" : tail == "connecting" ? tc_("Connecting") : tc_("Not connected"), tail == "connected" ? 'o' : 'w');
+    d.shape = on ? "T" : "t";
+  }
+  d.shape += card;
+  for (const ScreenFact &f : d.facts) d.shape += "," + f.key;
+}
+
 // Worked out again once a minute, or when something else is asked for.
-std::shared_ptr<const std::vector<ScreenCurves>> Screen::curves_on_the_core_(const std::string &span) {
-  static constexpr size_t POINTS = 240;                // more than that nobody sees
+std::shared_ptr<const std::vector<ScreenCurves>> Screen::curves_on_the_core_(const std::string &span, int back) {
   auto chosen = core_.history.chosen();
-  std::string of = span;
+  std::string of = span + std::to_string(back);
   for (auto &c : chosen) of += "," + c.first + std::to_string(c.second);
   int64_t now = core_.platform().now();
   if (curves_now_ && of == curves_of_ && now - curves_at_ >= 0 && now - curves_at_ < 60) return curves_now_;
-  auto out = std::make_shared<std::vector<ScreenCurves>>();
+  curves_of_ = of;
+  curves_at_ = now;
+  return curves_now_ = std::make_shared<const std::vector<ScreenCurves>>(curves_of_the_(chosen, span, back));
+}
+std::vector<ScreenCurves> Screen::curves_of_the_(const History::Chosen &chosen, const std::string &span, int back) {
+  static constexpr size_t POINTS = 240;                // more than that nobody sees
+  std::vector<ScreenCurves> all, *out = &all;
   for (auto &c : chosen) {
     const Entity *e = core_.entities().find(c.first);
     History::Line l;
-    if (!e || !core_.history.line(c.first, span, 0, l) || l.at.empty()) continue;
+    if (!e || !core_.history.line(c.first, span, back, l) || l.at.empty()) continue;
     if (l.meter && span == "year") {                   // a bar for each month
       std::vector<int64_t> at;
       std::vector<float> v;
@@ -165,9 +240,7 @@ std::shared_ptr<const std::vector<ScreenCurves>> Screen::curves_on_the_core_(con
     }
     same->lines.push_back(std::move(x));
   }
-  curves_of_ = of;
-  curves_at_ = now;
-  return curves_now_ = out;
+  return all;
 }
 
 // Null when nothing has changed since the last time.
@@ -175,31 +248,6 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
   std::string network = api_.network_info ? "{" + api_.network_info() + "}" : "{}";
   JsonDocument n;
   deserializeJson(n, network);
-  const ScreenSettings &s = api_.screen();
-  std::string address = n["address"] | "", load;
-  if (package == "/settings" && api_.board_load) {     // moves all the time, so only when it is on the page
-    JsonDocument b;
-    deserializeJson(b, "{" + api_.board_load() + "}");
-    int busy = 0;
-    for (JsonVariantConst v : b["processor"].as<JsonArrayConst>()) busy = std::max(busy, v | 0);
-    double total = b["memory_total"] | 0.0;
-    load = std::to_string(busy) + " % · " + std::to_string((int) (total ? 100 - core_.platform().big_free_bytes() * 100.0 / total : 0)) + " %";
-  }
-  char rest[64];
-  snprintf(rest, sizeof(rest), "/%d/%d/%d/%d/%u/%d", s.brightness, s.clock_after, s.off_after, s.rotation, (unsigned) api_.mcp.proposals().size(), api_.needs_setup());
-  // Not the signal strength: it is never the same twice.
-  std::string seen = package + "|" + address + "|" + (n["online"] | false ? "1" : "0") + (n["setup_name"] | "") + "|" + (n["ssid"] | "") + load + rest;
-  std::shared_ptr<const std::vector<ScreenCurves>> curves;
-  if (package.compare(0, 9, "/history/") == 0) {       // its values have no other use for the page, so it waits for new curves only
-    curves = curves_on_the_core_(package.substr(9));
-    seen += "|" + std::to_string(curves_at_) + "|" + std::to_string((uintptr_t) curves.get());
-    seen_rev_ = core_.entities().rev();
-  }
-  if (core_.entities().rev() == seen_rev_ && core_.shape() == seen_shape_ && seen == seen_) return nullptr;
-  seen_rev_ = core_.entities().rev();
-  seen_shape_ = core_.shape();
-  seen_ = seen;
-
   if (!texts_ || texts_language_ != core_.language()) {
     auto texts = std::make_shared<Texts>();
     JsonDocument all, only;
@@ -210,27 +258,38 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
     texts_language_ = core_.language();
   }
   auto d = std::make_shared<ScreenData>();
+  const ScreenSettings &s = api_.screen();
   d->texts = texts_;
   d->name = api_.name();
   d->setup = api_.needs_setup();
   d->online = n["online"] | false;
-  d->address = address;
-  d->network = n["ssid"] | "";
+  d->address = n["address"] | "";
   d->setup_name = n["setup_name"] | "";
-  d->load = load;
   d->safe_mode = core_.safe_mode();
   d->proposals = api_.mcp.proposals().size();
   d->settings = s;
-  for (const char *c : {"US", "CA", "AU", "NZ", "IN", "PH"}) if (api_.country() == c) d->clock_12h = true;
-  if (api_.hub_info) {
-    JsonDocument h;
-    deserializeJson(h, "{" + api_.hub_info() + "}");
-    d->version = h["version"] | "";
-  }
+  d->clock_12h = api_.clock_12h();
   d->page = package;
-  if (package == "/settings") return d;
-  d->curves = curves;
-  if (curves) return d;
+  bool settings = package == "/settings";
+  if (settings) facts_on_the_core_(*d);
+  if (package.empty()) core_.catalog.forget();
+
+  char rest[64];
+  snprintf(rest, sizeof(rest), "/%d/%d/%d/%d/%u/%d%d", s.brightness, s.clock_after, s.off_after, s.rotation, (unsigned) d->proposals, d->setup, d->online);
+  // Not the signal strength: it is never the same twice.
+  std::string seen = package + "|" + d->address + "|" + d->setup_name + "|" + d->name + core_.language() + rest;
+  for (const ScreenFact &f : d->facts) seen += "|" + f.text;
+  if (package.compare(0, 9, "/history/") == 0) {       // its values have no other use for the page, so it waits for new curves only
+    size_t slash = package.find('/', 9);
+    d->curves = curves_on_the_core_(package.substr(9, slash - 9), slash == std::string::npos ? 0 : atoi(package.c_str() + slash + 1));
+    seen += "|" + std::to_string(curves_at_) + "|" + std::to_string((uintptr_t) d->curves.get());
+  }
+  if (d->curves || settings) seen_rev_ = core_.entities().rev();
+  if (core_.entities().rev() == seen_rev_ && core_.shape() == seen_shape_ && seen == seen_) return nullptr;
+  seen_rev_ = core_.entities().rev();
+  seen_shape_ = core_.shape();
+  seen_ = seen;
+  if (settings || d->curves) return d;
   if (package[0] == '/') { items_on_the_core_(*d, package); return d; }
   for (auto &kv : core_.packages()) {
     if (!package.empty() && package != kv.first) continue;

@@ -14,6 +14,7 @@ struct ApiRequest {
   std::string host, origin;                            // the headers, when there are any
   std::string authorization, mcp_version, mcp_method, mcp_name;
   bool setup_network{false};                           // came in over the hub's own setup Wi-Fi
+  bool on_screen{false};                               // from the hub's own screen, which has no login; never set for a request from the network
 };
 struct ApiResponse {
   int status{200};
@@ -31,7 +32,7 @@ struct ScreenSettings {
 
 class Api {
  public:
-  Api(Core &core, std::string root) : mcp(core, root), core_(core), root_(std::move(root)) {}
+  Api(Core &core, std::string root) : mcp(core, root), core_(core), root_(std::move(root)) { core.suggest = [this](const SettingDef &d) { return suggest_(d); }; }
   void start();
   ApiResponse handle(const ApiRequest &r);
   bool needs_setup() const { return hash_.empty(); }
@@ -47,6 +48,7 @@ class Api {
   bool set_screen(const ScreenSettings &s, std::string &err);
   const std::string &name() const { return name_; }
   const std::string &country() const { return country_; }
+  bool clock_12h() const { for (const char *c : {"US", "CA", "AU", "NZ", "IN", "PH"}) if (country_ == c) return true; return false; }
   int default_rotation{0};                             // how the board normally stands; before start()
   Mcp mcp;
   std::function<bool(const std::string &ssid, const std::string &password, std::string &err)> join_wifi;
@@ -57,7 +59,9 @@ class Api {
   struct AiAccess { std::string name, hash; bool may_change{false}; int64_t used{0}; };
   ApiResponse mcp_(const ApiRequest &r);
   ApiResponse ai_(const std::string &method, const std::string &id, const std::string &body);
+  ApiResponse check_(const std::string &password);     // counts the wrong ones
   ApiResponse login_(const std::string &password);
+  Value suggest_(const SettingDef &d) const;
   bool logged_in_(const std::string &token) const;
   bool save_(std::string &err);
   bool save_hub_(std::string &err);

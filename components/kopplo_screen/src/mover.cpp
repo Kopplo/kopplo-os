@@ -31,6 +31,7 @@ void Mover::whole_tiles(lv_area_t &a) {
 }
 
 void Mover::watch(lv_obj_t *page) {
+  lv_obj_remove_event_cb_with_user_data(page, nullptr, this);    // it may have been watched before
   page_ = page;
   shown_at_ = lv_obj_get_scroll_y(page);
   expect_ = false;

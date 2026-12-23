@@ -120,6 +120,8 @@ int main(int argc, char **argv) {
   read_file(here.substr(0, here.rfind("/simulator")) + "/../docs/packages.md", guide, 65536);
   api.mcp.guide = guide.c_str();
   api.restart = [] {};
+  static const std::string shipped = std::string(argv[1]) + "/../packages.json";
+  core.catalog.built_in = [] { std::string s; read_file(shipped, s, 4 * 1024 * 1024); return s; };
   api.board_load = [] { return std::string(R"("processor":[7,3],"memory_total":33554432,"fast_total":620000,"fast_free":441000,"fast_least":402000,"storage_total":7340032,"storage_used":180224)"); };
   static bool tailscale = false;
   api.set_tailscale = [](bool on, const std::string &key, std::string &err) {

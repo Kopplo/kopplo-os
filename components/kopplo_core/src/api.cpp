@@ -147,7 +147,7 @@ bool Api::save_hub_(std::string &err) {
 
 // What the page shows. Before logging in only what the first steps need.
 std::string Api::hub_json_(const ApiRequest &r) const {
-  bool in = logged_in_(r.token);
+  bool in = r.on_screen || logged_in_(r.token);
   JsonDocument d;
   d["setup"] = needs_setup();
   d["login"] = in;
@@ -195,7 +195,7 @@ void Api::choose_password_(const std::string &pw) {
   logins_.clear();
 }
 
-ApiResponse Api::login_(const std::string &password) {
+ApiResponse Api::check_(const std::string &password) {
   auto &pf = core_.platform();
   if (wrong_ >= 5 && (int32_t) (pf.millis() - blocked_until_) < 0) return fail(429, "Too many attempts. Wait a minute.");
   if (!right_password_(password)) {
@@ -203,14 +203,48 @@ ApiResponse Api::login_(const std::string &password) {
     return fail(401, "Wrong password");
   }
   wrong_ = 0;
+  return {};
+}
+
+ApiResponse Api::login_(const std::string &password) {
+  ApiResponse r = check_(password);
+  if (r.status != 200) return r;
+  auto &pf = core_.platform();
   std::string raw(32, '\0'), err;
   pf.random(&raw[0], raw.size());
-  ApiResponse r;
   r.new_token = hex(raw);
   logins_.push_back(hex(pf.digest(r.new_token)));
   if (logins_.size() > MAX_LOGINS) logins_.erase(logins_.begin());
   if (!save_(err)) return fail(500, err);
   return r;
+}
+
+// What can be filled in for the owner: the place, or the only thing there is to choose.
+Value Api::suggest_(const SettingDef &d) const {
+  if (d.suggest == "country" && !d.options.empty()) {
+    const std::string *found = nullptr;
+    for (const std::string &o : d.options) {           // "SE4", "DE-LU"
+      bool here = false;
+      for (size_t i = 0; i != std::string::npos && !here; i = o.find('-', i), i += i != std::string::npos) here = country_.size() == 2 && o.compare(i, 2, country_) == 0;
+      if (!here) continue;
+      if (found) return {};
+      found = &o;
+    }
+    return found ? Value::string(*found) : Value();
+  }
+  if (d.type == "entity") {
+    const std::string *found = nullptr;
+    for (auto &e : core_.entities().all()) {
+      if (!d.entity_class.empty() && e.second.device_class != d.entity_class) continue;
+      if (found) return {};
+      found = &e.first;
+    }
+    return found ? Value::string(*found) : Value();
+  }
+  if (d.suggest == "country" && !country_.empty()) return Value::string(country_);
+  if (d.suggest == "latitude" && has_place_) return Value::number(latitude_);
+  if (d.suggest == "longitude" && has_place_) return Value::number(longitude_);
+  return {};
 }
 
 // The owner's AI programs. Each has a key of its own, shown once, that can be taken back.
@@ -284,7 +318,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     choose_password_(pw);
     return login_(pw);
   }
-  if (path == "/api/wifi" && (logged_in_(r.token) || (needs_setup() && r.setup_network))) {
+  if (path == "/api/wifi" && (r.on_screen || logged_in_(r.token) || (needs_setup() && r.setup_network))) {
     if (m == "GET" && list_wifi) { out.body = list_wifi(); return out; }
     if (m == "POST" && join_wifi && !deserializeJson(in, r.body)) return result(join_wifi(in["ssid"] | "", in["password"] | "", err), err);
     return fail(400, "Bad request");
@@ -294,13 +328,17 @@ ApiResponse Api::handle(const ApiRequest &r) {
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");
     return login_(in["password"] | "");
   }
-  if (!logged_in_(r.token)) return fail(401, "Please log in");
+  if (!r.on_screen && !logged_in_(r.token)) return fail(401, "Please log in");
 
   if (m == "POST" && path == "/api/logout") {
     std::string h = hex(core_.platform().digest(r.token));
     logins_.erase(std::remove(logins_.begin(), logins_.end(), h), logins_.end());
     out.clear_token = true;
     return save_(err) ? out : fail(500, err);
+  }
+  if (m == "POST" && path == "/api/check" && r.on_screen) {        // is it the owner who stands there?
+    if (deserializeJson(in, r.body)) return fail(400, "Bad request");
+    return check_(in["password"] | "");
   }
   if (m == "POST" && (path == "/api/password" || path == "/api/start_over")) {
     std::string pw;
@@ -444,6 +482,11 @@ ApiResponse Api::handle(const ApiRequest &r) {
     size_t s = id.find('/');
     if (s != std::string::npos) { action = id.substr(s + 1); id.resize(s); }
     if (!core_.packages().count(id)) return fail(404, "Not installed");
+    if (m == "GET" && action.empty()) {
+      out.body = core_.packages_json(id);
+      out.body = out.body.substr(1, out.body.size() - 2);
+      return out;
+    }
     if (m == "GET" && action == "file") {              // for a backup; settings and passwords are not in it
       JsonDocument d;
       std::string file;

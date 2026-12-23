@@ -308,17 +308,11 @@ async function home() {
 }
 
 const states = {running: ['Running', 'ok'], off: ['Off', 'dim'], needs_setup: ['Needs settings', 'warn'], error: ['Error', 'bad']};
-// What the hub already knows and can fill in: the place, or the only option for the country.
 const inCountry = o => hub.country && o.split('-').some(x => x.startsWith(hub.country));
 const choices = s => entities.filter(e => !s.class || e.class === s.class);
-function suggestion(s) {
-  if (s.suggest === 'country' && s.options) { const m = s.options.filter(inCountry); return m.length === 1 ? m[0] : undefined; }
-  if (s.type === 'entity') { const c = choices(s); return c.length === 1 ? c[0].id : undefined; }
-  return s.suggest ? hub[s.suggest] : undefined;
-}
 function settingsForm(p) {
   const inputs = p.settings.map(s => {
-    const now = s.value ?? suggestion(s) ?? '', option = o => h('option', {value: o, selected: o === now}, o);
+    const now = s.value ?? s.suggested ?? '', option = o => h('option', {value: o, selected: o === now}, o);
     let i;
     if (s.type === 'select') {
       const near = s.suggest === 'country' ? s.options.filter(inCountry) : [];
@@ -345,7 +339,7 @@ async function firstSettings(id) {
   await load();
   const p = packages.find(x => x.id === id);
   if (p && p.settings.length && p.state === 'needs_setup') {
-    const v = Object.fromEntries(p.settings.filter(s => s.value == null).map(s => [s.key, suggestion(s)]).filter(x => x[1] !== undefined));
+    const v = Object.fromEntries(p.settings.filter(s => s.value == null).map(s => [s.key, s.suggested]).filter(x => x[1] !== undefined));
     if (p.settings.every(s => !s.required || s.value != null || v[s.key] !== undefined)) await api('PUT', `/packages/${id}/settings`, v);
     else return settingsForm(p);
   }

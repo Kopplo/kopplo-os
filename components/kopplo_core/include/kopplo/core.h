@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 #include "kopplo/automations.h"
+#include "kopplo/catalog.h"
 #include "kopplo/entity.h"
 #include "kopplo/history.h"
 #include "kopplo/package.h"
@@ -44,9 +45,10 @@ class Core {
   static constexpr size_t MEMORY_RESERVE = 4 * 1024 * 1024;   // never given to packages
   static constexpr size_t MAX_PACKAGES = 40;
 
-  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), platform_(platform), root_(std::move(root)) {}
+  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), catalog(*this), platform_(platform), root_(std::move(root)) {}
   Automations automations;
   History history;
+  Catalog catalog;
   ~Core();
 
   bool start(std::string &err);
@@ -74,7 +76,9 @@ class Core {
   bool set_value(const std::string &id, const Value &v, const std::string &source, std::string &err);
 
   // JSON for the web page and the AI. Secrets are never included.
-  std::string packages_json() const;
+  std::string packages_json(const std::string &only = "") const;
+  // What the hub itself knows for a setting that is still empty; nothing when it does not.
+  std::function<Value(const SettingDef &)> suggest;
   std::string entities_json(const std::string &package = "") const;
   // What has changed since the caller last asked: values only. A new `shape` means that something else
   // changed (a package, an automation, a new value) and the lists should be read again.

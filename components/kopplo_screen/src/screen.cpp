@@ -2,16 +2,11 @@
 #include <algorithm>
 #include <cmath>
 #include <ctime>
+#include "parts.h"
 
 extern "C" const uint8_t kopplo_font_normal[], kopplo_font_bold[], kopplo_font_end[];
 
 namespace kopplo {
-
-// The colours of the web page's dark side.
-static constexpr uint32_t BG = 0x111417, CARD = 0x1C2126, TEXT = 0xE8EAED, DIM = 0x9AA5B1, LINE = 0x2D343B, MAIN = 0x3BC9DB, ON_MAIN = 0x06232A,
-                          BAD = 0xFF8787, OK = 0x69DB7C, WARN = 0xFFC078;
-static constexpr int GAP = 20, PAD = 24, HEADER = 92, MENU = 88;
-static uint32_t color_of(char look) { return look == 'd' ? DIM : look == 'o' ? OK : look == 'w' ? WARN : look == 'b' ? BAD : TEXT; }
 
 static std::string find_text(const Texts *texts, const char *text) {
   if (!texts) return text;
@@ -20,11 +15,6 @@ static std::string find_text(const Texts *texts, const char *text) {
 }
 std::string Screen::t_(const char *text) const { return find_text(data_ ? data_->texts.get() : nullptr, text); }
 std::string Screen::tc_(const char *text) const { return find_text(texts_.get(), text); }
-
-static std::string fill(std::string s, const std::string &a) {
-  size_t i = s.find("{0}");
-  return i == std::string::npos ? s : s.replace(i, 3, a);
-}
 
 // ---------------------------------------------------------------- building blocks
 void Screen::on_(lv_obj_t *o, lv_event_code_t code, std::function<void(lv_event_t *)> fn) {
@@ -64,47 +54,6 @@ lv_obj_t *Screen::button_(lv_obj_t *parent, const std::string &s, std::function<
   on_(b, LV_EVENT_CLICKED, [fn](lv_event_t *) { fn(); });
   return b;
 }
-static void card_look(lv_obj_t *o) {
-  lv_obj_set_style_bg_color(o, lv_color_hex(CARD), 0);
-  lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
-  lv_obj_set_style_radius(o, 20, 0);
-  lv_obj_set_style_pad_all(o, PAD, 0);
-}
-static void choose_look(lv_obj_t *d, const lv_font_t *font) {
-  auto dark = [font](lv_obj_t *o, uint32_t color) {
-    lv_obj_set_style_text_font(o, font, 0);
-    lv_obj_set_style_text_color(o, lv_color_hex(TEXT), 0);
-    lv_obj_set_style_bg_color(o, lv_color_hex(color), 0);
-    lv_obj_set_style_border_width(o, 0, 0);
-    lv_obj_set_style_radius(o, 14, 0);
-    lv_obj_set_style_shadow_width(o, 0, 0);
-  };
-  dark(d, LINE);
-  lv_dropdown_set_symbol(d, "▼");
-  lv_obj_t *list = lv_dropdown_get_list(d);
-  dark(list, LINE);
-  lv_obj_set_style_text_line_space(list, 34, 0);
-  lv_obj_set_style_max_height(list, 460, 0);
-  lv_obj_set_style_bg_color(list, lv_color_hex(MAIN), (lv_style_selector_t) LV_PART_SELECTED | (lv_style_selector_t) LV_STATE_CHECKED);
-  lv_obj_set_style_text_color(list, lv_color_hex(ON_MAIN), (lv_style_selector_t) LV_PART_SELECTED | (lv_style_selector_t) LV_STATE_CHECKED);
-}
-static void switch_look(lv_obj_t *s) {
-  lv_obj_set_size(s, 92, 52);
-  lv_obj_set_style_bg_color(s, lv_color_hex(LINE), 0);
-  lv_obj_set_style_bg_color(s, lv_color_hex(MAIN), (lv_style_selector_t) LV_PART_INDICATOR | (lv_style_selector_t) LV_STATE_CHECKED);
-  lv_obj_set_ext_click_area(s, 14);
-}
-
-static lv_obj_t *qr(lv_obj_t *parent, const std::string &s, int size) {
-  lv_obj_t *q = lv_qrcode_create(parent);
-  lv_qrcode_set_size(q, size);
-  lv_qrcode_set_dark_color(q, lv_color_hex(0));
-  lv_qrcode_set_light_color(q, lv_color_hex(0xFFFFFF));
-  lv_qrcode_set_quiet_zone(q, true);
-  lv_qrcode_update(q, s.data(), s.size());
-  return q;
-}
-
 // ---------------------------------------------------------------- start and loop
 void Screen::start(lv_display_t *display) {
   display_ = display;
@@ -161,18 +110,19 @@ uint32_t Screen::loop() {
     swallow_ = true;
     lv_display_trigger_activity(display_);
   }
-  uint32_t idle = lv_display_get_inactive_time(display_) / 1000;
-  auto over = [idle](int limit) { return limit > 0 && idle >= (uint32_t) limit; };
+  uint32_t idle = lv_display_get_inactive_time(display_) / 1000, least = panels_.empty() ? 0 : 600;       // time to go and find a password
+  auto over = [idle, least](int limit) { return limit > 0 && idle >= std::max<uint32_t>(limit, least); };
   // While the hub is being set up there is something to read, so the picture stays.
   bool stay = data_ && data_->setup;
   state_to_(stay ? State::Awake : over(settings_.off_after) ? State::Off : over(settings_.clock_after) ? State::Clock : State::Awake);
   if (state_ == State::Off) return 80;
 
   take_();
+  do_inbox_();
   uint32_t now = lv_tick_get(), pace = state_ == State::Clock ? 5000 : 1000;
   if (!waiting_ && (!asked_ || now - asked_ >= pace)) { asked_ = now | 1; ask_(); }
   tell_time_();
-  if (redraw_ && data_ && state_ == State::Awake) { redraw_ = false; draw_(); }
+  if (redraw_ && data_ && state_ == State::Awake && panels_.empty()) { redraw_ = false; draw_(); }
   uint32_t wait = lv_timer_handler();
   if (state_ == State::Clock) return 60;
   return std::min<uint32_t>(std::max<uint32_t>(wait, 1), idle >= 3 ? 40 : 10);
@@ -184,6 +134,8 @@ void Screen::state_to_(State s) {
   state_ = s;
   if (s == State::Off) { board_.backlight(0); return; }
   if (s == State::Clock) {
+    leave_all_();
+    open_until_ = 0;
     page_ = Page::Home;                                // whoever comes next begins there
     package_.clear();
     lv_obj_clean(lv_layer_top());
@@ -194,7 +146,7 @@ void Screen::state_to_(State s) {
     shown_.clear();
     charts_.clear();
     drawn_.clear();
-    body_ = header_time_ = header_state_ = load_ = nullptr;
+    body_ = header_time_ = header_state_ = nullptr;
   } else {
     if (lv_screen_active() == clock_) {
       lv_screen_load(lv_obj_create(nullptr));
@@ -209,7 +161,7 @@ void Screen::state_to_(State s) {
 std::string Screen::wanted_() const {
   switch (page_) {
     case Page::Settings: return "/settings";
-    case Page::History: return "/history/" + span_;
+    case Page::History: return "/history/" + span_ + "/" + std::to_string(back_);
     case Page::Integrations: return "/integration";
     case Page::Automations: return "/automation";
     case Page::Addons: return "/addon";
@@ -251,9 +203,10 @@ void Screen::go_(Page p, const std::string &package) {
 std::string Screen::structure_() const {
   const ScreenData &d = *data_;
   std::string s = std::to_string((int) page_) + package_ + d.page + (d.setup ? "S" + d.setup_name + d.address : "") + (d.safe_mode ? "!" : "") + std::to_string(d.proposals) + d.name;
-  if (page_ == Page::Settings) return s + d.address + d.network + d.version;
+  if (page_ == Page::Settings) return s + d.shape;
+  if (page_ == Page::Automations) s += lab_ ? "L" : "A";
   if (d.curves) s += "\n" + std::to_string((uintptr_t) d.curves.get());
-  for (const ScreenItem &i : d.items) s += "\n" + i.id + "\t" + i.name + "\t" + i.below + i.look + (i.on ? '1' : '0') + (i.can_turn ? '1' : '0');
+  for (const ScreenItem &i : d.items) s += "\n" + i.id + "\t" + i.name + "\t" + i.state + "\t" + i.text + "\t" + i.note + "\t" + i.small + "\t" + i.update + (i.on ? '1' : '0');
   for (const ScreenCard &c : d.cards) {
     s += "\n" + c.id + c.note + std::to_string(c.total);
     for (const ScreenValue &v : c.values) s += "\t" + v.id + v.name + v.control + std::to_string(v.options.size());
@@ -269,7 +222,7 @@ void Screen::draw_() {
   drawn_ = structure_();
   shown_.clear();
   charts_.clear();
-  body_ = header_time_ = header_state_ = load_ = nullptr;
+  body_ = header_time_ = header_state_ = nullptr;
   lv_obj_clean(page);
   lv_obj_clean(lv_layer_top());
   lv_obj_set_style_bg_color(page, lv_color_hex(BG), 0);
@@ -285,8 +238,8 @@ void Screen::draw_() {
   lv_obj_set_style_pad_hor(body_, GAP, 0);
   lv_obj_set_style_pad_bottom(body_, GAP, 0);
   lv_obj_set_style_pad_gap(body_, GAP, 0);
-  if (page_ == Page::Settings) settings_page_();
-  else if (data_->page != wanted_()) {}                // the answer is on its way
+  if (data_->page != wanted_()) {}                     // the answer is on its way
+  else if (page_ == Page::Settings) settings_page_();
   else if (page_ == Page::History) history_();
   else if (page_ == Page::Home || page_ == Page::Package) home_(); else list_();
   lv_obj_update_layout(body_);
@@ -323,13 +276,13 @@ void Screen::menu_(lv_obj_t *parent, const lv_font_t *font) {
   lv_obj_set_style_pad_gap(m, wide_() ? 4 : 0, 0);
   if (wide_()) {
     lv_obj_set_width(m, LV_SIZE_CONTENT);
-    lv_obj_set_flex_align(m, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    to_the_left(m);
   }
   Page here = page_ == Page::Package ? from_ : page_;
   const std::pair<Page, std::string> all[] = {{Page::Home, t_("Home")}, {Page::History, t_("History")}, {Page::Integrations, t_("Integrations")}, {Page::Automations, t_("Automations")}, {Page::Addons, t_("Add-ons")}, {Page::Settings, t_("Settings")}};
   for (auto &[page, name] : all) {
     Page to = page;
-    lv_obj_t *b = button_(m, name, [this, to] { go_(to); });
+    lv_obj_t *b = button_(m, name, [this, to] { back_ = 0; go_(to); });
     lv_obj_t *l = lv_obj_get_child(b, 0);
     lv_obj_set_style_text_font(l, font, 0);
     lv_obj_set_style_text_color(l, lv_color_hex(page == here ? MAIN : DIM), 0);
@@ -339,63 +292,97 @@ void Screen::menu_(lv_obj_t *parent, const lv_font_t *font) {
   }
 }
 
-// Integrations, automations or add-ons. Adding and changing needs typing, so that is on the web page.
-void Screen::list_() {
-  lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_COLUMN);
-  bool automations = page_ == Page::Automations;
-  for (const ScreenItem &i : data_->items) {
-    lv_obj_t *o = box_(body_, LV_FLEX_FLOW_ROW);
-    card_look(o);
-    lv_obj_t *words = box_(o, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_width(words, 1);
-    lv_obj_set_flex_grow(words, 1);
-    lv_obj_set_style_pad_gap(words, 6, 0);
-    lv_obj_set_width(text_(words, i.name, title_, TEXT), LV_PCT(100));
-    lv_obj_set_width(text_(words, i.below, small_, i.look ? color_of(i.look) : DIM), LV_PCT(100));
-    std::string id = i.id;
-    bool script = i.script;
-    if (script) {
-      lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
-      on_(o, LV_EVENT_CLICKED, [this, id](lv_event_t *) { go_(Page::Package, id); });
-    }
-    if (i.can_run) button_(o, t_("Run now"), [this, id] {
-      if (!look_only) core_.post([this, id] { std::string err; if (!core_.automations.run(id, err)) core_.log('W', "screen", err); core_.touch(); });
-      asked_ = 0;
-    });
-    if (!i.can_turn) continue;
-    lv_obj_t *s = lv_switch_create(o);
-    switch_look(s);
-    if (i.on) lv_obj_add_state(s, LV_STATE_CHECKED);
-    on_(s, LV_EVENT_VALUE_CHANGED, [this, id, script](lv_event_t *e) {
-      bool on = lv_obj_has_state((lv_obj_t *) lv_event_get_target(e), LV_STATE_CHECKED);
-      if (!look_only) core_.post([this, id, script, on] {
-        std::string err;
-        if (!(script ? core_.set_enabled(id, on, err) : core_.automations.turn(id, on, err))) core_.log('W', "screen", err);
-        core_.touch();
-      });
-      asked_ = 0;
-    });
-  }
-  lv_obj_t *c = box_(body_, LV_FLEX_FLOW_ROW);
-  card_look(c);
-  std::string address = "http://" + (data_->address.empty() ? std::string("kopplo.local") : data_->address);
-  lv_obj_t *l = text_(c, (automations ? t_("Make and change automations on the hub's web page. Scan this with your phone:") : t_("Add and set up more on the hub's web page. Scan this with your phone:")) + "\n\n" + address, normal_, DIM);
-  lv_obj_set_flex_grow(l, 1);
-  qr(c, address, 180);
-}
-
-void Screen::home_() {
-  bool wide = wide_(), all = page_ == Page::Package;
-  std::vector<lv_obj_t *> column;
-  std::vector<int> height;
-  for (int i = 0; i < (wide && !all ? 2 : 1); i++) {
+// So many columns as there is room for, up to `most`. A card goes into the shortest.
+std::vector<lv_obj_t *> Screen::columns_(int most) {
+  std::vector<lv_obj_t *> all;
+  for (int i = 0; i < (wide_() ? most : 1); i++) {
     lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_width(c, 1);
     lv_obj_set_flex_grow(c, 1);
     lv_obj_set_style_pad_gap(c, GAP, 0);
-    column.push_back(c);
-    height.push_back(0);
+    all.push_back(c);
   }
+  return all;
+}
+// Something that is done at once. Only a mistake is told.
+void Screen::act_(const std::string &method, const std::string &path, const std::string &body) {
+  call_(method.c_str(), path, body, [this](int status, JsonDocument &d) { asked_ = 0; if (status != 200) tell_(t_("That did not work"), t_(d["error"] | "")); });
+}
+
+// Integrations, automations or add-ons, with the same buttons as on the web page.
+void Screen::list_() {
+  bool automations = page_ == Page::Automations, addons = page_ == Page::Addons;
+  lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_t *top = box_(body_, LV_FLEX_FLOW_ROW);
+  if (automations) {
+    lv_obj_t *tabs = box_(top, LV_FLEX_FLOW_ROW);
+    as_wide_as_needed(tabs);
+    button_(tabs, t_("Automations"), [this] { lab_ = false; go_(Page::Automations); }, !lab_);
+    button_(tabs, t_("Lab"), [this] { lab_ = true; go_(Page::Automations); }, lab_);
+  } else text_(top, addons ? t_("Add-ons") : t_("Integrations"), title_, TEXT);
+  if (automations && !lab_) button_(top, "+ " + t_("New automation"), [this] { new_automation_(); }, true);
+  if (!automations) button_(top, "+ " + (addons ? t_("Add add-on") : t_("Add integration")), [this, addons] { add_(addons ? "addon" : "integration"); }, true);
+  if (data_->items.empty() || lab_) {
+    lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
+    card_look(c);
+    words_(c, lab_ ? t_("Small programs in Lua, written by you or by your own AI, for anything the automations cannot do. They are written on the hub's web page.")
+             : automations ? t_("Let the hub do things by itself: when electricity is cheap, when it gets dark, or when a room is too warm.")
+             : addons ? t_("Add-ons use the values from your integrations, for example to find the cheapest hours.")
+             : t_("Integrations connect the hub to your devices and to services such as weather and electricity prices."), DIM);
+  }
+  auto column = columns_(2);
+  std::vector<int> height(column.size());
+  for (const ScreenItem &i : data_->items) {
+    size_t c = std::min_element(height.begin(), height.end()) - height.begin();
+    card_of_(column[c], i);
+    auto lines = [](const std::string &s) { return (int) (s.size() + 37) / 38; };
+    height[c] += 230 + 36 * (lines(i.text) + lines(i.note)) + (i.update.empty() ? 0 : 84);
+  }
+}
+void Screen::card_of_(lv_obj_t *parent, const ScreenItem &i) {
+  std::string id = i.id, name = i.name;
+  lv_obj_t *o = box_(parent, LV_FLEX_FLOW_COLUMN), *r = box_(o, LV_FLEX_FLOW_ROW);
+  card_look(o);
+  lv_obj_set_style_pad_gap(o, 12, 0);
+  lv_obj_set_flex_grow(text_(r, name, title_, TEXT), 1);
+  if (i.package) {
+    text_(r, i.state, normal_, color_of(i.look));
+    lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);         // its values
+    on_(o, LV_EVENT_CLICKED, [this, id](lv_event_t *) { go_(Page::Package, id); });
+  } else {
+    lv_obj_t *s = lv_switch_create(r);
+    switch_look(s);
+    if (i.on) lv_obj_add_state(s, LV_STATE_CHECKED);
+    on_(s, LV_EVENT_VALUE_CHANGED, [this, id](lv_event_t *e) {
+      bool on = lv_obj_has_state((lv_obj_t *) lv_event_get_target(e), LV_STATE_CHECKED);
+      if (!look_only) core_.post([this, id, on] { std::string err; if (!core_.automations.turn(id, on, err)) core_.log('W', "screen", err); core_.touch(); });
+      asked_ = 0;
+    });
+  }
+  if (!i.text.empty()) words_(o, i.text, i.package ? DIM : TEXT);
+  if (!i.note.empty()) words_(o, i.note, i.note_look == 'm' ? MAIN : color_of(i.note_look));
+  if (!i.small.empty()) words_(o, i.small, DIM, small_);
+  lv_obj_t *b = box_(o, LV_FLEX_FLOW_ROW_WRAP);
+  to_the_left(b);
+  auto remove = [&](std::function<void()> fn) { lv_obj_set_style_text_color(lv_obj_get_child(button_(b, t_("Remove"), std::move(fn)), 0), lv_color_hex(BAD), 0); };
+  if (i.package) {
+    if (!i.update.empty()) button_(b, fill(t_("Update to {0}"), i.update), [this, id] { install_(id); }, true);
+    if (i.settings) button_(b, t_("Settings"), [this, id] { package_settings_(id, false); }, i.needs_settings);
+    button_(b, i.on ? t_("Turn off") : t_("Turn on"), [this, id, on = i.on] { act_("POST", "/api/packages/" + id + (on ? "/disable" : "/enable")); });
+    remove([this, id, name] { remove_(id, name); });
+    return;
+  }
+  button_(b, t_("Change"), [this, id] { change_automation_(id); });
+  button_(b, t_("Run now"), [this, id] { act_("POST", "/api/automations/" + id + "/run"); });
+  remove([this, id, name, active = i.active] {
+    owner_([this, id, name, active] { confirm_(fill(t_("Remove {0}?"), name), active ? t_("It is active now, so it first does what it does afterwards.") : t_("It is deleted from the hub."), t_("Remove"), true, [this, id] { send_("DELETE", "/api/automations/" + id, "", [this] { leave_all_(); }); }); });
+  });
+}
+
+void Screen::home_() {
+  bool all = page_ == Page::Package;
+  auto column = columns_(all ? 1 : 2);
+  std::vector<int> height(column.size());
   auto notice = [&](const std::string &s, uint32_t color) {
     lv_obj_t *c = box_(column[0], LV_FLEX_FLOW_COLUMN);
     card_look(c);
@@ -408,9 +395,10 @@ void Screen::home_() {
     button_(r, "‹  " + t_("Back"), [this] { go_(from_); });
     lv_obj_set_flex_grow(text_(r, data_->cards.empty() ? "" : data_->cards[0].name, title_, TEXT), 1);
   }
-  if (data_->safe_mode) notice(t_("Safe mode: the hub restarted several times, so packages are not running. Open the hub's web page to remove the one you added last."), BAD);
+  if (data_->safe_mode) notice(t_("Safe mode: the hub restarted several times, so packages are not running. Remove the one you added last, under Integrations."), BAD);
   if (data_->proposals) notice(t_("Your AI has made something. Open the hub's web page to look at it and decide."), MAIN);
-  if (data_->cards.empty()) notice(all ? t_("Nothing to show. It is off, or it has no values yet.") : fill(t_("Nothing here yet. Add your first integration on the hub's web page: {0}"), data_->address.empty() ? "http://kopplo.local" : "http://" + data_->address), TEXT);
+  if (data_->cards.empty()) notice(all ? t_("Nothing to show. It is off, or it has no values yet.") : t_("Nothing here yet. Add your first integration, and its values are shown here."), TEXT);
+  if (data_->cards.empty() && !all) button_(column[0], "+ " + t_("Add integration"), [this] { go_(Page::Integrations); add_("integration"); }, true);
   for (const ScreenCard &c : data_->cards) {
     size_t i = std::min_element(height.begin(), height.end()) - height.begin();
     draw_card_(column[i], c, all);
@@ -447,7 +435,11 @@ void Screen::row_(lv_obj_t *parent, const ScreenValue &v) {
   lv_obj_set_style_min_height(r, v.control.empty() ? 42 : 72, 0);
   lv_obj_t *n = text_(r, v.name, normal_, DIM);
   lv_obj_set_flex_grow(n, 1);
-  std::string id = v.id;
+  std::string id = v.id, name = v.name;
+  if (page_ == Page::Package && (v.kind == 'n' || v.kind == 'b') && v.control != "button") {
+    lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);         // how it has been
+    on_(r, LV_EVENT_CLICKED, [this, id, name](lv_event_t *) { info_(id, name); });
+  }
   Shown s{nullptr, nullptr, "", 0};
   if (v.control == "switch") {
     s.control = lv_switch_create(r);
@@ -480,8 +472,27 @@ void Screen::row_(lv_obj_t *parent, const ScreenValue &v) {
       change_(id, Value::number(to));
     };
     lv_obj_set_style_min_width(button_(r, "−", [step] { step(-1); }), 76, 0);
-    s.label = text_(r, "", normal_, TEXT);
+    lv_obj_t *type = button_(r, "", [this, id] {
+      const ScreenValue *x = find_(id);
+      if (!x) return;
+      std::string from = plain(x->min) + " – " + plain(x->max) + " " + x->unit;
+      type_(x->name, x->value.available() ? plain_number(x->value.num) : "", Typing::Number, x->max > x->min ? from : "", [this, id](const std::string &s, std::string &err) {
+        const ScreenValue *x = find_(id);
+        double v = atof(s.c_str());
+        if (!x || s.find_first_of("0123456789") == std::string::npos || (x->max > x->min && (v < x->min || v > x->max))) { err = t_("That is outside what it can be."); return false; }
+        change_(id, Value::number(v));
+        return true;
+      });
+    });
+    lv_obj_set_style_bg_opa(type, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_pad_hor(type, 6, 0);
+    s.label = lv_obj_get_child(type, 0);
     lv_obj_set_style_min_width(button_(r, "+", [step] { step(1); }), 76, 0);
+  } else if (v.control == "text") {
+    s.label = lv_obj_get_child(button_(r, "", [this, id] {
+      const ScreenValue *x = find_(id);
+      if (x) type_(x->name, x->value.text, Typing::Text, "", [this, id](const std::string &s, std::string &) { change_(id, Value::string(s)); return true; });
+    }), 0);
   } else if (v.control == "button") {
     button_(r, t_("Run"), [this, id] { change_(id, Value::boolean(true)); });
   } else {
@@ -503,34 +514,6 @@ const ScreenChart *Screen::find_chart_(const std::string &id) const {
 
 // ---------------------------------------------------------------- a price list or forecast as bars
 static constexpr int BARS = 130, HOURS = 32;
-// At the start of a drag the finger is on something as well, and drawing for that would hold up the page.
-static bool finger_stays() {
-  static uint32_t since;
-  static lv_point_t at;
-  lv_indev_t *i = lv_indev_active();
-  lv_point_t p;
-  lv_indev_get_point(i, &p);
-  uint32_t now = lv_tick_get();
-  static uint32_t last;
-  if (now - last > 100) { since = now; at = p; }       // a new touch
-  last = now;
-  if (std::abs(p.x - at.x) > 10) since = 0;            // along the curve: that is asking too
-  return now - since > 150 && !lv_indev_get_scroll_obj(i);
-}
-static std::string plain(double v) {
-  char b[24];
-  snprintf(b, sizeof(b), std::fabs(v) >= 100 ? "%.0f" : "%.2f", std::fabs(v) < .005 ? 0 : v);
-  return b;
-}
-static std::string hour_text(int64_t t, bool h12, bool minutes) {
-  time_t x = (time_t) t;
-  tm l;
-  localtime_r(&x, &l);
-  char b[16];
-  if (h12) strftime(b, sizeof(b), minutes ? "%I:%M %p" : "%I %p", &l); else strftime(b, sizeof(b), minutes ? "%H:%M" : "%H", &l);
-  return b[0] == '0' && h12 ? b + 1 : b;
-}
-
 void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
   lv_obj_t *b = box_(parent, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_style_pad_gap(b, 8, 0);
@@ -632,23 +615,35 @@ static constexpr int PLOT = 250, STATE = 44, LEFT = 92;
 void Screen::history_() {
   lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_COLUMN);
   lv_obj_t *r = box_(body_, LV_FLEX_FLOW_ROW);
-  lv_obj_set_flex_align(r, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  const std::pair<const char *, std::string> spans[] = {{"day", t_("Day")}, {"week", t_("Week")}, {"month", t_("Month")}, {"year", t_("Year")}};
-  for (auto &[span, name] : spans) {
-    std::string to = span;
-    button_(r, name, [this, to] { span_ = to; go_(Page::History); }, span_ == to);
+  to_the_left(r);
+  for (auto &x : spans_()) {
+    std::string to = x.first;
+    button_(r, x.second, [this, to] { span_ = to; back_ = 0; go_(Page::History); }, span_ == to);
   }
+  std::string when = t_("Last 24 hours");
+  if (data_->curves && !data_->curves->empty() && (back_ || span_ != "day")) {
+    auto day = [this](int64_t t) { time_t x = (time_t) t; tm l; localtime_r(&x, &l); return std::to_string(l.tm_mday) + "/" + std::to_string(l.tm_mon + 1) + (span_ == "year" ? " " + std::to_string(l.tm_year + 1900) : ""); };
+    const ScreenCurves &c = data_->curves->front();
+    when = day(c.at[0]) + " – " + day(c.end - 1);
+  }
+  if (!wide_()) r = box_(body_, LV_FLEX_FLOW_ROW);
+  button_(r, "‹", [this] { if (back_ < 400) back_++; go_(Page::History); });
+  text_(r, when, small_, DIM);
+  lv_obj_t *later = button_(r, "›", [this] { if (back_) back_--; go_(Page::History); });
+  if (!back_) lv_obj_add_state(later, LV_STATE_DISABLED);
+  lv_obj_set_flex_grow(box_(r, LV_FLEX_FLOW_ROW), 1);  // the rest to the right
+  button_(r, t_("Choose values"), [this] { choose_values_(); }, true);
   if (!data_->curves || data_->curves->empty()) {
     lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
     card_look(c);
-    lv_obj_set_width(text_(c, t_("Nothing to show yet. Choose the values on the hub's web page, under History."), normal_, TEXT), LV_PCT(100));
+    lv_obj_set_width(text_(c, t_("Choose the values you want to see as curves."), normal_, TEXT), LV_PCT(100));
     return;
   }
-  for (size_t i = 0; i < data_->curves->size(); i++) curves_(body_, i);
+  for (size_t i = 0; i < data_->curves->size(); i++) curves_(body_, data_->curves, i);
 }
+std::vector<std::pair<std::string, std::string>> Screen::spans_() const { return {{"day", t_("Day")}, {"week", t_("Week")}, {"month", t_("Month")}, {"year", t_("Year")}}; }
 
-void Screen::curves_(lv_obj_t *parent, size_t which) {
-  auto all = data_->curves;                            // stays as long as the objects that show it
+void Screen::curves_(lv_obj_t *parent, std::shared_ptr<const std::vector<ScreenCurves>> all, size_t which) {
   const ScreenCurves &c = (*all)[which];
   lv_obj_t *b = box_(parent, LV_FLEX_FLOW_COLUMN);
   card_look(b);
@@ -829,7 +824,14 @@ void Screen::refresh_() {
   uint32_t now = lv_tick_get();
   for (auto it = held_.begin(); it != held_.end(); ) it = now - it->second > 4000 ? held_.erase(it) : std::next(it);
   show_(header_state_, data_->online ? "" : t_("No Wi-Fi"));
-  show_(load_, data_->load);
+  for (const ScreenFact &f : data_->facts) {
+    auto it = shown_.find("=" + f.key);
+    if (it == shown_.end()) continue;
+    Shown &s = it->second;
+    show_(s.label, f.text);
+    if (s.look != f.look) { s.look = f.look; lv_obj_set_style_text_color(s.label, lv_color_hex(color_of(f.look)), 0); }
+    if (s.control && lv_bar_get_value(s.control) != f.part) lv_bar_set_value(s.control, f.part, LV_ANIM_OFF);
+  }
   for (const ScreenCard &c : data_->cards) {
     for (const ScreenValue &v : c.values) {
       auto it = shown_.find(v.id);
@@ -898,25 +900,66 @@ void Screen::save_() {
   });
 }
 
+// The same cards in the same order as on the web page.
 void Screen::settings_page_() {
-  bool wide = wide_();
-  if (!wide) lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_COLUMN);
-  auto card = [&](const std::string &title) {
-    lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
-    if (wide) { lv_obj_set_width(c, 1); lv_obj_set_flex_grow(c, 1); }
+  auto column = columns_(2);
+  std::vector<int> height(column.size());
+  lv_obj_t *c = nullptr;
+  size_t at = 0;
+  auto card = [&](const std::string &title, int high) {
+    at = std::min_element(height.begin(), height.end()) - height.begin();
+    height[at] += high;
+    c = box_(column[at], LV_FLEX_FLOW_COLUMN);
     card_look(c);
     text_(c, title, title_, TEXT);
-    return c;
   };
-  auto line = [&](lv_obj_t *c, const std::string &name) {
+  auto have = [this](const char *key) { for (const ScreenFact &f : data_->facts) if (f.key == key) return true; return false; };
+  auto fact = [&](const char *key, const std::string &name) {
+    if (!have(key)) return;
+    lv_obj_t *f = box_(c, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_grow(text_(f, name, normal_, DIM), 1);
+    lv_obj_t *l = text_(f, "", normal_, TEXT);
+    lv_obj_set_style_max_width(l, LV_PCT(65), 0);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_RIGHT, 0);
+    shown_["=" + std::string(key)] = {l, nullptr, "", 0};
+  };
+  auto gauge = [&](const char *key, const std::string &name) {
+    if (!have(key)) return;
+    fact(key, name);
+    lv_obj_t *b = lv_bar_create(c);
+    lv_obj_set_size(b, LV_PCT(100), 10);
+    lv_obj_set_style_bg_color(b, lv_color_hex(LINE), 0);
+    lv_obj_set_style_bg_opa(b, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(b, lv_color_hex(MAIN), LV_PART_INDICATOR);
+    shown_["=" + std::string(key)].control = b;
+  };
+  auto buttons = [&] {
+    lv_obj_t *r = box_(c, LV_FLEX_FLOW_ROW_WRAP);
+    to_the_left(r);
+    return r;
+  };
+  auto line = [&](const std::string &name) {
     lv_obj_t *r = box_(c, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_min_height(r, 72, 0);
     lv_obj_set_flex_grow(text_(r, name, normal_, DIM), 1);
     return r;
   };
-  lv_obj_t *c = card(t_("Screen"));
-  lv_obj_t *r = line(c, t_("Brightness"));
-  lv_obj_t *s = lv_slider_create(r);
+
+  card(t_("Your home"), 380);
+  fact("name", t_("Name"));
+  fact("town", t_("Town"));
+  fact("country", t_("Country"));
+  fact("clock", t_("Clock"));
+  button_(buttons(), t_("Change"), [this] { home_form_(); });
+
+  card(t_("Wi-Fi"), 330);
+  fact("network", t_("Network"));
+  fact("signal", t_("Signal"));
+  fact("address", t_("Address"));
+  button_(buttons(), t_("Change"), [this] { wifi_(); });
+
+  card(t_("Screen"), 440);
+  lv_obj_t *s = lv_slider_create(line(t_("Brightness")));
   lv_obj_set_size(s, 260, 18);
   lv_obj_set_style_margin_right(s, 16, 0);
   lv_obj_set_ext_click_area(s, 24);
@@ -924,30 +967,66 @@ void Screen::settings_page_() {
   lv_slider_set_value(s, settings_.brightness, LV_ANIM_OFF);
   on_(s, LV_EVENT_VALUE_CHANGED, [this](lv_event_t *e) { settings_.brightness = lv_slider_get_value((lv_obj_t *) lv_event_get_target(e)); board_.backlight(settings_.brightness); });
   on_(s, LV_EVENT_RELEASED, [this](lv_event_t *) { save_(); });
-  times_(line(c, t_("Show a clock after")), {0, 60, 120, 300, 600, 1800}, settings_.clock_after, [this](int v) { settings_.clock_after = v; save_(); });
-  times_(line(c, t_("Turn off after")), {0, 300, 600, 900, 1800, 3600}, settings_.off_after, [this](int v) { settings_.off_after = v; save_(); });
-  button_(line(c, t_("Direction")), t_("Turn the picture"), [this] {
+  times_(line(t_("Show a clock after")), {0, 60, 120, 300, 600, 1800}, settings_.clock_after, [this](int v) { settings_.clock_after = v; save_(); });
+  times_(line(t_("Turn off after")), {0, 300, 600, 900, 1800, 3600}, settings_.off_after, [this](int v) { settings_.off_after = v; save_(); });
+  button_(line(t_("Direction")), t_("Turn the picture"), [this] {
     ScreenSettings n = settings_;
     n.rotation = (n.rotation + 90) % 360;
     use(n);
     core_.post([this, n] { std::string err; api_.set_screen(n, err); });
   });
 
-  c = card(t_("This hub"));
-  auto fact = [&](const std::string &name, const std::string &value) {
-    lv_obj_t *f = box_(c, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_grow(text_(f, name, normal_, DIM), 1);
-    return text_(f, value, normal_, TEXT);
-  };
-  fact(t_("Wi-Fi"), data_->online ? data_->network : t_("Not connected"));
-  load_ = fact(t_("Processor and memory in use"), data_->load);
-  if (!data_->version.empty()) fact(t_("Version"), data_->version);
+  card(t_("Resources"), 430);
+  gauge("processor", t_("Processor"));
+  gauge("memory", t_("Memory"));
+  gauge("fast", t_("Fast memory"));
+  gauge("storage", t_("Storage"));
+  button_(buttons(), t_("Show every package"), [this] { resources_(); });
+
+  card(t_("This hub"), 420);
+  fact("version", t_("Version"));
+  fact("uptime", t_("Running for"));
   if (!data_->address.empty()) {
     lv_obj_t *q = box_(c, LV_FLEX_FLOW_ROW);
-    lv_obj_t *l = text_(q, t_("Everything else is on the hub's web page. Scan this with your phone:") + "\n\nhttp://" + data_->address, normal_, DIM);
-    lv_obj_set_flex_grow(l, 1);
-    qr(q, "http://" + data_->address, 220);
+    lv_obj_set_flex_grow(text_(q, t_("The same on your phone or computer. Scan this:") + "\n\nhttp://" + data_->address, normal_, DIM), 1);
+    qr(q, "http://" + data_->address, 200);
   }
+
+  card(t_("AI access"), 260);
+  words_(c, t_("Let your own AI read the hub and write integrations for you."), DIM);
+  if (have("proposals")) shown_["=proposals"] = {words_(c, "", WARN), nullptr, "", 0};
+  button_(buttons(), t_("Open"), [this] { ai_(); });
+
+  card(t_("History"), 460);
+  words_(c, t_("The hub remembers every hour for five weeks and every day for a year. On a memory card it keeps every five minutes, for years."), DIM);
+  fact("card", t_("Memory card"));
+  fact("card_free", t_("Free"));
+  fact("card_since", t_("Recorded since"));
+  if (have("card_help")) shown_["=card_help"] = {words_(c, "", DIM), nullptr, "", 0};
+  if (have("card")) {
+    lv_obj_t *r = buttons();
+    if (have("card_help")) button_(r, t_("Look again"), [this] { act_("POST", "/api/card", "{\"do\":\"again\"}"); });
+    auto is = [this](const char *state) { return data_->shape.find(state) != std::string::npos; };
+    if (is("ready") || is("format,") || is("broken")) button_(r, t_("Erase and format"), [this] { erase_card_(); });
+  }
+
+  if (data_->shape[0] == 'T' || data_->shape[0] == 't') {
+    card(t_("Access from outside"), 280);
+    words_(c, t_("Reach the hub when you are away, through your own Tailscale network."), DIM);
+    fact("tailscale", "Tailscale");
+    button_(buttons(), data_->shape[0] == 'T' ? t_("Open") : t_("Set up"), [this] { tailscale_(); });
+  }
+
+  card(t_("Care"), 280);
+  words_(c, t_("Backups are files, so they are made and restored on the hub's web page."), DIM);
+  lv_obj_t *r = buttons();
+  button_(r, t_("Log"), [this] { log_(); });
+  button_(r, t_("Restart"), [this] { restart_(); });
+
+  card(t_("Account"), 180);
+  r = buttons();
+  button_(r, t_("Change password"), [this] { password_(); });
+  lv_obj_set_style_text_color(lv_obj_get_child(button_(r, t_("Start over"), [this] { start_over_(); }), 0), lv_color_hex(BAD), 0);
 }
 
 // ---------------------------------------------------------------- a new hub: how to reach it
@@ -965,7 +1044,7 @@ void Screen::setup_() {
   auto step = [&](const std::string &words, const std::string &code, const std::string &below) {
     lv_obj_t *s = box_(steps, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_width(s, wide ? 480 : LV_PCT(100));
-    lv_obj_set_flex_align(s, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    to_the_left(s);
     lv_obj_t *l = text_(s, words, normal_, DIM);
     lv_obj_set_width(l, LV_PCT(100));
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
@@ -975,6 +1054,7 @@ void Screen::setup_() {
   if (!data_->setup_name.empty()) {
     step(t_("1. Join the hub's Wi-Fi with your phone"), "WIFI:T:nopass;S:" + data_->setup_name + ";;", data_->setup_name);
     step(t_("2. Then open this page"), "http://192.168.4.1", "http://192.168.4.1");
+    button_(p, t_("Or choose your Wi-Fi here"), [this] { wifi_(); });
   } else if (!data_->address.empty()) step(t_("Open this page on your phone or computer, in the same Wi-Fi"), "http://" + data_->address, "http://" + data_->address);
   else text_(steps, t_("Starting"), normal_, DIM);
 }
