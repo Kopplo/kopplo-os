@@ -131,8 +131,6 @@ void web_start(Core &c, Api &a) {
   cfg.uri_match_fn = httpd_uri_match_wildcard;
   cfg.stack_size = 6144;
   cfg.lru_purge_enable = true;
-  cfg.max_open_sockets = 10;                           // a browser opens up to six at once
-  cfg.backlog_conn = 8;
   httpd_handle_t h;
   ESP_ERROR_CHECK(httpd_start(&h, &cfg));
   auto get = [h](const char *uri, esp_err_t (*fn)(httpd_req_t *)) {

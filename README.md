@@ -75,7 +75,7 @@ In an [ESP-IDF 5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32p
 
 ```
 python tools/build.py m5stack_tab5
-python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.5.0-m5stack_tab5-full.bin
+python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.5.1-m5stack_tab5-full.bin
 ```
 
 This erases what was on the board.

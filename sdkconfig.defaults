@@ -42,3 +42,5 @@ CONFIG_ML_NVS_MAX_PEERS=32
 CONFIG_ML_H2_BUFFER_SIZE_KB=256
 CONFIG_ML_JSON_BUFFER_SIZE_KB=256
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# Connections that are closing count too. When there is no room, lwIP cuts off one that is in use.
+CONFIG_LWIP_MAX_ACTIVE_TCP=32
