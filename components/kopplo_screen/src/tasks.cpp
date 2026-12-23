@@ -120,11 +120,23 @@ std::string Screen::value_rows_(const std::function<bool(const Entity &)> &fits)
   }
   return rows;
 }
+static std::vector<std::string> split(const std::string &list) {      // "a, b"
+  std::vector<std::string> out;
+  for (size_t at = 0; at < list.size();) {
+    const size_t end = std::min(list.find(',', at), list.size());
+    std::string x = list.substr(at, end - at);
+    x.erase(0, x.find_first_not_of(' '));
+    x.erase(x.find_last_not_of(' ') + 1);
+    if (!x.empty()) out.push_back(x);
+    at = end + 1;
+  }
+  return out;
+}
 static std::string name_in(const std::string &rows, const std::string &id) {
   size_t a = ("\n" + rows).find("\n" + id + "\t");
   if (id.empty() || a == std::string::npos) return id;
   size_t g = rows.find('\t', a) + 1, n = rows.find('\t', g) + 1;
-  return rows.substr(g, n - 1 - g) + ": " + rows.substr(n, rows.find('\t', n) - n);
+  return (n - 1 > g ? rows.substr(g, n - 1 - g) + ": " : "") + rows.substr(n, rows.find('\t', n) - n);
 }
 // `first`: straight after installing. Then it asks only when the hub cannot fill in everything itself.
 void Screen::package_settings_(const std::string &id, bool first) {
@@ -180,26 +192,22 @@ void Screen::settings_form_(const std::string &id, std::shared_ptr<JsonDocument>
       f.type = "offers";
       std::string list;
       for (JsonObjectConst o : s["offers"].as<JsonArrayConst>()) list += row_text(o["id"] | "", "", o["label"] | "", "");
-      choice_(p.body, label, f.value.empty() ? t_("Choose") : f.value, [this, fields, i, label, list](lv_obj_t *l) {
+      auto chosen = [this, list](const std::vector<std::string> &ids) { return (ids.empty() ? t_("Choose") : ids.size() == 1 ? name_in(list, ids[0]) : std::to_string(ids.size()) + " ✓") + "  ▼"; };
+      std::string shown = chosen(split(f.value));
+      choice_(p.body, label, shown.substr(0, shown.size() - strlen("  ▼")), [this, fields, i, label, list, chosen](lv_obj_t *l) {
         Pick q;
         q.title = label;
         q.rows = list;
         q.none = t_("Nothing found.");
         q.button = t_("Save");
         q.most = 40;
-        std::string rest = (*fields)[i].value;
-        for (size_t at = 0; at < rest.size();) {
-          size_t end = std::min(rest.find(',', at), rest.size());
-          std::string one = rest.substr(at, end - at);
-          one.erase(0, one.find_first_not_of(' '));
-          if (!one.empty()) q.chosen.push_back(one);
-          at = end + 1;
-        }
-        q.done = [fields, i, l, this](const std::vector<std::string> &ids) {
+        q.chosen = split((*fields)[i].value);
+        q.done = [fields, i, l, chosen, this](const std::vector<std::string> &ids) {
+          leave_();
           std::string all;
           for (auto &x : ids) all += (all.empty() ? "" : ", ") + x;
           (*fields)[i].value = all;
-          show_(l, (all.empty() ? t_("Choose") : all) + "  ▼");
+          show_(l, chosen(ids));
         };
         pick_(q);
       });

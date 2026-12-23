@@ -16,7 +16,7 @@
   "settings": [
     {
       "key": "chargers",
-      "label": "Your chargers. Leave it empty first; a charger that wants to connect can be chosen here",
+      "label": "Your chargers, among those that have tried to connect",
       "type": "text",
       "suggest": "offer"
     },

@@ -13,12 +13,13 @@ The rule: what is light enough runs in the hub. What needs its own radio, a comp
 | ESPHome | yes | integration `esphome` |
 | MQTT with Home Assistant's discovery | yes | integration `mqtt`; needs a broker |
 | P1 and HAN ports of electricity meters (DSMR) | yes | integration `p1_meter`; needs a reader on the network |
-| SunSpec, Modbus with the same registers for many makes of inverters | light, not made | one integration on top of `modbus` |
-| Webhook: a device calls the hub | light, not made | a small part in the core, with an address that is hard to guess |
-| WebSocket | light, not made | on top of `connect` |
-| OCPP, chargers that connect to the hub | light enough, not made | a server in the core, after WebSocket |
-| KNX | light enough, not made | an IP interface that the owner has; the core needs UDP |
-| Bluetooth sensors | through a bridge | an ESPHome device nearby that decodes them and passes on the values |
+| SunSpec, Modbus with the same registers for many makes of inverters | yes | integration `sunspec` |
+| Webhook: a device calls the hub | yes | `webhook` in the core, and the integration `webhook` for anything that can call an address |
+| WebSocket | yes | `connect` and `listen`; without encryption, so at home only |
+| OCPP, chargers that connect to the hub | yes | integration `ocpp`, version 1.6 |
+| KNX | yes | integration `knx`; needs an IP interface. KNX Secure is not supported |
+| Bluetooth sensors that call out their values | yes | integration `bluetooth`: the hub listens, within its reach. Farther away an ESPHome device passes the values on |
+| Bluetooth devices that need a connection or pairing | through a bridge | an ESPHome device nearby. It would take a whole Bluetooth stack in the hub, on the radio that Wi-Fi uses |
 | Zigbee | through a bridge | below |
 | Z-Wave | through a bridge | Z-Wave JS UI on a small computer with a Z-Wave stick, over MQTT |
 | Thread | through a bridge | a radio and a border router; of no use without Matter |
@@ -61,5 +62,5 @@ The Tab5 also has [an RS485 port of its own](https://docs.m5stack.com/en/core/Ta
 ## 5. After that
 
 - Let the owner's AI try a reading on a real device before it writes an integration, only when the owner has allowed it.
-- The standards marked "light, not made" above, SunSpec first.
+- Encrypted Bluetooth sensors (BTHome with a key), OCPP 2.0.1.
 - A page for energy, as in Home Assistant.

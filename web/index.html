@@ -353,6 +353,7 @@ function settingsForm(p) {
   });
   // What the package has found and the owner can tick: the chosen ones stand in the field with commas between them.
   const offers = (s, i) => {
+    i.hidden = true;
     const has = () => i.value.split(',').map(x => x.trim()).filter(Boolean);
     return h('div', {}, s.offers.map(o => h('label', {className: 'tick'}, o.label, h('input', {type: 'checkbox', checked: has().includes(o.id), onchange: ev => { i.value = [...has().filter(x => x !== o.id), ...(ev.target.checked ? [o.id] : [])].join(', '); }}))));
   };

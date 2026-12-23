@@ -55,11 +55,12 @@ void Ble::feed(const uint8_t *p, size_t n) {
   const uint8_t event = p[1], size = p[2];
   p += 3;
   if (event == 0x0E && size >= 4) {                    // a command has been carried out
+    if (state_ == State::Off) return;                  // the answer to switching it off
     const int command = p[1] | p[2] << 8;
     for (int i = 0; i <= LAST; i++) {
       if (command != ((uint8_t) COMMANDS[i][1] | (uint8_t) COMMANDS[i][2] << 8)) continue;
       if (i == LAST && p[3] == 0) state_ = State::Listening;
-      else if (i < LAST && state_ != State::Off) send_(i + 1);
+      else if (i < LAST) send_(i + 1);
     }
     return;
   }

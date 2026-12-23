@@ -43,12 +43,12 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
 - `countries`: two letter codes when it only works in some countries. Empty means everywhere.
 - All texts are in English. `id` and `key` never change, because other packages and the owner's rules depend on them.
 - `discover`: how the hub recognises the device on the home network, by the mDNS service it announces: `_hue._tcp`, or `_http._tcp:shelly` when only the ones whose name begins so belong to you. The owner then sees it under "Found on your network". One setting needs `suggest` with `address`, or `addresses` for a list with commas. For devices that announce nothing there is `GET /shelly mac`: when the owner presses "Search the network", the hub asks every address for `/shelly`, and whoever answers with JSON that has `mac` in it is yours.
-- `api`: 4 when it uses `rtu` of `modbus`, or `connect`, 3 when it uses `device` in `entity`, 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
+- `api`: 5 when it uses `listen`, `webhook`, `bluetooth`, `offer`, or `udp` or `websocket` of `connect`, 4 when it uses `rtu` of `modbus`, or `connect`, 3 when it uses `device` in `entity`, 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
 - `memory_kb`: 48 to 1024. The simulator shows how much is really used; leave a third free.
-- `hosts`: exact names on the internet, https only. `lan`: private addresses on the home network.
+- `hosts`: exact names on the internet, https only. `lan`: private addresses on the home network. `bluetooth`: listen to sensors nearby.
 - `read` and `control`: values of other packages, as `package.key`, `package.*` or `*`. Control includes read.
 - Setting types: `text`, `secret`, `number`, `bool`, `select` (with `options`) and `entity` (another package's value; `class` limits the list, such as `monetary`). The hub makes the form.
-- `suggest`: `latitude`, `longitude`, `country`, `address` or `addresses`. The hub fills it in from the owner's home or from what it has found on the network. When the hub can fill in everything, the owner is not asked at all. For a `select` with `country`, the options that contain the country's code come first. A secret can never be read back on the page.
+- `suggest`: `latitude`, `longitude`, `country`, `address`, `addresses`, or `offer` when the package itself finds what can be chosen, see `offer` below. The hub fills it in from the owner's home or from what it has found on the network. When the hub can fill in everything, the owner is not asked at all. For a `select` with `country`, the options that contain the country's code come first. A secret can never be read back on the page.
 
 The owner sees the permissions before installing. Ask for as little as you can.
 
@@ -82,7 +82,12 @@ end)
 | `http({url, method, headers, body, timeout, max_body}, function(res))` | `res.status`, `res.body`. Status 0 means no answer, see `res.error`. At most 2 at a time and 60 a minute. Redirects are not followed. |
 | `modbus({host, port, unit, start, count, input, bits, timeout, settle}, function(res))` | Reads registers with Modbus TCP, with permission `lan`. `res.data` is a text for `string.unpack`, two bytes for each register; otherwise `res.error`, and `res.exception` when the device refused. `input = true` reads input registers, `bits = "coil"` or `"input"` single bits. `write = {1, 2}` writes from `start`, with `bits = "coil"` single bits; `many = true` uses the function for several registers for one as well. The connection stays open and is shared. `settle` is a pause after connecting. `rtu = true` is for an RS485 adapter that passes on the bytes as they are, which Home Assistant calls "RTU over TCP"; such adapters often use port 8899 or 502. |
 | `connect({host, port, esphome, key}, function(event, data, type))` | Opens a connection that stays open, with permission `lan`, and gives its number. `event` is `"open"`, `"data"` or `"closed"`, then with the reason in `data`. It is not opened again by itself: wait longer each time. Bytes come as they come, in pieces of any size. `esphome = true` speaks ESPHome's native API: whole messages with a `type`, encrypted when there is a `key`; pings are answered for you. At most 8 at a time. |
+| `connect` with `udp = true`, or `websocket = "/path"` and `protocol` | The same with UDP, one packet at a time, or as a WebSocket: whole messages, `type` 1 for text and 2 for bytes. |
+| `listen({port, websocket, protocol}, function(number, event, data, type))` | Lets devices at home connect to the hub, with permission `lan`. Ports from 1024. Every visitor has its own number; with a WebSocket the `data` of `"open"` is the path, the address and the login, on a line each. At most 4 visitors. `"closed"` with the number that `listen` gave means that the port cannot be used. |
 | `send(number, data, type)`, `disconnect(number)` | `send` gives `false` when it is not open. |
+| `webhook(function(body, query, method))` | Gives the package an address of its own that devices can call without logging in. The owner sees it on the package's card. It stays the same until the package is removed. At most 240 calls a minute of 16 KB. |
+| `bluetooth({services, companies}, function(ad))` | Hears what sensors call out, with permission `bluetooth`: `ad.address`, `name`, `rssi`, `data`, and `service` or `company`, whichever matched, such as `services = {0xFCD2}`. The same values are told again after 30 seconds at the earliest. `ad` is `nil` when this hub cannot hear Bluetooth. Neighbours have sensors, too: `offer` what you hear, and let the owner choose. |
+| `offer(key, {{id, label}, ...})` | What the owner can tick for the text setting `key`. The setting then holds the chosen ones with commas between them. |
 | `keep(key, text)`, `kept(key)` | Remembers something small through a restart, such as the key a device gave when pairing. Not shown, not in a backup, gone when the package is removed. |
 | `base64(text)` | For a login with `Authorization: Basic` |
 | `every(seconds, fn)`, `after(seconds, fn)`, `cancel(id)` | Timers |
@@ -103,7 +108,12 @@ All are in the table `kopplo`. The standard `string`, `table`, `math` and `utf8`
 | ESPHome | nothing to write: the integration `esphome` shows all its values | `esphome` |
 | MQTT, and announces itself the way Home Assistant understands | nothing to write: the integration `mqtt` shows its values | `mqtt` |
 | a P1 or HAN port of an electricity meter, passed on over the network | nothing to write: the integration `p1_meter` | `p1_meter` |
-| its own protocol over TCP | `connect` | `esphome`, `mqtt`, `p1_meter` |
+| SunSpec, as most solar inverters | nothing to write: the integration `sunspec` | `sunspec` |
+| a field where you can write an address that it calls | nothing to write: the integration `webhook`. For a tidier result: `webhook` | `webhook` |
+| OCPP 1.6, as most chargers | nothing to write: the integration `ocpp` | `ocpp` |
+| KNX | nothing to write: the integration `knx` | `knx` |
+| Bluetooth, and calls out its values | `bluetooth` | `bluetooth` |
+| its own protocol over TCP, UDP or WebSocket | `connect` | `esphome`, `mqtt`, `p1_meter`, `knx` |
 
 Name the values and choose `unit` and `class` as the Home Assistant integration for the same device does. Then automations, the history and people who come from there find what they expect. Read many registers at once, ask no more often than the value changes, and let a device that tells changes by itself do so.
 
@@ -126,6 +136,12 @@ The tests install every package, give it these settings, answer its requests and
 `esphome` says what an ESPHome device answers: `{"9": [[10, "0a03..."]]}` means that message 9 is answered with a message of type 10 and these bytes in hex. In `changes`, `"tells": [33, "0d..."]` is the message the device should get.
 
 `mqtt` is what an MQTT broker keeps, `{"topic": payload}`, and `"publishes": {"topic": payload}` in `changes` is what the package should send to it. `stream` is a text that the other side sends by itself when a connection opens.
+
+`knx` is what the groups of a KNX interface answer: `{"1/0/1": "1", "3/0/1": "0c1a"}`, one digit for a short value, otherwise bytes in hex. `"groups"` in `changes` is what should be sent, in the same way.
+
+`visitor` is a device that calls the hub and speaks OCPP: its `path`, what it `says` when it has connected, its `answers` by action and what it says `after` an action. `"publishes": {"Action": {...}}` in `changes` is what the hub should ask.
+
+`calls` are calls to the package's webhook: `[{"method": "POST", "query": "", "body": {...}}]`. `bluetooth` is what is in the air: `[{"address": "a4c138112233", "rssi": -60, "service": 64722, "data": "40..."}]`, or `company` instead of `service`.
 
 After that the test makes trouble by itself: no answer, error 500, a web page, `{}`, `[]`, error 401 and `null`, and for Modbus no answer, a device failure and a busy device. The package has to tell it with `kopplo.status`, must not call the device up more than every other second, and all its values have to come back without help. If such an answer can be right, name it: `"fine": ["{}"]`.
 

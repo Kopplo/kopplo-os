@@ -141,7 +141,7 @@ local function report()
     if s and s.problem then return kopplo.status("%s is encrypted. Switch its encryption off, or use an ESPHome device as a bridge", s.name) end
   end
   if not any then
-    if #order == 0 then return kopplo.status("Listening. Nothing heard yet") end
+    if #order == 0 then return kopplo.status("Listening. A thermometer is heard within minutes, a door or a button when it is used") end
     return kopplo.status("%s devices heard. Choose yours in the settings", tostring(#order))
   end
   kopplo.status()
