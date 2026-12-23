@@ -83,6 +83,12 @@ void Screen::start(lv_display_t *display) {
     d->point.y = s.y_;
     d->state = down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
   });
+  // Read by loop(), right before a picture is drawn, so that it shows where the finger is now. A picture
+  // waits for the glass by itself, so the timer that starts it need not.
+  finger_ = finger;
+  lv_timer_pause(lv_indev_get_read_timer(finger));
+  lv_timer_set_period(lv_display_get_refr_timer(display), 4);
+  glide_.start(finger);
   clock_page_();
   board_.backlight(settings_.brightness);
 }
@@ -120,18 +126,38 @@ uint32_t Screen::loop() {
   state_to_(stay ? State::Awake : over(settings_.off_after) ? State::Off : over(settings_.clock_after) ? State::Clock : State::Awake);
   if (state_ == State::Off) return 80;
 
+  uint32_t now = lv_tick_get();
+  if (!moving_ || state_ != State::Awake) still_at_ = now;
+  // New values can wait while the page is in motion: building it anew takes several pictures' time. A finger
+  // that just rests there does not hold them back for ever.
+  if (now - still_at_ < 10000 && now != still_at_) return move_();
   take_();
   do_inbox_();
-  uint32_t now = lv_tick_get(), pace = state_ == State::Clock ? 5000 : 1000;
+  uint32_t pace = state_ == State::Clock ? 5000 : 1000;
   if (!waiting_ && (!asked_ || now - asked_ >= pace)) { asked_ = now | 1; ask_(); }
   tell_time_();
   if (redraw_ && data_ && state_ == State::Awake && panels_.empty()) {
     // The answer comes in an instant. Until then the page stays, and only the menu shows that the finger was felt.
     if (data_->page != wanted_() && now - went_ < 400 && body_) light_menu_(); else { redraw_ = false; draw_(); }
   }
-  uint32_t wait = lv_timer_handler();
+  uint32_t wait = move_(idle >= 3 ? 40 : 8);
+  if (moving_ && state_ == State::Awake) return wait;
   if (state_ == State::Clock) return 60;
   return std::min<uint32_t>(std::max<uint32_t>(wait, 1), idle >= 3 ? 40 : 10);
+}
+
+uint32_t Screen::move_(uint32_t pace_of_touch) {
+  uint32_t felt = lv_tick_get() - felt_at_;
+  if (felt >= pace_of_touch) {
+    felt_at_ += felt;
+    felt = 0;
+    lv_indev_read(finger_);
+    moving_ = glide_.step();
+  }
+  uint32_t wait = lv_timer_handler();
+  if (!moving_) return wait;
+  felt = lv_tick_get() - felt_at_;
+  return felt >= 7 ? 1 : 8 - felt;
 }
 
 void Screen::state_to_(State s) {

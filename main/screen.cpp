@@ -500,12 +500,23 @@ static void measure(Screen &screen, Tab5Screen &board) {
   static bool tried = false;
   if (!tried && now - begin > 15000000) { tried = true; board.try_parts(); told = esp_timer_get_time(); }
   lv_display_trigger_activity(board.display);
+  static int64_t last = 0, moved = 0, gap = 0, seen = 0;   // only while something moves
+  static int pictures = 0;
+  bool moving = screen.moving();
   int64_t t = esp_timer_get_time();
   int before = board.rounds;
   uint32_t wait = screen.loop();
   t = esp_timer_get_time() - t;
   drawing += t;
   if (board.rounds != before) longest = std::max(longest, t);
+  now = esp_timer_get_time();
+  if (moving && screen.moving()) {
+    moved += now - last;
+    if (board.rounds != before) { pictures++; if (seen) gap = std::max(gap, now - seen); seen = now; }
+  } else {
+    seen = 0;
+  }
+  last = now;
   if (tried && now - told > 5000000) {
     static const char *const pages[] = {"home", "history", "integrations", "settings", "adding one"}, *const speeds[] = {"slow", "fast"};
     if (part >= 0) {
@@ -513,6 +524,7 @@ static void measure(Screen &screen, Tab5Screen &board) {
       ESP_LOGI(TAG, "measured: %s, %s: %.1f pictures/s, each %d us (longest %d), %d us copying, %d us waiting; fast %u KB (least %u), large %u KB, stack %u, %s",
                pages[part / 2], speeds[part % 2], board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) longest, (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
                (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
+      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000));
     }
     part++;
     board.page = part / 2 % 5;
@@ -520,9 +532,10 @@ static void measure(Screen &screen, Tab5Screen &board) {
     board.since = now;
     board.rounds = 0;
     drawing = board.copying = board.waiting = longest = 0;
+    moved = gap = seen = pictures = 0;
     told = now;
   }
-  vTaskDelay(pdMS_TO_TICKS(std::min<uint32_t>(wait, 5)) + 1);
+  vTaskDelay(pdMS_TO_TICKS(std::max<uint32_t>(wait, 1)));   // as the real loop does
 }
 #endif
 

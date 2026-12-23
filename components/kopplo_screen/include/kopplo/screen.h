@@ -13,6 +13,7 @@
 #include <string>
 #include <vector>
 #include "kopplo/api.h"
+#include "kopplo/glide.h"
 #include "kopplo/mover.h"
 #include "lvgl.h"
 
@@ -97,7 +98,8 @@ class Screen {
   const char *languages{"{}"};
   bool look_only{false};                               // nothing is switched, set or run: for tests with a pretended finger
   void start(lv_display_t *display);                   // LVGL is running and the display exists
-  uint32_t loop();                                     // ms until it wants to be called again
+  uint32_t loop();
+  bool moving() const { return moving_; }              // a finger is down, or the page glides                                     // ms until it wants to be called again
   void use(const ScreenSettings &s);                   // from any thread
   enum class State { Awake, Clock, Off };
   State state() const { return state_; }
@@ -266,6 +268,11 @@ class Screen {
   ScreenSettings settings_;
   int back_{0};                                        // history: so many days, weeks, months or years ago
   bool lab_{false};                                    // automations: the owner's scripts instead
+  Glide glide_;
+  lv_indev_t *finger_{nullptr};
+  uint32_t felt_at_{0}, still_at_{0};
+  bool moving_{false};
+  uint32_t move_(uint32_t pace_of_touch = 8);          // the finger, the glide and the next picture
   std::vector<std::unique_ptr<Panel>> panels_;         // the last one shows
   lv_obj_t *base_{nullptr};                            // the page under them
   uint32_t panel_number_{0}, open_until_{0};           // open_until_: the owner has typed the password not long ago
