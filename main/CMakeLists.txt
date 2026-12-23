@@ -31,8 +31,8 @@ add_custom_command(OUTPUT ${screen_json} DEPENDS ${root}/web/index.html ${root}/
   COMMAND ${python} ${root}/tools/page.py --screen ${screen_json})
 add_custom_target(kopplo_screen_words DEPENDS ${screen_json})
 target_add_binary_data(${COMPONENT_LIB} ${screen_json} TEXT DEPENDS kopplo_screen_words)
-if(KOPPLO_SCREEN_TEST)                                  # tools/build.py <board> -DKOPPLO_SCREEN_TEST=1: measures the screen
-  target_compile_definitions(${COMPONENT_LIB} PRIVATE KOPPLO_SCREEN_TEST=1)
+if(KOPPLO_SCREEN_TEST)                                  # tools/build.py <board> -DKOPPLO_SCREEN_TEST=1: measures the screen, =2: the touches
+  target_compile_definitions(${COMPONENT_LIB} PRIVATE KOPPLO_SCREEN_TEST=${KOPPLO_SCREEN_TEST})
 endif()
 
 # The packages come along, compressed, so the hub can offer them without internet. None is installed.

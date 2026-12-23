@@ -75,7 +75,9 @@ class Tab5Screen : public ScreenBoard {
   bool picture_(const Panel &p);
   bool ask_(uint16_t reg, uint8_t *out, size_t n) {
     uint8_t r[] = {(uint8_t) (reg >> 8), (uint8_t) reg};
-    return i2c_master_transmit_receive(finger_, r, 2, out, n, 20) == ESP_OK;
+    if (i2c_master_transmit_receive(finger_, r, 2, out, n, 20) == ESP_OK) { silent_ = 0; return true; }
+    if (++silent_ == 100) ESP_LOGW(TAG, "the touch chip has stopped answering");
+    return false;
   }
   void begin_();
   void flush_(const lv_area_t &a, uint8_t *strip);
@@ -84,8 +86,8 @@ class Tab5Screen : public ScreenBoard {
   void copied_all_() { if (copying_) xSemaphoreTake(copied_, pdMS_TO_TICKS(100)); copying_ = false; }
 
   i2c_master_dev_handle_t finger_{nullptr};
-  bool goodix_{false}, down_{false};                   // the older units have a GT911 for the touches
-  int px_{0}, py_{0};
+  bool goodix_{false}, down_{false}, felt_{false};                 // the older units have a GT911 for the touches
+  int px_{0}, py_{0}, silent_{0};
   esp_lcd_panel_handle_t panel_{nullptr};
   ppa_client_handle_t turner_{nullptr};
   esp_async_fbcpy_handle_t copier_{nullptr};
@@ -98,6 +100,7 @@ class Tab5Screen : public ScreenBoard {
   SemaphoreHandle_t refreshed_{nullptr}, turned_strip_{nullptr}, copied_{nullptr};
 #if KOPPLO_SCREEN_TEST
  public:
+  void try_touch();
   void try_parts();
   int rounds{0};
   int64_t copying{0}, waiting{0};
@@ -344,9 +347,8 @@ void Tab5Screen::try_parts() {
 #endif
 
 bool Tab5Screen::touch(int &x, int &y) {
-  uint8_t b[8];
   if (goodix_) {
-    uint8_t s;
+    uint8_t s, b[4];
     if (ask_(0x814E, &s, 1) && s & 0x80) {             // otherwise nothing new: as it was
       down_ = (s & 0x0F) && ask_(0x8150, b, 4);
       if (down_) { px_ = b[0] | b[1] << 8; py_ = b[2] | b[3] << 8; }
@@ -354,10 +356,20 @@ bool Tab5Screen::touch(int &x, int &y) {
       i2c_master_transmit(finger_, seen, 3, 20);
     }
   } else {
-    down_ = ask_(0x0010, b, 8) && b[4] & 0x80;         // four bytes about the touches, then the first one
-    if (down_) { px_ = (b[4] & 0x3F) << 8 | b[5]; py_ = (b[6] & 0x3F) << 8 | b[7]; }
+    // Four bytes about the touches, then ten places of seven bytes. The chip wants the whole table read before it
+    // writes the next one, and a finger does not always get the first place.
+    uint8_t all[4 + 10 * 7];
+    down_ = false;
+    if (!ask_(0x0010, all, sizeof(all))) memset(all, 0, sizeof(all));
+    for (const uint8_t *f = all + 4; f < all + sizeof(all) && !down_; f += 7) {
+      if (!(f[0] & 0x80)) continue;
+      down_ = true;
+      px_ = (f[0] & 0x3F) << 8 | f[1];
+      py_ = (f[2] & 0x3F) << 8 | f[3];
+    }
   }
   if (!down_) return false;
+  if (!felt_) { felt_ = true; ESP_LOGI(TAG, "first touch, at %d,%d on the glass", px_, py_); }
   px_ = std::min(px_, W - 1);
   py_ = std::min(py_, H - 1);
   switch (turned_) {
@@ -370,6 +382,49 @@ bool Tab5Screen::touch(int &x, int &y) {
 }
 
 #if KOPPLO_SCREEN_TEST
+// Only in a build for looking at the touch chip: what it says every second, first as always, then slower, then started afresh.
+void Tab5Screen::try_touch() {
+  static int64_t told = 0;
+  static int part = 0, reads = 0, bad = 0;
+  int64_t now = esp_timer_get_time();
+  auto bus = (i2c_master_bus_handle_t) board_i2c();
+  auto device = [bus](uint8_t address, int speed) {
+    i2c_device_config_t d = {};
+    d.dev_addr_length = I2C_ADDR_BIT_LEN_7;
+    d.device_address = address;
+    d.scl_speed_hz = speed;
+    i2c_master_dev_handle_t h = nullptr;
+    i2c_master_bus_add_device(bus, &d, &h);
+    return h;
+  };
+  int next = felt_ ? part : now < 60000000 ? 0 : now < 120000000 ? 1 : 2;
+  if (next != part) {
+    part = next;
+    if (part == 1) finger_ = device(0x55, 100000);
+    if (part == 2) {
+      auto x = device(0x43, 100000);
+      const uint8_t low[] = {0x05, 0x10}, high[] = {0x05, 0x30};
+      i2c_master_transmit(x, low, 2, 50);
+      vTaskDelay(pdMS_TO_TICKS(10));
+      i2c_master_transmit(x, high, 2, 50);
+      vTaskDelay(pdMS_TO_TICKS(100));
+    }
+  }
+  uint8_t t[12];
+  reads++;
+  if (!ask_(0x0010, t, sizeof(t))) bad++;
+  static uint8_t before[12];
+  bool other = memcmp(t, before, sizeof(t));
+  if (now - told < 1000000 && !other) return;
+  if (other && now - told < 50000) return;
+  memcpy(before, t, sizeof(t));
+  told = now;
+  uint8_t i[16] = {};
+  bool ok = ask_(0x0000, i, sizeof(i));
+  ESP_LOGI(TAG, "touch part %d, %d reads %d bad, info %d:%02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x table:%02x %02x %02x %02x | %02x %02x %02x %02x %02x %02x %02x | %02x",
+           part, reads, bad, ok, i[0], i[1], i[2], i[3], i[4], i[5], i[6], i[7], i[8], i[9], i[10], i[11], i[12], i[13], i[14], i[15], t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9], t[10], t[11]);
+}
+
 // Only in a build for measuring: moves the page up and down for some seconds and tells how it went.
 static void measure(Screen &screen, Tab5Screen &board) {
   static int64_t begin = 0, told = 0, drawing = 0;
@@ -429,7 +484,9 @@ static void screen_task(void *p) {
   hub.core.post([&hub] { hub.api.use_screen = [](const ScreenSettings &s) { screen.use(s); }; });
   for (bool well = false; ; ) {
     if (!well && esp_timer_get_time() > 30000000) { well = true; note(0); }
-#if KOPPLO_SCREEN_TEST
+#if KOPPLO_SCREEN_TEST == 2
+    board.try_touch();
+#elif KOPPLO_SCREEN_TEST
     measure(screen, board);
 #endif
     vTaskDelay(std::max<TickType_t>(1, pdMS_TO_TICKS(screen.loop())));
