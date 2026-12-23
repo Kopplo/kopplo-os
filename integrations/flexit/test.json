@@ -1,0 +1,68 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "8": [
+      190
+    ],
+    "17": [
+      2
+    ]
+  },
+  "input_registers": {
+    "8": [
+      2150,
+      185
+    ],
+    "11": [
+      65501
+    ],
+    "13": [
+      0,
+      84,
+      12
+    ],
+    "27": [
+      0,
+      1
+    ],
+    "48": [
+      2
+    ]
+  },
+  "expect": {
+    "temperature": 19,
+    "fan": "Medium",
+    "supply": 18.5,
+    "outdoor": -3.5,
+    "filter_hours": 2150,
+    "recovery": 84,
+    "heating": 12,
+    "cooling": 0,
+    "filter": false,
+    "heater": true,
+    "fan_now": 2
+  },
+  "changes": [
+    {
+      "set": "temperature",
+      "to": 20,
+      "writes": {
+        "8": [
+          200
+        ]
+      }
+    },
+    {
+      "set": "fan",
+      "to": "High",
+      "writes": {
+        "17": [
+          3
+        ]
+      }
+    }
+  ]
+}

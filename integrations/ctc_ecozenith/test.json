@@ -1,0 +1,92 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "61500": [
+      1
+    ],
+    "61509": [
+      210
+    ],
+    "62000": [
+      65501
+    ],
+    "62003": [
+      515
+    ],
+    "62006": [
+      342,
+      350
+    ],
+    "62015": [
+      291
+    ],
+    "62017": [
+      3
+    ],
+    "62027": [
+      364
+    ],
+    "62037": [
+      301
+    ],
+    "62167": [
+      64931,
+      0
+    ],
+    "62193": [
+      525
+    ],
+    "62203": [
+      213
+    ],
+    "62275": [
+      435,
+      520
+    ],
+    "62331": [
+      24
+    ]
+  },
+  "expect": {
+    "outdoor": -3.5,
+    "hot_water": 51.5,
+    "supply": 34.2,
+    "supply_wanted": 35,
+    "return": 29.1,
+    "status": "Heating",
+    "compressor_out": 36.4,
+    "compressor_in": 30.1,
+    "compressor": 52.5,
+    "degree_minutes": -60.5,
+    "heater_power": 0,
+    "power": 2.4,
+    "room": 21.3,
+    "tank_lower": 43.5,
+    "tank_upper": 52,
+    "room_wanted": 21,
+    "water_mode": "Normal"
+  },
+  "changes": [
+    {
+      "set": "room_wanted",
+      "to": 20,
+      "writes": {
+        "1010": [
+          200
+        ]
+      }
+    },
+    {
+      "set": "water_mode",
+      "to": "Economy",
+      "writes": {
+        "1007": [
+          0
+        ]
+      }
+    }
+  ]
+}

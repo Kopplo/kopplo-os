@@ -1,0 +1,92 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "2": [
+      65501
+    ],
+    "102": [
+      0,
+      1810
+    ],
+    "1003": [
+      1,
+      3525,
+      3050
+    ],
+    "1007": [
+      250,
+      65486
+    ],
+    "1010": [
+      4250,
+      72,
+      1750,
+      412
+    ],
+    "1020": [
+      65,
+      61660,
+      263,
+      44532
+    ],
+    "2002": [
+      515,
+      445
+    ],
+    "2050": [
+      500
+    ],
+    "3002": [
+      352,
+      314
+    ],
+    "5002": [
+      335
+    ]
+  },
+  "expect": {
+    "outdoor": -3.5,
+    "power": 1810,
+    "solar_surplus": 0,
+    "status": "Heating",
+    "supply": 35.25,
+    "return": 30.5,
+    "source_in": 2.5,
+    "source_out": -0.5,
+    "compressor": 42.5,
+    "heat_power": 7.2,
+    "compressor_power": 1750,
+    "cop": 4.12,
+    "energy": 4321.5,
+    "heat": 17280.5,
+    "hot_water": 51.5,
+    "hot_water_lower": 44.5,
+    "water_wanted": 50,
+    "buffer": 35.2,
+    "buffer_lower": 31.4,
+    "circuit": 33.5
+  },
+  "changes": [
+    {
+      "set": "water_wanted",
+      "to": 48,
+      "writes": {
+        "2050": [
+          480
+        ]
+      }
+    },
+    {
+      "set": "solar_surplus",
+      "to": 2500,
+      "writes": {
+        "102": [
+          2500
+        ]
+      }
+    }
+  ]
+}

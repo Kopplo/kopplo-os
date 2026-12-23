@@ -1,0 +1,140 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "5": [
+      2000
+    ],
+    "22": [
+      4400,
+      5200
+    ]
+  },
+  "input_registers": {
+    "5": [
+      2700
+    ],
+    "8": [
+      2850,
+      3450,
+      250,
+      65461,
+      3425,
+      65186
+    ],
+    "15": [
+      5250,
+      4625,
+      4950
+    ],
+    "41": [
+      3325
+    ],
+    "48": [
+      0,
+      5210
+    ],
+    "54": [
+      4500
+    ],
+    "121": [
+      214
+    ],
+    "331": [
+      18,
+      71
+    ],
+    "336": [
+      3,
+      9
+    ]
+  },
+  "coils": {
+    "8": [
+      1,
+      1
+    ]
+  },
+  "discrete_inputs": {
+    "0": [
+      0,
+      0
+    ]
+  },
+  "expect": {
+    "outdoor": -3.5,
+    "supply": 34.25,
+    "condenser_in": 28.5,
+    "condenser_out": 34.5,
+    "brine_in": 2.5,
+    "brine_out": -0.75,
+    "hot_water_top": 52.5,
+    "hot_water_lower": 46.25,
+    "hot_water": 49.5,
+    "buffer": 33.25,
+    "compressor": 45,
+    "compressor_rpm": 2700,
+    "compressor_hours": 5210,
+    "room": 21.4,
+    "energy_today": 18,
+    "heat_today": 71,
+    "water_energy_today": 3,
+    "water_heat_today": 9,
+    "alarm_a": false,
+    "alarm_b": false,
+    "comfort": 20,
+    "water_start": 44,
+    "water_stop": 52,
+    "hot_water_on": true,
+    "heating_on": true
+  },
+  "changes": [
+    {
+      "set": "comfort",
+      "to": 21,
+      "writes": {
+        "5": [
+          2100
+        ]
+      }
+    },
+    {
+      "set": "hot_water_on",
+      "to": false,
+      "writes": {
+        "8": [
+          0
+        ]
+      }
+    },
+    {
+      "set": "water_start",
+      "to": 43,
+      "writes": {
+        "22": [
+          4300
+        ]
+      }
+    },
+    {
+      "set": "water_stop",
+      "to": 51,
+      "writes": {
+        "23": [
+          5100
+        ]
+      }
+    },
+    {
+      "set": "heating_on",
+      "to": false,
+      "writes": {
+        "9": [
+          0
+        ]
+      }
+    }
+  ]
+}

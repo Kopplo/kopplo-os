@@ -1,0 +1,20 @@
+--@use registers
+registers{who = "The heat pump", values = {
+  {"outdoor", "Outdoor", "°C", "temperature", 62000, "i16", 0.1, none = 9999},
+  {"hot_water", "Hot water", "°C", "temperature", 62003, "i16", 0.1, none = 9999},
+  {"supply", "Supply line", "°C", "temperature", 62006, "i16", 0.1, none = 9999},
+  {"supply_wanted", "Supply line, wanted", "°C", "temperature", 62007, "i16", 0.1, none = 9999},
+  {"return", "Return", "°C", "temperature", 62015, "i16", 0.1, none = 9999},
+  {"status", "Status", nil, nil, 62017, "u16", 1, map = {[0] = "Waiting to start", [1] = "Ready", [2] = "Waiting for flow", [3] = "Heating", [4] = "Defrosting", [5] = "Cooling", [6] = "Blocked", [7] = "Alarm", [8] = "Test", [30] = "No heat pump", [31] = "Compressor off", [32] = "No contact", [33] = "Hot water"}},
+  {"compressor_out", "Out of the heat pump", "°C", "temperature", 62027, "i16", 0.1, none = 9999},
+  {"compressor_in", "Into the heat pump", "°C", "temperature", 62037, "i16", 0.1, none = 9999},
+  {"compressor", "Compressor", "rps", nil, 62193, "i16", 0.1, none = 9999},
+  {"degree_minutes", "Degree minutes", nil, nil, 62167, "i16", 0.1},
+  {"heater_power", "Electric heater", "kW", "power", 62168, "i16", 0.1, none = 9999},
+  {"power", "Power", "kW", "power", 62331, "u16", 0.1, none = 9999},
+  {"room", "Room", "°C", "temperature", 62203, "i16", 0.1, none = 9999},
+  {"tank_lower", "Tank, lower", "°C", "temperature", 62275, "i16", 0.1, none = 9999},
+  {"tank_upper", "Tank, upper", "°C", "temperature", 62276, "i16", 0.1, none = 9999},
+  {"room_wanted", "Room temperature, wanted", "°C", "temperature", 61509, "i16", 0.1, min = 10, max = 30, step = 0.5, to = 1010, again = 120, single = true},
+  {"water_mode", "Hot water", nil, nil, 61500, "u16", 1, to = 1007, again = 120, write = true, map = {[0] = "Economy", [1] = "Normal", [2] = "Comfort"}},
+}}

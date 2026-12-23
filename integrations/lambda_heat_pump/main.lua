@@ -1,0 +1,23 @@
+--@use registers
+registers{who = "The heat pump", values = {
+  {"outdoor", "Outdoor", "°C", "temperature", 2, "i16", 0.1},
+  {"power", "Power for the whole system", "W", "power", 103, "i16", 1, none = -1},
+  {"solar_surplus", "Solar surplus for the heat pump", "W", "power", 102, "i16", 1, min = 0, max = 20000, step = 100, many = true, again = 60},
+  {"status", "Status", nil, nil, 1003, "u16", 1, map = {[0] = "Standby", [1] = "Heating", [2] = "Hot water", [3] = "Cooling", [4] = "Circulating", [5] = "Defrosting", [6] = "Off", [7] = "Frost protection", [8] = "Standby, frost protection"}},
+  {"supply", "Supply line", "°C", "temperature", 1004, "i16", 0.01},
+  {"return", "Return", "°C", "temperature", 1005, "i16", 0.01},
+  {"source_in", "Heat source in", "°C", "temperature", 1007, "i16", 0.01},
+  {"source_out", "Heat source out", "°C", "temperature", 1008, "i16", 0.01},
+  {"compressor", "Compressor", "%", nil, 1010, "u16", 0.01},
+  {"heat_power", "Heat power", "kW", "power", 1011, "i16", 0.1},
+  {"compressor_power", "Compressor power", "W", "power", 1012, "i16", 1},
+  {"cop", "COP now", nil, nil, 1013, "i16", 0.01},
+  {"energy", "Electricity in total", "kWh", "energy", 1020, "i32", 0.001},
+  {"heat", "Heat in total", "kWh", "energy", 1022, "i32", 0.001},
+  {"hot_water", "Hot water, top", "°C", "temperature", 2002, "i16", 0.1},
+  {"hot_water_lower", "Hot water, bottom", "°C", "temperature", 2003, "i16", 0.1},
+  {"water_wanted", "Hot water, wanted", "°C", "temperature", 2050, "i16", 0.1, min = 35, max = 60, step = 1, many = true},
+  {"buffer", "Buffer tank, top", "°C", "temperature", 3002, "i16", 0.1},
+  {"buffer_lower", "Buffer tank, bottom", "°C", "temperature", 3003, "i16", 0.1},
+  {"circuit", "Heating circuit", "°C", "temperature", 5002, "i16", 0.1},
+}}

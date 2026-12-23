@@ -1,0 +1,119 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "1001": [
+      1,
+      3,
+      2,
+      2100
+    ],
+    "1701": [
+      4800
+    ]
+  },
+  "input_registers": {
+    "203": [
+      2175,
+      450
+    ],
+    "207": [
+      1925,
+      65186
+    ],
+    "211": [
+      5150,
+      4425
+    ],
+    "215": [
+      2150
+    ],
+    "221": [
+      3850,
+      650
+    ],
+    "1002": [
+      6
+    ],
+    "1101": [
+      2,
+      2
+    ],
+    "1104": [
+      62
+    ],
+    "1204": [
+      8250
+    ]
+  },
+  "expect": {
+    "power_on": true,
+    "mode": "Automatic",
+    "step": 2,
+    "temperature": 21,
+    "status": "Ventilation",
+    "outdoor": -3.5,
+    "supply": 19.25,
+    "extract": 21.75,
+    "exhaust": 4.5,
+    "room": 21.5,
+    "hot_water": 51.5,
+    "hot_water_lower": 44.25,
+    "humidity": 38.5,
+    "co2": 650,
+    "supply_fan": 2,
+    "extract_fan": 2,
+    "filter_days": 62,
+    "efficiency": 82.5,
+    "water_wanted": 48
+  },
+  "changes": [
+    {
+      "set": "temperature",
+      "to": 20,
+      "writes": {
+        "1004": [
+          2000
+        ]
+      }
+    },
+    {
+      "set": "step",
+      "to": 3,
+      "writes": {
+        "1003": [
+          3
+        ]
+      }
+    },
+    {
+      "set": "power_on",
+      "to": false,
+      "writes": {
+        "1001": [
+          0
+        ]
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Cooling",
+      "writes": {
+        "1002": [
+          2
+        ]
+      }
+    },
+    {
+      "set": "water_wanted",
+      "to": 47,
+      "writes": {
+        "1701": [
+          4700
+        ]
+      }
+    }
+  ]
+}

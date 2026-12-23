@@ -1,0 +1,46 @@
+{
+  "id": "swegon_casa",
+  "type": "integration",
+  "name": "Swegon CASA",
+  "version": "1.0.0",
+  "description": "Swegon CASA ventilation units with Smart control over Modbus: temperatures, humidity, fans, mode, fireplace and travel.",
+  "category": "ventilation",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "majorfrog/swegon_modbus, made from Swegon's register list (MIT)",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the ventilation unit",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Modbus number of the device",
+      "type": "number",
+      "min": 0,
+      "max": 255,
+      "default": 1
+    },
+    {
+      "key": "rtu",
+      "label": "Connected through an RS485 adapter that passes on Modbus RTU",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

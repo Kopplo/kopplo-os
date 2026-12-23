@@ -1,0 +1,145 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "10000": [
+      0,
+      350,
+      0
+    ],
+    "10005": [
+      0,
+      500,
+      0
+    ]
+  },
+  "input_registers": {
+    "10002": [
+      0,
+      3,
+      1
+    ],
+    "10100": [
+      305,
+      310
+    ],
+    "10105": [
+      352,
+      214
+    ],
+    "10108": [
+      65501
+    ],
+    "10110": [
+      24,
+      65528
+    ],
+    "10120": [
+      497,
+      500
+    ],
+    "10201": [
+      0
+    ],
+    "10300": [
+      72,
+      18
+    ],
+    "10310": [
+      0,
+      43215
+    ],
+    "10314": [
+      0,
+      9805
+    ],
+    "10320": [
+      2,
+      41733
+    ]
+  },
+  "expect": {
+    "status": "Heating",
+    "heating_status": "Running",
+    "water_status": "Not needed",
+    "return": 30.5,
+    "return_wanted": 31,
+    "supply": 35.2,
+    "room": 21.4,
+    "outdoor": -3.5,
+    "source_in": 2.4,
+    "source_out": -0.8,
+    "hot_water": 49.7,
+    "hot_water_wanted": 50,
+    "error": 0,
+    "heat_power": 7200,
+    "power": 1800,
+    "energy": 4321.5,
+    "water_energy": 980.5,
+    "heat": 17280.5,
+    "heating_mode": "The heat pump's own",
+    "heating_target": 35,
+    "heating_shift": 0,
+    "water_mode": "The heat pump's own",
+    "water_target": 50,
+    "water_shift": 0
+  },
+  "changes": [
+    {
+      "set": "heating_mode",
+      "to": "Own with a shift",
+      "writes": {
+        "10000": [
+          2
+        ]
+      }
+    },
+    {
+      "set": "heating_shift",
+      "to": -2,
+      "writes": {
+        "10002": [
+          65516
+        ]
+      }
+    },
+    {
+      "set": "heating_target",
+      "to": 34.5,
+      "writes": {
+        "10001": [
+          345
+        ]
+      }
+    },
+    {
+      "set": "water_mode",
+      "to": "Own with a shift",
+      "writes": {
+        "10005": [
+          2
+        ]
+      }
+    },
+    {
+      "set": "water_target",
+      "to": 49,
+      "writes": {
+        "10006": [
+          490
+        ]
+      }
+    },
+    {
+      "set": "water_shift",
+      "to": -1,
+      "writes": {
+        "10007": [
+          65526
+        ]
+      }
+    }
+  ]
+}

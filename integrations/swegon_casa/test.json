@@ -1,0 +1,104 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "5000": [
+      2
+    ],
+    "5003": [
+      0
+    ],
+    "5100": [
+      18
+    ]
+  },
+  "input_registers": {
+    "6129": [
+      0
+    ],
+    "6131": [
+      0
+    ],
+    "6200": [
+      65501
+    ],
+    "6202": [
+      182,
+      215,
+      32,
+      212
+    ],
+    "6212": [
+      650,
+      38
+    ],
+    "6300": [
+      3
+    ],
+    "6302": [
+      45,
+      47
+    ],
+    "6334": [
+      0
+    ]
+  },
+  "expect": {
+    "mode": "Home",
+    "temperature": 18,
+    "fireplace": false,
+    "travel": false,
+    "status": "Running",
+    "outdoor": -3.5,
+    "supply": 18.2,
+    "extract": 21.5,
+    "exhaust": 3.2,
+    "room": 21.2,
+    "co2": 650,
+    "humidity": 38,
+    "supply_fan": 45,
+    "extract_fan": 47,
+    "alarm": false,
+    "filter": false
+  },
+  "changes": [
+    {
+      "set": "mode",
+      "to": "Boost",
+      "writes": {
+        "5000": [
+          3
+        ]
+      }
+    },
+    {
+      "set": "fireplace",
+      "to": true,
+      "writes": {
+        "5001": [
+          1
+        ]
+      }
+    },
+    {
+      "set": "temperature",
+      "to": 17,
+      "writes": {
+        "5100": [
+          17
+        ]
+      }
+    },
+    {
+      "set": "travel",
+      "to": true,
+      "writes": {
+        "5003": [
+          1
+        ]
+      }
+    }
+  ]
+}

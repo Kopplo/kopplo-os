@@ -1,0 +1,126 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "0": [
+      1
+    ],
+    "2": [
+      0,
+      0,
+      2
+    ],
+    "109": [
+      200
+    ],
+    "599": [
+      0
+    ],
+    "901": [
+      195,
+      217,
+      65501
+    ],
+    "905": [
+      0,
+      150,
+      0,
+      155,
+      455,
+      470
+    ],
+    "912": [
+      0
+    ],
+    "916": [
+      35
+    ],
+    "920": [
+      62,
+      0,
+      1250,
+      86
+    ],
+    "930": [
+      12,
+      26068
+    ],
+    "942": [
+      139,
+      10996
+    ]
+  },
+  "expect": {
+    "power_on": true,
+    "status": "Normal",
+    "mode": "Normal",
+    "supply": 19.5,
+    "extract": 21.7,
+    "outdoor": -3.5,
+    "supply_flow": 150,
+    "extract_flow": 155,
+    "supply_fan": 45.5,
+    "extract_fan": 47,
+    "heater": 0,
+    "filter": 35,
+    "power": 62,
+    "heater_power": 0,
+    "recovery": 1250,
+    "efficiency": 86,
+    "energy": 812.5,
+    "recovered": 9120.5,
+    "alarms": 0,
+    "temperature_normal": 20,
+    "eco": false,
+    "auto": false
+  },
+  "changes": [
+    {
+      "set": "mode",
+      "to": "Away",
+      "writes": {
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "set": "temperature_normal",
+      "to": 19,
+      "writes": {
+        "109": [
+          190
+        ]
+      }
+    },
+    {
+      "set": "power_on",
+      "to": false,
+      "writes": {
+        "0": [
+          0
+        ]
+      }
+    },
+    {
+      "set": "eco",
+      "to": true,
+      "writes": {
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "set": "auto",
+      "to": true,
+      "writes": {
+        "3": [
+          1
+        ]
+      }
+    }
+  ]
+}

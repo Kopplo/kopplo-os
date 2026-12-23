@@ -1,0 +1,133 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "registers": {
+    "1500": [
+      2,
+      210,
+      180
+    ],
+    "1509": [
+      500,
+      450
+    ]
+  },
+  "input_registers": {
+    "504": [
+      415
+    ],
+    "506": [
+      65501,
+      334
+    ],
+    "509": [
+      340
+    ],
+    "514": [
+      352,
+      305
+    ],
+    "517": [
+      344
+    ],
+    "521": [
+      497
+    ],
+    "535": [
+      24
+    ],
+    "2503": [
+      0
+    ],
+    "3500": [
+      71,
+      345,
+      12
+    ],
+    "3504": [
+      345,
+      2
+    ],
+    "3510": [
+      18,
+      210,
+      3
+    ],
+    "3514": [
+      860,
+      0
+    ]
+  },
+  "expect": {
+    "outdoor": -3.5,
+    "supply": 35.2,
+    "return": 30.5,
+    "circuit": 33.4,
+    "circuit_wanted": 34,
+    "buffer": 34.4,
+    "hot_water": 49.7,
+    "source": 2.4,
+    "humidity": 41.5,
+    "heat_today": 71,
+    "heat": 12345,
+    "water_heat": 2345,
+    "energy_today": 18,
+    "energy": 3210,
+    "water_energy": 860,
+    "fault": false,
+    "mode": "Program",
+    "comfort": 21,
+    "eco": 18,
+    "water_comfort": 50,
+    "water_eco": 45
+  },
+  "changes": [
+    {
+      "set": "comfort",
+      "to": 20.5,
+      "writes": {
+        "1501": [
+          205
+        ]
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Eco",
+      "writes": {
+        "1500": [
+          4
+        ]
+      }
+    },
+    {
+      "set": "eco",
+      "to": 17.5,
+      "writes": {
+        "1502": [
+          175
+        ]
+      }
+    },
+    {
+      "set": "water_comfort",
+      "to": 49,
+      "writes": {
+        "1509": [
+          490
+        ]
+      }
+    },
+    {
+      "set": "water_eco",
+      "to": 44,
+      "writes": {
+        "1510": [
+          440
+        ]
+      }
+    }
+  ]
+}

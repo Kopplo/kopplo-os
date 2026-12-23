@@ -1,0 +1,22 @@
+--@use registers
+registers{who = "The ventilation unit", input = true, many = true, values = {
+  {"power_on", "On", nil, nil, 1001, "u16", 1, on = 1, off = 0, write = true, input = false},
+  {"mode", "Mode", nil, nil, 1002, "u16", 1, input = false, write = true, map = {[1] = "Heating", [2] = "Cooling", [3] = "Automatic"}},
+  {"step", "Fan step", nil, nil, 1003, "u16", 1, min = 0, max = 4, step = 1, input = false},
+  {"temperature", "Temperature", "°C", "temperature", 1004, "i16", 0.01, min = 5, max = 30, step = 0.5, input = false},
+  {"status", "Status", nil, nil, 1002, "u16", 1, map = {[0] = "Off", [1] = "Changing", [2] = "Stop", [3] = "Starting", [4] = "Standby", [5] = "Ventilation stopped", [6] = "Ventilation", [7] = "Heating", [8] = "Cooling", [9] = "Hot water", [10] = "Legionella", [11] = "Cooling and hot water", [12] = "Central heating", [13] = "Defrosting", [14] = "Frost protection", [15] = "Service", [16] = "Alarm", [17] = "Heating and hot water"}},
+  {"outdoor", "Outdoor air", "°C", "temperature", 208, "i16", 0.01},
+  {"supply", "Supply air", "°C", "temperature", 207, "i16", 0.01},
+  {"extract", "Extract air", "°C", "temperature", 203, "i16", 0.01},
+  {"exhaust", "Exhaust air", "°C", "temperature", 204, "i16", 0.01},
+  {"room", "Room", "°C", "temperature", 215, "i16", 0.01},
+  {"hot_water", "Hot water, top", "°C", "temperature", 211, "i16", 0.01, none = 0},
+  {"hot_water_lower", "Hot water, bottom", "°C", "temperature", 212, "i16", 0.01, none = 0},
+  {"humidity", "Humidity", "%", "humidity", 221, "u16", 0.01, none = 0},
+  {"co2", "CO2", "ppm", "carbon_dioxide", 222, "u16", 1, none = 0},
+  {"supply_fan", "Supply fan, step", nil, nil, 1101, "u16", 1},
+  {"extract_fan", "Extract fan, step", nil, nil, 1102, "u16", 1},
+  {"filter_days", "Days to a new filter", "d", nil, 1104, "u16", 1},
+  {"efficiency", "Heat recovery", "%", nil, 1204, "i16", 0.01},
+  {"water_wanted", "Hot water, wanted", "°C", "temperature", 1701, "i16", 0.01, min = 10, max = 60, step = 1, input = false},
+}}

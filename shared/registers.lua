@@ -64,9 +64,16 @@ local function registers(t)
       if repeating then kopplo.cancel(repeating) end
       if v.again then repeating = kopplo.every(v.again, send) end
     end
+    local function encode(raw, real)
+      if v.coil or v.size == 1 or v.single then return {raw & 0xFFFF} end
+      local parts, b = {}, string.pack(v.format, real or raw)
+      for i = 1, #b, 2 do parts[#parts + 1] = string.unpack(">I2", b, i) end
+      if v.low then for i = 1, #parts // 2 do parts[i], parts[#parts + 1 - i] = parts[#parts + 1 - i], parts[i] end end
+      return parts
+    end
     if v.on then
       a.type = v.write and "switch" or "binary_sensor"
-      if v.write then a.on_set = function(on) write({on and v.on or v.off or 0}) end end
+      if v.write then a.on_set = function(on) write(encode(on and v.on or v.off or 0)) end end
     elseif v.map then
       a.type = v.write and "select" or "sensor"
       if v.write then
@@ -75,19 +82,14 @@ local function registers(t)
         for n in pairs(v.map) do numbers[#numbers + 1] = n end
         table.sort(numbers)
         for _, n in ipairs(numbers) do a.options[#a.options + 1] = v.map[n] end
-        a.on_set = function(text) for n, x in pairs(v.map) do if x == text then return write({n}) end end end
+        a.on_set = function(text) for n, x in pairs(v.map) do if x == text then return write(encode(n)) end end end
       end
     elseif v.min then
       a.type, a.min, a.max, a.step = "number", v.min, v.max, v.step or 1
       a.on_set = function(x)
         if v.least and x < v.least then x = 0 end
         local raw = v.raw and v.raw(x) or math.floor(x / v.factor + 0.5)
-        if v.size == 1 or v.single then return write({raw & 0xFFFF}) end
-        local parts = {}
-        local b = string.pack(v.format, v.kind:sub(1, 1) == "f" and x / v.factor or raw)
-        for i = 1, #b, 2 do parts[#parts + 1] = string.unpack(">I2", b, i) end
-        if v.low then for i = 1, #parts // 2 do parts[i], parts[#parts + 1 - i] = parts[#parts + 1 - i], parts[i] end end
-        write(parts)
+        write(encode(raw, v.kind:sub(1, 1) == "f" and x / v.factor))
       end
     end
     return a
@@ -96,7 +98,7 @@ local function registers(t)
   local list = {}
   for i, v in ipairs(t.values) do if not v.model or v.model == option("model") then
     v.address, v.kind, v.factor = v[5] + (t.shift or 0), v[6] or "u16", v[7] or 1
-    if v.kind:sub(-1) == "l" then v.low, v.kind = true, v.kind:sub(1, -2) end
+    if v.kind:sub(-1) == "l" and v.kind ~= "coil" then v.low, v.kind = true, v.kind:sub(1, -2) end
     v.text = v.kind:match("^s%d+$") and true
     v.coil = v.kind == "coil" or v.kind == "bit"
     if v.kind == "bit" then v.input = true elseif v.input == nil then v.input = t.input end

@@ -1,0 +1,21 @@
+--@use registers
+registers{who = "The heat pump", values = {
+  {"outdoor", "Outdoor", "°C", "temperature", 1000, "f32l", 1, none = -1},
+  {"buffer", "Heat storage", "°C", "temperature", 1008, "f32l", 1, none = -1},
+  {"hot_water", "Hot water, top", "°C", "temperature", 1014, "f32l", 1, none = -1},
+  {"hot_water_lower", "Hot water, bottom", "°C", "temperature", 1012, "f32l", 1, none = -1},
+  {"supply", "Supply line", "°C", "temperature", 1050, "f32l", 1, none = -1},
+  {"return", "Return", "°C", "temperature", 1052, "f32l", 1, none = -1},
+  {"source_in", "Heat source in", "°C", "temperature", 1056, "f32l", 1, none = -1},
+  {"source_out", "Heat source out", "°C", "temperature", 1058, "f32l", 1, none = -1},
+  {"circuit", "Heating circuit A", "°C", "temperature", 1350, "f32l", 1, none = -1},
+  {"room", "Room", "°C", "temperature", 1364, "f32l", 1, none = -1},
+  {"fault", "Fault number", nil, nil, 1004, "u16", 1, bits = 0xFF},
+  {"power", "Power", "W", "power", 4122, "f32l", 1000},
+  {"heat_power", "Heat power", "W", "power", 1790, "f32l", 1000},
+  {"heat", "Heat in total", "kWh", "energy", 1750, "f32l", 1, slow = true},
+  {"mode", "Mode", nil, nil, 1005, "u16", 1, bits = 0xFF, write = true, map = {[0] = "Standby", [1] = "Automatic", [2] = "Away", [3] = "Holiday", [4] = "Only hot water", [5] = "Only heating and cooling"}},
+  {"room_wanted", "Room temperature, circuit A", "°C", "temperature", 1401, "f32l", 1, min = 15, max = 30, step = 0.5, many = true},
+  {"water_wanted", "Hot water, wanted", "°C", "temperature", 1032, "u16", 1, min = 35, max = 60, step = 1},
+  {"solar_surplus", "Solar surplus for the heat pump", "kW", "power", 74, "f32l", 1, min = 0, max = 20, step = 0.1, many = true},
+}}
