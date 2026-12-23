@@ -1,0 +1,112 @@
+{
+  "settings": {
+    "latitude": 59.33,
+    "longitude": 18.06
+  },
+  "seconds": 60,
+  "now": 1798027200,
+  "expect_periods": {
+    "temperature_forecast": 3,
+    "rain_forecast": 3
+  },
+  "answers": [
+    {
+      "url": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.3300&lon=18.0600",
+      "body": {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            18.06,
+            59.33,
+            20
+          ]
+        },
+        "properties": {
+          "meta": {
+            "updated_at": "2026-12-23T07:30:00Z"
+          },
+          "timeseries": [
+            {
+              "time": "2026-12-23T12:00:00Z",
+              "data": {
+                "instant": {
+                  "details": {
+                    "air_pressure_at_sea_level": 1013.2,
+                    "air_temperature": -3.5,
+                    "cloud_area_fraction": 75.0,
+                    "relative_humidity": 82.1,
+                    "wind_from_direction": 210.0,
+                    "wind_speed": 3.4
+                  }
+                },
+                "next_1_hours": {
+                  "summary": {
+                    "symbol_code": "partlycloudy_day"
+                  },
+                  "details": {
+                    "precipitation_amount": 0.0
+                  }
+                }
+              }
+            },
+            {
+              "time": "2026-12-23T13:00:00Z",
+              "data": {
+                "instant": {
+                  "details": {
+                    "air_pressure_at_sea_level": 1013.2,
+                    "air_temperature": -3.1,
+                    "cloud_area_fraction": 75.0,
+                    "relative_humidity": 82.1,
+                    "wind_from_direction": 210.0,
+                    "wind_speed": 3.4
+                  }
+                },
+                "next_1_hours": {
+                  "summary": {
+                    "symbol_code": "lightsnow"
+                  },
+                  "details": {
+                    "precipitation_amount": 0.4
+                  }
+                }
+              }
+            },
+            {
+              "time": "2026-12-23T14:00:00Z",
+              "data": {
+                "instant": {
+                  "details": {
+                    "air_pressure_at_sea_level": 1013.2,
+                    "air_temperature": -2.9,
+                    "cloud_area_fraction": 75.0,
+                    "relative_humidity": 82.1,
+                    "wind_from_direction": 210.0,
+                    "wind_speed": 3.4
+                  }
+                },
+                "next_1_hours": {
+                  "summary": {
+                    "symbol_code": "heavysnowshowersandthunder_day"
+                  },
+                  "details": {
+                    "precipitation_amount": 1.2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "temperature": -3.5,
+    "condition": "Partly cloudy",
+    "humidity": 82.1,
+    "wind_speed": 3.4,
+    "pressure": 1013.2,
+    "rain_forecast": 0
+  }
+}

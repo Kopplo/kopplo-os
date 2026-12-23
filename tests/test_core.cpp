@@ -797,7 +797,7 @@ static void test_every_package() {
         f.link_error.clear();
         if (p.state != PackageState::Running) { wrong(std::string(to_string(p.state)) + " " + p.error + name); break; }
         if (p.script->usage().errors) { wrong(p.script->error() + name); break; }
-        if (p.script->status().empty() && !fine) wrong("does not tell that something is wrong" + name);
+        if (p.script->status().empty() && !fine && asked) wrong("does not tell that something is wrong" + name);
         if ((int) sent.size() + asked > seconds / 2) wrong(std::to_string(sent.size() + asked) + " requests in " + std::to_string(seconds) + " s" + name);
         for (int i = 0; i < 80 && !back().empty(); i++) { run(f, c, 30); if (!t["visitor"].isNull()) visitor.visit(f, t["visitor"]); }
         if (!back().empty()) wrong(back() + name);

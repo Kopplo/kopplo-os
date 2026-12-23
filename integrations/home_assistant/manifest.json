@@ -1,0 +1,47 @@
+{
+  "id": "home_assistant",
+  "type": "integration",
+  "name": "Home Assistant",
+  "version": "1.0.0",
+  "description": "Shows and controls chosen things from a Home Assistant at home, for those who have both.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's REST API",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_home-assistant._tcp"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of Home Assistant (with :8123 if nothing else)",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "token",
+      "label": "Long-lived access token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "entities",
+      "label": "Entity IDs, with a comma between",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

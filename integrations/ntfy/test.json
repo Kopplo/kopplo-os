@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "topic": "kopplo-abc123",
+    "title": "Home"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://ntfy.sh/",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "url": "https://ntfy.sh/",
+        "body": {
+          "topic": "kopplo-abc123",
+          "title": "Home",
+          "message": "The washing is done"
+        }
+      }
+    }
+  ]
+}

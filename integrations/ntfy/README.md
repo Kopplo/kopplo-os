@@ -1,0 +1,11 @@
+# ntfy
+
+## Before you start
+
+Install the app *ntfy* on the phone, add a topic with a long name that nobody can guess, and type the same name here. Everybody who knows the name can read the messages.
+
+In an automation, choose the action *Change something*, then *Send to the phone*, and write the message.
+
+## Compared with Home Assistant
+
+Home Assistant's *ntfy* integration also sends with priority, pictures and links, and to several topics. Add this integration again for another topic.

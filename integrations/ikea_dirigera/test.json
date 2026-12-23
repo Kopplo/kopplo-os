@@ -1,0 +1,216 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 150,
+  "fine": [
+    "{}",
+    "[]"
+  ],
+  "answers": [
+    {
+      "url": "https://192.168.1.50:8443/v1/devices/7af5a2b1",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8443/v1/devices/6af5a2b1",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8443/v1/devices/3af5a2b1",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8443/v1/devices/2af5a2b1",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8443/v1/devices/2af5a2b1-0001-4e6b-9c5a-000000000002_1",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8443/v1/oauth/authorize?audience=homesmart.local&response_type=code&code_challenge=",
+      "body": {
+        "code": "abc"
+      }
+    },
+    {
+      "url": "https://192.168.1.50:8443/v1/oauth/token",
+      "method": "POST",
+      "body": {
+        "access_token": "tok.en-1"
+      }
+    },
+    {
+      "url": "https://192.168.1.50:8443/v1/devices",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8443/v1/devices",
+      "body": [
+        {
+          "id": "11111111-aaaa-bbbb-cccc-000000000001_1",
+          "type": "gateway",
+          "deviceType": "gateway",
+          "isReachable": true,
+          "attributes": {
+            "customName": "Hub"
+          }
+        },
+        {
+          "id": "2af5a2b1-0001-4e6b-9c5a-000000000002_1",
+          "type": "light",
+          "deviceType": "light",
+          "isReachable": true,
+          "attributes": {
+            "customName": "Ceiling",
+            "model": "TRADFRI bulb E27",
+            "isOn": true,
+            "lightLevel": 70,
+            "colorTemperature": 2700,
+            "colorTemperatureMin": 4000,
+            "colorTemperatureMax": 2202
+          },
+          "room": {
+            "id": "r1",
+            "name": "Kitchen"
+          }
+        },
+        {
+          "id": "3af5a2b1-0001-4e6b-9c5a-000000000003_1",
+          "type": "outlet",
+          "deviceType": "outlet",
+          "isReachable": true,
+          "attributes": {
+            "customName": "Washer",
+            "model": "INSPELNING Smart plug",
+            "isOn": true,
+            "currentActivePower": 412.5,
+            "totalEnergyConsumed": 88.25
+          }
+        },
+        {
+          "id": "4af5a2b1-0001-4e6b-9c5a-000000000004_1",
+          "type": "sensor",
+          "deviceType": "environmentSensor",
+          "isReachable": true,
+          "attributes": {
+            "customName": "Air",
+            "model": "VINDSTYRKA",
+            "currentTemperature": 21,
+            "currentRH": 38,
+            "currentPM25": 4,
+            "vocIndex": 95
+          }
+        },
+        {
+          "id": "5af5a2b1-0001-4e6b-9c5a-000000000005_1",
+          "type": "sensor",
+          "deviceType": "openCloseSensor",
+          "isReachable": true,
+          "attributes": {
+            "customName": "Front door",
+            "model": "PARASOLL Door/Window Sensor",
+            "isOpen": false,
+            "batteryPercentage": 87
+          }
+        },
+        {
+          "id": "6af5a2b1-0001-4e6b-9c5a-000000000006_1",
+          "type": "blinds",
+          "deviceType": "blinds",
+          "isReachable": true,
+          "attributes": {
+            "customName": "Bedroom blind",
+            "model": "FYRTUR",
+            "blindsCurrentLevel": 100,
+            "blindsTargetLevel": 100,
+            "batteryPercentage": 60
+          }
+        },
+        {
+          "id": "7af5a2b1-0001-4e6b-9c5a-000000000007_1",
+          "type": "airPurifier",
+          "deviceType": "airPurifier",
+          "isReachable": true,
+          "attributes": {
+            "customName": "Purifier",
+            "model": "STARKVIND",
+            "fanMode": "auto",
+            "currentPM25": 6,
+            "filterAlarmStatus": false
+          }
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "d2af5a2b1_1": true,
+    "d2af5a2b1_1_level": 70,
+    "d2af5a2b1_1_colour": 2700,
+    "d3af5a2b1_1_power": 412.5,
+    "d3af5a2b1_1_energy": 88.25,
+    "d4af5a2b1_1_temperature": 21,
+    "d4af5a2b1_1_pm25": 4,
+    "d5af5a2b1_1_open": false,
+    "d5af5a2b1_1_battery": 87,
+    "d6af5a2b1_1_closed": 100,
+    "d7af5a2b1_1_fan": "Automatic"
+  },
+  "changes": [
+    {
+      "set": "d2af5a2b1_1",
+      "to": false,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://192.168.1.50:8443/v1/devices/2af5a2b1-0001-4e6b-9c5a-000000000002_1"
+      }
+    },
+    {
+      "set": "d2af5a2b1_1_level",
+      "to": 30,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://192.168.1.50:8443/v1/devices/2af5a2b1"
+      }
+    },
+    {
+      "set": "d2af5a2b1_1_colour",
+      "to": 3000,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://192.168.1.50:8443/v1/devices/2af5a2b1"
+      }
+    },
+    {
+      "set": "d3af5a2b1_1",
+      "to": false,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://192.168.1.50:8443/v1/devices/3af5a2b1"
+      }
+    },
+    {
+      "set": "d6af5a2b1_1_closed",
+      "to": 0,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://192.168.1.50:8443/v1/devices/6af5a2b1"
+      }
+    },
+    {
+      "set": "d7af5a2b1_1_fan",
+      "to": "Low",
+      "sends": {
+        "method": "PATCH",
+        "url": "https://192.168.1.50:8443/v1/devices/7af5a2b1"
+      }
+    }
+  ]
+}

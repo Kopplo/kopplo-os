@@ -1,0 +1,57 @@
+{
+  "id": "telldus_live",
+  "type": "integration",
+  "name": "Telldus Live",
+  "version": "1.0.0",
+  "description": "Tellstick ZNet and Net through Telldus Live: switches, dimmers and sensors for temperature, humidity and power.",
+  "category": "home",
+  "countries": [
+    "SE",
+    "NO",
+    "DK",
+    "FI"
+  ],
+  "license": "Apache-2.0",
+  "source": "Telldus Live's API and Home Assistant's integration tellduslive (Apache-2.0)",
+  "api": 6,
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "pa-api.telldus.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "public_key",
+      "label": "Public key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "private_key",
+      "label": "Private key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "token_secret",
+      "label": "Token secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 120
+    }
+  ]
+}

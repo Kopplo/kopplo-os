@@ -1,0 +1,36 @@
+{
+  "id": "ntfy",
+  "type": "integration",
+  "name": "ntfy",
+  "version": "1.0.0",
+  "description": "Sends a notification to your phone with ntfy: free, without an account, also with your own server.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "ntfy's documentation and Home Assistant's integration ntfy (Apache-2.0)",
+  "memory_kb": 96,
+  "permissions": {
+    "hosts": [
+      "ntfy.sh"
+    ]
+  },
+  "settings": [
+    {
+      "key": "topic",
+      "label": "Topic: a name that nobody can guess",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Kopplo OS"
+    },
+    {
+      "key": "token",
+      "label": "Access token, only for a protected topic",
+      "type": "secret"
+    }
+  ]
+}

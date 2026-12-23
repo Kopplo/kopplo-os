@@ -1,0 +1,57 @@
+{
+  "settings": {
+    "token": "123:abc"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://api.telegram.org/bot123:abc/sendMessage",
+      "method": "POST",
+      "body": {
+        "ok": true,
+        "result": {
+          "message_id": 7
+        }
+      }
+    },
+    {
+      "url": "https://api.telegram.org/bot123:abc/getUpdates",
+      "body": {
+        "ok": true,
+        "result": [
+          {
+            "update_id": 1,
+            "message": {
+              "message_id": 1,
+              "chat": {
+                "id": 4711,
+                "first_name": "Sam",
+                "type": "private"
+              },
+              "text": "/start"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "url": "https://api.telegram.org/bot123:abc/sendMessage",
+        "body": {
+          "chat_id": "4711",
+          "text": "The washing is done"
+        }
+      }
+    }
+  ]
+}

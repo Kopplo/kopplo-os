@@ -1,0 +1,115 @@
+{
+  "settings": {
+    "public_key": "P",
+    "private_key": "Q",
+    "token": "T",
+    "token_secret": "S"
+  },
+  "seconds": 60,
+  "now": 1798027200,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://pa-api.telldus.com/json/device/dim?id=1002&level=51",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://pa-api.telldus.com/json/device/turnOff?id=1002",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://pa-api.telldus.com/json/device/turnOff?id=1001",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://pa-api.telldus.com/json/devices/list",
+      "body": {
+        "device": [
+          {
+            "id": "1001",
+            "name": "Lamp",
+            "state": 1,
+            "statevalue": "255",
+            "methods": 3,
+            "type": "device"
+          },
+          {
+            "id": "1002",
+            "name": "Dimmer",
+            "state": 16,
+            "statevalue": "128",
+            "methods": 19,
+            "type": "device"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://pa-api.telldus.com/json/sensors/list",
+      "body": {
+        "sensor": [
+          {
+            "id": "2001",
+            "name": "Outside",
+            "data": [
+              {
+                "name": "temp",
+                "value": "-3.5",
+                "scale": "0"
+              },
+              {
+                "name": "humidity",
+                "value": "82",
+                "scale": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://pa-api.telldus.com/json/device/",
+      "body": {
+        "status": "success"
+      }
+    }
+  ],
+  "expect": {
+    "d1001": true,
+    "d1002": true,
+    "d1002_level": 50,
+    "s2001_temperature": -3.5,
+    "s2001_humidity": 82
+  },
+  "changes": [
+    {
+      "set": "d1001",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "https://pa-api.telldus.com/json/device/turnOff?id=1001"
+      }
+    },
+    {
+      "set": "d1002",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "https://pa-api.telldus.com/json/device/turnOff?id=1002"
+      }
+    },
+    {
+      "set": "d1002_level",
+      "to": 20,
+      "sends": {
+        "method": "GET",
+        "url": "https://pa-api.telldus.com/json/device/dim?id=1002&level=51"
+      }
+    }
+  ]
+}

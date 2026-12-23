@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "latitude": 59.33,
+    "longitude": 18.06,
+    "tilt": 35,
+    "direction": 0,
+    "size": 8.5
+  },
+  "seconds": 60,
+  "now": 1798027200,
+  "expect_periods": {
+    "power_forecast": 5
+  },
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://api.forecast.solar/estimate/59.3300/18.0600/35/0/8.5?time=iso8601",
+      "body": {
+        "result": {
+          "watts": {
+            "2026-12-23T12:00:00+00:00": 900,
+            "2026-12-23T13:00:00+00:00": 650,
+            "2026-12-23T14:00:00+00:00": 0,
+            "2026-12-24T11:00:00+00:00": 1200,
+            "2026-12-24T12:00:00+00:00": 0
+          },
+          "watt_hours_day": {
+            "2026-12-23": 3400,
+            "2026-12-24": 4100
+          }
+        },
+        "message": {
+          "code": 0,
+          "type": "success",
+          "text": ""
+        }
+      }
+    }
+  ],
+  "expect": {
+    "power": 900,
+    "power_forecast": 900,
+    "today": 3.4,
+    "tomorrow": 4.1
+  }
+}

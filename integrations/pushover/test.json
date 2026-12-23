@@ -1,0 +1,34 @@
+{
+  "settings": {
+    "user": "u1",
+    "token": "t1"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.pushover.net/1/messages.json",
+      "method": "POST",
+      "body": {
+        "status": 1,
+        "request": "r"
+      }
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "url": "https://api.pushover.net/1/messages.json",
+        "body": {
+          "user": "u1",
+          "token": "t1",
+          "message": "The washing is done"
+        }
+      }
+    }
+  ]
+}

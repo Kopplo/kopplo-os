@@ -1,0 +1,80 @@
+{
+  "id": "forecast_solar",
+  "type": "integration",
+  "name": "Forecast.Solar",
+  "version": "1.0.0",
+  "description": "What your solar panels will give, hour by hour today and tomorrow, for charging the car or battery at the right time.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Forecast.Solar's API and Home Assistant's integration forecast_solar (Apache-2.0)",
+  "memory_kb": 192,
+  "permissions": {
+    "hosts": [
+      "api.forecast.solar"
+    ]
+  },
+  "settings": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "min": -90,
+      "max": 90,
+      "suggest": "latitude",
+      "required": true
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "min": -180,
+      "max": 180,
+      "suggest": "longitude",
+      "required": true
+    },
+    {
+      "key": "tilt",
+      "label": "Tilt of the panels (degrees, 0 is flat)",
+      "type": "number",
+      "min": 0,
+      "max": 90,
+      "default": 35
+    },
+    {
+      "key": "direction",
+      "label": "Direction (degrees: -90 east, 0 south, 90 west)",
+      "type": "number",
+      "min": -180,
+      "max": 180,
+      "default": 0
+    },
+    {
+      "key": "size",
+      "label": "Size of the system (kWp)",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "required": true
+    },
+    {
+      "key": "more_direction",
+      "label": "Direction of a second roof, if any",
+      "type": "number",
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "more_size",
+      "label": "Size on the second roof (kWp)",
+      "type": "number",
+      "min": 0.1,
+      "max": 100
+    },
+    {
+      "key": "api_key",
+      "label": "API key, only with a subscription",
+      "type": "secret"
+    }
+  ]
+}

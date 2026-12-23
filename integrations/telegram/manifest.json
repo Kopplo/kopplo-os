@@ -1,0 +1,30 @@
+{
+  "id": "telegram",
+  "type": "integration",
+  "name": "Telegram",
+  "version": "1.0.0",
+  "description": "Sends a message to you or a group in Telegram, from an automation or by hand.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Telegram's Bot API and Home Assistant's integration telegram_bot (Apache-2.0)",
+  "memory_kb": 96,
+  "permissions": {
+    "hosts": [
+      "api.telegram.org"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "Token of your bot",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "chat",
+      "label": "Chat number, empty: who writes to the bot first",
+      "type": "text"
+    }
+  ]
+}

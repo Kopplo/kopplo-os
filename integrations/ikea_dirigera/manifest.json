@@ -1,0 +1,36 @@
+{
+  "id": "ikea_dirigera",
+  "type": "integration",
+  "name": "IKEA DIRIGERA",
+  "version": "1.0.0",
+  "description": "Everything on IKEA's DIRIGERA hub: lights, plugs, blinds, air purifiers and sensors for temperature, air, motion, doors and leaks.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "dirigera by Leggin (MIT) and the community integration dirigera_platform (MIT)",
+  "api": 6,
+  "memory_kb": 512,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_ihsp._tcp"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the DIRIGERA hub",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

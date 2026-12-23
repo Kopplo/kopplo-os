@@ -1,0 +1,159 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "abc",
+    "entities": "sensor.power, switch.pump, climate.hall, input_select.house, input_number.goal, binary_sensor.door"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8123/api/services/input_number/set_value",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/services/input_select/select_option",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/services/climate/set_temperature",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/services/switch/turn_off",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/states/sensor.power",
+      "body": {
+        "entity_id": "sensor.power",
+        "state": "1250.5",
+        "attributes": {
+          "unit_of_measurement": "W",
+          "device_class": "power",
+          "friendly_name": "Power"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/states/switch.pump",
+      "body": {
+        "entity_id": "switch.pump",
+        "state": "on",
+        "attributes": {
+          "friendly_name": "Pump"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/states/climate.hall",
+      "body": {
+        "entity_id": "climate.hall",
+        "state": "heat",
+        "attributes": {
+          "friendly_name": "Hall",
+          "current_temperature": 20.5,
+          "temperature": 21,
+          "min_temp": 7,
+          "max_temp": 30
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/states/input_select.house",
+      "body": {
+        "entity_id": "input_select.house",
+        "state": "Home",
+        "attributes": {
+          "friendly_name": "House",
+          "options": [
+            "Home",
+            "Away"
+          ]
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/states/input_number.goal",
+      "body": {
+        "entity_id": "input_number.goal",
+        "state": "5",
+        "attributes": {
+          "friendly_name": "Goal",
+          "min": 0,
+          "max": 10,
+          "step": 1
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8123/api/states/binary_sensor.door",
+      "body": {
+        "entity_id": "binary_sensor.door",
+        "state": "off",
+        "attributes": {
+          "friendly_name": "Door",
+          "device_class": "door"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "sensor_power": 1250.5,
+    "switch_pump": true,
+    "climate_hall": 20.5,
+    "climate_hall_wanted": 21,
+    "input_select_house": "Home",
+    "input_number_goal": 5,
+    "binary_sensor_door": false
+  },
+  "changes": [
+    {
+      "set": "switch_pump",
+      "to": false,
+      "sends": {
+        "url": "http://192.168.1.50:8123/api/services/switch/turn_off",
+        "body": {
+          "entity_id": "switch.pump"
+        }
+      }
+    },
+    {
+      "set": "climate_hall_wanted",
+      "to": 19,
+      "sends": {
+        "url": "http://192.168.1.50:8123/api/services/climate/set_temperature",
+        "body": {
+          "entity_id": "climate.hall",
+          "temperature": 19
+        }
+      }
+    },
+    {
+      "set": "input_select_house",
+      "to": "Away",
+      "sends": {
+        "url": "http://192.168.1.50:8123/api/services/input_select/select_option",
+        "body": {
+          "option": "Away"
+        }
+      }
+    },
+    {
+      "set": "input_number_goal",
+      "to": 7,
+      "sends": {
+        "url": "http://192.168.1.50:8123/api/services/input_number/set_value",
+        "body": {
+          "value": 7
+        }
+      }
+    }
+  ]
+}
