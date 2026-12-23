@@ -1,0 +1,30 @@
+{
+  "settings": {
+    "address": "192.168.1.40"
+  },
+  "answers": [
+    {
+      "url": "http://192.168.1.40/api/v1/data",
+      "body": {
+        "wifi_ssid": "x",
+        "wifi_strength": 100,
+        "smr_version": 50,
+        "total_power_import_kwh": 13779.5,
+        "total_power_export_kwh": 1308.25,
+        "active_power_w": -123,
+        "active_power_l1_w": -123,
+        "active_voltage_l1_v": 230.1,
+        "active_current_l1_a": -4,
+        "montly_power_peak_w": 1111.0,
+        "external": []
+      }
+    }
+  ],
+  "expect": {
+    "power": -123,
+    "imported": 13779.5,
+    "exported": 1308.25,
+    "current_l1": -4,
+    "month_peak": 1111
+  }
+}

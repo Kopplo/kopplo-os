@@ -133,7 +133,7 @@ static bool parse_manifest(JsonObjectConst j, Manifest &m, std::string &err) {
   int kb = j["memory_kb"] | 128;
   int v[3];
   if (!valid_id(m.id)) { err = "invalid package id"; return false; }
-  if (m.type != "integration" && m.type != "addon") { err = "type must be integration or addon"; return false; }
+  if (m.type != "integration" && m.type != "addon" && m.type != "script") { err = "type must be integration, addon or script"; return false; }
   if (m.name.empty() || m.name.size() > 60) { err = "the package needs a name"; return false; }
   if (!parse_version(m.version, v)) { err = "version must look like 1.2.3"; return false; }
   if (m.api < 1 || m.api > CORE_API) { err = "this package needs a newer Kopplo OS"; return false; }

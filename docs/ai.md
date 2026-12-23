@@ -10,7 +10,8 @@ The hub has a server for the [Model Context Protocol](https://modelcontextprotoc
 |---|---|
 | `get_home`, `list_values`, `get_series`, `list_packages`, `get_log` | Read values, prices, problems and use of memory |
 | `package_guide`, `read_package` | Learn how packages are written |
-| `propose_package` | Hand in a new package or a better version of one |
+| `propose_package` | Hand in a new package or a better version of one. Type `script` lands in the Lab |
+| `list_automations`, `propose_automation` | See the automations, and suggest one. It is saved turned off |
 | `set_value`, `set_settings` | Only with a key that you allowed to change things |
 
 ## What it can never do

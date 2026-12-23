@@ -1,0 +1,42 @@
+{
+  "id": "smhi",
+  "type": "integration",
+  "name": "SMHI",
+  "version": "1.0.0",
+  "description": "Weather and forecast for your town from the Swedish weather service SMHI: temperature, rain, wind and the coming two days. No account.",
+  "category": "weather",
+  "countries": [
+    "SE",
+    "NO",
+    "DK",
+    "FI"
+  ],
+  "license": "Apache-2.0",
+  "source": "https://opendata.smhi.se/apidocs/metfcst",
+  "memory_kb": 192,
+  "permissions": {
+    "hosts": [
+      "opendata-download-metfcst.smhi.se"
+    ]
+  },
+  "settings": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "min": 52,
+      "max": 72,
+      "suggest": "latitude",
+      "required": true
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "min": -9,
+      "max": 38,
+      "suggest": "longitude",
+      "required": true
+    }
+  ]
+}

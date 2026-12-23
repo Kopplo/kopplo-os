@@ -1,0 +1,31 @@
+{
+  "id": "solaredge",
+  "type": "integration",
+  "name": "SolarEdge",
+  "version": "1.0.0",
+  "description": "Solar power, battery, house and grid from the SolarEdge monitoring site. SolarEdge allows 300 questions a day, so the values are read every tenth minute.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "SolarEdge Monitoring API",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "monitoringapi.solaredge.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "site",
+      "label": "Site ID",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key, from Admin, Site access on the monitoring site",
+      "type": "secret",
+      "required": true
+    }
+  ]
+}

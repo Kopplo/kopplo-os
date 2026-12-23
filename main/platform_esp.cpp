@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstring>
 #include <ctime>
 #include <memory>
@@ -174,4 +175,33 @@ bool storage_mount(std::string &err) {
   esp_err_t e = esp_vfs_littlefs_register(&c);
   if (e != ESP_OK) err = esp_err_to_name(e);
   return e == ESP_OK;
+}
+
+// Percent of each processor core since the last time somebody asked, at least two seconds ago.
+std::string board_load() {
+  static int64_t asked;
+  static configRUN_TIME_COUNTER_TYPE idle[portNUM_PROCESSORS];
+  static int load[portNUM_PROCESSORS];
+  int64_t now = esp_timer_get_time(), dt = now - asked;
+  if (dt > 2000000) {
+    for (int i = 0; i < portNUM_PROCESSORS; i++) {
+      auto v = ulTaskGetIdleRunTimeCounterForCore(i);
+      if (asked) load[i] = std::min(100, std::max(0, (int) (100 - (int64_t) (configRUN_TIME_COUNTER_TYPE) (v - idle[i]) * 100 / dt)));
+      idle[i] = v;
+    }
+    asked = now;
+  }
+  size_t total = 0, used = 0;
+  esp_littlefs_info("storage", &total, &used);
+  std::string s = "\"processor\":[";
+  for (int i = 0; i < portNUM_PROCESSORS; i++) s += (i ? "," : "") + std::to_string(load[i]);
+  auto add = [&s](const char *name, size_t v) { s += std::string(",\"") + name + "\":" + std::to_string(v); };
+  s += "]";
+  add("memory_total", heap_caps_get_total_size(MALLOC_CAP_SPIRAM));
+  add("fast_total", heap_caps_get_total_size(MALLOC_CAP_INTERNAL));
+  add("fast_free", heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+  add("fast_least", heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
+  add("storage_total", total);
+  add("storage_used", used);
+  return s;
 }

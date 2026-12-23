@@ -11,7 +11,7 @@ nav{display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--li
 nav b{margin-right:auto;padding:8px 16px 8px 0;white-space:nowrap}
 nav button{border:0;background:none;color:var(--dim)}nav button[aria-current]{color:var(--main);background:var(--bg)}
 main{max-width:960px;margin:0 auto;padding:16px}h1{font-size:22px;margin:8px 0 16px}h2{font-size:17px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}.card>*+*{margin-top:10px}
 .row{display:flex;justify-content:space-between;gap:12px;align-items:center}.row+.row{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .row span:last-child{font-weight:600;text-align:right}.dim{color:var(--dim);font-size:14px}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
@@ -33,13 +33,25 @@ a{color:var(--main)}
 .wide{width:100%}.link{border:0;background:none;color:var(--main);padding:6px 0}.pw{display:flex;gap:8px;align-items:center}.pw input{flex:1}.pw button{margin-top:4px;min-height:42px}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--main);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(1turn)}}.chart{width:100%;height:56px;display:block;fill:var(--main)}
 pre{margin:0 0 8px;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}pre.code{white-space:pre;overflow:auto;max-height:45vh}summary{cursor:pointer;padding:8px 0}.log{font-size:14px;overflow-wrap:anywhere}.log>*+*{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-dialog{max-height:88vh;overflow-y:auto}
+dialog{max-height:88vh;overflow-y:auto}dialog.big{width:min(860px,96vw)}
+#lost{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;background:var(--bad);color:var(--card);padding:8px 16px;border-radius:20px;font-size:14px;z-index:2;white-space:nowrap}
+.switch{appearance:none;width:46px!important;height:28px;min-height:28px!important;border-radius:14px!important;background:var(--line)!important;border:0!important;padding:0!important;position:relative;cursor:pointer;transition:background .15s}.switch::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;top:3px;left:3px;background:#fff;box-shadow:0 1px 2px #0005;transition:left .15s}.switch:checked{background:var(--main)!important}.switch:checked::after{left:21px}
+@media(prefers-reduced-motion:no-preference){.new{animation:n 1.2s}}@keyframes n{from{color:var(--main)}}
+.tabs{display:flex;gap:4px;background:var(--line);border-radius:10px;padding:3px;margin-bottom:12px;max-width:420px}.tabs button{flex:1;border:0;background:none;color:var(--dim)}.tabs [aria-selected=true]{background:var(--card);color:var(--text);font-weight:600}
+.story{line-height:1.6;overflow-wrap:anywhere}.word{color:var(--main);font-weight:600}.badge{font-size:14px;background:var(--bg);border-radius:8px;padding:6px 10px}
+section{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}h3{margin:0;font-size:16px;color:var(--main)}.part{display:flex;gap:8px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}.part .grow{flex:1;min-width:0}.part input,.part select{background:var(--card)}
+.x{border:0;background:none;min-width:40px;color:var(--dim);padding:6px}.pair{display:flex;gap:8px;align-items:center}.pair>*{flex:1;min-width:0}.pair>span:not(.unit){flex:none}.pair>select+.unit{flex:1.5}.unit{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.adders{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.adders button{font-size:14px;border-style:dashed;color:var(--main)}.days{display:flex;gap:4px;margin-top:8px}.days button{flex:1;padding:0;font-size:13px;min-width:0;min-height:36px;color:var(--dim)}.days [aria-pressed=true]{background:var(--main);color:var(--on-main)}
+.code{position:relative;height:min(46vh,440px);margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}.code pre,.code textarea{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:12px;border:0;border-radius:0;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto;tab-size:2;letter-spacing:0;overflow-wrap:normal}.code pre{overflow:hidden}.code textarea{resize:none;background:none;color:transparent;caret-color:var(--text);outline:0}
+.code i{font-style:normal}.l1{color:var(--dim)}.l2{color:var(--ok)}.l3{color:var(--main);font-weight:600}.l4{color:#9c5ddb}.l5{color:var(--warn)}.out{margin-top:12px}.ids{display:flex;flex-wrap:wrap;gap:4px;max-height:180px;overflow:auto}.ids button{font:12px ui-monospace,monospace;min-height:30px;padding:2px 8px}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.gauges.one{grid-template-columns:1fr;gap:10px;min-height:190px}.gauge>div:first-child{display:flex;justify-content:space-between}.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:4px 0}.track i{display:block;height:100%;border-radius:4px;background:var(--main);transition:width .6s}.track .high{background:var(--warn)}.track .full{background:var(--bad)}
+table{width:100%;border-collapse:collapse;margin-top:16px}th{font-size:13px;color:var(--dim);font-weight:400}th,td{text-align:right;padding:8px 0 8px 10px;vertical-align:top;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:640px){nav{top:auto;bottom:0;position:fixed;left:0;right:0;padding:6px 4px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);gap:0}
 nav b{display:none}nav button{flex:1;flex-direction:column;gap:2px;font-size:12px;padding:4px 2px}main{padding-bottom:96px}.narrow{margin:2vh auto}
-dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}}
+dialog,dialog.big{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}}
 </style>
-<nav id="nav" hidden><b>Kopplo OS</b><button data-p="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-p="integration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg><span>Integrations</span></button><button data-p="addon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v7H4zM14 14h7v7h-7zM17.5 3v8M13.5 7h8"/></svg><span>Add-ons</span></button><button data-p="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button></nav>
-<main id="main"></main><dialog id="dlg"></dialog><input type="file" id="file" accept=".kpkg" hidden><input type="file" id="restore" accept=".json" hidden>
+<nav id="nav" hidden><b>Kopplo OS</b><button data-p="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-p="integration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg><span>Integrations</span></button><button data-p="automation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.6 6H14a4 4 0 0 1 4 4v5.4M15 13l3 2.6 3-2.6"/></svg><span>Automations</span></button><button data-p="addon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v7H4zM14 14h7v7h-7zM17.5 3v8M13.5 7h8"/></svg><span>Add-ons</span></button><button data-p="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button></nav>
+<main id="main"></main><div id="lost" role="status" hidden></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".kpkg" hidden><input type="file" id="restore" accept=".json" hidden>
 <script>
 'use strict';
 const CATALOG = 'https://raw.githubusercontent.com/Kopplo/kopplo-os/packages/';
@@ -66,7 +78,7 @@ const COUNTRIES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF B
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) k in e && k !== 'list' ? e[k] = v : v != null && v !== false && e.setAttribute(k, v);
-  e.append(...kids.flat().filter(x => x != null && x !== false));
+  e.append(...kids.flat(9).filter(x => x != null && x !== false));
   return e;
 }
 async function api(method, path, body, wait = 20000) {
@@ -81,8 +93,9 @@ async function api(method, path, body, wait = 20000) {
 const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
 const row = (a, b, c) => h('div', {className: 'row'}, h('span', {}, a), h('span', {className: c || ''}, b));
 
-function dialog(...kids) { $('dlg').replaceChildren(...kids.flat().filter(x => x != null && x !== false)); if (!$('dlg').open) $('dlg').showModal(); }
+function dialog(...kids) { $('dlg').classList.remove('big'); $('dlg').replaceChildren(...kids.flat(9).filter(x => x != null && x !== false)); if (!$('dlg').open) $('dlg').showModal(); }
 const close = () => $('dlg').close();
+$('dlg').addEventListener('close', () => $('dlg').classList.remove('big'));
 // A form with one submit button that shows its own error.
 function form(kids, button, fn, cancel) {
   const err = h('div', {className: 'bad', role: 'alert'}), ok = h('button', {className: 'main'}, button);
@@ -121,7 +134,7 @@ function passwordField(label, props) {
 // Lets the browser's password manager save it under a name.
 const account = () => h('input', {type: 'text', name: 'username', value: 'Kopplo OS', autocomplete: 'username', hidden: true, readOnly: true});
 function login() {
-  clearTimeout(timer); $('nav').hidden = true; close();
+  clearTimeout(timer); drawing++; $('nav').hidden = true; close();
   const [pw, field] = passwordField(t('Password'), {autocomplete: 'current-password'});
   $('main').replaceChildren(h('div', {className: 'card narrow'}, h('h1', {}, 'Kopplo OS'), form([account(), field], t('Log in'), async () => { await api('POST', '/login', {password: pw.value}); start(); })));
   pw.focus();
@@ -249,11 +262,12 @@ function show(e) {
   return [n.toLocaleString([], {maximumFractionDigits: Math.abs(n) >= 100 ? 1 : 2}) + (e.unit ? ' ' + (kilo ? 'kW' : e.unit) : '')];
 }
 function control(e) {
-  const set = async v => { try { await api('PUT', '/entities/' + e.id, {value: v}); } catch (x) { alertBox(x.message); } setTimeout(refresh, 500); };
-  if (typeof e.value === 'boolean' || e.type === 'switch') return h('input', {type: 'checkbox', checked: !!e.value, 'aria-label': e.name, onchange: ev => set(ev.target.checked)});
+  const set = async v => { try { await api('PUT', '/entities/' + e.id, {value: v}); } catch (x) { alertBox(x.message); } setTimeout(tick, 400); };
+  if (typeof e.value === 'boolean' || e.type === 'switch') return h('input', {type: 'checkbox', className: 'switch', checked: !!e.value, 'aria-label': e.name, onchange: ev => set(ev.target.checked)});
   if (e.options) return h('select', {'aria-label': e.name, onchange: ev => set(ev.target.value)}, e.options.map(o => h('option', {selected: o === e.value}, o)));
   return h('input', {type: typeof e.value === 'string' ? 'text' : 'number', step: 'any', min: e.min, max: e.max, value: e.value ?? '', style: 'max-width:110px', 'aria-label': e.name, onchange: ev => set(ev.target.type === 'number' ? +ev.target.value : ev.target.value)});
 }
+const cell = e => { const [text, kind] = e.writable ? [control(e)] : show(e); return h('span', {className: kind || '', 'data-e': e.id}, text); };
 const alertBox = t => dialog(h('div', {}, t), h('button', {onclick: close}, 'OK'));
 
 async function chart(e) {
@@ -267,14 +281,14 @@ async function chart(e) {
     for (const [k, w] of Object.entries({x: x(a), width: Math.max(.5, x(b) - x(a) - .4), y: Math.min(y(v), y(0)), height: Math.max(.6, Math.abs(y(v) - y(0))), opacity: now >= a && now < b ? 1 : .45})) r.setAttribute(k, w);
     const t = document.createElementNS(ns, 'title'); t.textContent = `${new Date(a * 1000).toLocaleString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'})}: ${+v.toFixed(2)} ${e.unit || ''}`; r.append(t); svg.append(r);
   }
-  return h('div', {}, h('div', {className: 'dim'}, t('{0}, {1} to {2} {3}', e.name, +lo.toFixed(2), +hi.toFixed(2), e.unit || '')), svg);
+  return h('div', {'data-s': e.id}, h('div', {className: 'dim'}, t('{0}, {1} to {2} {3}', e.name, +lo.toFixed(2), +hi.toFixed(2), e.unit || '')), svg);
 }
 const open = new Set();                                 // the packages of which all values are shown
 async function home() {
   const cards = await Promise.all(packages.filter(p => entities.some(e => e.id.startsWith(p.id + '.'))).map(async p => {
     const mine = entities.filter(e => e.id.startsWith(p.id + '.')).sort((a, b) => a.order - b.order), all = open.has(p.id) || mine.length <= 7;
     const charts = await Promise.all(mine.filter(e => e.periods).map(e => chart(e).catch(() => null)));
-    return h('div', {className: 'card'}, h('h2', {}, p.name), p.status && h('div', {className: 'warn dim'}, p.status), h('div', {}, (all ? mine : mine.slice(0, 6)).map(e => e.writable ? h('div', {className: 'row'}, h('span', {}, e.name), control(e)) : row(e.name, ...show(e)))), charts,
+    return h('div', {className: 'card'}, h('h2', {}, p.name), p.status && h('div', {className: 'warn dim'}, p.status), h('div', {}, (all ? mine : mine.slice(0, 6)).map(e => h('div', {className: 'row'}, h('span', {}, e.name), cell(e)))), charts,
       mine.length > 7 && h('button', {className: 'link', onclick: () => { all ? open.delete(p.id) : open.add(p.id); refresh(); }}, all ? t('Show less') : t('Show all {0}', mine.length)));
   }));
   return [h('h1', {}, hub.name || t('Home')), hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'), cards.length ? h('div', {className: 'grid'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))];
@@ -331,7 +345,7 @@ function packageCard(p) {
     h('div', {className: 'row'}, h('h2', {}, p.name), h('span', {className: states[p.state][1]}, t(states[p.state][0]))),
     h('div', {className: 'dim'}, p.description), (p.error || p.status) && h('div', {className: p.error ? 'bad' : 'warn'}, p.error || p.status),
     h('div', {className: 'dim'}, p.signed ? t('Version {0}', p.version) : t('Version {0}, not signed by Kopplo', p.version)),
-    u.memory != null && h('div', {className: 'dim'}, t('Memory {0} (most {1} of {2}), processor {3} s in total, {4} requests', kb(u.memory), kb(u.memory_peak), kb(u.memory_limit), (u.cpu_ms / 1000).toFixed(1), u.http_requests), h('progress', {max: u.memory_limit, value: u.memory_peak, 'aria-label': t('Memory')})),
+    u.memory != null && h('div', {className: 'dim'}, t('Uses {0} of memory', kb(u.memory))),
     h('div', {className: 'actions'}, update && h('button', {className: 'main', onclick: () => add(update)}, t('Update to {0}', update.version)), p.settings.length > 0 && h('button', {className: p.state === 'needs_setup' ? 'main' : '', onclick: () => settingsForm(p)}, t('Settings')),
       h('button', {onclick: act(p.state === 'off' ? '/enable' : '/disable')}, p.state === 'off' ? t('Turn on') : t('Turn off')),
       h('button', {className: 'bad', onclick: () => confirmBox(t('Remove {0}?', p.name), t('Its values, settings and passwords are deleted from the hub.'), t('Remove'), () => api('DELETE', '/packages/' + p.id))}, t('Remove'))));
@@ -393,6 +407,268 @@ function store(type) {
   return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, addon ? t('Add-ons') : t('Integrations')), mine.length > 0 && button),
     mine.length ? h('div', {className: 'grid'}, mine.map(packageCard)) : h('div', {className: 'card'}, h('div', {}, addon ? t('Add-ons use the values from your integrations, for example to find the cheapest hours.') : t('Integrations connect the hub to your devices and to services such as weather and electricity prices.')), button)];
 }
+// ---- Automations: when this happens, if that is so, do these things, and put it back afterwards.
+let automations = [], tab = 'auto';
+const DAYS = [1, 2, 3, 4, 5, 6, 7].map(d => l => new Date(Date.UTC(2024, 0, d)).toLocaleDateString(l, {weekday: 'short', timeZone: 'UTC'}));
+const lang = () => document.documentElement.lang;
+const clock = m => String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const minutes = s => s ? +s.slice(0, 2) * 60 + +s.slice(3, 5) : 0;
+const entity = id => entities.find(e => e.id === id);
+const packageOf = id => packages.find(p => id.startsWith(p.id + '.'));
+const nameOf = id => entity(id)?.name || id;
+const isBool = e => e && (typeof e.value === 'boolean' || e.type === 'switch' || e.type === 'binary_sensor');
+const isNumber = e => e && !isBool(e) && !e.options && typeof e.value !== 'string';
+const say2 = (e, v) => typeof v === 'boolean' ? t(v ? 'on' : 'off') : typeof v === 'number' ? v.toLocaleString() + (e?.unit ? ' ' + e.unit : '') : v;
+const days = d => d === 127 || d === undefined ? '' : d === 31 ? t('on weekdays') : d === 96 ? t('at the weekend') : DAYS.filter((_, i) => d >> i & 1).map(f => f(lang())).join(', ');
+const span = s => s % 3600 === 0 ? t('{0} h', s / 3600) : s % 60 === 0 ? t('{0} min', s / 60) : t('{0} s', s);
+const near = (o, sun) => !o ? sun : t(o < 0 ? '{0} before {1}' : '{0} after {1}', span(Math.abs(o) * 60), sun);
+function ruleText(r, trigger) {
+  if (r.type === 'time') return [trigger ? t('at {0}', clock(r.at)) : t('it is between {0} and {1}', clock(r.at), clock(r.to)), days(r.days)].filter(Boolean).join(' ');
+  if (r.type === 'sun') return trigger ? near(r.offset, t(r.op === 'rise' ? 'sunrise' : 'sunset')) : t(r.op === 'up' ? 'the sun is up' : 'the sun is down');
+  const e = entity(r.entity), v = say2(e, r.value);
+  return t({above: '{0} is above {1}', below: '{0} is below {1}', is: '{0} is {1}', not: '{0} is not {1}'}[r.op], nameOf(r.entity), v) + (r.for ? ' ' + t('for {0}', span(r.for)) : '');
+}
+const stepText = s => s.type === 'wait' ? t('wait {0}', span(s.seconds)) : typeof s.value === 'boolean' ? t(s.value ? 'turn on {0}' : 'turn off {0}', nameOf(s.entity)) : t('set {0} to {1}', nameOf(s.entity), say2(entity(s.entity), s.value));
+const sentence = (a, k, i, join) => h('div', {}, h('span', {className: 'word'}, k), ' ', i.join(join));
+
+function automationCard(a) {
+  const put = on => async () => { try { await api('PUT', '/automations/' + a.id, {...a, on}); } catch (e) { alertBox(e.message); } refresh(); };
+  const last = a.last_run ? new Date(a.last_run * 1000).toLocaleString([], {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  const bad = a.result && !['Done', 'The conditions were not met'].includes(a.result);
+  return h('div', {className: 'card'},
+    h('div', {className: 'row'}, h('h2', {}, a.name), h('input', {type: 'checkbox', className: 'switch', checked: a.on, 'aria-label': t('On'), onchange: put(!a.on)})),
+    a.by && h('div', {className: 'badge'}, '✨ ' + t('Suggested by {0}', a.by) + (a.on ? '' : '. ' + t('Look at it, then turn it on.'))),
+    h('div', {className: 'story'}, sentence(a, t('When'), a.when.map(r => ruleText(r, true)), ' ' + t('or') + ' '), a.if.length > 0 && sentence(a, t('and if'), a.if.map(r => ruleText(r)), ' ' + t('and') + ' '),
+      sentence(a, t('then'), a.then.map(stepText), ', '), a.after.length > 0 && sentence(a, t('afterwards'), a.after.map(stepText), ', ')),
+    h('div', {className: bad ? 'bad' : 'dim'}, a.busy ? t('Running now') : a.active ? t('Active since {0}', last) : last ? t('Last time {0}', last) + (a.result ? ': ' + t(a.result) : '') : t('Has not run yet')),
+    h('div', {className: 'actions'}, h('button', {onclick: () => editAutomation(a)}, t('Change')), h('button', {onclick: async ev => { ev.target.disabled = true; try { await api('POST', `/automations/${a.id}/run`); } catch (e) { alertBox(e.message); } refresh(); }}, t('Run now')),
+      h('button', {className: 'bad', onclick: () => confirmBox(t('Remove {0}?', a.name), a.active ? t('It is active now, so it first does what it does afterwards.') : t('It is deleted from the hub.'), t('Remove'), () => api('DELETE', '/automations/' + a.id))}, t('Remove'))));
+}
+
+const writable = () => entities.filter(e => e.writable);
+// Ways to begin. Each fills in what the hub can guess, and everything can be changed.
+function starters() {
+  const sw = writable().find(e => isBool(e)), on = v => [{type: 'set', entity: sw?.id || '', value: v}];
+  const cheap = entities.find(e => e.id === 'cheapest_hours.active'), price = entities.find(e => e.class === 'monetary' && isNumber(e)), temp = entities.find(e => e.class === 'temperature'), n = e => typeof e?.value === 'number' ? Math.round(e.value * 10) / 10 : 0;
+  return [
+    ['⚡', t('When electricity is cheap'), t('On in the cheap hours, off again afterwards'), {name: t('Cheap electricity'), when: [cheap ? {type: 'value', entity: cheap.id, op: 'is', value: true} : {type: 'value', entity: price?.id || '', op: 'below', value: n(price)}], then: on(true), after: on(false)}],
+    ['🕗', t('At a time of day'), t('For example every weekday morning'), {name: t('Every morning'), when: [{type: 'time', at: 420, days: 31}], then: on(true)}],
+    ['🌙', t('When the sun sets'), t('Lights on at dusk, wherever you live'), {name: t('At dusk'), when: [{type: 'sun', op: 'set', offset: 0}], then: on(true)}],
+    ['🌡️', t('When a value goes too high or too low'), t('Temperature, power, humidity and so on'), {name: t('Too warm'), when: [{type: 'value', entity: temp?.id || '', op: 'above', value: n(temp) + 2, for: 60}], then: on(true), after: on(false)}],
+    ['➕', t('Start from nothing'), t('Build it step by step'), {name: '', when: [], then: []}]];
+}
+function newAutomation() {
+  if (!writable().length) return dialog(h('h2', {}, t('Nothing to control yet')), h('div', {}, t('An automation needs something it can change, such as a switch. Integrations only read until you allow more: open one that can control its device and turn on control in its settings.')),
+    h('div', {className: 'actions'}, h('button', {className: 'main', onclick: () => { close(); go('integration'); }}, t('Integrations')), h('button', {onclick: close}, t('Close'))));
+  dialog(h('div', {className: 'row'}, h('h2', {}, t('New automation')), closeX()), h('div', {className: 'list'}, starters().map(([i, a, b, x]) => h('button', {type: 'button', className: 'item', onclick: () => editAutomation({on: true, if: [], after: [], ...x})}, h('span', {className: 'icon'}, i), h('span', {className: 'grow'}, h('b', {}, a), h('span', {className: 'dim'}, b)), '›'))));
+}
+const closeX = () => h('button', {type: 'button', onclick: close, 'aria-label': t('Close')}, '✕');
+const select = (label, value, options, onchange) => h('select', {'aria-label': label, onchange: ev => onchange(options[ev.target.selectedIndex][0])}, options.map(([v, text]) => h('option', {selected: v === value}, text)));
+function entitySelect(value, filter, onchange) {
+  const groups = packages.map(p => [p.name, entities.filter(e => e.id.startsWith(p.id + '.') && filter(e)).sort((a, b) => a.order - b.order)]).filter(g => g[1].length);
+  const known = !value || groups.some(g => g[1].some(e => e.id === value));
+  return h('select', {'aria-label': t('Value'), required: true, onchange: ev => onchange(ev.target.value)}, h('option', {value: ''}, t('Choose')), !known && h('option', {value, selected: true}, value + ' (' + t('gone') + ')'), groups.map(([n, l]) => h('optgroup', {label: n}, l.map(e => h('option', {value: e.id, selected: e.id === value}, e.name)))));
+}
+const defaultFor = e => isBool(e) ? true : e?.options ? e.options[0] : isNumber(e) ? (typeof e.value === 'number' ? Math.round(e.value * 10) / 10 : e.min ?? 0) : e?.value ?? '';
+function valueInput(e, value, set) {
+  if (isBool(e)) return select(t('To'), value, [[true, t('on')], [false, t('off')]], set);
+  if (e?.options) return select(t('To'), value, e.options.map(o => [o, t(o)]), set);
+  const n = isNumber(e) || typeof value === 'number';
+  return h('span', {className: 'unit'}, h('input', {type: n ? 'number' : 'text', step: 'any', required: true, value: value ?? '', 'aria-label': t('Value'), min: e?.writable ? e.min : null, max: e?.writable ? e.max : null, oninput: ev => set(n ? +ev.target.value : ev.target.value)}), e?.unit);
+}
+function editAutomation(from) {
+  const a = JSON.parse(JSON.stringify(from)), box = h('div', {className: 'parts'});
+  const name = h('input', {maxLength: 80, required: true, value: a.name, placeholder: t('For example: Fan when it is warm'), oninput: () => a.name = name.value});
+  const number = (value, min, max, set, unit) => h('span', {className: 'unit'}, h('input', {type: 'number', min, max, value, required: true, 'aria-label': unit, oninput: ev => set(+ev.target.value)}), unit);
+  const wipe = (list, x) => h('button', {type: 'button', className: 'x', 'aria-label': t('Remove'), onclick: () => { list.splice(list.indexOf(x), 1); draw(); }}, '✕');
+  const dayPicker = r => h('div', {className: 'days'}, DAYS.map((f, i) => { const b = h('button', {type: 'button', 'aria-pressed': String(!!((r.days ?? 127) >> i & 1)), onclick: () => { r.days = (r.days ?? 127) ^ 1 << i; b.setAttribute('aria-pressed', String(!!(r.days >> i & 1))); }}, f(lang())); return b; }));
+  function rule(list, r, trigger) {
+    const line = [];
+    if (r.type === 'value') {
+      const e = entity(r.entity);
+      line.push(entitySelect(r.entity, () => true, id => { r.entity = id; const x = entity(id); r.value = defaultFor(x); r.op = isNumber(x) ? 'above' : 'is'; draw(); }));
+      const ops = isNumber(e) || (!e && typeof r.value === 'number') ? [['above', t('is above')], ['below', t('is below')]] : isBool(e) ? [['is', t('is')]] : [['is', t('is')], ['not', t('is not')]];
+      if (r.entity) line.push(h('div', {className: 'pair'}, select(t('Comparison'), r.op, ops, v => r.op = v), valueInput(e, r.value, v => r.value = v)));
+      if (r.entity && trigger) line.push(r.for ? h('div', {className: 'pair'}, h('span', {className: 'dim'}, t('for at least')), number(r.for / 60, 1, 1440, v => r.for = v * 60, t('min'))) : h('button', {type: 'button', className: 'link', onclick: () => { r.for = 300; draw(); }}, t('Only when it lasts a while')));
+      if (e) line.push(h('div', {className: 'dim'}, t('Now: {0}', show(e)[0])));
+    } else if (r.type === 'time') {
+      const time = (k) => h('input', {type: 'time', required: true, value: clock(r[k]), 'aria-label': t('Time'), oninput: ev => r[k] = minutes(ev.target.value)});
+      line.push(trigger ? time('at') : h('div', {className: 'pair'}, time('at'), h('span', {className: 'dim'}, t('to')), time('to')), dayPicker(r));
+    } else {
+      line.push(select(t('Sun'), r.op, trigger ? [['set', t('Sunset')], ['rise', t('Sunrise')]] : [['down', t('The sun is down')], ['up', t('The sun is up')]], v => r.op = v));
+      if (trigger) line.push(select(t('Time'), r.offset || 0, [-120, -60, -30, -15, 0, 15, 30, 60, 120].map(o => [o, o ? t(o < 0 ? '{0} before' : '{0} after', span(Math.abs(o) * 60)) : t('exactly then')]), v => r.offset = v));
+      if (hub.latitude == null) line.push(h('div', {className: 'warn'}, t('The hub does not know your town yet. Set it in Settings.')));
+    }
+    return h('div', {className: 'part'}, h('div', {className: 'grow'}, line), wipe(list, r));
+  }
+  function action(list, s) {
+    const line = [];
+    if (s.type === 'wait') {
+      s.unit ??= s.seconds % 60 ? 1 : 60;                // shown in minutes when it is whole minutes; the hub ignores this
+      line.push(h('div', {className: 'pair'}, h('span', {}, t('Wait')), number(s.seconds / s.unit, 1, 86400 / s.unit, v => s.seconds = v * s.unit, t(s.unit === 1 ? 's' : 'min'))));
+    }
+    else {
+      const e = entity(s.entity);
+      line.push(entitySelect(s.entity, x => x.writable, id => { s.entity = id; s.value = defaultFor(entity(id)); draw(); }));
+      if (s.entity) line.push(h('div', {className: 'pair'}, h('span', {className: 'dim'}, t('to')), valueInput(e, s.value, v => s.value = v)));
+    }
+    return h('div', {className: 'part'}, h('div', {className: 'grow'}, line), wipe(list, s));
+  }
+  const adder = (list, options) => h('div', {className: 'adders'}, options.map(([text, x]) => h('button', {type: 'button', onclick: () => { list.push({...x}); draw(); }}, '+ ' + text)));
+  const section = (title, hint, ...kids) => h('section', {}, h('h3', {}, title), h('div', {className: 'dim'}, hint), kids);
+  const kinds = trigger => [[t('Value'), {type: 'value', entity: '', op: 'is', value: ''}], [t('Time'), trigger ? {type: 'time', at: 420} : {type: 'time', at: 420, to: 1320}], [t('Sun'), {type: 'sun', op: trigger ? 'set' : 'down', offset: 0}]];
+  const set = {type: 'set', entity: '', value: ''}, wait = {type: 'wait', seconds: 300};
+  function draw() {
+    const state = a.when.some(r => r.type === 'value');
+    if (!state) a.after = [];
+    box.replaceChildren(
+      section(t('When'), a.when.length > 1 ? t('Any of these starts it.') : t('What starts it?'), a.when.map(r => rule(a.when, r, true)), adder(a.when, kinds(true))),
+      section(t('Only if'), t('Optional. All of these must be so at that moment.'), a.if.map(r => rule(a.if, r)), adder(a.if, kinds(false))),
+      section(t('Then'), t('What it does, from top to bottom.'), a.then.map(s => action(a.then, s)), adder(a.then, [[t('Change something'), set], [t('Pause'), wait]])),
+      ...(state ? [section(t('Afterwards'), t('Optional. When it is no longer so, for example to turn it off again.'), a.after.map(s => action(a.after, s)), adder(a.after, [[t('Change something'), set], [t('Pause'), wait]]))] : []));
+  }
+  draw();
+  dialog(h('div', {className: 'row'}, h('h2', {}, from.id ? t('Change automation') : t('New automation')), closeX()), form([h('label', {}, t('Name'), name), box], t('Save'), async () => {
+    await api('PUT', '/automations' + (a.id ? '/' + a.id : ''), a); close(); await refresh();
+  }, true));
+}
+
+// ---- The Lab: your own Lua, for what the automations cannot say.
+const SCRIPTS = {
+  'Follow a value': `-- Runs every time the value changes.
+kopplo.on_change("PACKAGE.VALUE", function(value)
+  kopplo.log("It is now", value)
+end)
+`,
+  'Count something yourself': `-- A value of your own. It is shown on Home and can be used everywhere.
+kopplo.entity{key = "cost", name = "Cost right now", unit = "kr/h"}
+
+local function update()
+  local power, price = kopplo.get("PACKAGE.power"), kopplo.get("PACKAGE.price")
+  if power and price then kopplo.update("cost", power / 1000 * price) end
+end
+
+kopplo.every(30, update)
+update()
+`,
+  'Do something in the cheapest hours': `-- Turns something on in the cheapest quarters of the day. Tick it under "May control" below.
+local HOURS, PRICE, SWITCH = 3, "PACKAGE.price", "PACKAGE.switch"
+
+local function update()
+  local now, today = kopplo.time(), {}
+  if not now then return end
+  for _, slot in ipairs(kopplo.get_series(PRICE)) do
+    if slot[1] >= now.midnight and slot[1] < now.tomorrow then today[#today + 1] = slot end
+  end
+  table.sort(today, function(a, b) return a[3] < b[3] end)
+  local left, on = HOURS * 3600, false
+  for _, slot in ipairs(today) do
+    if left <= 0 then break end
+    left = left - (slot[2] - slot[1])
+    if kopplo.now() >= slot[1] and kopplo.now() < slot[2] then on = true end
+  end
+  if kopplo.get(SWITCH) ~= on then kopplo.set(SWITCH, on) end
+end
+
+kopplo.every(60, update)
+`,
+  'Empty': `kopplo.log("Hello from the Lab")
+`};
+// Colours for Lua. The coloured copy lies under a see-through text field.
+const LUA = /(--\[\[[\s\S]*?(?:\]\]|$)|--[^\n]*)|("(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?|\[\[[\s\S]*?(?:\]\]|$))|\b(and|break|do|else|elseif|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while)\b|\b(kopplo(?:\.\w+)?|string|table|math)\b|\b(\d[\w.]*)/g;
+function paint(code) {
+  const out = []; let at = 0;
+  for (const m of code.matchAll(LUA)) { out.push(code.slice(at, m.index), h('i', {className: 'l' + [1, 2, 3, 4, 5].find(i => m[i] !== undefined)}, m[0])); at = m.index + m[0].length; }
+  return [...out, code.slice(at), '\n'];
+}
+function editor(value) {
+  const under = h('pre', {'aria-hidden': 'true'}), text = h('textarea', {value, spellcheck: false, autocapitalize: 'none', autocomplete: 'off', wrap: 'off', 'aria-label': t('Code')});
+  const draw = () => under.replaceChildren(...paint(text.value));
+  text.oninput = draw;
+  text.onscroll = () => { under.scrollTop = text.scrollTop; under.scrollLeft = text.scrollLeft; };
+  text.onkeydown = ev => { if (ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); text.setRangeText('  ', text.selectionStart, text.selectionEnd, 'end'); draw(); } };
+  draw();
+  return [text, h('div', {className: 'code'}, under, text)];
+}
+function newScript() {
+  // The examples get real values from this hub where there are any.
+  const find = f => entities.find(f)?.id, real = c => c.replaceAll('PACKAGE.VALUE', entities[0]?.id || 'PACKAGE.VALUE').replaceAll('PACKAGE.price', find(e => e.class === 'monetary' && e.periods) || find(e => e.class === 'monetary') || 'PACKAGE.price')
+    .replaceAll('PACKAGE.power', find(e => e.class === 'power') || 'PACKAGE.power').replaceAll('PACKAGE.switch', writable().find(isBool)?.id || 'PACKAGE.switch');
+  dialog(h('div', {className: 'row'}, h('h2', {}, t('New script')), closeX()), h('div', {className: 'dim'}, t('Begin with an example. Your own AI can write one for you too, see AI access in Settings.')),
+    h('div', {className: 'list'}, Object.entries(SCRIPTS).map(([k, c]) => h('button', {type: 'button', className: 'item', onclick: () => editScript(null, {name: k === 'Empty' ? '' : t(k), code: real(c)})}, h('span', {className: 'icon'}, '🧪'), h('span', {className: 'grow'}, h('b', {}, t(k))), '›'))));
+}
+async function editScript(p, start) {
+  let m = {type: 'script', category: 'energy', license: 'Private', memory_kb: 192, permissions: {}, version: '1.0.0', ...start}, code = start?.code || '', id = p?.id, watch;
+  if (p) { const f = (await api('GET', `/packages/${id}/file`)).file, x = JSON.parse(f.slice(f.indexOf('\n') + 1)); m = x.manifest; code = x.code; }
+  const allow = m.permissions || {}, name = h('input', {maxLength: 60, required: true, value: m.name || ''}), [text, field] = editor(code), out = h('div', {className: 'log out'});
+  const every = (allow.control || []).includes('*'), ticks = writable().map(e => [e.id, h('input', {type: 'checkbox', checked: every || (allow.control || []).includes(e.id)})]);
+  const others = (allow.control || []).filter(x => x !== '*' && !ticks.some(k => k[0] === x));
+  const hosts = h('input', {value: (allow.hosts || []).join(', '), placeholder: 'api.example.com', autocapitalize: 'none', spellcheck: false}), lan = h('input', {type: 'checkbox', checked: !!allow.lan});
+  // What it says while it runs, right under the code.
+  async function look() {
+    if (!out.isConnected) return clearInterval(watch);
+    const [log, all, values] = await Promise.all([api('GET', '/log'), api('GET', '/packages'), api('GET', '/entities')]).catch(() => [[], [], []]), me = all.find(x => x.id === id);
+    if (!me) return;
+    out.replaceChildren(h('div', {className: states[me.state][1]}, t(states[me.state][0]) + (me.usage.memory != null ? ' · ' + kb(me.usage.memory) : '')), ...(me.error ? [h('div', {className: 'bad'}, me.error)] : []),
+      ...values.filter(e => e.id.startsWith(id + '.')).map(e => row(e.name, ...show(e))), ...log.filter(l => l[2] === id).slice(-12).reverse().map(l => h('div', {className: l[1] === 'E' ? 'bad' : l[1] === 'W' ? 'warn' : ''}, h('span', {className: 'dim'}, l[0] ? new Date(l[0] * 1000).toLocaleTimeString() + ' ' : ''), l[3])));
+  }
+  async function save() {
+    if (!id) {
+      const base = 'lab_' + (name.value.normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'script');
+      for (let i = 1; !id || packages.some(x => x.id === id); i++) id = i > 1 ? base + '_' + i : base;
+    }
+    const v = m.version.split('.'), control = [...ticks.filter(k => k[1].checked).map(k => k[0]), ...others], list = hosts.value.split(/[\s,]+/).filter(Boolean);
+    const next = {...m, id, name: name.value, description: m.description || t('A script of your own'), version: p ? `${v[0]}.${v[1]}.${+v[2] + 1}` : m.version, permissions: {read: ['*'], ...(control.length && {control}), ...(list.length && {hosts: list}), ...(lan.checked && {lan: true})}};
+    await api('POST', '/packages?own=1', 'KPKG1 0 -\n' + JSON.stringify({manifest: next, code: text.value}));
+    m = next; p = {id};
+    clearInterval(watch); watch = setInterval(look, 2000); setTimeout(look, 400);
+    refresh();
+  }
+  dialog(h('div', {className: 'row'}, h('h2', {}, p ? m.name : t('New script')), closeX()), form([h('label', {}, t('Name'), name), field,
+    h('details', {}, h('summary', {}, t('What it may do')), h('div', {className: 'dim'}, t('It can read all values on the hub. Tick what it may change:')), ticks.length ? ticks.map(([x, i]) => h('label', {className: 'tick'}, `${packageOf(x)?.name}: ${nameOf(x)}`, i)) : h('div', {}, t('Nothing on the hub can be controlled yet.')),
+      h('label', {}, t('Internet addresses it may contact'), hosts), h('label', {className: 'tick'}, t('Talk to devices on your home network'), lan)),
+    h('details', {}, h('summary', {}, t('Values you can use')), h('div', {className: 'ids'}, entities.map(e => h('button', {type: 'button', title: e.name, onclick: () => { text.setRangeText(`"${e.id}"`, text.selectionStart, text.selectionEnd, 'end'); text.oninput(); text.focus(); }}, e.id)))), out], t('Save and run'), save));
+  $('dlg').classList.add('big');
+  if (p) { look(); watch = setInterval(look, 2000); }
+}
+function scriptCard(p) {
+  const c = packageCard(p), actions = c.querySelector('.actions');
+  actions.prepend(h('button', {className: 'main', onclick: () => editScript(p)}, t('Open')));
+  return c;
+}
+async function automationPage() {
+  automations = await api('GET', '/automations');
+  const lab = tab === 'lab', mine = packages.filter(p => p.type === 'script'), list = lab ? mine : automations, button = h('button', {className: 'main', onclick: lab ? newScript : newAutomation}, '+ ' + (lab ? t('New script') : t('New automation')));
+  const pick = (k, text) => h('button', {role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; refresh(); }}, text);
+  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, t('Automations')), list.length > 0 && button), h('div', {className: 'tabs', role: 'tablist'}, pick('auto', t('Automations')), pick('lab', '🧪 ' + t('Lab'))),
+    lab && h('div', {className: 'dim', style: 'margin-bottom:12px'}, t('Small programs in Lua, written by you or by your own AI, for anything the automations cannot do. Each runs in its own box with its own memory, so a mistake cannot disturb the rest.')),
+    list.length ? h('div', {className: 'grid'}, list.map(lab ? scriptCard : automationCard)) : h('div', {className: 'card'}, h('div', {}, lab ? t('Nothing here yet.') : t('Let the hub do things by itself: when electricity is cheap, when it gets dark, or when a room is too warm.')), button)];
+}
+
+// ---- How much of the hub is in use, in percent.
+const percent = n => n > 0 && n < 0.1 ? '<0.1 %' : n.toLocaleString([], {maximumFractionDigits: n < 10 ? 1 : 0}) + ' %';
+const gauge = (label, n, text) => h('div', {className: 'gauge'}, h('div', {}, h('span', {}, label), h('b', {}, percent(n))), h('div', {className: 'track'}, h('i', {className: n > 90 ? 'full' : n > 75 ? 'high' : '', style: `width:${Math.min(100, Math.max(n, 0.5))}%`})), text && h('div', {className: 'dim'}, text));
+function totals(r) {
+  const part = (a, b) => b ? a / b * 100 : 0, cpu = (r.processor || []).reduce((a, b) => a + b, 0) / (r.processor?.length || 1);
+  return [r.processor && gauge(t('Processor'), cpu, r.processor.length > 1 ? t('The two cores: {0}', r.processor.map(percent).join(', ')) : ''), r.memory_total && gauge(t('Memory'), part(r.memory_total - r.free_memory, r.memory_total), t('{0} of {1}', kb(r.memory_total - r.free_memory), kb(r.memory_total))),
+    r.fast_total && gauge(t('Fast memory'), part(r.fast_total - r.fast_free, r.fast_total), t('{0} of {1}', kb(r.fast_total - r.fast_free), kb(r.fast_total))), r.storage_total && gauge(t('Storage'), part(r.storage_used, r.storage_total), t('{0} of {1}', kb(r.storage_used), kb(r.storage_total)))];
+}
+async function resources(box, every) {
+  const r = await api('GET', '/resources'), cores = r.processor?.length || 1, total = r.memory_total || r.free_memory;
+  if (!every) return box.replaceChildren(...totals(r).filter(Boolean));
+  const used = (total - r.free_memory) / total * 100, cpu = (r.processor || [0]).reduce((a, b) => a + b, 0) / cores, sum = k => r.packages.reduce((n, p) => n + p[k], 0);
+  const list = [{name: t('The hub itself'), cpu: Math.max(0, cpu - sum('cpu') / cores), mem: Math.max(0, used - sum('memory') / total * 100), note: t('Wi-Fi, this page and everything around the packages')},
+    ...r.packages.map(p => ({name: p.name, cpu: p.cpu / cores, mem: p.memory / total * 100, bad: p.errors, note: t('{0}, most {1} of {2}. {3} requests. Longest run {4} ms.', kb(p.memory), kb(p.memory_peak), kb(p.memory_limit), p.requests, p.longest_ms)})).sort((a, b) => b.mem - a.mem)];
+  box.replaceChildren(h('div', {className: 'gauges'}, totals(r)), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, t('Used by')), h('th', {}, t('Processor')), h('th', {}, t('Memory')))),
+    h('tbody', {}, list.map(p => h('tr', {}, h('td', {}, h('b', {}, p.name), h('div', {className: 'dim'}, p.note)), h('td', {}, percent(p.cpu)), h('td', {}, percent(p.mem)))), h('tr', {className: 'sum'}, h('td', {}, h('b', {}, t('In total'))), h('td', {}, percent(cpu)), h('td', {}, percent(used))))));
+}
+async function resourceDialog() {
+  const box = h('div', {}, h('div', {className: 'spin'}));
+  dialog(h('div', {className: 'row'}, h('h2', {}, t('Resources')), closeX()), box);
+  watching = () => box.isConnected && $('dlg').open ? resources(box, true) : watching = null;
+  await resources(box, true).catch(e => alertBox(e.message));
+}
+
 function wifiDialog(ssid, secure, error) {
   const top = h('h2', {}, t('Change Wi-Fi'));
   if (ssid === undefined) return dialog(top, networks(wifiDialog), h('button', {onclick: close}, t('Cancel')));
@@ -502,7 +778,7 @@ async function restarting() {
   for (let i = 0; i < 40 && !await api('GET', '/hub', null, 3000).catch(() => null); i++) await pause(1500);
 }
 function settings() {
-  const lua = packages.reduce((n, p) => n + (p.usage.memory || 0), 0), d = Math.floor(hub.uptime / 86400), hr = Math.floor(hub.uptime / 3600) % 24;
+  const d = Math.floor(hub.uptime / 86400), hr = Math.floor(hub.uptime / 3600) % 24;
   const edit = () => { const [fields, values] = homeFields(); dialog(h('h2', {}, t('Your home')), form(fields, t('Save'), async () => { await api('PUT', '/hub', values()); close(); await refresh(); }, true)); };
   const password = () => {
     const [old, a] = passwordField(t('Password now'), {autocomplete: 'current-password'}), [pw, b] = passwordField(t('New password'), {autocomplete: 'new-password', minLength: 8});
@@ -515,20 +791,24 @@ function settings() {
       wizard(1, t('The hub is starting over'), t('In half a minute the Wi-Fi "Kopplo setup" is there again. Join it to begin.'));
     }, true));
   };
+  const usage = h('div', {className: 'gauges one'});
+  resources(usage).catch(() => {});
+  watching = () => page === 'settings' ? resources(usage) : watching = null;
   return [h('h1', {}, t('Settings')), h('div', {className: 'grid'},
     h('div', {className: 'card'}, h('h2', {}, t('Your home')), h('div', {}, row(t('Name'), hub.name || t('Home')), row(t('Town'), hub.place || t('Not set'), hub.place ? '' : 'dim'), row(t('Country'), hub.country ? countryName(hub.country) : t('Not set'), hub.country ? '' : 'dim'),
       Object.keys(LANGUAGES).length > 0 && row(t('Language'), languageName(hub.language)), row(t('Clock'), hub.time ? new Date(hub.time * 1000).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : t('Not set'), hub.time ? '' : 'warn')), h('button', {onclick: edit}, t('Change'))),
     h('div', {className: 'card'}, h('h2', {}, t('Wi-Fi')), h('div', {}, row(t('Network'), hub.ssid || t('Not connected'), hub.online ? '' : 'warn'), hub.signal && row(t('Signal'), bars(hub.signal)), hub.address && row(t('Address'), hub.address)), h('button', {onclick: () => wifiDialog()}, t('Change'))),
-    h('div', {className: 'card'}, h('h2', {}, t('This hub')), h('div', {}, row(t('Version'), hub.version || t('Simulator')), row(t('Running for'), t('{0} d {1} h', d, hr)), row(t('Free memory'), kb(hub.free_memory)), hub.free_internal && row(t('Free fast memory'), kb(hub.free_internal)), row(t('Used by packages'), kb(lua)),
-      [...packages].sort((a, b) => (b.usage.memory || 0) - (a.usage.memory || 0)).map(p => row(p.name, p.usage.memory == null ? t('Off') : kb(p.usage.memory))))),
+    h('div', {className: 'card'}, h('h2', {}, t('Resources')), usage, h('button', {onclick: resourceDialog}, t('Show every package'))),
+    h('div', {className: 'card'}, h('h2', {}, t('This hub')), h('div', {}, row(t('Version'), hub.version || t('Simulator')), row(t('Running for'), t('{0} d {1} h', d, hr)))),
     h('div', {className: 'card'}, h('h2', {}, t('AI access')), h('div', {className: 'dim'}, t('Let your own AI read the hub and write integrations for you.')), hub.proposals > 0 && h('div', {className: 'warn'}, t('{0} waiting for your approval', hub.proposals)), h('button', {className: hub.proposals ? 'main' : '', onclick: aiDialog}, t('Open'))),
     hub.tailscale && h('div', {className: 'card'}, h('h2', {}, t('Access from outside')), h('div', {className: 'dim'}, t('Reach the hub when you are away, through your own Tailscale network.')), hub.tailscale.on && row(t('Tailscale'), hub.tailscale.state === 'connected' ? hub.tailscale.address : t({connecting: 'Connecting', failed: 'Not connected'}[hub.tailscale.state]), hub.tailscale.state === 'connected' ? 'ok' : 'warn'), h('button', {onclick: tailscaleDialog}, hub.tailscale.on ? t('Open') : t('Set up'))),
     h('div', {className: 'card'}, h('h2', {}, t('Care')), h('div', {className: 'actions'}, h('button', {onclick: backup}, t('Make a backup')), h('button', {onclick: () => $('restore').click()}, t('Restore a backup')), h('button', {onclick: logDialog}, t('Log')), h('button', {onclick: restart}, t('Restart')))),
     h('div', {className: 'card'}, h('h2', {}, t('Account')), h('div', {className: 'actions'}, h('button', {onclick: password}, t('Change password')), h('button', {onclick: async () => { await api('POST', '/logout'); login(); }}, t('Log out')), h('button', {className: 'bad', onclick: reset}, t('Start over')))))];
 }
 
-let drawing = 0;
+let drawing = 0, rev = 0, shape = -1, full = 0, watching = null;
 async function load() {
+  ({rev, shape} = await api('GET', '/live?4294967295'));
   [hub, packages, entities] = [await api('GET', '/hub'), await api('GET', '/packages'), await api('GET', '/entities')];
   if (hub.ready) language(hub.language);
 }
@@ -540,18 +820,42 @@ async function refresh() {
     if (n !== drawing) return;
     if (!hub.ready) return homeStep();
     if (step) return await step();
-    const body = page === 'home' ? await home() : page === 'settings' ? settings() : await store(page);
+    const body = page === 'home' ? await home() : page === 'settings' ? settings() : page === 'automation' ? await automationPage() : await store(page);
     if (n !== drawing) return;
     $('nav').hidden = false;
     for (const b of $('nav').querySelectorAll('button')) b.toggleAttribute('aria-current', b.dataset.p === page);
     // Not under somebody who is typing.
     if (!$('main').contains(document.activeElement) || !/INPUT|SELECT/.test(document.activeElement.tagName))
       $('main').replaceChildren(...(hub.safe_mode ? [h('div', {className: 'card bad', style: 'margin-bottom:12px'}, t('Safe mode: the hub restarted several times, so packages are not running. Remove the one you added last, then restart the hub.'))] : []), ...body.filter(Boolean));
-  } catch (e) { if ($("nav").hidden || n !== drawing) return; document.title = "No contact, Kopplo OS"; timer = setTimeout(refresh, 10000); return; }
-  document.title = 'Kopplo OS';
-  if (n === drawing) timer = setTimeout(refresh, document.hidden ? 60000 : 10000);
+  } catch (e) { if ($('nav').hidden || n !== drawing) return; contact(false); timer = setTimeout(refresh, 5000); return; }
+  contact(true); full = Date.now();
+  if (n === drawing) timer = setTimeout(tick, 2000);
 }
-const go = p => { page = p; $('main').replaceChildren(); refresh(); };
+function contact(ok) { $('lost').hidden = ok; $('lost').textContent = ok ? '' : t('No contact with the hub. Trying again.'); document.title = 'Kopplo OS'; }
+// Every other second, while somebody looks: only the values that have changed. Everything is drawn
+// again only when something came or went.
+async function tick() {
+  clearTimeout(timer);
+  if (document.hidden || $('nav').hidden) return;
+  const n = drawing;
+  try {
+    const d = await api('GET', '/live?' + rev, null, 6000);
+    if (n !== drawing) return;
+    contact(true);
+    if (d.shape !== shape || d.rev < rev || Date.now() - full > 120000) return refresh();
+    rev = d.rev;
+    for (const [id, value, periods] of d.values) {
+      const e = entity(id);
+      if (!e) return refresh();
+      e.value = value; e.updated = 1;
+      for (const old of document.querySelectorAll(`[data-e="${id}"]`)) if (!old.contains(document.activeElement) || document.activeElement.type === 'checkbox') { const x = cell(e); x.classList.add('new'); old.replaceWith(x); }
+      if (periods !== undefined) for (const old of document.querySelectorAll(`[data-s="${id}"]`)) { const x = await chart(e).catch(() => null); if (x) old.replaceWith(x); }
+    }
+    if (watching) await watching();
+  } catch { contact(false); }
+  if (n === drawing) timer = setTimeout(tick, 2000);
+}
+const go = p => { page = p; watching = null; scrollTo(0, 0); $('main').replaceChildren(); refresh(); };
 $('nav').onclick = ev => { const b = ev.target.closest('button'); if (b) go(b.dataset.p); };
 document.onvisibilitychange = () => { if (!document.hidden && !$('nav').hidden) refresh(); };
 async function start() {

@@ -55,6 +55,9 @@ bool Script::call_(int nargs, uint32_t limit_ms) {
   deadline_ = pf.millis() + limit_ms;
   uint64_t t0 = pf.micros();
   int r = lua_pcall(L_, nargs, 0, 0);
+  // Reading an answer leaves a lot behind. Lua would keep it until its next round; cleaning up when
+  // the memory has grown by half keeps every package small. It counts as the package's own time.
+  if (usage_.memory > clean_ + clean_ / 2 + 16384) { lua_gc(L_, LUA_GCCOLLECT); clean_ = usage_.memory; }
   uint32_t us = (uint32_t) (pf.micros() - t0);
   usage_.cpu_us += us;
   usage_.calls++;
@@ -83,7 +86,7 @@ int Script::setup_(lua_State *L) {
   static const luaL_Reg api[] = {
       {"entity", l_entity_}, {"update", l_update_}, {"series", l_series_}, {"setting", l_setting_}, {"status", l_status_},
       {"http", l_http_}, {"modbus", l_modbus_}, {"base64", l_base64_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
-      {"json_decode", l_json_decode_}, {"json_encode", l_json_encode_}, {"log", l_print_}, {"get", l_get_},
+      {"json_decode", l_json_decode_}, {"json_encode", l_json_encode_}, {"log", l_print_}, {"get", l_get_}, {"keep", l_keep_}, {"kept", l_kept_},
       {"get_series", l_get_series_}, {"set", l_set_}, {"on_change", l_on_change_}, {nullptr, nullptr}};
   luaL_newlib(L, api);
   lua_setglobal(L, "kopplo");
@@ -244,6 +247,7 @@ int Script::l_entity_(lua_State *L) {
   e.writable = lua_getfield(L, 1, "on_set") == LUA_TFUNCTION;
   std::string err, key = e.key;
   bool writable = e.writable;
+  s->core_.touch();
   if (!s->core_.entities().add(std::move(e), err)) return luaL_error(L, "%s: %s", key.c_str(), err.c_str());
   if (writable) s->setters_[key] = luaL_ref(L, LUA_REGISTRYINDEX);
   return 0;
@@ -276,7 +280,7 @@ int Script::l_series_(lua_State *L) {
     v.push_back(x);
     lua_pop(L, 4);
   }
-  e.series.swap(v);
+  s->core_.entities().set_series(e, std::move(v));
   return 0;
 }
 
@@ -310,7 +314,10 @@ int Script::l_status_(lua_State *L) {
     }
   }
   if (out.size() > 200) out.resize(200);
+  if (out == s->status_) return 0;
   s->status_ = out;
+  if (!out.empty()) s->core_.log('W', s->manifest_.id, out);
+  s->core_.touch();
   return 0;
 }
 
@@ -319,6 +326,28 @@ static bool may(const Manifest &m, const std::string &id, bool control) {
   if (id.compare(0, m.id.size() + 1, m.id + ".") == 0) return true;
   return matches(m.permissions.control, id) || (!control && matches(m.permissions.read, id));
 }
+// kopplo.keep("key", text) stays after a restart; kopplo.kept("key") gives it back, or nil.
+int Script::l_keep_(lua_State *L) {
+  auto *s = self_(L);
+  std::string key = luaL_checkstring(L, 1), value = luaL_optstring(L, 2, ""), err;
+  uint32_t now = s->core_.platform().millis();
+  if (!s->keeps_ || now - s->keeps_from_ > 3600000) { s->keeps_ = 0; s->keeps_from_ = now; }
+  if (++s->keeps_ > 30) err = "at most 30 times an hour, the memory wears out";
+  if (!err.empty() || !s->core_.keep(s->manifest_.id, key, value, err)) {
+    lua_pushboolean(L, false);
+    lua_pushstring(L, err.c_str());
+    return 2;
+  }
+  lua_pushboolean(L, true);
+  return 1;
+}
+int Script::l_kept_(lua_State *L) {
+  auto *s = self_(L);
+  std::string v = s->core_.kept(s->manifest_.id, luaL_checkstring(L, 1));
+  if (v.empty()) lua_pushnil(L); else lua_pushlstring(L, v.data(), v.size());
+  return 1;
+}
+
 int Script::l_get_(lua_State *L) {
   auto *s = self_(L);
   std::string id = luaL_checkstring(L, 1);

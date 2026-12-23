@@ -2,6 +2,7 @@
 #include <cstring>
 #include <memory>
 #include "app.h"
+#include "esp_app_desc.h"
 #include "esp_http_server.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -37,10 +38,22 @@ static bool from_setup_network(httpd_req_t *r) {
   return on_setup_network(r) && getsockname(httpd_req_to_sockfd(r), (sockaddr *) &here, &n) == 0 && in_setup_range(here);
 }
 
+// The page and the list only change with the firmware: the browser keeps them and asks if they still hold.
+static bool unchanged(httpd_req_t *r) {
+  static char tag[20];
+  if (!tag[0]) { char sha[17]; esp_app_get_elf_sha256(sha, sizeof(sha)); snprintf(tag, sizeof(tag), "\"%s\"", sha); }
+  httpd_resp_set_hdr(r, "ETag", tag);
+  httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
+  if (header(r, "If-None-Match") != tag) return false;
+  httpd_resp_set_status(r, "304 Not Modified");
+  httpd_resp_send(r, nullptr, 0);
+  return true;
+}
+
 static esp_err_t packages(httpd_req_t *r) {
+  if (unchanged(r)) return ESP_OK;
   httpd_resp_set_type(r, "application/json");
   httpd_resp_set_hdr(r, "Content-Encoding", "gzip");
-  httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
   return httpd_resp_send(r, (const char *) packages_start, packages_end - packages_start);
 }
 
@@ -61,9 +74,9 @@ static esp_err_t page(httpd_req_t *r) {
     httpd_resp_set_hdr(r, "Cache-Control", "no-store");
     return httpd_resp_sendstr(r, "Kopplo OS");
   }
+  if (unchanged(r)) return ESP_OK;
   httpd_resp_set_type(r, "text/html; charset=utf-8");
   httpd_resp_set_hdr(r, "Content-Encoding", "gzip");
-  httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
   httpd_resp_set_hdr(r, "X-Frame-Options", "DENY");
   return httpd_resp_send(r, (const char *) page_start, page_end - page_start);
 }
@@ -118,6 +131,8 @@ void web_start(Core &c, Api &a) {
   cfg.uri_match_fn = httpd_uri_match_wildcard;
   cfg.stack_size = 6144;
   cfg.lru_purge_enable = true;
+  cfg.max_open_sockets = 10;                           // a browser opens up to six at once
+  cfg.backlog_conn = 8;
   httpd_handle_t h;
   ESP_ERROR_CHECK(httpd_start(&h, &cfg));
   auto get = [h](const char *uri, esp_err_t (*fn)(httpd_req_t *)) {

@@ -1,0 +1,39 @@
+{
+  "id": "sensibo",
+  "type": "integration",
+  "name": "Sensibo",
+  "version": "1.0.0",
+  "description": "Air conditioners and air heat pumps with Sensibo: room temperature, humidity and what the unit does, and if you want also on, off and temperature.",
+  "category": "climate",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://sensibo.github.io",
+  "memory_kb": 192,
+  "permissions": {
+    "hosts": [
+      "home.sensibo.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key, made at home.sensibo.com/me/api",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "control",
+      "label": "Allow changing the unit from the hub",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

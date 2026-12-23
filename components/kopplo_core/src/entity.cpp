@@ -29,11 +29,19 @@ Entity *EntityStore::find(const std::string &id) {
 
 void EntityStore::update(Entity &e, Value v, int64_t now) {
   if (v.type == ValueType::Number && !std::isfinite(v.num)) v = Value();
+  bool first = !e.updated;
   e.updated = now;
-  if (e.value == v) return;
+  if (e.value == v) { if (first) e.rev = ++rev_; return; }
+  e.rev = ++rev_;
   e.value = std::move(v);
   e.changed = now;
   if (listener_) listener_(e);
+}
+
+void EntityStore::set_series(Entity &e, std::vector<Slot> s) {
+  if (s.size() == e.series.size() && std::equal(s.begin(), s.end(), e.series.begin(), [](const Slot &a, const Slot &b) { return a.start == b.start && a.end == b.end && a.value == b.value; })) return;
+  e.series = std::move(s);
+  e.rev = e.series_rev = ++rev_;
 }
 
 // Keys sort by "<package>.", so one package is one block in the map.
@@ -47,7 +55,7 @@ void EntityStore::set_unavailable(const std::string &package, int64_t now) {
   const std::string from = package + ".";
   for (auto it = items_.lower_bound(from); it != items_.end() && it->first.compare(0, from.size(), from) == 0; ++it) {
     update(it->second, Value(), now);
-    it->second.series.clear();
+    if (!it->second.series.empty()) { it->second.series.clear(); it->second.series_rev = it->second.rev = ++rev_; }
   }
 }
 

@@ -1,0 +1,31 @@
+{
+  "id": "daikin",
+  "type": "integration",
+  "name": "Daikin",
+  "version": "1.0.0",
+  "description": "Air heat pumps from Daikin with the older Wi-Fi adapter (BRP069 and similar with firmware 1.x), read directly over the home network. Reads only.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Behaviour of the BRP069 adapters",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "addresses",
+      "label": "Addresses, with commas between them (at most 6)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "address": "192.168.1.43",
+    "control": true
+  },
+  "answers": [
+    {
+      "url": "http://192.168.1.43/api/status?filter=",
+      "body": {
+        "alw": true,
+        "car": 2,
+        "eto": 1234500,
+        "nrg": [
+          231,
+          230,
+          232,
+          0,
+          15.9,
+          15.8,
+          16,
+          3672,
+          3634,
+          3712,
+          0,
+          11018,
+          99,
+          99,
+          99,
+          0
+        ],
+        "wh": 5250.5,
+        "amp": 16,
+        "frc": 0
+      }
+    }
+  ],
+  "expect": {
+    "status": "Charging",
+    "power": 11018,
+    "current_l1": 15.9,
+    "session_energy": 5.2505,
+    "total_energy": 1234.5,
+    "allowed": true,
+    "mode": "Automatic",
+    "current_limit": 16
+  }
+}

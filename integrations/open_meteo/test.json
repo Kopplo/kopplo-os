@@ -10,6 +10,6 @@
       }
     }
   ],
-  "expect": { "temperature": 6.4, "weather_code": 3, "solar_forecast": 120 },
+  "expect": { "temperature": 6.4, "condition": "Overcast", "solar_forecast": 120 },
   "expect_periods": { "temperature_forecast": 2 }
 }

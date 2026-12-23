@@ -1,0 +1,37 @@
+{
+  "id": "goe_charger",
+  "type": "integration",
+  "name": "go-e Charger",
+  "version": "1.0.0",
+  "description": "Car charger from go-e, read directly over the home network: status, power and energy, and if you want also start, stop and current. Turn on \"Local HTTP API v2\" in the go-e app first.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://github.com/goecharger/go-eCharger-API-v2",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the charger",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "control",
+      "label": "Allow start, stop and setting the current from the hub",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

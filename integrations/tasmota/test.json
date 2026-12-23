@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "addresses": "192.168.1.42",
+    "control": true
+  },
+  "answers": [
+    {
+      "url": "http://192.168.1.42/cm?cmnd=Status%200",
+      "body": {
+        "Status": {
+          "DeviceName": "Plug",
+          "FriendlyName": [
+            "Coffee"
+          ]
+        },
+        "StatusNET": {
+          "Mac": "AA:BB:CC:DD:EE:01"
+        },
+        "StatusSNS": {
+          "Time": "2026-12-23T07:00:00",
+          "ENERGY": {
+            "Total": 12.5,
+            "Today": 0.25,
+            "Power": 860,
+            "Voltage": 231
+          },
+          "DS18B20": {
+            "Temperature": 21.5
+          },
+          "TempUnit": "C"
+        },
+        "StatusSTS": {
+          "POWER": "ON"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "tddee01_switch": true,
+    "tddee01_power": 860,
+    "tddee01_today": 0.25,
+    "tddee01_ds18b20_temperature": 21.5
+  }
+}

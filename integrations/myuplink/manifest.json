@@ -1,0 +1,39 @@
+{
+  "id": "myuplink",
+  "type": "integration",
+  "name": "myUplink",
+  "version": "1.0.0",
+  "description": "Heat pumps from NIBE, Contura, Høiax and others that are connected to myUplink: temperatures, compressor, energy and alarms. Reads only.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://api.myuplink.com/swagger",
+  "memory_kb": 640,
+  "permissions": {
+    "hosts": [
+      "api.myuplink.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "client",
+      "label": "Client identifier, made at dev.myuplink.com",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Client secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "device",
+      "label": "Which heat pump, when you have more than one",
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "default": 1
+    }
+  ]
+}

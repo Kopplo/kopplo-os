@@ -83,6 +83,7 @@ void Api::start() {
   has_place_ = h["latitude"].is<double>() && h["longitude"].is<double>();
   latitude_ = json_number(h["latitude"] | 0.0);
   longitude_ = json_number(h["longitude"] | 0.0);
+  core_.automations.place(has_place_, latitude_, longitude_);
   std::string language = h["language"] | "en";
   core_.set_language(valid_language(language) ? language : "en");
   if (!read_file(root_ + "/auth.json", s, 4096)) return;
@@ -293,6 +294,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     hash_.clear();
     logins_.clear();
     ai_access_.clear();
+    core_.automations.clear();
     while (!mcp.proposals().empty()) mcp.forget(std::string(mcp.proposals().begin()->first));
     start();
     if (start_over) start_over();
@@ -315,6 +317,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
       latitude_ = std::round(la * 100) / 100;
       longitude_ = std::round(lo * 100) / 100;
       has_place_ = true;
+      core_.automations.place(true, latitude_, longitude_);
     }
     std::string name = in["name"] | name_, place = in["place"] | place_;
     if (name.size() > 100 || place.size() > 100) return fail(400, "The name is too long");
@@ -329,6 +332,31 @@ ApiResponse Api::handle(const ApiRequest &r) {
     if (!set_tailscale(in["on"] | false, in["key"] | "", err)) return fail(400, err);
     if (restart) restart();
     return out;
+  }
+  if (path == "/api/live" && m == "GET") {              // ?rev, asked every other second, so as little as possible
+    out.body = core_.live_json((uint32_t) strtoul(query.c_str(), nullptr, 10));
+    return out;
+  }
+  if (path == "/api/resources" && m == "GET") {
+    out.body = core_.resources_json();
+    if (board_load) { out.body.pop_back(); out.body += "," + board_load() + "}"; }
+    return out;
+  }
+  if (path == "/api/automations" || path.compare(0, 17, "/api/automations/") == 0) {
+    std::string id = path.size() > 17 ? path.substr(17) : "";
+    if (m == "GET" && id.empty()) { out.body = core_.automations.json(); return out; }
+    if (m == "DELETE") return result(core_.automations.remove(id, err), err);
+    if (m == "POST" && id.size() > 4 && id.compare(id.size() - 4, 4, "/run") == 0) return result(core_.automations.run(id.substr(0, id.size() - 4), err), err);
+    if (m == "PUT") {                                  // without an id: a new one
+      if (deserializeJson(in, r.body) || !in.is<JsonObject>()) return fail(400, "Bad request");
+      if (!core_.automations.save(id, in.as<JsonObjectConst>(), "", err)) return fail(400, err);
+      JsonDocument d;
+      d["id"] = id;
+      out.body.clear();
+      serializeJson(d, out.body);
+      return out;
+    }
+    return fail(404, "Not found");
   }
   if (path == "/api/log" && m == "GET") { out.body = core_.log_json(); return out; }
   if (path == "/api/ai" || path.compare(0, 8, "/api/ai/") == 0) return ai_(m, path.size() > 8 ? path.substr(8) : "", r.body);

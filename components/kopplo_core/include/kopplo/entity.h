@@ -35,6 +35,7 @@ struct Entity {
   std::vector<std::string> options;
   Value value;
   int64_t changed{0}, updated{0};
+  uint32_t rev{0}, series_rev{0};   // counts up with every change, so the page only asks for what is new
   std::vector<Slot> series;
 };
 
@@ -46,6 +47,8 @@ class EntityStore {
   Entity *find(const std::string &id);
   const std::map<std::string, Entity> &all() const { return items_; }
   void update(Entity &e, Value v, int64_t now);
+  void set_series(Entity &e, std::vector<Slot> s);
+  uint32_t rev() const { return rev_; }
   void remove_package(const std::string &package);
   void set_unavailable(const std::string &package, int64_t now);
   size_t count(const std::string &package) const;
@@ -59,7 +62,7 @@ class EntityStore {
  private:
   std::map<std::string, Entity> items_;
   Listener listener_;
-  uint32_t next_{0};
+  uint32_t next_{0}, rev_{1};
 };
 
 }  // namespace kopplo

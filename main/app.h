@@ -6,6 +6,7 @@
 void board_init();                                     // power and pins, before the network
 kopplo::Platform &esp_platform();
 bool storage_mount(std::string &err);
+std::string board_load();                              // JSON members: processor, memory, storage
 
 // All on the core's thread.
 void network_start(bool setup_network);                // joins the saved Wi-Fi and/or opens "Kopplo setup"

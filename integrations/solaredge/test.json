@@ -1,0 +1,68 @@
+{
+  "settings": {
+    "site": "12345",
+    "key": "K"
+  },
+  "answers": [
+    {
+      "url": "https://monitoringapi.solaredge.com/site/12345/currentPowerFlow?api_key=K",
+      "body": {
+        "siteCurrentPowerFlow": {
+          "updateRefreshRate": 3,
+          "unit": "kW",
+          "connections": [
+            {
+              "from": "PV",
+              "to": "Load"
+            },
+            {
+              "from": "LOAD",
+              "to": "Grid"
+            }
+          ],
+          "GRID": {
+            "status": "Active",
+            "currentPower": 1.5
+          },
+          "LOAD": {
+            "status": "Active",
+            "currentPower": 0.9
+          },
+          "PV": {
+            "status": "Active",
+            "currentPower": 2.4
+          },
+          "STORAGE": {
+            "status": "Idle",
+            "currentPower": 0.0,
+            "chargeLevel": 80
+          }
+        }
+      }
+    },
+    {
+      "url": "https://monitoringapi.solaredge.com/site/12345/overview?api_key=K",
+      "body": {
+        "overview": {
+          "lifeTimeData": {
+            "energy": 761985.75
+          },
+          "lastDayData": {
+            "energy": 4200
+          },
+          "currentPower": {
+            "power": 2400
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "solar": 2400,
+    "house": 900,
+    "grid": -1500,
+    "battery": 80,
+    "solar_today": 4.2,
+    "solar_total": 761.98575
+  }
+}

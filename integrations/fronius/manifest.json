@@ -1,0 +1,31 @@
+{
+  "id": "fronius",
+  "type": "integration",
+  "name": "Fronius",
+  "version": "1.0.0",
+  "description": "Solar power, battery, house and grid from a Fronius inverter (Symo, Primo, GEN24), read directly over the home network. Turn on \"Solar API\" on the inverter's own page first.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Fronius Solar API V1",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the inverter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 10
+    }
+  ]
+}

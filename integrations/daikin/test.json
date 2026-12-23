@@ -1,0 +1,27 @@
+{
+  "settings": {
+    "addresses": "192.168.1.47"
+  },
+  "answers": [
+    {
+      "url": "http://192.168.1.47/common/basic_info",
+      "body": "ret=OK,type=aircon,reg=eu,name=%4c%69%76%69%6e%67,mac=A408EA112233"
+    },
+    {
+      "url": "http://192.168.1.47/aircon/get_sensor_info",
+      "body": "ret=OK,htemp=21.0,hhum=-,otemp=-3.0,err=0,cmpfreq=44"
+    },
+    {
+      "url": "http://192.168.1.47/aircon/get_control_info",
+      "body": "ret=OK,pow=1,mode=4,adv=,stemp=22.0,shum=0"
+    }
+  ],
+  "expect": {
+    "d112233_indoor": 21,
+    "d112233_outdoor": -3,
+    "d112233_compressor": 44,
+    "d112233_on": true,
+    "d112233_mode": "Heating",
+    "d112233_target": 22
+  }
+}

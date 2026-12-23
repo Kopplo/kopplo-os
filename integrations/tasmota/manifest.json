@@ -1,0 +1,42 @@
+{
+  "id": "tasmota",
+  "type": "integration",
+  "name": "Tasmota",
+  "version": "1.0.0",
+  "description": "Plugs, switches and sensors with Tasmota firmware, read directly over the home network. No broker is needed.",
+  "category": "energy",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://tasmota.github.io/docs/Commands",
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "addresses",
+      "label": "Addresses, with commas between them (at most 8)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password of the devices, if they have one",
+      "type": "secret"
+    },
+    {
+      "key": "control",
+      "label": "Allow switching on and off from the hub",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

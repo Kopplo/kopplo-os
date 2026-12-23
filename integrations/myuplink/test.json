@@ -1,0 +1,144 @@
+{
+  "settings": {
+    "client": "id",
+    "secret": "s"
+  },
+  "answers": [
+    {
+      "url": "https://api.myuplink.com/oauth/token",
+      "method": "POST",
+      "body": {
+        "access_token": "t",
+        "expires_in": 3600
+      }
+    },
+    {
+      "url": "https://api.myuplink.com/v2/systems/me",
+      "body": {
+        "page": 1,
+        "systems": [
+          {
+            "systemId": "1",
+            "name": "Home",
+            "hasAlarm": false,
+            "devices": [
+              {
+                "id": "pump-r-1234-aa",
+                "connectionState": "Connected",
+                "product": {
+                  "name": "F730"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.myuplink.com/v2/devices/pump-r-1234-aa/points",
+      "body": [
+        {
+          "category": "X {1}",
+          "parameterId": "40004",
+          "parameterName": "Current outd temp (BT1)",
+          "parameterUnit": "°C",
+          "writable": false,
+          "value": -9.3,
+          "strVal": "-9.3",
+          "enumValues": []
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "40013",
+          "parameterName": "Hot water top (BT7)",
+          "parameterUnit": "°C",
+          "writable": false,
+          "value": 46,
+          "strVal": "46",
+          "enumValues": []
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "40014",
+          "parameterName": "Hot water char­ging (BT6)",
+          "parameterUnit": "°C",
+          "writable": false,
+          "value": 44.4,
+          "strVal": "44.4",
+          "enumValues": []
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "40047",
+          "parameterName": "Supply line (BT61)",
+          "parameterUnit": "°C",
+          "writable": false,
+          "value": -32768,
+          "strVal": "-32768",
+          "enumValues": []
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "43427",
+          "parameterName": "Status com­pressor",
+          "parameterUnit": "",
+          "writable": false,
+          "value": 60,
+          "strVal": "60",
+          "enumValues": [
+            {
+              "value": "20",
+              "text": "off",
+              "icon": ""
+            },
+            {
+              "value": "60",
+              "text": "runs",
+              "icon": ""
+            }
+          ]
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "47011",
+          "parameterName": "Heating offset climate system 1",
+          "parameterUnit": "",
+          "writable": true,
+          "value": 1,
+          "strVal": "1",
+          "enumValues": []
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "40940",
+          "parameterName": "Degree minutes",
+          "parameterUnit": "",
+          "writable": false,
+          "value": -875,
+          "strVal": "-875",
+          "enumValues": []
+        },
+        {
+          "category": "X {1}",
+          "parameterId": "43108",
+          "parameterName": "Fan mode",
+          "parameterUnit": "%",
+          "writable": false,
+          "value": 55,
+          "strVal": "55",
+          "enumValues": []
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "p40004": -9.3,
+    "p40013": 46,
+    "p40014": 44.4,
+    "p43427": "Runs",
+    "p40940": -875,
+    "p43108": 55,
+    "alarm": false,
+    "online": true
+  }
+}

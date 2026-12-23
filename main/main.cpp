@@ -34,6 +34,7 @@ static void core_task(void *) {
     return std::string("\"version\":\"") + esp_app_get_description()->version + "\",\"chip\":\"" CONFIG_IDF_TARGET "\",\"free_internal\":" +
            std::to_string(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)) + ",\"total_memory\":" + std::to_string(heap_caps_get_total_size(MALLOC_CAP_SPIRAM)) + "," + tailscale_info();
   };
+  api.board_load = board_load;
   std::string err;
   bool ok = storage_mount(err);
   if (ok) {
@@ -52,11 +53,17 @@ static void core_task(void *) {
 
   esp_task_wdt_add(nullptr);
   bool confirmed = false;
+  int64_t told = -3600000000LL;
   for (;;) {
     esp_task_wdt_reset();
     uint32_t wait = core.loop();
     wait = std::min(wait, network_check());
     tailscale_check();
+    if (esp_timer_get_time() - told > 3600000000LL) {  // once an hour, to see over days whether memory leaks away
+      told = esp_timer_get_time();
+      ESP_LOGI("kopplo", "free memory: %u KB fast (least %u), %u KB large", (unsigned) (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
+               (unsigned) (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), (unsigned) (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
+    }
     if (restart_at && esp_timer_get_time() > restart_at) esp_restart();
     if (!confirmed && esp_platform().micros() > 120000000ULL) {
       confirmed = true;

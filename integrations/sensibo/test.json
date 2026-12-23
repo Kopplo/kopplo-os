@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "key": "abc123",
+    "control": true
+  },
+  "answers": [
+    {
+      "url": "https://home.sensibo.com/api/v2/users/me/pods?fields=",
+      "body": {
+        "status": "success",
+        "result": [
+          {
+            "id": "ABC999",
+            "room": {
+              "name": "Hallway",
+              "icon": "Lounge"
+            },
+            "acState": {
+              "on": true,
+              "mode": "heat",
+              "fanLevel": "high",
+              "targetTemperature": 25
+            },
+            "measurements": {
+              "temperature": 21.2,
+              "humidity": 32.9,
+              "rssi": -45
+            },
+            "connectionStatus": {
+              "isAlive": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "abc999_temperature": 21.2,
+    "abc999_humidity": 32.9,
+    "abc999_on": true,
+    "abc999_target": 25,
+    "abc999_mode": "Heating"
+  }
+}

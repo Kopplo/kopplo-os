@@ -76,6 +76,8 @@ class Script {
   static int l_json_decode_(lua_State *L);
   static int l_json_encode_(lua_State *L);
   static int l_get_(lua_State *L);
+  static int l_keep_(lua_State *L);
+  static int l_kept_(lua_State *L);
   static int l_get_series_(lua_State *L);
   static int l_set_(lua_State *L);
   static int l_on_change_(lua_State *L);
@@ -92,8 +94,10 @@ class Script {
   lua_State *L_{nullptr};
   Usage usage_;
   uint32_t deadline_{0};
+  size_t clean_{0};                                    // memory after the last cleaning
   bool killed_{false};
   std::string error_, status_;
+  uint32_t keeps_{0}, keeps_from_{0};
   std::vector<Timer> timers_;
   std::vector<Watch> watches_;
   std::map<std::string, int> setters_;

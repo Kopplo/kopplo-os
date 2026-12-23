@@ -27,6 +27,12 @@ static const Tool TOOLS[] = {
     {"read_package", "The manifest and Lua code of an installed package, to learn from or to improve.", R"({"type":"object","properties":{"package":{"type":"string"}},"required":["package"]})", false},
     {"propose_package", "Hands in a new package, or a new version of one. It is checked, but it runs only after the owner has approved it on the hub's page. Afterwards use list_packages and get_log to see how it does.",
      R"({"type":"object","properties":{"manifest":{"type":"object","description":"The contents of manifest.json"},"code":{"type":"string","description":"The contents of main.lua"}},"required":["manifest","code"]})", false},
+    {"list_automations", "The owner's automations: when, if, then, and afterwards.", R"({"type":"object","properties":{}})", false},
+    {"propose_automation", "Suggests a simple automation without code. It is saved turned off; the owner looks at it and turns it on. "
+     "when (any of): {type:'value',entity,op:'above|below|is|not',value,for:seconds} | {type:'time',at:minutes after midnight,days:bits with 1 for Monday} | {type:'sun',op:'rise|set',offset:minutes}. "
+     "if (all of): value without for | {type:'time',at,to,days} | {type:'sun',op:'up|down'}. then, in order: {type:'set',entity,value} | {type:'wait',seconds}. after: steps for when no value under 'when' is so any more. "
+     "For anything more, propose a package of type 'script'.",
+     R"({"type":"object","properties":{"name":{"type":"string"},"when":{"type":"array","items":{"type":"object"}},"if":{"type":"array","items":{"type":"object"}},"then":{"type":"array","items":{"type":"object"}},"after":{"type":"array","items":{"type":"object"}}},"required":["name","when","then"]})", false},
     {"set_value", "Changes a value that list_values shows as writable, such as a switch. This acts on real devices.",
      R"({"type":"object","properties":{"id":{"type":"string"},"value":{"type":["boolean","number","string"]}},"required":["id","value"]})", true},
     {"set_settings", "Changes settings of a package, which then starts again. Not passwords.",
@@ -140,7 +146,7 @@ McpResponse Mcp::handle(const McpRequest &r) {
       o["name"] = t.name;
       o["description"] = t.text;
       o["inputSchema"] = serialized(t.schema);
-      o["annotations"]["readOnlyHint"] = !t.change && strcmp(t.name, "propose_package") != 0;
+      o["annotations"]["readOnlyHint"] = !t.change && strncmp(t.name, "propose_", 8) != 0;
       if (t.change) o["annotations"]["destructiveHint"] = true;
       o["annotations"]["openWorldHint"] = t.change;
     }
@@ -189,6 +195,15 @@ McpResponse Mcp::handle(const McpRequest &r) {
       }
     } else if (tool == "list_packages") {
       say = core_.packages_json();
+    } else if (tool == "list_automations") {
+      say = core_.automations.json();
+    } else if (tool == "propose_automation") {
+      JsonDocument d;
+      d.set(a);
+      d["on"] = false;
+      std::string none;
+      ok = core_.automations.save(none, d.as<JsonObjectConst>(), r.client, err);
+      say = ok ? "Saved, but turned off. The owner finds it on the hub's page under Automations and turns it on there." : err;
     } else if (tool == "get_log") {
       say = core_.log_json(package);
     } else if (tool == "package_guide") {

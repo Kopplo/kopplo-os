@@ -6,16 +6,20 @@ The core knows no device, brand or country. Everything else is a package that yo
 
 - **Integrations** talk to a device or a service, such as a weather forecast.
 - **Add-ons** use the values from your integrations, such as "when is electricity cheapest today?".
+- **Automations** do things by themselves: *when* it gets dark, *only if* somebody is home, *then* turn on the light, and *afterwards* turn it off again. No code.
+- **The Lab** is for what automations cannot say: small Lua programs, written on the hub's page by you or by your own AI.
 
 ![The home page](docs/images/home.png)
 
-> **Early version.** The core, the web page and the first packages work. Several integrations were written from the manufacturers' descriptions and not yet tried on a real device; see the list. Not there yet: automations and the screen.
+![An automation, the Lab and the use of resources, on a phone](docs/images/automations.png)
+
+> **Early version.** The core, the web page and the first packages work. Several integrations were written from the manufacturers' descriptions and not yet tried on a real device; see the list. Not there yet: the hub's own screen.
 
 ## What it promises
 
 - **Packages stay in their box.** Each has its own memory limit and time limit, may only contact the addresses it lists, and only sees other packages' values if you agreed to it at installation.
 - **Removing means removed.** Values, settings, passwords and memory are all given back. The tests check this down to the last byte.
-- **You see what it costs.** Memory, processor time and requests are shown for every package.
+- **You see what it costs.** Settings, Resources shows processor and memory in percent, in total and for every package.
 - **It survives mistakes.** An update that does not start is undone. After three restarts in a row the hub starts without packages, so you can remove the one that caused it.
 
 - **Your own AI can help.** Claude, Gemini and others on your computer can read the hub through MCP and write a package for you. It runs only after you have approved it on the hub's page. See [AI access](docs/ai.md).
@@ -33,10 +37,15 @@ The core knows no device, brand or country. Everything else is a package that yo
 | Mitsubishi Ecodan (MELCloud) | cloud | the same reading in an earlier version |
 | Easee with Equalizer | cloud | the same reading in an earlier version |
 | Zaptec | cloud | not yet |
+| Philips Hue, Tasmota, HomeWizard | home network | not yet |
+| Daikin (older adapters), Systemair SAVE | home network | not yet |
+| Fronius, Sungrow SH, go-e Charger | home network | not yet |
+| Tibber, SMHI, SolarEdge | internet | not yet |
+| myUplink (NIBE and others), Sensibo, Airthings | cloud | not yet |
 | Energy-Charts, Elpriset just nu, Open-Meteo | internet | yes |
 | Cheapest hours | add-on | yes |
 
-All of them only read, except Shelly, which can switch when you allow it in its settings.
+All of them only read. Shelly, Tasmota, Philips Hue, Sensibo and go-e can also be controlled when you allow it in their settings.
 
 ## Made for every country
 
@@ -66,7 +75,7 @@ In an [ESP-IDF 5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32p
 
 ```
 python tools/build.py m5stack_tab5
-python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.4.0-m5stack_tab5-full.bin
+python -m esptool --chip esp32p4 write_flash 0x0 dist/kopplo-os-0.5.0-m5stack_tab5-full.bin
 ```
 
 This erases what was on the board.

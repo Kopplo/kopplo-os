@@ -1,0 +1,83 @@
+{
+  "settings": {
+    "address": "192.168.1.45",
+    "control": true
+  },
+  "answers": [
+    {
+      "url": "http://192.168.1.45/api/abc-1/lights",
+      "body": {
+        "1": {
+          "state": {
+            "on": true,
+            "bri": 127,
+            "reachable": true
+          },
+          "name": "Kitchen",
+          "type": "Dimmable light"
+        },
+        "4": {
+          "state": {
+            "on": true,
+            "bri": 10,
+            "reachable": false
+          },
+          "name": "Attic"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.45/api/abc-1/sensors",
+      "body": {
+        "1": {
+          "state": {
+            "daylight": null
+          },
+          "config": {
+            "on": true
+          },
+          "name": "Daylight",
+          "type": "Daylight"
+        },
+        "6": {
+          "state": {
+            "temperature": 2134
+          },
+          "config": {
+            "battery": 90
+          },
+          "name": "Hall temperature",
+          "type": "ZLLTemperature"
+        },
+        "7": {
+          "state": {
+            "presence": false
+          },
+          "config": {
+            "battery": 90
+          },
+          "name": "Hall motion",
+          "type": "ZLLPresence"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.45/api",
+      "method": "POST",
+      "body": [
+        {
+          "success": {
+            "username": "abc-1"
+          }
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "light1": true,
+    "light1_level": 50,
+    "sensor6": 21.34,
+    "sensor7": false,
+    "sensor7_battery": 90
+  }
+}

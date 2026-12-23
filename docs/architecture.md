@@ -5,6 +5,9 @@
 - **A package is one file**, `<id>.kpkg`: a line with the signature, then JSON with the manifest and the code. Installing writes a new file and renames it; the previous version stays beside it as `.prev`. A power cut leaves the old or the new version, never half of one.
 - **Each package has its own Lua state.** Its memory comes from a limited pool in the external RAM. An instruction counter stops code that runs too long, also when it tries to catch the error.
 - **Lua is compiled as C++**, so a Lua error is an exception and C++ objects are cleaned up. Changes to Lua itself are listed in `components/lua/README.md`.
+- **Automations are data, not code.** The core looks at a trigger only when one of its values changes or a minute begins, so a hundred of them cost next to nothing. "Afterwards" is remembered in the flash: a power cut does not leave a heater on. One that runs more than 20 times in a minute is turned off.
+- **The page asks for changes only.** `/api/live?<number>` gives the values that are newer than the number, about 70 bytes when nothing happened, every other second and only while somebody looks. The page and the package list are sent once and then answered with "not changed".
+- **Lua gives memory back early.** After a run that made a package half as large again, its garbage is collected at once.
 - **Network rights are checked by the core**, not by the package. Addresses that could be read in two ways are refused.
 - **English is the key.** Texts are looked up by their English wording, in the page and in packages, so a missing translation shows English. Ids and keys are never translated.
 - **The page** asks the browser, not the hub, to download packages. The hub checks the signature. That saves memory on the hub.

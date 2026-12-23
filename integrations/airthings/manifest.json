@@ -1,0 +1,32 @@
+{
+  "id": "airthings",
+  "type": "integration",
+  "name": "Airthings",
+  "version": "1.0.0",
+  "description": "Radon, carbon dioxide, temperature, humidity and air quality from Airthings devices that are connected to its cloud through a hub or Wi-Fi.",
+  "category": "climate",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://consumer-api-doc.airthings.com",
+  "memory_kb": 192,
+  "permissions": {
+    "hosts": [
+      "accounts-api.airthings.com",
+      "consumer-api.airthings.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "client",
+      "label": "Client ID, made at consumer-api-doc.airthings.com",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Client secret",
+      "type": "secret",
+      "required": true
+    }
+  ]
+}

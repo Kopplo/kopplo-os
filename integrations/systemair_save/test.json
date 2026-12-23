@@ -1,0 +1,52 @@
+{
+  "unit": 1,
+  "settings": {
+    "address": "192.168.1.46"
+  },
+  "input_registers": {
+    "12101": [
+      65484,
+      181
+    ],
+    "12543": [
+      215
+    ],
+    "1160": [
+      3
+    ],
+    "14000": [
+      45,
+      42
+    ],
+    "14102": [
+      88
+    ],
+    "7004": [
+      0,
+      100
+    ],
+    "15900": [
+      0,
+      0,
+      0
+    ]
+  },
+  "registers": {
+    "2000": [
+      190
+    ]
+  },
+  "expect": {
+    "outdoor": -5.2,
+    "supply": 18.1,
+    "extract": 21.5,
+    "humidity": null,
+    "mode": "Refresh",
+    "supply_fan": 45,
+    "extract_fan": 42,
+    "recovery": 88,
+    "filter_days": 75,
+    "alarm": false,
+    "setpoint": 19
+  }
+}

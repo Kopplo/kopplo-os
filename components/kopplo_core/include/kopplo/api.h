@@ -30,7 +30,8 @@ class Api {
   bool needs_setup() const { return hash_.empty(); }
   // The board adds: extra facts for /api/hub, the same for the network (both JSON object text without
   // braces), the Wi-Fi networks around (JSON), joining one, and forgetting everything and restarting.
-  std::function<std::string()> hub_info, network_info, list_wifi;
+  // board_load: what the processor, memory and storage of this board are doing, JSON members as well.
+  std::function<std::string()> hub_info, network_info, list_wifi, board_load;
   std::function<void()> start_over, restart;
   std::function<bool(bool on, const std::string &key, std::string &err)> set_tailscale;     // then restarts
   Mcp mcp;

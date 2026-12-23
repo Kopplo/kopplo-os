@@ -8,6 +8,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include "kopplo/automations.h"
 #include "kopplo/entity.h"
 #include "kopplo/package.h"
 #include "kopplo/platform.h"
@@ -27,6 +28,8 @@ struct Installed {
   Words words;                                         // translations into the hub's language
   std::unique_ptr<Script> script;
   uint32_t retry_at{0}, retry_delay{0};
+  uint64_t cpu_before{0};
+  float load{0};                                       // percent of one processor core, lately
 };
 
 bool read_file(const std::string &path, std::string &out, size_t max);
@@ -40,7 +43,8 @@ class Core {
   static constexpr size_t MEMORY_RESERVE = 4 * 1024 * 1024;   // never given to packages
   static constexpr size_t MAX_PACKAGES = 40;
 
-  Core(Platform &platform, std::string root) : platform_(platform), root_(std::move(root)) {}
+  Core(Platform &platform, std::string root) : automations(*this, root), platform_(platform), root_(std::move(root)) {}
+  Automations automations;
   ~Core();
 
   bool start(std::string &err);
@@ -70,6 +74,13 @@ class Core {
   // JSON for the web page and the AI. Secrets are never included.
   std::string packages_json() const;
   std::string entities_json(const std::string &package = "") const;
+  // What has changed since the caller last asked: values only. A new `shape` means that something else
+  // changed (a package, an automation, a new value) and the lists should be read again.
+  std::string live_json(uint32_t since) const;
+  void touch() { shape_++; }
+  std::string kept(const std::string &id, const std::string &key) const;
+  bool keep(const std::string &id, const std::string &key, const std::string &value, std::string &err);
+  std::string resources_json() const;
   // The latest messages, [[time, level, package, text], ...]. In memory only.
   std::string log_json(const std::string &package = "") const;
   void log(char level, const std::string &tag, const std::string &text);
@@ -89,6 +100,9 @@ class Core {
   bool save_settings_(const Installed &p, std::string &err);
   void changed_(const Entity &e);
 
+  void measure_();
+  uint32_t shape_{1};
+  uint64_t measured_{0}, busy_us_{0};
   struct LogLine { int64_t time; char level; std::string tag, text; };
   static constexpr size_t MAX_LOG = 150;
   std::deque<LogLine> log_;

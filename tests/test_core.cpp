@@ -691,11 +691,79 @@ static void test_mcp() {
   { Api later(c, d.p); later.start(); ApiRequest q; q.method = "POST"; q.path = "/mcp"; q.authorization = "Bearer " + key; q.body = R"({"jsonrpc":"2.0","id":2,"method":"ping"})"; CHECK(later.handle(q).status == 200); }
 }
 
+static void test_automations() {
+  Fake f; Dir d; std::string err;
+  setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1); tzset();
+  f.epoch = 1798012740 - 60;                            // Wednesday 23 December 2026, 08:58 in Stockholm
+  auto c = std::make_unique<Core>(f, d.p);
+  CHECK(c->start(err));
+  CHECK(c->install(simple(f, "kopplo.entity{key='t', name='T', unit='C'} kopplo.entity{key='sw', name='Fan', type='switch', on_set=function(v) n = (n or 0) + 1 kopplo.update('sw', v) kopplo.update('n', n) end} kopplo.entity{key='n', name='N'} kopplo.entity{key='in', name='In', type='number', min=-50, max=50, on_set=function(v) kopplo.update('t', v) end} kopplo.update('t', 10)"), false, err));
+  std::string pkg = c->packages().begin()->first;
+  auto e = [&](const char *k) { return pkg + "." + k; };
+  auto warm = [&](double t) { c->set_value(e("in"), Value::number(t), "test", err); run(f, *c, 2); };
+  auto fan = [&] { return val(*c, e("sw")); };
+  auto make = [&](std::string id, std::string j) {
+    for (size_t p; (p = j.find("$")) != std::string::npos;) j.replace(p, 1, pkg + ".");
+    JsonDocument doc; deserializeJson(doc, j);
+    err.clear();
+    return c->automations.save(id, doc.as<JsonObjectConst>(), "", err) ? id : "";
+  };
+  const std::string on = R"({"type":"set","entity":"$sw","value":true})", off = R"({"type":"set","entity":"$sw","value":false})";
+  const std::string hot = R"({"type":"value","entity":"$t","op":"above","value":25})";
+  // mistakes are explained
+  CHECK(make("", R"({"name":"x","when":[],"then":[)" + on + "]}").empty() && err == "Choose when it should happen");
+  CHECK(make("", R"({"name":"x","when":[)" + hot + R"(],"then":[]})").empty() && make("", R"({"name":"","when":[)" + hot + R"(],"then":[)" + on + "]}").empty());
+  CHECK(make("", R"({"name":"x","when":[{"type":"time","at":1500}],"then":[)" + on + "]}").empty() && make("nope", R"({"name":"x","when":[)" + hot + R"(],"then":[)" + on + "]}").empty());
+  CHECK(make("", R"({"name":"x","when":[{"type":"time","at":100}],"then":[)" + on + R"(],"after":[)" + off + "]}").empty());
+  // a value passes a limit: once, and afterwards the other way
+  std::string a = make("", R"({"name":"Hot","when":[)" + hot + R"(],"then":[)" + on + R"(],"after":[)" + off + "]}");
+  CHECK(!a.empty()); run(f, *c, 2); CHECK(!fan().available());
+  warm(26); CHECK(fan().num == 1 && c->automations.all().at(a).active); warm(27); CHECK(val(*c, e("n")).num == 1);
+  warm(20); CHECK(fan().num == 0 && fan().available() && !c->automations.all().at(a).active);
+  // the power goes while it is on, and it is cool again when the hub is back
+  warm(30); CHECK(fan().num == 1);
+  c.reset(); c = std::make_unique<Core>(f, d.p); c->start(err); run(f, *c, 2);
+  CHECK(fan().num == 0 && c->automations.all().size() == 1 && !c->automations.all().at(a).active);
+  // turned off, or removed, in the middle: it cleans up
+  warm(30); CHECK(fan().num == 1);
+  CHECK(make(a, R"({"name":"Hot","on":false,"when":[)" + hot + R"(],"then":[)" + on + R"(],"after":[)" + off + "]}") == a); run(f, *c, 2); CHECK(fan().num == 0);
+  warm(10); warm(30); CHECK(fan().num == 0); CHECK(c->automations.remove(a, err)); warm(10);
+  // for a while, with a condition and a pause
+  a = make("", R"({"name":"Long","when":[{"type":"value","entity":"$t","op":"above","value":25,"for":60}],"if":[{"type":"time","at":480,"to":600,"days":4},{"type":"value","entity":"$sw","op":"is","value":false}],"then":[)" + on + R"(,{"type":"wait","seconds":30},)" + off + "]}");
+  CHECK(!a.empty()); warm(26); run(f, *c, 40); CHECK(fan().num == 0); warm(20); warm(26); run(f, *c, 50); CHECK(fan().num == 0); run(f, *c, 15); CHECK(fan().num == 1); run(f, *c, 32); CHECK(fan().num == 0);
+  CHECK(c->automations.remove(a, err)); warm(10);
+  // the clock: 09:05 on Wednesdays but not on Thursdays
+  setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1); tzset();
+  a = make("", R"({"name":"Clock","when":[{"type":"time","at":)" + std::to_string(9 * 60 + 8) + R"(,"days":4}],"then":[)" + on + "]}");
+  std::string b = make("", R"({"name":"Other day","when":[{"type":"time","at":)" + std::to_string(9 * 60 + 8) + R"(,"days":8}],"then":[)" + off + "]}");
+  { time_t t = f.now(); tm l; localtime_r(&t, &l); int left = (9 * 60 + 8 - l.tm_hour * 60 - l.tm_min) * 60; CHECK(left > 0 && left < 900); run(f, *c, left - 65); CHECK(fan().num == 0); run(f, *c, 130); CHECK(fan().num == 1 && c->automations.all().at(b).last_run == 0); }
+  c->automations.remove(a, err); c->automations.remove(b, err);
+  // two that chase each other are stopped
+  a = make("", R"({"name":"A","when":[{"type":"value","entity":"$sw","op":"is","value":true}],"then":[)" + off + "]}");
+  b = make("", R"({"name":"B","when":[{"type":"value","entity":"$sw","op":"is","value":false}],"then":[)" + on + "]}");
+  run(f, *c, 1); c->set_value(e("sw"), Value::boolean(false), "test", err); run(f, *c, 60);
+  CHECK(!c->automations.all().at(a).on || !c->automations.all().at(b).on);
+  CHECK_HAS(c->automations.json(), "again and again");
+  // by hand
+  CHECK(c->automations.run(a, err) && !c->automations.run("nope", err));
+  // sunrise in Lund on this day is about 08:35, sunset about 15:35
+  c->automations.place(true, 55.7, 13.19);
+  a = make("", R"({"name":"Light","when":[{"type":"value","entity":"$t","op":"above","value":25}],"if":[{"type":"sun","op":"up","offset":0}],"then":[)" + on + "]}");
+  warm(10); warm(30); CHECK(c->automations.all().at(a).result == "Done");
+  { time_t t = f.now(); tm l; localtime_r(&t, &l); f.epoch -= (l.tm_hour * 60 + l.tm_min - 8 * 60 - 20) * 60; } warm(10); warm(30); CHECK(c->automations.all().at(a).result == "The conditions were not met");
+  // what a package keeps for itself is there after a restart and gone with the package
+  { std::string body = body_of(R"({"id":"keeper","name":"Keeper","version":"1.0.0"})", "kopplo.entity{key='k', name='K'} kopplo.update('k', kopplo.kept('key') or 'none') kopplo.keep('key', 'abc')");
+    CHECK(c->install(pack(f, body), false, err)); run(f, *c, 2); CHECK(val(*c, "keeper.k").text == "none");
+    c.reset(); c = std::make_unique<Core>(f, d.p); c->start(err); run(f, *c, 2); CHECK(val(*c, "keeper.k").text == "abc");
+    CHECK(c->uninstall("keeper", err)); CHECK(c->install(pack(f, body), false, err)); run(f, *c, 2); CHECK(val(*c, "keeper.k").text == "none"); CHECK(c->uninstall("keeper", err)); }
+  { std::string live = c->live_json(0); CHECK_HAS(live, ".t\""); JsonDocument j; deserializeJson(j, live); live = c->live_json(j["rev"]); CHECK_HAS(live, "\"values\":[]"); warm(11); CHECK_HAS(c->live_json(j["rev"]), ".t\",11"); }
+}
+
 int main(int argc, char **argv) {   // argument: run only the tests whose name contains it
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

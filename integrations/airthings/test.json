@@ -1,0 +1,75 @@
+{
+  "settings": {
+    "client": "id",
+    "secret": "s"
+  },
+  "answers": [
+    {
+      "url": "https://accounts-api.airthings.com/v1/token",
+      "method": "POST",
+      "body": {
+        "access_token": "t",
+        "expires_in": 10800
+      }
+    },
+    {
+      "url": "https://consumer-api.airthings.com/v1/accounts/77/devices",
+      "body": {
+        "devices": [
+          {
+            "serialNumber": "2930001",
+            "name": "Bedroom",
+            "type": "WAVE_PLUS"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://consumer-api.airthings.com/v1/accounts/77/sensors",
+      "body": {
+        "results": [
+          {
+            "serialNumber": "2930001",
+            "sensors": [
+              {
+                "sensorType": "radonShortTermAvg",
+                "value": 48,
+                "unit": "bq"
+              },
+              {
+                "sensorType": "co2",
+                "value": 612
+              },
+              {
+                "sensorType": "temp",
+                "value": 20.4
+              },
+              {
+                "sensorType": "light",
+                "value": 3
+              }
+            ],
+            "batteryPercentage": 87
+          }
+        ],
+        "hasNext": false
+      }
+    },
+    {
+      "url": "https://consumer-api.airthings.com/v1/accounts",
+      "body": {
+        "accounts": [
+          {
+            "id": "77"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "a2930001_radon": 48,
+    "a2930001_co2": 612,
+    "a2930001_temperature": 20.4,
+    "a2930001_battery": 87
+  }
+}

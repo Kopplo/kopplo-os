@@ -2,7 +2,7 @@
   "id": "open_meteo",
   "type": "integration",
   "name": "Open-Meteo",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Weather now and an hourly temperature forecast for two days. No account needed.",
   "category": "weather",
   "license": "Apache-2.0",

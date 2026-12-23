@@ -1,0 +1,31 @@
+{
+  "id": "homewizard",
+  "type": "integration",
+  "name": "HomeWizard",
+  "version": "1.0.0",
+  "description": "P1 meter, kWh meter, water meter and energy socket from HomeWizard, read directly over the home network. Turn on \"Local API\" in the HomeWizard app first.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://api-documentation.homewizard.com",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the meter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 10
+    }
+  ]
+}

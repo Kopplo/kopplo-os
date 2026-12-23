@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
@@ -96,6 +97,7 @@ bool Core::start(std::string &err) {
     if (!load_package_(id, e)) log('E', id, "could not be loaded: " + e);
   }
   for (auto &id : ids) start_package_(id);
+  if (!safe_mode_) automations.start();
   return true;
 }
 
@@ -129,6 +131,8 @@ uint32_t Core::loop() {
     }
   }
   for (auto &id : restart) { start_package_(id); next = 0; }
+  next = std::min(next, automations.loop());
+  measure_();
   std::lock_guard<std::mutex> l(mu_);
   return queue_.empty() ? next : 0;
 }
@@ -166,6 +170,7 @@ bool Core::load_package_(const std::string &id, std::string &err) {
 }
 
 void Core::fail_(Installed &p, const std::string &err) {
+  touch();
   std::string e = err;                                 // may live in the script that is closed below
   stop_package_(p);
   p.state = PackageState::Error;
@@ -179,6 +184,7 @@ void Core::start_package_(const std::string &id) {
   auto it = packages_.find(id);
   if (it == packages_.end()) return;
   Installed &p = it->second;
+  touch();
   stop_package_(p);
   p.error.clear();
   p.retry_at = 0;
@@ -202,6 +208,9 @@ void Core::start_package_(const std::string &id) {
 }
 
 void Core::stop_package_(Installed &p) {
+  touch();
+  p.cpu_before = 0;
+  p.load = 0;
   p.script.reset();
   entities_.remove_package(p.manifest.id);
   if (p.state == PackageState::Running) p.state = PackageState::Off;
@@ -260,6 +269,7 @@ bool Core::uninstall(const std::string &id, std::string &err) {
   stop_package_(it->second);
   // The current version goes last: if the power goes in between, the package is simply still there.
   unlink(path_("set", id + ".json").c_str());
+  unlink(path_("set", id + ".kept").c_str());
   unlink(path_("pkg", id + ".prev").c_str());
   if (unlink(path_("pkg", id + ".kpkg").c_str()) != 0) { err = "could not remove the file"; return false; }
   packages_.erase(it);
@@ -309,6 +319,25 @@ bool Core::set_settings(const std::string &id, const std::map<std::string, Value
   p.retry_delay = 0;
   start_package_(id);
   return true;
+}
+
+// What a package remembers for itself, such as the key a device gave it. Never shown, never in a backup.
+std::string Core::kept(const std::string &id, const std::string &key) const {
+  std::string s;
+  JsonDocument doc;
+  if (!read_file(path_("set", id + ".kept"), s, 8192) || deserializeJson(doc, s)) return "";
+  return doc[key] | "";
+}
+bool Core::keep(const std::string &id, const std::string &key, const std::string &value, std::string &err) {
+  std::string s;
+  JsonDocument doc;
+  if (read_file(path_("set", id + ".kept"), s, 8192)) deserializeJson(doc, s);
+  if (doc[key] == value) return true;                  // spares the flash
+  if (value.empty()) doc.remove(key); else doc[key] = value;
+  s.clear();
+  serializeJson(doc, s);
+  if (s.size() > 4096) { err = "a package can keep at most 4 KB"; return false; }
+  return write_file(path_("set", id + ".kept"), s, err);
 }
 
 bool Core::save_settings_(const Installed &p, std::string &err) {
@@ -361,6 +390,7 @@ bool Core::set_value(const std::string &id, const Value &v, const std::string &s
 }
 
 void Core::changed_(const Entity &e) {
+  automations.on_change(e);
   for (auto &kv : packages_) {
     if (!kv.second.script || !kv.second.script->wants(e.id)) continue;
     std::string pkg = kv.first, id = e.id;
@@ -390,6 +420,62 @@ std::string Core::log_json(const std::string &package) const {
     x.add(std::string(1, l.level));
     x.add(l.tag);
     x.add(l.text);
+  }
+  std::string s;
+  serializeJson(doc, s);
+  return s;
+}
+
+// Every ten seconds or so: how much of the processor each package took.
+void Core::measure_() {
+  uint64_t now = platform_.micros(), dt = now - measured_;
+  if (dt < 10000000) return;
+  measured_ = now;
+  for (auto &kv : packages_) {
+    Installed &p = kv.second;
+    if (!p.script) continue;
+    uint64_t cpu = p.script->usage().cpu_us;
+    p.load = (float) (100.0 * (double) (cpu - p.cpu_before) / (double) dt);
+    p.cpu_before = cpu;
+  }
+}
+
+std::string Core::resources_json() const {
+  JsonDocument doc;
+  doc["free_memory"] = platform_.big_free_bytes();
+  JsonArray a = doc["packages"].to<JsonArray>();
+  for (auto &kv : packages_) {
+    const Installed &p = kv.second;
+    if (!p.script) continue;
+    const Usage &x = p.script->usage();
+    JsonObject o = a.add<JsonObject>();
+    o["id"] = kv.first;
+    o["name"] = translate(kv.first, p.manifest.name);
+    o["memory"] = x.memory;
+    o["memory_peak"] = x.memory_peak;
+    o["memory_limit"] = x.memory_limit;
+    o["cpu"] = json_number(std::round(p.load * 1000) / 1000);
+    o["longest_ms"] = x.longest_us / 1000;
+    o["requests"] = x.http_requests;
+    o["errors"] = x.errors;
+  }
+  std::string s;
+  serializeJson(doc, s);
+  return s;
+}
+
+std::string Core::live_json(uint32_t since) const {
+  JsonDocument doc;
+  doc["rev"] = entities_.rev();
+  doc["shape"] = shape_;
+  JsonArray a = doc["values"].to<JsonArray>();
+  for (auto &kv : entities_.all()) {
+    const Entity &e = kv.second;
+    if (e.rev <= since) continue;
+    JsonArray x = a.add<JsonArray>();
+    x.add(e.id);
+    put_value(x.add<JsonVariant>(), e.value);
+    if (e.series_rev > since) x.add(e.series.size());
   }
   std::string s;
   serializeJson(doc, s);

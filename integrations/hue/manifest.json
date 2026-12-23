@@ -1,0 +1,37 @@
+{
+  "id": "hue",
+  "type": "integration",
+  "name": "Philips Hue",
+  "version": "1.0.0",
+  "description": "Lights, motion, temperature and dimmer batteries from a Philips Hue Bridge, over the home network. The hub pairs when you press the button on the bridge.",
+  "category": "energy",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Philips Hue API v1",
+  "memory_kb": 384,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the bridge",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "control",
+      "label": "Allow switching lights from the hub",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 3,
+      "max": 3600,
+      "default": 10
+    }
+  ]
+}

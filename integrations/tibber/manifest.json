@@ -1,0 +1,38 @@
+{
+  "id": "tibber",
+  "type": "integration",
+  "name": "Tibber",
+  "version": "1.0.0",
+  "description": "Your own electricity price with tax and VAT, today and tomorrow in quarters, and what you used and paid yesterday.",
+  "category": "energy_price",
+  "countries": [
+    "SE",
+    "NO",
+    "DE",
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "https://developer.tibber.com",
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.tibber.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "Access token, made at developer.tibber.com",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "home",
+      "label": "Which home, when you have more than one",
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "default": 1
+    }
+  ]
+}
