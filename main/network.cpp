@@ -278,12 +278,12 @@ std::string network_list() {
 }
 
 // Asks everything at once and listens for three seconds, on a thread that ends then.
-void network_look(Core &core, const std::vector<std::string> &services) {
-  struct Look { Core &core; std::vector<std::string> services; };
+void network_look(kopplo::Core &core, const std::vector<std::string> &services) {
+  struct Look { kopplo::Core &core; std::vector<std::string> services; };
   auto *job = new Look{core, services};
   auto work = [](void *p) {
     std::unique_ptr<Look> look((Look *) p);
-    std::vector<Neighbour> all;
+    std::vector<kopplo::Neighbour> all;
     std::vector<std::pair<std::string, mdns_search_once_t *>> asked;
     if (online) for (const std::string &s : look->services) {
       size_t dot = s.find('.');
@@ -307,7 +307,7 @@ void network_look(Core &core, const std::vector<std::string> &services) {
       mdns_query_results_free(found);
       if (ended) mdns_query_async_delete(a.second);
     }
-    Core &core = look->core;
+    kopplo::Core &core = look->core;
     core.post([&core, all = std::move(all)]() mutable { core.finder.heard(std::move(all)); });
     look.reset();
     vTaskDelete(nullptr);
