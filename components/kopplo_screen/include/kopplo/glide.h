@@ -22,6 +22,7 @@ class Glide {
   lv_indev_t *finger_{nullptr};
   lv_obj_t *page_{nullptr};                            // the one that glides
   bool down_{false};
+  int held_at_{0};                                     // where the page was under the finger
   Point points_[KEPT]{};                               // where the finger was lately
   int next_{0}, many_{0};
   float place_{0}, speed_now_{0};                      // dots, dots a second

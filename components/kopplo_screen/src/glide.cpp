@@ -36,7 +36,7 @@ float Glide::speed_() const {
 }
 
 void Glide::let_go_(lv_obj_t *page) {
-  // LVGL has just begun its own way of going on.
+  // LVGL has just begun its own way of going on, with a jump as far as five pictures. Back to where the finger left it.
   lv_anim_delete(finger_, nullptr);
   finger_->scroll_throw_anim = nullptr;
   lv_obj_stop_scroll_anim(page);
@@ -44,7 +44,7 @@ void Glide::let_go_(lv_obj_t *page) {
   finger_->pointer.scroll_obj = nullptr;
   finger_->pointer.scroll_dir = LV_DIR_NONE;
   watch_(page);
-  place_ = lv_obj_get_scroll_y(page);
+  place_ = held_at_;
   speed_now_ = speed_();
   if (place_ < 0 || place_ > page_end(page)) speed_now_ /= 4;      // it followed the finger that much slower out there
 }
@@ -70,6 +70,7 @@ bool Glide::step(uint32_t now, int y, int reach) {
     next_ = (next_ + 1) % KEPT;
     many_ = std::min(many_ + 1, KEPT);
     down_ = true;
+    if (finger_->pointer.scroll_obj) held_at_ = lv_obj_get_scroll_y(finger_->pointer.scroll_obj);
     return true;
   }
   if (down_) {
