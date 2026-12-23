@@ -132,7 +132,11 @@ class Tab5Screen : public ScreenBoard {
   bool speed{false};
   int64_t since{0};
   int64_t copying{0}, waiting{0};
-  int64_t spent{0};
+  int64_t spent[6]{};                                  // us: the finger and the scrolling, beginning, up to the first strip, strips waiting for the engine, the end, all of it
+  int counted{0}, strips{0};
+  uint32_t step{0}, waited{0};
+  bool first{false};
+  void spend(int what) { uint32_t t = (uint32_t) esp_timer_get_time(); if (moved_) spent[what] += t - step; step = t; }
   int took[5]{}, uneven{0};                            // pictures that were shown for one refresh, two, ...; and how often that changed
   uint32_t before{0};
 #endif
@@ -315,7 +319,7 @@ void Tab5Screen::copy_(const lv_area_t &from, const lv_area_t &to) {
 void Tab5Screen::judge_() {
   if (!moved_) return;                                 // something else was drawn
   bool late = took_ > (pace_ == 1 ? 16300 : 33500);
-  if (late && moved_ > LEAST) reach_ = std::clamp(moved_ * (pace_ == 1 ? 7 : 15) / 8, LEAST, MOST);
+  if (late && moved_ > LEAST) reach_ = std::clamp(moved_ * 7 / 8, LEAST, MOST);
   else if (late && pace_ == 1) { pace_ = 2; calm_ = 0; patience_ = std::min(patience_ * 2, 64); }
   else if (moved_ >= reach_ && took_ < (pace_ == 1 ? 14500 : 29000)) reach_ = std::min(MOST, reach_ + 3);
   if (pace_ == 1) { if (!late && ++calm_ > 200) patience_ = 8; return; }
@@ -343,6 +347,7 @@ uint32_t Tab5Screen::next_picture() {
 void Tab5Screen::begin_() {
 #if KOPPLO_SCREEN_TEST
   int64_t t0 = esp_timer_get_time();
+  uint32_t from_begun = (uint32_t) t0 - begun_at_;
 #endif
   if (!free_) xSemaphoreTake(refreshed_, pdMS_TO_TICKS(40));       // it may still be on the glass
 #if KOPPLO_SCREEN_TEST
@@ -357,6 +362,12 @@ void Tab5Screen::begin_() {
   int by = 0;
   bool moved = mover_.take(page, by);                  // may change what LVGL is about to draw
   moved_ = std::abs(by);
+#if KOPPLO_SCREEN_TEST
+  if (moved_) spent[0] += from_begun;
+  step = (uint32_t) t0;
+  first = true;
+  waited = 0;
+#endif
   now_.clear();
   for (uint32_t i = 0; i < display->inv_p; i++) if (!display->inv_area_joined[i]) now_.push_back(on_glass_(display->inv_areas[i]));
   if (moved) now_.push_back(on_glass_(page));
@@ -375,6 +386,9 @@ void Tab5Screen::begin_() {
     if (by > 0) { from.y2 -= spare; to.y2 -= spare; } else { from.y1 += spare; to.y1 += spare; }
   }
   copy_(on_glass_(from), on_glass_(to));
+#if KOPPLO_SCREEN_TEST
+  spend(1);
+#endif
 }
 
 // Much slower than the engine, but it always works.
@@ -409,9 +423,18 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   c.mode = PPA_TRANS_MODE_NON_BLOCKING;
   c.user_data = turned_strip_;                         // given when it is done
   bool last = lv_display_flush_is_last(display);
+#if KOPPLO_SCREEN_TEST
+  if (first) { spend(2); first = false; }
+  uint32_t came = (uint32_t) esp_timer_get_time();
+#endif
   // What is drawn goes over what was moved. The part that came into view is not touched by the move, so both go on at once.
   if (lv_area_is_on(&g, &copying_to_)) copied_all_();
   turned_all_();
+#if KOPPLO_SCREEN_TEST
+  if (moved_) strips++;
+  waited += (uint32_t) esp_timer_get_time() - came;
+  step = (uint32_t) esp_timer_get_time();
+#endif
   if (stuck_) turn_by_hand_(a, strip);
   else {
     turning_ = true;
@@ -423,13 +446,16 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
 #endif
   turned_all_();
   copied_all_();
+#if KOPPLO_SCREEN_TEST
+  spend(4);
+#endif
   shown_ = 1 - shown_;
   esp_lcd_panel_draw_bitmap(panel_, 0, 0, W, H, glass_[shown_]);
   took_ = (uint32_t) esp_timer_get_time() - begun_at_;
   free_ = false;
   drew_ = true;
 #if KOPPLO_SCREEN_TEST
-  spent += took_;
+  if (moved_) { counted++; spent[3] += waited; spent[5] += took_; }
 #endif
   xSemaphoreTake(refreshed_, 0);                       // only a refresh from now on shows that the other one is free
   before_.swap(now_);
@@ -650,15 +676,18 @@ static bool measure(Screen &screen, Tab5Screen &board) {
       ESP_LOGI(TAG, "measured: %s, %s: %.1f pictures/s, each %d us (longest %d), %d us copying, %d us waiting; fast %u KB (least %u), large %u KB, stack %u, %s",
                pages[part / 2], speeds[part % 2], board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) longest, (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
                (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
-      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms; shown for 1 refresh %d, 2: %d, 3: %d, 4: %d, more: %d; pace changed %d times; reach %d rows, %d us of work each", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000),
-               board.took[0], board.took[1], board.took[2], board.took[3], board.took[4], board.uneven, board.reach(), (int) (board.spent / n));
+      auto mean = [&board](int i) { return (int) (board.spent[i] / std::max(1, board.counted)); };
+      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms; shown for 1 refresh %d, 2: %d, 3: %d, 4: %d, more: %d; pace changed %d times; reach %d rows; us each: scroll %d, begin %d, first strip %d, strips waiting %d, end %d, all %d; %d strips", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000),
+               board.took[0], board.took[1], board.took[2], board.took[3], board.took[4], board.uneven, board.reach(), mean(0), mean(1), mean(2), mean(3), mean(4), mean(5), board.strips / std::max(1, board.counted));
     }
     part++;
     board.page = part / 2 % 5;
     board.speed = part % 2 > 0;
     board.since = now;
     board.rounds = 0;
-    drawing = board.spent = board.copying = board.waiting = longest = 0;
+    memset(board.spent, 0, sizeof(board.spent));
+    board.counted = board.strips = 0;
+    drawing = board.copying = board.waiting = longest = 0;
     moved = gap = seen = pictures = board.uneven = 0;
     memset(board.took, 0, sizeof(board.took));
     told = now;

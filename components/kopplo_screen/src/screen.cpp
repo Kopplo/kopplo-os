@@ -658,9 +658,11 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
     for (size_t i = 0; i < h->slots.size(); i++) if (t < h->slots[i].end) return (int) i;
     return (int) h->slots.size() - 1;
   };
-  on_(o, LV_EVENT_PRESSING, [describe, under](lv_event_t *e) { describe(under(e)); });
-  on_(o, LV_EVENT_RELEASED, [describe](lv_event_t *) { describe(-1); });
-  on_(o, LV_EVENT_PRESS_LOST, [describe](lv_event_t *) { describe(-1); });
+  auto told = std::make_shared<int>(-1);               // the same again would only be drawn again
+  on_(o, LV_EVENT_PRESSING, [describe, under, told](lv_event_t *e) { if (int i = under(e); i != *told) describe(*told = i); });
+  auto leave = [describe, told](lv_event_t *) { if (*told != -1) describe(*told = -1); };
+  on_(o, LV_EVENT_RELEASED, leave);
+  on_(o, LV_EVENT_PRESS_LOST, leave);
   on_(o, LV_EVENT_REFRESH, [describe](lv_event_t *) { describe(-1); });
   on_(o, LV_EVENT_DRAW_MAIN, [this, id](lv_event_t *e) {
     const ScreenChart *h = find_chart_(id);
