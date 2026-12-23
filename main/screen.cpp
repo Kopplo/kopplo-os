@@ -9,6 +9,7 @@
 #include "kopplo/screen.h"
 #if CONFIG_KOPPLO_BOARD_M5STACK_TAB5
 #include <algorithm>
+#include <atomic>
 #include <cstring>
 #include "src/display/lv_display_private.h"
 #include "driver/i2c_master.h"
@@ -16,6 +17,7 @@
 #include "driver/ppa.h"
 extern "C" {
 #include "esp_cache.h"
+#include "esp_async_memcpy.h"
 #include "esp_async_fbcpy.h"                              // Espressif keeps it to itself, but its picture driver uses it
 }
 #include "esp_check.h"
@@ -69,10 +71,14 @@ class Tab5Screen : public ScreenBoard {
     lv_obj_invalidate(lv_screen_active());
   }
   bool touch(int &x, int &y) override;
+  uint32_t next_picture() override;
+  int reach() override { return reach_; }
   bool spoilt() { bool s = spoilt_; spoilt_ = false; return s; }     // a piece was left out: draw everything again
 
  private:
   bool find_touch_();
+  void feel_();
+  void read_finger_();
   bool light_();
   bool picture_(const Panel &p);
   bool ask_(uint16_t reg, uint8_t *out, size_t n) {
@@ -98,6 +104,11 @@ class Tab5Screen : public ScreenBoard {
   i2c_master_dev_handle_t finger_{nullptr};
   bool goodix_{false}, down_{false}, felt_{false};                 // the older units have a GT911 for the touches
   int px_{0}, py_{0}, silent_{0};
+  std::atomic<uint32_t> where_{0}, tapped_{0}, asked_at_{0};       // for the picture's thread: 1 bit that there is a finger, x and y
+  std::atomic<uint32_t> refreshes_{0}, refreshed_at_{0};           // of the glass; us
+  uint32_t begun_{0}, begun_at_{0}, took_{0};          // the last picture: at which refresh, when, and how long it took to draw
+  bool free_{false}, drew_{false};                     // the picture that is not shown may be drawn into
+  int pace_{1}, calm_{0}, reach_{110};                 // refreshes for each picture; how many in a row were quick; rows
   esp_lcd_panel_handle_t panel_{nullptr};
   ppa_client_handle_t turner_{nullptr};
   esp_async_fbcpy_handle_t copier_[2]{};               // in turns: one is still tidying up when it says it is done
@@ -117,6 +128,8 @@ class Tab5Screen : public ScreenBoard {
   bool speed{false};
   int64_t since{0};
   int64_t copying{0}, waiting{0};
+  int took[5]{}, uneven{0};                            // pictures that were shown for one refresh, two, ...; and how often that changed
+  uint32_t before{0};
 #endif
 };
 
@@ -205,11 +218,14 @@ bool Tab5Screen::picture_(const Panel &p) {
   refreshed_ = xSemaphoreCreateBinary();
   esp_lcd_dpi_panel_event_callbacks_t e = {};
   e.on_frame_buf_complete = [](esp_lcd_panel_handle_t, esp_lcd_dpi_panel_event_data_t *, void *s) {
+    auto &board = *(Tab5Screen *) s;
+    board.refreshes_++;
+    board.refreshed_at_ = (uint32_t) esp_timer_get_time();
     BaseType_t woken = pdFALSE;
-    xSemaphoreGiveFromISR((SemaphoreHandle_t) s, &woken);
+    xSemaphoreGiveFromISR(board.refreshed_, &woken);
     return woken == pdTRUE;
   };
-  return esp_lcd_dpi_panel_register_event_callbacks(panel_, &e, refreshed_) == ESP_OK;
+  return esp_lcd_dpi_panel_register_event_callbacks(panel_, &e, this) == ESP_OK;
 }
 
 bool Tab5Screen::start() {
@@ -247,6 +263,9 @@ bool Tab5Screen::start() {
   mover_.start(display);
   mover = &mover_;
   rotate(0);
+#if KOPPLO_SCREEN_TEST != 2
+  xTaskCreate([](void *p) { ((Tab5Screen *) p)->feel_(); }, "finger", 3072, this, 4, nullptr);
+#endif
   ESP_LOGI(TAG, "%s (%u), %s", p->name, version, goodix_ ? "GT911" : "touch in the same chip");
   return true;
 }
@@ -285,12 +304,37 @@ void Tab5Screen::copy_(const lv_area_t &from, const lv_area_t &to) {
   if (ESP_ERROR_CHECK_WITHOUT_ABORT(esp_async_fbcpy(copier_[copy_turn_], &c, done, copied_)) != ESP_OK) { copying_ = false; spoilt_ = true; }
 }
 
+// Pictures that take one refresh and then two are seen as trembling. So one that was late makes all of them
+// take two, until there has been time to spare for a while.
+uint32_t Tab5Screen::next_picture() {
+  if (drew_) {
+    drew_ = false;
+    if (took_ > 16500) { pace_ = 2; calm_ = 0; }
+    else if (took_ > 14000) calm_ = 0;
+    else if (++calm_ >= 12) pace_ = 1;
+    if (took_ > 33500) reach_ = std::max(40, reach_ * 3 / 4);
+    else if (took_ < 27000) reach_ = std::min(200, reach_ + 4);
+  }
+  // It begins right at a refresh, so the time from one to the next is always the same.
+  while (!free_ || refreshes_ - begun_ < (uint32_t) pace_ || (uint32_t) esp_timer_get_time() - refreshed_at_ > 3000) {
+    if (xSemaphoreTake(refreshed_, pdMS_TO_TICKS(40)) != pdTRUE) break;
+    free_ = true;
+  }
+#if KOPPLO_SCREEN_TEST
+  uint32_t n = std::min<uint32_t>(refreshes_ - begun_, 5);
+  if (n) { took[n - 1]++; uneven += n != before; before = n; }
+#endif
+  begun_ = refreshes_;
+  begun_at_ = (uint32_t) esp_timer_get_time();
+  return refreshed_at_;
+}
+
 // Before a round is drawn: the picture it goes into missed what changed in the round before.
 void Tab5Screen::begin_() {
 #if KOPPLO_SCREEN_TEST
   int64_t t0 = esp_timer_get_time();
 #endif
-  xSemaphoreTake(refreshed_, pdMS_TO_TICKS(40));       // it may still be on the glass
+  if (!free_) xSemaphoreTake(refreshed_, pdMS_TO_TICKS(40));       // it may still be on the glass
 #if KOPPLO_SCREEN_TEST
   waiting += esp_timer_get_time() - t0;
 #endif
@@ -359,6 +403,9 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   turned_all_();
   shown_ = 1 - shown_;
   esp_lcd_panel_draw_bitmap(panel_, 0, 0, W, H, glass_[shown_]);
+  took_ = (uint32_t) esp_timer_get_time() - begun_at_;
+  free_ = false;
+  drew_ = true;
   xSemaphoreTake(refreshed_, 0);                       // only a refresh from now on shows that the other one is free
   before_.swap(now_);
   lv_display_flush_ready(display);
@@ -377,6 +424,37 @@ void Tab5Screen::try_parts() {
     ESP_LOGI(TAG, "measured: %s: %d us", what, (int) ((esp_timer_get_time() - t) / 5));
   };
   run("copy the whole picture", {0, 0, W - 1, H - 1}, {0, 0, W - 1, H - 1});
+  {
+    esp_async_fbcpy_trans_desc_t c = {};
+    c.src_buffer = glass_[shown_];
+    c.dst_buffer = glass_[1 - shown_];
+    c.src_buffer_size_x = c.dst_buffer_size_x = c.copy_size_x = W;
+    c.src_buffer_size_y = c.dst_buffer_size_y = H;
+    c.copy_size_y = H / 2;
+    c.pixel_format_unique_id.color_type_id = LCD_COLOR_FMT_RGB565;
+    static SemaphoreHandle_t both = xSemaphoreCreateCounting(2, 0);
+    int64_t t = esp_timer_get_time();
+    for (int i = 0; i < 5; i++) {
+      for (int k = 0; k < 2; k++) {
+        c.src_offset_y = c.dst_offset_y = k * H / 2;
+        esp_async_fbcpy(copier_[k], &c, [](esp_async_fbcpy_handle_t, esp_async_fbcpy_event_data_t *, void *s) { BaseType_t w = pdFALSE; xSemaphoreGiveFromISR((SemaphoreHandle_t) s, &w); return w == pdTRUE; }, both);
+      }
+      for (int k = 0; k < 2; k++) xSemaphoreTake(both, pdMS_TO_TICKS(200));
+      vTaskDelay(1);
+    }
+    ESP_LOGI(TAG, "measured: copy the whole picture in two halves at once: %d us (1 ms of it is a pause)", (int) ((esp_timer_get_time() - t) / 5));
+    async_memcpy_config_t mc = ASYNC_MEMCPY_DEFAULT_CONFIG();
+    mc.dma_burst_size = 128;
+    async_memcpy_handle_t m = nullptr;
+    esp_err_t e = esp_async_memcpy_install_gdma_axi(&mc, &m);
+    t = esp_timer_get_time();
+    for (int i = 0; i < 5 && e == ESP_OK; i++) {
+      e = esp_async_memcpy(m, glass_[1 - shown_], glass_[shown_] + 24, PICTURE - 128, [](async_memcpy_handle_t, async_memcpy_event_t *, void *s) { BaseType_t w = pdFALSE; xSemaphoreGiveFromISR((SemaphoreHandle_t) s, &w); return w == pdTRUE; }, both);
+      if (e == ESP_OK) xSemaphoreTake(both, pdMS_TO_TICKS(200));
+    }
+    ESP_LOGI(TAG, "measured: copy the whole picture as one row, 12 dots along: %d us, %s", (int) ((esp_timer_get_time() - t) / 5), esp_err_to_name(e));
+    if (m) esp_async_memcpy_uninstall(m);
+  }
   run("move 616x1280 by 12", {104, 0, W - 1, H - 1}, {92, 0, W - 13, H - 1});
   run("move 616x1280 by 7", {99, 0, W - 1, H - 1}, {92, 0, W - 8, H - 1});
   before_.assign(1, {0, 0, W - 1, H - 1});             // the picture behind is spoilt now
@@ -399,19 +477,24 @@ void Tab5Screen::try_parts() {
 }
 #endif
 
-bool Tab5Screen::touch(int &x, int &y) {
-#if KOPPLO_SCREEN_TEST == 1
-  // A finger that opens a page and drags it up and down, slowly or fast.
-  int64_t ms = esp_timer_get_time() / 1000 - since / 1000;
-  int wide = lv_display_get_horizontal_resolution(display), high = lv_display_get_vertical_resolution(display);
-  if (!since || ms < 200) return false;
-  if (ms < 1000) { const int at[] = {75, 190, 370, 905, 370}; x = at[page]; y = 46; return ms < 320; }
-  if (page == 4 && ms < 2000) { x = wide - 150; y = 130; return ms > 1200 && ms < 1320; }     // "Add integration"
-  int time = speed ? 170 : 520, round = ms / (time + 180), at = ms % (time + 180);
-  x = wide / 4;
-  y = round % 4 < 2 ? high - 60 - at * (high - 200) / time : 140 + at * (high - 200) / time;
-  return at < time;
-#endif
+// Asking the chip takes two of the 17 ms a picture has, so a thread of its own does it. It asks seldom when
+// nobody wants to know.
+void Tab5Screen::feel_() {
+  for (;;) {
+    bool was = down_;
+    read_finger_();
+    if (down_) {
+      px_ = std::min(px_, W - 1);
+      py_ = std::min(py_, H - 1);
+      if (!was) tapped_ = 1u << 31 | px_ << 16 | py_;
+    }
+    where_ = down_ ? 1u << 31 | px_ << 16 | py_ : 0;
+    bool wanted = (uint32_t) (esp_timer_get_time() / 1000) - asked_at_ < 30;
+    vTaskDelay(pdMS_TO_TICKS(down_ ? 6 : wanted ? 10 : 40));
+  }
+}
+
+void Tab5Screen::read_finger_() {
   if (goodix_) {
     uint8_t s, b[4];
     if (ask_(0x814E, &s, 1) && s & 0x80) {             // otherwise nothing new: as it was
@@ -433,15 +516,32 @@ bool Tab5Screen::touch(int &x, int &y) {
       py_ = (f[2] & 0x3F) << 8 | f[3];
     }
   }
-  if (!down_) return false;
-  if (!felt_) { felt_ = true; ESP_LOGI(TAG, "first touch, at %d,%d on the glass", px_, py_); }
-  px_ = std::min(px_, W - 1);
-  py_ = std::min(py_, H - 1);
+}
+
+bool Tab5Screen::touch(int &x, int &y) {
+#if KOPPLO_SCREEN_TEST == 1
+  // A finger that opens a page and drags it up and down, slowly or fast.
+  int64_t ms = esp_timer_get_time() / 1000 - since / 1000;
+  int wide = lv_display_get_horizontal_resolution(display), high = lv_display_get_vertical_resolution(display);
+  if (!since || ms < 200) return false;
+  if (ms < 1000) { const int at[] = {75, 190, 370, 905, 370}; x = at[page]; y = 46; return ms < 320; }
+  if (page == 4 && ms < 2000) { x = wide - 150; y = 130; return ms > 1200 && ms < 1320; }     // "Add integration"
+  int time = speed ? 170 : 520, round = ms / (time + 180), at = ms % (time + 180);
+  x = wide / 4;
+  y = round % 4 < 2 ? high - 60 - at * (high - 200) / time : 140 + at * (high - 200) / time;
+  return at < time;
+#endif
+  asked_at_ = (uint32_t) (esp_timer_get_time() / 1000);
+  uint32_t last = where_, tapped = tapped_.exchange(0);
+  if (!last) last = tapped;                                // it came and went since the last time
+  if (!last) return false;
+  int px = last >> 16 & 0x7FFF, py = last & 0xFFFF;
+  if (!felt_) { felt_ = true; ESP_LOGI(TAG, "first touch, at %d,%d on the glass", px, py); }
   switch (turned_) {
-    case 90: x = py_; y = W - 1 - px_; break;
-    case 180: x = W - 1 - px_; y = H - 1 - py_; break;
-    case 270: x = H - 1 - py_; y = px_; break;
-    default: x = px_; y = py_;
+    case 90: x = py; y = W - 1 - px; break;
+    case 180: x = W - 1 - px; y = H - 1 - py; break;
+    case 270: x = H - 1 - py; y = px; break;
+    default: x = px; y = py;
   }
   return true;
 }
@@ -525,7 +625,8 @@ static bool measure(Screen &screen, Tab5Screen &board) {
       ESP_LOGI(TAG, "measured: %s, %s: %.1f pictures/s, each %d us (longest %d), %d us copying, %d us waiting; fast %u KB (least %u), large %u KB, stack %u, %s",
                pages[part / 2], speeds[part % 2], board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) longest, (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
                (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
-      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000));
+      ESP_LOGI(TAG, "measured: while moving: %.1f pictures/s, longest between two %d ms; shown for 1 refresh %d, 2: %d, 3: %d, 4: %d, more: %d; pace changed %d times; reach %d rows", pictures * 1e6 / std::max<int64_t>(1, moved), (int) (gap / 1000),
+               board.took[0], board.took[1], board.took[2], board.took[3], board.took[4], board.uneven, board.reach());
     }
     part++;
     board.page = part / 2 % 5;
@@ -533,10 +634,11 @@ static bool measure(Screen &screen, Tab5Screen &board) {
     board.since = now;
     board.rounds = 0;
     drawing = board.copying = board.waiting = longest = 0;
-    moved = gap = seen = pictures = 0;
+    moved = gap = seen = pictures = board.uneven = 0;
+    memset(board.took, 0, sizeof(board.took));
     told = now;
   }
-  vTaskDelay(pdMS_TO_TICKS(std::max<uint32_t>(wait, 1)));   // as the real loop does
+  vTaskDelay(pdMS_TO_TICKS(std::min<uint32_t>(wait, 100)));   // as the real loop does
   return true;
 }
 #endif
@@ -571,7 +673,7 @@ static void screen_task(void *p) {
     if (measure(screen, board)) continue;
 #endif
     if (board.spoilt()) lv_obj_invalidate(lv_screen_active());
-    vTaskDelay(pdMS_TO_TICKS(std::clamp<uint32_t>(screen.loop(), 1, 100)));   // whatever it says, a finger is noticed
+    vTaskDelay(pdMS_TO_TICKS(std::min<uint32_t>(screen.loop(), 100)));   // whatever it says, a finger is noticed
   }
 }
 void screen_start(Core &core, Api &api) {

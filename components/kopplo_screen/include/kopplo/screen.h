@@ -88,6 +88,11 @@ class ScreenBoard {
   virtual void backlight(int percent) = 0;             // 0 = off
   virtual void rotate(int degrees) = 0;                // sets the size of the LVGL display as well
   virtual bool touch(int &x, int &y) = 0;              // as the picture is turned; false: no finger
+  // While the page moves: waits until the next picture may be begun and gives the time it is made for, in us. A
+  // board that knows when its glass is refreshed gives every picture the same number of refreshes: an even
+  // pace looks smoother than a higher one that changes.
+  virtual uint32_t next_picture() { return lv_tick_get() * 1000; }
+  virtual int reach() { return 10000; }                // how many rows a page may move from one picture to the next to keep that pace
   Mover *mover{nullptr};                               // set by a board that can move its picture
 };
 
@@ -98,9 +103,9 @@ class Screen {
   const char *languages{"{}"};
   bool look_only{false};                               // nothing is switched, set or run: for tests with a pretended finger
   void start(lv_display_t *display);                   // LVGL is running and the display exists
-  uint32_t loop();
+  uint32_t loop();                                     // ms until it wants to be called again
   uint32_t spent[3]{};                                 // ms of the last loop(): asking, building the page, drawing it
-  bool moving() const { return moving_; }              // a finger is down, or the page glides                                     // ms until it wants to be called again
+  bool moving() const { return moving_; }              // a finger is down, or the page glides
   void use(const ScreenSettings &s);                   // from any thread
   enum class State { Awake, Clock, Off };
   State state() const { return state_; }
@@ -271,7 +276,11 @@ class Screen {
   bool lab_{false};                                    // automations: the owner's scripts instead
   Glide glide_;
   lv_indev_t *finger_{nullptr};
-  uint32_t felt_at_{0}, still_at_{0};
+  uint32_t felt_at_{0}, still_at_{0}, made_for_{0};
+  float at_x_{0}, at_y_{0};                            // where the page thinks the finger is
+  float passed_{0};                                    // seconds from the last picture to this one
+  bool pressed_{false};
+  void follow_();
   bool moving_{false};
   uint32_t move_(uint32_t pace_of_touch = 8);          // the finger, the glide and the next picture
   std::vector<std::unique_ptr<Panel>> panels_;         // the last one shows

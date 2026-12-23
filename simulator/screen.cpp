@@ -56,7 +56,7 @@ void screen_start(Core &core, Api &api, const char *languages) {
     for (;;) {
       uint32_t wait;
       { std::lock_guard<std::mutex> l(mu); wait = screen.loop(); }
-      std::this_thread::sleep_for(std::chrono::milliseconds(wait));
+      std::this_thread::sleep_for(std::chrono::milliseconds(std::max<uint32_t>(wait, 8)));
     }
   }).detach();
 }

@@ -27,12 +27,12 @@ float Glide::speed_() const {
   uint32_t moved = last.at;
   for (int i = 2; i <= many_; i++) {
     const Point &p = points_[(next_ + KEPT - i) % KEPT];
-    if (last.at - p.at > 100) break;
+    if (last.at - p.at > 100000) break;
     if (first->y == last.y) moved = p.at;              // how long it has been where it is
     first = &p;
   }
-  if (first->at == last.at || last.at - moved > 60) return 0;
-  return std::clamp((first->y - last.y) * 1000.0f / (last.at - first->at), -FASTEST, FASTEST);
+  if (first->at == last.at || last.at - moved > 60000) return 0;
+  return std::clamp((first->y - last.y) * 1e6f / (last.at - first->at), -FASTEST, FASTEST);
 }
 
 void Glide::let_go_(lv_obj_t *page) {
@@ -47,12 +47,10 @@ void Glide::let_go_(lv_obj_t *page) {
   place_ = lv_obj_get_scroll_y(page);
   speed_now_ = speed_();
   if (place_ < 0 || place_ > page_end(page)) speed_now_ /= 4;      // it followed the finger that much slower out there
-  at_ = lv_tick_get();
 }
 
-bool Glide::step() {
+bool Glide::step(uint32_t now, int y, int reach) {
   if (!finger_) return false;
-  uint32_t now = lv_tick_get();
   bool down = lv_indev_get_state(finger_) == LV_INDEV_STATE_PRESSED;
   if (down) {
     if (!down_) {
@@ -67,9 +65,8 @@ bool Glide::step() {
       }
       watch_(nullptr);
     }
-    lv_point_t p;
-    lv_indev_get_point(finger_, &p);
-    points_[next_] = {now, (int) p.y};
+    points_[next_] = {now, y};
+    at_ = now;
     next_ = (next_ + 1) % KEPT;
     many_ = std::min(many_ + 1, KEPT);
     down_ = true;
@@ -82,7 +79,7 @@ bool Glide::step() {
   }
   if (!page_) return false;
 
-  float t = std::min<uint32_t>(now - at_, 100) / 1000.0f, end = page_end(page_);
+  float t = std::min<int32_t>(now - at_, 100000) / 1e6f, end = page_end(page_), before = place_;
   if (t <= 0) return true;
   at_ = now;
   float beyond = place_ < 0 ? place_ : place_ > end ? place_ - end : 0;
@@ -97,6 +94,11 @@ bool Glide::step() {
     place_ += speed_now_ * (1 - left) / SLOWER;
     speed_now_ *= left;
     still = std::fabs(speed_now_) < STILL && place_ >= 0 && place_ <= end;
+  }
+  // More than can be drawn in time: slower, but even.
+  if (std::fabs(place_ - before) > reach && !still) {
+    place_ = before + (place_ > before ? reach : -reach);
+    if (beyond == 0) speed_now_ = (place_ - before) / t;
   }
   int by = (int) std::lround(place_) - lv_obj_get_scroll_y(page_);
   lv_obj_t *page = page_;

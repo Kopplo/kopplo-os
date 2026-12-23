@@ -10,7 +10,8 @@ class Glide {
  public:
   void start(lv_indev_t *finger) { finger_ = finger; }
   // Right after the finger was read. True: something moves or can move at once, so the next picture should come soon.
-  bool step();
+  // `now` is the time of the next picture in us, `y` where the finger is, `reach` the most rows to move at once.
+  bool step(uint32_t now, int y, int reach);
 
  private:
   void watch_(lv_obj_t *page);

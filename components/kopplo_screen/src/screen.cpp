@@ -73,14 +73,17 @@ void Screen::start(lv_display_t *display) {
   lv_indev_set_read_cb(finger, [](lv_indev_t *i, lv_indev_data_t *d) {
     Screen &s = *(Screen *) lv_indev_get_user_data(i);
     bool down = s.board_.touch(s.x_, s.y_);
+    if (down && s.pressed_) s.follow_();
+    else if (down) { s.at_x_ = s.x_; s.at_y_ = s.y_; }
+    s.pressed_ = down;
     if (down && s.state_ != State::Awake) s.swallow_ = true;
     if (s.swallow_) {
       if (down) lv_display_trigger_activity(s.display_);
       else s.swallow_ = false;
       down = false;
     }
-    d->point.x = s.x_;
-    d->point.y = s.y_;
+    d->point.x = std::lround(s.at_x_);
+    d->point.y = std::lround(s.at_y_);
     d->state = down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
   });
   // Read by loop(), right before a picture is drawn, so that it shows where the finger is now. A picture
@@ -150,18 +153,29 @@ uint32_t Screen::loop() {
 }
 
 uint32_t Screen::move_(uint32_t pace_of_touch) {
-  uint32_t felt = lv_tick_get() - felt_at_;
-  if (felt >= pace_of_touch) {
-    felt_at_ += felt;
-    felt = 0;
+  if (moving_ || lv_tick_get() - felt_at_ >= pace_of_touch) {
+    uint32_t at = moving_ ? board_.next_picture() : lv_tick_get() * 1000;
+    felt_at_ = lv_tick_get();
+    passed_ = std::clamp<int32_t>(at - made_for_, 1000, 100000) / 1e6f;
+    made_for_ = at;
     lv_indev_read(finger_);
-    moving_ = glide_.step();
+    moving_ = glide_.step(at, y_, board_.reach());
   }
   uint32_t begin = lv_tick_get(), wait = lv_timer_handler();                  // "never" when LVGL has nothing to do, but a finger can come
   spent[2] = lv_tick_get() - begin;
-  if (!moving_) return std::clamp<uint32_t>(wait, 1, 10);
-  felt = lv_tick_get() - felt_at_;
-  return felt >= 7 ? 1 : 8 - felt;
+  return moving_ ? 0 : std::clamp<uint32_t>(wait, 1, 10);
+}
+
+// The chip tells of the finger in steps of its own, which do not fit the pictures. So the page follows it
+// a little softly, and never by more than can be drawn in time: then it is behind for a moment, but does not jump.
+void Screen::follow_() {
+  float share = 1 - std::exp(-passed_ / 0.015f), most = board_.reach();
+  auto near = [&](float &at, int to) {
+    at += std::clamp((to - at) * share, -most, most);
+    if (std::fabs(to - at) < 0.6f) at = to;
+  };
+  near(at_x_, x_);
+  near(at_y_, y_);
 }
 
 void Screen::state_to_(State s) {
