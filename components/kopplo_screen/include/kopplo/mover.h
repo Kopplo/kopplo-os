@@ -14,6 +14,8 @@ class Mover {
   // For the board, at LV_EVENT_RENDER_START. True: take `area` from the picture that is shown now, but
   // from `by` rows further down (negative: further up), as far as there is any. LVGL draws the rest.
   bool take(lv_area_t &area, int &by);
+  // Areas are drawn in whole tiles of 16 x 8. The ESP32-P4's picture engine can hang on a rest of less than 96 pixels.
+  static void whole_tiles(lv_area_t &a);
 
  private:
   lv_display_t *display_{nullptr};

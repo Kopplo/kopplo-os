@@ -20,6 +20,14 @@ void Mover::start(lv_display_t *display) {
     // Never nothing, so that a round is drawn at all.
     if (by >= 0) area->y1 = area->y2 + 1 - std::max(1, by); else area->y2 = area->y1 - 1 - by;
   }, LV_EVENT_INVALIDATE_AREA, this);
+  lv_display_add_event_cb(display, [](lv_event_t *e) {
+    if (auto *area = (lv_area_t *) lv_event_get_param(e)) whole_tiles(*area);
+  }, LV_EVENT_INVALIDATE_AREA, nullptr);
+}
+
+void Mover::whole_tiles(lv_area_t &a) {
+  a.x1 &= ~15; a.x2 |= 15;
+  a.y1 &= ~7; a.y2 |= 7;
 }
 
 void Mover::watch(lv_obj_t *page) {
@@ -52,6 +60,7 @@ bool Mover::take(lv_area_t &area, int &by) {
     if (display_->inv_area_joined[i] || !lv_area_intersect(&both, &a, &area)) continue;
     a.y1 = std::min(a.y1, std::max(area.y1, both.y1 - reach));
     a.y2 = std::max(a.y2, std::min(area.y2, both.y2 + reach));
+    whole_tiles(a);
   }
   return by != 0;
 }

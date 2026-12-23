@@ -15,6 +15,7 @@
 #include "driver/ledc.h"
 #include "driver/ppa.h"
 extern "C" {
+#include "esp_cache.h"
 #include "esp_async_fbcpy.h"                              // Espressif keeps it to itself, but its picture driver uses it
 }
 #include "esp_check.h"
@@ -34,7 +35,7 @@ extern "C" {
 using namespace kopplo;
 static const char TAG[] = "screen";
 static constexpr int W = 720, H = 1280;                // the glass, standing
-static constexpr size_t PICTURE = W * H * 2, STRIP = H * 12 * 2;
+static constexpr size_t PICTURE = W * H * 2, STRIP = H * 8 * 2;
 
 extern const char screen_words[] asm("_binary_screen_json_start");
 
@@ -88,8 +89,9 @@ class Tab5Screen : public ScreenBoard {
   void wait_(SemaphoreHandle_t done, bool &busy) {
     if (!busy) return;
     if (xSemaphoreTake(done, pdMS_TO_TICKS(1000))) busy = false;
-    else { spoilt_ = true; ESP_LOGW(TAG, "a piece of the picture takes too long"); }
+    else { spoilt_ = stuck_ = true; busy = false; ESP_LOGE(TAG, "the engine that %s the picture is stuck, so the processor does it from now on", &busy == &copying_ ? "copies" : "turns"); }
   }
+  void turn_by_hand_(const lv_area_t &a, const uint8_t *strip);
   void copied_all_() { wait_(copied_, copying_); }
   void turned_all_() { wait_(turned_strip_, turning_); }
 
@@ -101,7 +103,7 @@ class Tab5Screen : public ScreenBoard {
   esp_async_fbcpy_handle_t copier_[2]{};               // in turns: one is still tidying up when it says it is done
   int copy_turn_{0};
   Mover mover_;
-  bool copying_{false}, turning_{false}, spoilt_{false};
+  bool copying_{false}, turning_{false}, spoilt_{false}, stuck_{false};
   uint8_t *strip_[2]{}, *glass_[2]{};
   int shown_{0};
   int turned_{0};
@@ -260,7 +262,7 @@ lv_area_t Tab5Screen::on_glass_(const lv_area_t &a) const {
 
 void Tab5Screen::copy_(const lv_area_t &from, const lv_area_t &to) {
   copied_all_();
-  if (copying_) return;
+  if (stuck_) return;
   esp_async_fbcpy_trans_desc_t c = {};
   c.src_buffer = glass_[shown_];
   c.dst_buffer = glass_[1 - shown_];
@@ -292,6 +294,11 @@ void Tab5Screen::begin_() {
 #if KOPPLO_SCREEN_TEST
   waiting += esp_timer_get_time() - t0;
 #endif
+  if (stuck_) {                                        // no copying any more: draw everything, every time
+    display->inv_areas[0] = {0, 0, lv_display_get_horizontal_resolution(display) - 1, lv_display_get_vertical_resolution(display) - 1};
+    display->inv_area_joined[0] = 0;
+    display->inv_p = 1;
+  }
   lv_area_t page;
   int by = 0;
   bool moved = mover_.take(page, by);                  // may change what LVGL is about to draw
@@ -304,6 +311,19 @@ void Tab5Screen::begin_() {
   lv_area_t from = page, to = page;
   if (by > 0) { from.y1 += by; to.y2 -= by; } else { from.y2 += by; to.y1 -= by; }
   copy_(on_glass_(from), on_glass_(to));
+}
+
+// Much slower than the engine, but it always works.
+void Tab5Screen::turn_by_hand_(const lv_area_t &a, const uint8_t *strip) {
+  auto *from = (const uint16_t *) strip;
+  auto *to = (uint16_t *) glass_[1 - shown_];
+  for (int y = a.y1; y <= a.y2; y++)
+    for (int x = a.x1; x <= a.x2; x++) {
+      lv_area_t p = on_glass_({x, y, x, y});
+      to[p.y1 * W + p.x1] = *from++;
+    }
+  lv_area_t g = on_glass_(a);
+  esp_cache_msync(to + g.y1 * W, lv_area_get_height(&g) * W * 2, ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_UNALIGNED);
 }
 
 void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
@@ -327,7 +347,8 @@ void Tab5Screen::flush_(const lv_area_t &a, uint8_t *strip) {
   bool last = lv_display_flush_is_last(display);
   copied_all_();                                       // what is drawn goes over what was moved
   turned_all_();
-  if (!turning_) {
+  if (stuck_) turn_by_hand_(a, strip);
+  else {
     turning_ = true;
     if (ESP_ERROR_CHECK_WITHOUT_ABORT(ppa_do_scale_rotate_mirror(turner_, &c)) != ESP_OK) { turning_ = false; spoilt_ = true; }
   }
@@ -359,6 +380,9 @@ void Tab5Screen::try_parts() {
   run("move 616x1280 by 12", {104, 0, W - 1, H - 1}, {92, 0, W - 13, H - 1});
   run("move 616x1280 by 7", {99, 0, W - 1, H - 1}, {92, 0, W - 8, H - 1});
   before_.assign(1, {0, 0, W - 1, H - 1});             // the picture behind is spoilt now
+  int64_t t = esp_timer_get_time();
+  for (int i = 0; i < 5; i++) { lv_obj_invalidate(lv_screen_active()); lv_refr_now(display); }
+  ESP_LOGI(TAG, "measured: draw everything: %d us", (int) ((esp_timer_get_time() - t) / 5));
 }
 #endif
 
@@ -368,7 +392,7 @@ bool Tab5Screen::touch(int &x, int &y) {
   int64_t ms = esp_timer_get_time() / 1000 - 20000;
   if (ms < 0) return false;
   int round = ms / 700, at = ms % 700, wide = lv_display_get_horizontal_resolution(display), high = lv_display_get_vertical_resolution(display);
-  if (round % 12 == 10 || round % 12 == 11) { x = round % 12 == 10 ? wide - 90 : 80; y = 46; return at < 120; }
+  if (round % 12 == 10 || round % 12 == 11) { x = round % 12 == 10 ? 790 : 80; y = 46; return at < 120; }
   x = round % 5 ? wide / 4 : wide * 3 / 4;
   y = round % 4 < 2 ? high - 60 - at * (high - 200) / 450 : 140 + at * (high - 200) / 450;
   return at < 450;
