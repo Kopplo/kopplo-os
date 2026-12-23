@@ -17,15 +17,18 @@ The M5Stack Tab5 shows the same on its own screen, with touch: values, charts, s
 
 ![An automation, the Lab and the use of resources, on a phone](docs/images/automations.png)
 
+![History](docs/images/history.png)
+
 > **Early version.** The core, the web page and the first packages work. Several integrations were written from the manufacturers' descriptions and not yet tried on a real device; see the list.
 
 ## What it promises
 
 - **Packages stay in their box.** Each has its own memory limit and time limit, may only contact the addresses it lists, and only sees other packages' values if you agreed to it at installation.
-- **Removing means removed.** Values, settings, passwords and memory are all given back. The tests check this down to the last byte.
+- **Removing means removed.** Values, settings, passwords and memory are all given back. Only what was recorded for the History page stays in its files until it is old. The tests check this down to the last byte.
 - **You see what it costs.** Settings, Resources shows processor and memory in percent, in total and for every package.
 - **It survives mistakes.** An update that does not start is undone. After three restarts in a row the hub starts without packages, so you can remove the one that caused it.
 
+- **It remembers.** The History page shows what your values were, for a day up to a year, on the web and on the hub's own screen. The hub keeps it by itself; a memory card (FAT32) keeps every five minutes for years.
 - **Your own AI can help.** Claude, Gemini and others on your computer can read the hub through MCP and write a package for you. It runs only after you have approved it on the hub's page. See [AI access](docs/ai.md).
 - **Reach it from outside** through your own [Tailscale](https://tailscale.com) network. Nothing goes through Kopplo.
 

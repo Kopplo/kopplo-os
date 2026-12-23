@@ -496,6 +496,7 @@ static void test_every_package() {
         if (u.errors) wrong(p.script->error());
       }
       for (auto &e : c.entities().all()) if (e.second.package == id && e.second.writable && !tried.count(e.second.key)) wrong("no change of " + e.second.key + " in test.json");
+      for (JsonPair o : t["others"].as<JsonObject>()) { std::string x = o.key().c_str(); c.history.forget(x.substr(0, x.find('.'))); }
       if (!c.uninstall(id, err) || f.blocks || c.entities().count(id)) wrong("removing it left something behind");
     }
   }
@@ -871,6 +872,12 @@ static void test_history() {
   // what is on the page: something sensible until the owner has chosen
   { auto now = c->history.chosen(); CHECK(now.size() == 1 && now[0].first == "meter.t"); CHECK(!c->history.choose({{"nope", 0}}, err)); CHECK(c->history.choose({{"meter.e", 3}, {"meter.t", 0}}, err));
     c.reset(); c = make(); pass(*c, 60); now = c->history.chosen(); CHECK(now.size() == 2 && now[0].first == "meter.e" && now[0].second == 3); }
+  { ApiResponse x; Api api(*c, d.p); api.start(); std::string token = api.handle({"POST", "/api/setup", R"({"password":"longenough"})", "", "kopplo.local", ""}).new_token;
+    auto ask = [&](const char *m, const char *p, const char *b) { ApiRequest q; q.method = m; q.path = p; q.body = b; q.token = token; q.host = "kopplo.local"; return api.handle(q); };
+    x = ask("GET", "/api/history?day&back=0&ids=meter.t,meter.e", ""); CHECK(x.status == 200); CHECK_HAS(x.body, "\"used\":["); CHECK(ask("GET", "/api/history?hour&ids=meter.t", "").status == 400);
+    CHECK(ask("PUT", "/api/history", R"({"chosen":[["meter.t",2]]})").status == 200); CHECK_HAS(ask("GET", "/api/hub", "").body, R"("history":[["meter.t",2]])");
+    CHECK_HAS(ask("GET", "/api/card", "").body, "ready"); CHECK(ask("POST", "/api/card", R"({"do":"eat"})").status == 400);
+    ApiRequest q; q.method = "POST"; q.path = "/api/card"; q.body = R"({"do":"format"})"; CHECK(api.handle(q).status == 401); }
   // the memory goes back
   c.reset(); CHECK(f.used == 0);
   unsetenv("TZ"); tzset();

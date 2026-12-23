@@ -12,6 +12,14 @@
 - **English is the key.** Texts are looked up by their English wording, in the page and in packages, so a missing translation shows English. Ids and keys are never translated.
 - **The page** asks the browser, not the hub, to download packages. The hub checks the signature. That saves memory on the hub.
 
+## History
+
+Every ten seconds the core looks at all numbers and switches, at most 250. It keeps the mean, the least and the most of every five minutes for two days, of every hour for five weeks and of every day for about a year. An hour is made from its five minutes and a day from its hours. That takes about 22 KB of the external RAM for each value. For energy, gas and water it keeps what was used, also when the meter begins again from zero.
+
+A thread of its own, less urgent than the core and the screen, writes hours and days to the flash (at most 2 MB, the oldest go first) and everything to the memory card. The core never waits for a card. Files are only added to: `KOPPLO/M/20261223.BIN` has the five minutes of one day, `H/` the hours, `D/2026.BIN` the days of a year, and `NAMES.TXT` says which value each number stands for. A record is `KH`, the number of values (16 bits), which period since 1970 (32 bits; for `D` a day at home), a CRC-32, and for each value its number (16 bits) and three floats, all little-endian. A reader skips what has no right checksum.
+
+A card is tested before it is used. One that makes the hub restart is left alone until the owner asks for it again, and the hub erases a card only when the owner says so.
+
 ## What the limits do not cover
 
 A single call into one of Lua's built-in functions cannot be interrupted in the middle. Pattern matching has its own limit, and the memory limit stops the rest in practice. If something still hangs, the watchdog restarts the hub after 20 seconds, and after three restarts packages stay off.
