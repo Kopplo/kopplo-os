@@ -52,7 +52,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th{font-size:13px;colo
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.chips button{font-size:14px;display:flex;align-items:center;gap:8px;text-align:left}.key{display:inline-block;width:14px;height:3px;border-radius:2px;flex:none;vertical-align:middle;margin-right:8px}.key.bar{height:10px;border-radius:3px}
 .plot{position:relative;touch-action:pan-y;outline-offset:4px}.plot svg{display:block;width:100%;overflow:visible}.plot text{fill:var(--dim);font-size:12px}.plot .grid0{stroke:var(--line);stroke-width:1}.plot .l{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.plot .cross{stroke:var(--dim);stroke-width:1}
 .tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0003;max-width:min(260px,70%);z-index:1}.tip b{margin-right:6px}.stale{opacity:.45;transition:opacity .2s .15s}
-.sums{margin-top:8px;font-size:14px}.sums td,.sums th{padding:6px 0 6px 10px}.sums tr:last-child td{border:0}.name{border:0;background:none;padding:0;min-height:0;font:inherit;text-align:left}.name:hover{color:var(--main)}
+.sums{margin-top:8px;font-size:14px}.sums td,.sums th{padding:6px 0 6px 10px}.sums tr:last-child td{border:0}.name{border:0;background:none;padding:0;min-height:0;font:inherit;text-align:left}.name:hover{color:var(--main)}.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}.stepper button{border:0;border-radius:0;min-width:40px;padding:0;font-size:20px;min-height:40px}.stepper input{width:58px!important;border:0;text-align:center;padding:0;min-height:40px;border-radius:0;background:none;font-weight:600;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{appearance:none}.thermostat .name{flex:1;min-width:0;overflow-wrap:anywhere}.thermostat{gap:8px}
 @media(max-width:640px){nav{top:auto;bottom:0;position:fixed;left:0;right:0;padding:6px 4px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);gap:0}
 nav b{display:none}nav button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;font-size:11px;padding:4px 0;letter-spacing:-.01em}main{padding-bottom:96px}.narrow{margin:2vh auto}
 dialog,dialog.big{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}}
@@ -279,9 +279,16 @@ function control(e) {
   const set = async v => { try { await api('PUT', '/entities/' + e.id, {value: v}); } catch (x) { alertBox(x.message); } setTimeout(tick, 400); };
   if (typeof e.value === 'boolean' || e.type === 'switch') return h('input', {type: 'checkbox', className: 'switch', checked: !!e.value, 'aria-label': e.name, onchange: ev => set(ev.target.checked)});
   if (e.options) return h('select', {'aria-label': e.name, onchange: ev => set(ev.target.value)}, e.options.map(o => h('option', {selected: o === e.value}, o)));
+  if (e.class === 'temperature' && e.min < e.max) {     // a thermostat: quick touches add up, and the last one is sent
+    const i = h('input', {type: 'number', step: 'any', min: e.min, max: e.max, value: e.value ?? '', 'aria-label': e.name, onchange: () => i.value !== '' && send()}), s = h('span', {className: 'stepper'});
+    let wait; const send = () => { s.dataset.busy = 1; clearTimeout(wait); wait = setTimeout(() => { delete s.dataset.busy; set(+i.value); }, 800); };
+    const by = way => h('button', {'aria-label': way < 0 ? t('Less') : t('More'), onclick: () => { const step = e.step || .5; i.value = Math.min(e.max, Math.max(e.min, Math.round(((i.value === '' ? e.min : +i.value) + way * step) / step) * step)); send(); }}, way < 0 ? '−' : '+');
+    s.append(by(-1), i, by(1)); return s;
+  }
   return h('input', {type: typeof e.value === 'string' ? 'text' : 'number', step: 'any', min: e.min, max: e.max, value: e.value ?? '', style: 'max-width:110px', 'aria-label': e.name, onchange: ev => set(ev.target.type === 'number' ? +ev.target.value : ev.target.value)});
 }
-const cell = e => { const [text, kind] = e.writable ? [control(e)] : show(e); return h('span', {className: kind || '', 'data-e': e.id}, text); };
+const inRooms = new Set();                             // yes or no as a flame beside the temperature
+const cell = e => { const [text, kind] = e.writable ? [control(e)] : inRooms.has(e.id) ? [e.value ? '🔥' : ''] : show(e); return h('span', {className: kind || '', 'data-e': e.id}, text); };
 const alertBox = t => dialog(h('div', {}, t), h('button', {onclick: close}, 'OK'));
 
 async function chart(e) {
@@ -314,6 +321,17 @@ async function deviceCard(d, first) {
     first && d.p.status && h('div', {className: 'warn dim'}, d.p.status), h('div', {}, (all ? mine : mine.slice(0, 6)).map(e => h('div', {className: 'row'}, h('span', {}, drawable(e) ? h('button', {className: 'name', title: t('History'), onclick: () => moreInfo(e)}, short(e)) : short(e)), cell(e)))), charts,
     mine.length > 7 && h('button', {className: 'link', onclick: () => { all ? open.delete(id) : open.add(id); refresh(); }}, all ? t('Show less') : t('Show all {0}', mine.length)));
 }
+// Several thermostats of one package on the same floor: one card with a line for each.
+function thermostat(d) {
+  const v = d.values.filter(e => !e.hidden), now = v.find(e => !e.writable && e.class === 'temperature'), target = v.find(e => e.writable && e.class === 'temperature' && e.min < e.max), heat = v.find(e => e.class === 'heat' && !e.writable);
+  return now && target && v.length === 2 + !!heat && {now, target, heat};
+}
+function thermostatCard(list, first) {
+  const p = list[0].p;
+  return h('div', {className: 'card'}, h('div', {className: 'row'}, h('h2', {}, p.title || p.name), h('button', {className: 'link', title: t('Names and room'), 'aria-label': t('Names and room'), onclick: () => dialog(h('h2', {}, t('Names and room')), h('div', {className: 'list'}, list.map(d => h('button', {className: 'item', onclick: () => editDevice(d)}, h('span', {className: 'grow'}, d.name), '›'))))}, '✎')),
+    first && p.status && h('div', {className: 'warn dim'}, p.status), list.map(d => { const {now, target, heat} = thermostat(d); if (heat) inRooms.add(heat.id);
+      return h('div', {className: 'row thermostat'}, h('button', {className: 'name', title: t('History'), onclick: () => moreInfo(now)}, d.name), heat && h('span', {title: heat.name}, cell(heat)), cell(now), cell(target)); }));
+}
 // The owner's own names, the room, and which values the home page shows.
 function editDevice(d) {
   const name = h('input', {value: d.name, maxLength: 60}), room = h('input', {value: d.room, maxLength: 40, list: 'rooms', placeholder: t('For example: Kitchen')});
@@ -326,8 +344,11 @@ function editDevice(d) {
   }, true));
 }
 async function home() {
-  const all = devices().filter(d => d.values.some(e => !e.hidden)), seen = new Set(), list = rooms().filter(r => all.some(d => d.room === r));
-  const cards = await Promise.all(all.map(d => { const first = !seen.has(d.p); seen.add(d.p); return deviceCard(d, first); }));
+  // A group is a list of thermostats, or one device.
+  const all = [], seen = new Set(), found = devices().filter(d => d.values.some(e => !e.hidden));
+  for (const d of found) { const g = thermostat(d) && all.find(x => x.d.p === d.p && x.room === d.room && x.warm); if (g) g.list.push(d); else all.push({d, list: [d], room: d.room, warm: !!thermostat(d)}); }
+  const list = rooms().filter(r => all.some(d => d.room === r));
+  const cards = await Promise.all(all.map(({d, list}) => { const first = !seen.has(d.p); seen.add(d.p); return list.length > 1 ? thermostatCard(list, first) : deviceCard(d, first); }));
   const inside = r => h('div', {className: 'grid'}, cards.filter((_, i) => all[i].room === r));
   const body = list.length ? [...list, ''].filter(r => all.some(d => d.room === r)).flatMap(r => [h('h2', {style: 'margin:18px 0 10px'}, r || t('Everything else')), inside(r)]) : [inside('')];
   return [h('h1', {}, hub.name || t('Home')), hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'), ...cards.length ? body : [h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))]];
@@ -382,7 +403,7 @@ function packageCard(p) {
   const u = p.usage, update = (catalog || []).find(c => c.id === p.id && newer(c.version, p.version));
   return h('div', {className: 'card'},
     h('div', {className: 'row'}, h('h2', {}, p.name), h('span', {className: states[p.state][1]}, t(states[p.state][0]))),
-    h('div', {className: 'dim'}, p.description), (p.error || p.status) && h('div', {className: p.error ? 'bad' : 'warn'}, p.error || p.status),
+    h('div', {className: 'dim'}, p.description), (p.error || p.status) && h('div', {className: p.error ? 'bad' : 'warn'}, p.error || p.status), p.same_address && h('div', {className: 'warn'}, t('{0} has the same address.', p.same_address)),
     p.webhook && h('label', {}, t('The address that devices call. Keep it to yourself.'), h('input', {type: 'text', readOnly: true, value: 'http://' + (hub.address || location.host) + p.webhook, onfocus: ev => ev.target.select()})),
     h('div', {className: 'dim'}, p.signed ? t('Version {0}', p.version) : t('Version {0}, not signed by Kopplo', p.version)),
     u.memory != null && h('div', {className: 'dim'}, [p.devices?.length && (p.devices.length === 1 ? t('1 device') : t('{0} devices', p.devices.length)), u.entities > 0 && (u.entities === 1 ? t('1 value') : t('{0} values', u.entities)), t('Uses {0} of memory', kb(u.memory))].filter(Boolean).join(' · ')),
@@ -1120,7 +1141,7 @@ async function tick() {
       const e = entity(id);
       if (!e) return refresh();
       e.value = value; e.updated = 1;
-      for (const old of document.querySelectorAll(`[data-e="${id}"]`)) if (!old.contains(document.activeElement) || document.activeElement.type === 'checkbox') { const x = cell(e); x.classList.add('new'); old.replaceWith(x); }
+      for (const old of document.querySelectorAll(`[data-e="${id}"]`)) if (!old.querySelector('[data-busy]') && !old.contains(document.activeElement) || document.activeElement.type === 'checkbox') { const x = cell(e); x.classList.add('new'); old.replaceWith(x); }
       if (periods !== undefined) for (const old of document.querySelectorAll(`[data-s="${id}"]`)) { const x = await chart(e).catch(() => null); if (x) old.replaceWith(x); }
     }
     if (watching) await watching();

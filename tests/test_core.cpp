@@ -665,6 +665,7 @@ static void test_every_package() {
         checks++;
         if (!ok) wrong(std::string("value of ") + x.key().c_str() + " is " + (v.type == ValueType::Text ? v.text : std::to_string(v.num)));
       }
+      for (JsonPair x : t["rooms"].as<JsonObject>()) { checks++; if (c.room_of(id, x.key().c_str()) != x.value().as<const char *>()) wrong("room of " + std::string(x.key().c_str())); }
       for (JsonPair x : t["expect_periods"].as<JsonObject>()) {
         Entity *e = c.entities().find(id + "." + x.key().c_str());
         checks++;
@@ -839,6 +840,15 @@ static void test_ble() {
   CHECK(c.ble.state() == Ble::State::Listening && f.commands.size() == 10);                    // ten quiet minutes: begins again
   CHECK(c.set_enabled("demo", false, err)); run(f, c, 2);
   CHECK(c.ble.state() == Ble::State::Off && !f.radio);
+  // No answer, and another package has the same address: told.
+  const char *address = R"("settings":[{"key":"address","label":"A","type":"text"}])";
+  CHECK(c.install(simple(f, "kopplo.status('No answer')", address, "1.0.0", "one"), false, err) && c.install(simple(f, "", address, "1.0.0", "two"), false, err));
+  CHECK(c.set_settings("one", {{"address", Value::string("192.168.1.9")}}, err) && c.packages_json().find("same_address") == std::string::npos);
+  CHECK(c.set_settings("two", {{"address", Value::string("192.168.1.9")}}, err));
+  CHECK_HAS(c.packages_json("one"), "same_address"); CHECK(c.packages_json("two").find("same_address") == std::string::npos);
+  // The device's own room, until the owner gives another.
+  CHECK(c.install(simple(f, "kopplo.entity{key='x', device={id='d1', name='D', room='Plan 1'}}", "", "1.0.0", "floor"), false, err));
+  CHECK_HAS(c.packages_json("floor"), "\"room\":\"Plan 1\"");
   // What was found can be ticked.
   CHECK(c.install(simple(f, "kopplo.offer('list', {{'a1', 'One'}, {'b2', 'Two'}})", R"("settings":[{"key":"list","label":"L","type":"text","suggest":"offer"}])", "1.0.0", "offers"), false, err));
   CHECK_HAS(c.packages_json("offers"), R"("offers":[{"id":"a1","label":"One"},{"id":"b2","label":"Two"}])");

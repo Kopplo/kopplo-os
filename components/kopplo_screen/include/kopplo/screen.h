@@ -28,6 +28,8 @@ struct ScreenValue {
   std::vector<std::string> options;
   std::string unit;
   char kind{'t'};                                      // b yes or no, n number, o one of its options, t text
+  std::string beside;                                  // shown before the control: how warm it is
+  char beside_look{0};
 };
 struct ScreenChart {
   std::string id, name, unit;
@@ -136,6 +138,7 @@ class Screen {
   std::shared_ptr<const ScreenData> look_(const std::string &package);
   void cards_of_(const Installed &p, const std::string &only, bool all, std::vector<ScreenCard> &to);
   ScreenValue value_(const Entity &e);
+  void thermostats_(std::vector<ScreenCard> &cards);
   std::string tc_(const char *text) const;             // t_ for the core's thread
   std::string story_(const Automation &a);
   std::string clash_(const Core::Clash &c, const std::string &who) const;

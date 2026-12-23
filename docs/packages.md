@@ -74,7 +74,7 @@ end)
 
 | Function | What it does |
 |---|---|
-| `entity{key, name, device, type, unit, class, min, max, step, options, on_set}` | Declares a value. When the package handles several devices, `device = {id, name, model}` says which one it belongs to. Each gets its own card, room and name, so the value's own name is only "Power". The `id` never changes; use the serial number, not the address. With `on_set = function(value)` the owner can change it. `unit` and `class` follow Home Assistant's names. |
+| `entity{key, name, device, type, unit, class, min, max, step, options, on_set}` | Declares a value. When the package handles several devices, `device = {id, name, model, room}` says which one it belongs to; `room` only when the device itself knows its room or floor, and the owner can change it. Each gets its own card, room and name, so the value's own name is only "Power". The `id` never changes; use the serial number, not the address. With `on_set = function(value)` the owner can change it. `unit` and `class` follow Home Assistant's names. |
 | `update(key, value)` | Sets it: number, text, true or false. `nil` means unavailable. |
 | `series(key, {{start, end, value}, ...})` | Prices or a forecast. Times are in seconds since 1970, in order. |
 | `setting(key)` | The owner's setting, or its default |
@@ -131,7 +131,7 @@ The tests install every package, give it these settings, answer its requests and
 }
 ```
 
-`url` is how the address starts. A Modbus device is described by `registers`, `input_registers`, `coils` and `discrete_inputs`, such as `{ "100": [231, 5] }` for registers 100 and 101; asking for others is refused, as a real device does. `expect_periods` gives the number of periods in a series, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
+`url` is how the address starts. A Modbus device is described by `registers`, `input_registers`, `coils` and `discrete_inputs`, such as `{ "100": [231, 5] }` for registers 100 and 101; asking for others is refused, as a real device does. `expect_periods` gives the number of periods in a series, `rooms` the room of a device, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
 
 `esphome` says what an ESPHome device answers: `{"9": [[10, "0a03..."]]}` means that message 9 is answered with a message of type 10 and these bytes in hex. In `changes`, `"tells": [33, "0d..."]` is the message the device should get.
 

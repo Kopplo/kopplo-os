@@ -553,7 +553,7 @@ void Screen::names_(const std::string &id) {
   ask_core_([this, package, device]() -> std::function<void()> {
     auto s = std::make_shared<State>();
     s->name = core_.device_name(package, device.substr(1));
-    s->room = core_.look(package, device).room;
+    s->room = core_.room_of(package, device.substr(1));
     auto d = core_.entities().devices().find(package + device);
     if (d != core_.entities().devices().end()) s->model = d->second.model;
     for (auto &p : core_.packages()) for (auto &l : p.second.looks) if (!l.second.room.empty()) s->rooms.insert(l.second.room);

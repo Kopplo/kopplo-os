@@ -40,7 +40,7 @@ struct Entity {
   std::vector<Slot> series;
 };
 
-struct Device { std::string package, key, name, model; };
+struct Device { std::string package, key, name, model, room; };      // room: where the device itself says it is
 
 class EntityStore {
  public:

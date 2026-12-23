@@ -100,6 +100,9 @@ class Core {
   std::string value_name(const Entity &e) const;       // "Power", under the heading of its device
   std::string full_name(const Entity &e) const;        // "Kitchen, Power", anywhere else
   std::string device_name(const std::string &package, const std::string &device) const;
+  // Another package with the same address: easily the reason when this one gets no answer. Empty: none.
+  std::string same_address(const Installed &p) const;
+  std::string room_of(const std::string &package, const std::string &device) const;      // the owner's, otherwise what the device says
   const Look &look(const std::string &package, const std::string &key) const;
   std::string looks_json(const std::string &package) const;
   bool set_looks(const std::string &package, const std::string &json, std::string &err);   // changes only what is in it

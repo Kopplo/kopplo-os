@@ -217,7 +217,7 @@ Entity &Script::own_entity_(lua_State *L, int arg) {
   return *e;
 }
 
-// kopplo.entity{key=, name=, device={id=, name=, model=}, type=, unit=, class=, min=, max=, step=, options=, on_set=function(value) end}
+// kopplo.entity{key=, name=, device={id=, name=, model=, room=}, type=, unit=, class=, min=, max=, step=, options=, on_set=function(value) end}
 int Script::l_entity_(lua_State *L) {
   auto *s = self_(L);
   luaL_checktype(L, 1, LUA_TTABLE);
@@ -247,7 +247,7 @@ int Script::l_entity_(lua_State *L) {
   }
   if (lua_getfield(L, 1, "device") == LUA_TTABLE) {
     int t = lua_gettop(L);
-    Device d{e.package, field(L, t, "id"), field(L, t, "name"), field(L, t, "model")};
+    Device d{e.package, field(L, t, "id"), field(L, t, "name"), field(L, t, "model"), field(L, t, "room").substr(0, 40)};
     if (!valid_key(d.key)) return luaL_error(L, "invalid device id '%s'", d.key.c_str());
     e.device = d.key;
     if (d.name.empty()) d.name = s->manifest_.name;

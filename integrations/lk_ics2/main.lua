@@ -1,7 +1,7 @@
 -- LK Systems ICS.2 has a small web page with everything in one answer: lists with one place per thermostat.
 local host = kopplo.setting("address"):match("^%s*(.-)%s*$")
 local login = "Basic " .. kopplo.base64("lk:" .. (kopplo.setting("password") or ""))
-local known, failures = {}, 0
+local known, failures, read = {}, 0, false
 
 kopplo.entity{key = "average_temperature", name = "Average room temperature", unit = "°C", class = "temperature"}
 kopplo.entity{key = "rooms_heating", name = "Rooms that are being heated"}
@@ -27,6 +27,9 @@ end
 
 local function show(d)
   local sum, n, heating = 0, 0, 0
+  -- The rooms lie one section after the other, as many places in each; a section is mostly a floor and has a name.
+  local sections = type(d.sect_name) == "table" and d.sect_name or {}
+  local each = #sections > 0 and math.max(1, #d.name // #sections) or 0
   for i, on in ipairs(d.active) do
     if tonumber(on) == 1 then
       local key = "room" .. i
@@ -34,11 +37,13 @@ local function show(d)
         known[i] = true
         local name = text(d.name[i])
         if name == "" then name = "Room " .. i end
-        local room = {id = key, name = name}
-        kopplo.entity{key = key .. "_temperature", name = "temperature", device = room, unit = "°C", class = "temperature"}
-        kopplo.entity{key = key .. "_target", name = "set to", device = room, unit = "°C", class = "temperature",
-          type = "number", min = 5, max = 30, step = 0.5, on_set = function(v) set_room(i, v) end}
-        kopplo.entity{key = key .. "_heating", name = "heating", device = room, type = "binary_sensor", class = "heat"}
+        local at = each > 0 and (i - 1) // each + 1 or 0
+        local floor = text(sections[at])
+        local room = {id = key, name = name, room = floor ~= "" and floor or at > 0 and #sections > 1 and "Floor " .. at or nil}
+        kopplo.entity{key = key .. "_temperature", name = "Temperature", device = room, unit = "°C", class = "temperature"}
+        kopplo.entity{key = key .. "_target", name = "Set to", device = room, unit = "°C", class = "temperature",
+          type = "number", min = 5, max = 35, step = 0.5, on_set = function(v) set_room(i, v) end}
+        kopplo.entity{key = key .. "_heating", name = "Heating", device = room, type = "binary_sensor", class = "heat"}
       end
       local t = degrees(d.get_room_deg[i])
       kopplo.update(key .. "_temperature", t)
@@ -61,15 +66,18 @@ poll = function()
     local ok = type(d) == "table"
     for _, k in ipairs{"active", "name", "get_room_deg", "set_room_deg", "heat_status"} do ok = ok and type(d[k]) == "table" end
     if ok and show(d) then
-      failures = 0
+      failures, read = 0, true
       return kopplo.status()
     end
     failures = failures + 1
-    if failures < 3 then return end
+    if not read then                                    -- it answers one at a time: soon again, and say so
+      if failures <= 6 then kopplo.after(10 * failures, poll) end
+      if failures == 1 then return kopplo.status("No answer from %s yet. Is the address right?", host) end
+    elseif failures < 3 then return end
     for i in pairs(known) do for _, k in ipairs{"temperature", "target", "heating"} do kopplo.update("room" .. i .. "_" .. k, nil) end end
     kopplo.update("average_temperature", nil)
     kopplo.update("rooms_heating", nil)
-    kopplo.status("The floor heating does not answer: %s", res.error or res.status)
+    kopplo.status("The floor heating does not answer at %s: %s", host, res.error or res.status == 200 and "it is busy" or "error " .. res.status)
   end)
 end
 kopplo.after(2, poll)

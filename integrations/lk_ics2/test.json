@@ -10,30 +10,36 @@
         "name": [
           "4BF66B",
           "48616C6C",
-          ""
+          "",
+          "4261647272756D"
         ],
         "active": [
           "1",
           "1",
-          "0"
+          "0",
+          "1"
         ],
         "get_room_deg": [
           "2140",
           "2085",
-          "0"
+          "0",
+          "2350"
         ],
         "set_room_deg": [
           "2100",
           "2100",
-          "0"
+          "0",
+          "3500"
         ],
         "heat_status": [
           "0",
           "1",
-          "0"
+          "0",
+          "1"
         ],
         "sect_name": [
-          "456E747265"
+          "506C616E2031",
+          "506C616E2032"
         ]
       }
     },
@@ -47,8 +53,9 @@
     "room2_temperature": 20.85,
     "room2_heating": true,
     "room1_target": 21,
-    "average_temperature": 21.1,
-    "rooms_heating": 1
+    "average_temperature": 21.9,
+    "rooms_heating": 2,
+    "room4_target": 35
   },
   "changes": [
     {
@@ -66,6 +73,18 @@
         "method": "GET",
         "url": "http://192.168.1.23/update.cgi?tid=2&set_room_deg=1900&"
       }
+    },
+    {
+      "set": "room4_target",
+      "to": 24,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.23/update.cgi?tid=4&set_room_deg=2400&"
+      }
     }
-  ]
+  ],
+  "rooms": {
+    "room1": "Plan 1",
+    "room4": "Plan 2"
+  }
 }

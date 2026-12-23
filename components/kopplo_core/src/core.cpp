@@ -228,6 +228,24 @@ std::string Core::value_name(const Entity &e) const {
   if (!e.device.empty() && !s.empty()) s[0] = toupper((unsigned char) s[0]);
   return s;
 }
+std::string Core::same_address(const Installed &p) const {
+  auto find = [](const Installed &x) {
+    for (auto &d : x.manifest.settings) if (d.type == "text" && (d.key == "address" || d.suggest == "address")) {
+      auto v = x.settings.find(d.key);
+      if (v != x.settings.end()) return v->second.text;
+    }
+    return std::string();
+  };
+  const std::string mine = find(p);
+  if (!mine.empty()) for (auto &kv : packages_) if (&kv.second != &p && find(kv.second) == mine) return translate(kv.first, kv.second.manifest.name);
+  return "";
+}
+std::string Core::room_of(const std::string &package, const std::string &device) const {
+  const std::string &own = look(package, "/" + device).room;
+  if (!own.empty() || device.empty()) return own;
+  auto d = entities_.devices().find(package + "/" + device);
+  return d == entities_.devices().end() ? "" : d->second.room;
+}
 std::string Core::device_name(const std::string &package, const std::string &device) const {
   const std::string &own = look(package, "/" + device).name;
   if (!own.empty()) return own;
@@ -642,7 +660,11 @@ std::string Core::packages_json(const std::string &only, bool owner) const {
     if (auto *c = clash(kv.first)) { o["clash"]["with"] = c->a == kv.first ? c->b : c->a; o["clash"]["entity"] = c->entity; }
     o["state"] = to_string(p.state);
     if (!p.error.empty()) o["error"] = p.error;
-    if (p.script && !p.script->status().empty()) o["status"] = p.script->status();
+    if (p.script && !p.script->status().empty()) {
+      o["status"] = p.script->status();
+      const std::string other = same_address(p);
+      if (!other.empty()) o["same_address"] = other;
+    }
     if (owner && p.script && !p.script->hook().empty()) o["webhook"] = "/api/hook/" + m.id + "/" + p.script->hook();
     JsonObject perm = o["permissions"].to<JsonObject>();
     for (auto &h : m.permissions.hosts) perm["hosts"].add(h);
@@ -676,7 +698,7 @@ std::string Core::packages_json(const std::string &only, bool owner) const {
       v["id"] = x.second.key;
       v["name"] = device_name(m.id, x.second.key);
       if (!x.second.model.empty()) v["model"] = x.second.model;
-      const std::string &room = look(m.id, "/" + x.second.key).room;
+      const std::string room = room_of(m.id, x.second.key);
       if (!room.empty()) v["room"] = room;
     }
     if (!look(m.id, "/").name.empty()) o["title"] = look(m.id, "/").name;
@@ -718,6 +740,7 @@ std::string Core::entities_json(const std::string &package) const {
     o["order"] = e.order;
     if (e.writable) o["writable"] = true;
     if (e.has_range) { o["min"] = e.min; o["max"] = e.max; }
+    if (e.step > 0) o["step"] = e.step;
     for (auto &x : e.options) o["options"].add(x);
     if (!e.series.empty()) o["periods"] = e.series.size();
   }

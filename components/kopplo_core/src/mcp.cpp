@@ -171,7 +171,7 @@ McpResponse Mcp::handle(const McpRequest &r) {
       for (auto &kv : core_.entities().all()) {
         const Entity &e = kv.second;
         std::string name = core_.full_name(e);
-        const std::string &room = core_.look(e.package, "/" + e.device).room;
+        const std::string room = core_.room_of(e.package, e.device);
         if ((!package.empty() && e.package != package) || (!search.empty() && lower(e.id + " " + name + " " + room).find(search) == std::string::npos)) continue;
         JsonObject o = list.add<JsonObject>();
         o["id"] = e.id;

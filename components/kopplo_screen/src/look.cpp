@@ -65,7 +65,7 @@ void Screen::cards_of_(const Installed &p, const std::string &only, bool all, st
     ScreenCard c;
     c.id = id + "/" + device;
     c.name = core_.device_name(id, device);
-    c.room = core_.look(id, "/" + device).room;
+    c.room = core_.room_of(id, device);
     to.push_back(std::move(c));
     return to.back();
   };
@@ -82,6 +82,49 @@ void Screen::cards_of_(const Installed &p, const std::string &only, bool all, st
   ScreenCard &c = to.size() == first ? card(only.empty() ? "" : only.substr(1)) : to[first];
   c.note = note;
   c.bad = p.state == PackageState::Error;
+}
+
+// Several thermostats of one package, on the same floor: one card with a line for each, as on the web page.
+void Screen::thermostats_(std::vector<ScreenCard> &cards) {
+  struct Parts { const ScreenValue *now{nullptr}, *target{nullptr}, *heating{nullptr}; };
+  auto parts = [](const ScreenCard &c, Parts &p) {
+    if (c.total != c.values.size() || c.values.size() < 2 || c.values.size() > 3 || !c.charts.empty()) return false;
+    for (const ScreenValue &v : c.values) {
+      const bool degrees = v.unit == "°C" || v.unit == "°F";
+      const ScreenValue *&to = v.control == "number" && degrees ? p.target : v.control.empty() && degrees ? p.now : p.heating;
+      if (to || (&to == &p.heating && (v.kind != 'b' || !v.control.empty()))) return false;
+      to = &v;
+    }
+    return p.now && p.target;
+  };
+  auto package = [](const ScreenCard &c) { return c.id.substr(0, c.id.find('/')); };
+  std::vector<ScreenCard> out;
+  for (size_t i = 0; i < cards.size(); i++) {
+    Parts p;
+    if (cards[i].id.empty()) continue;                 // is in an earlier card
+    if (!parts(cards[i], p)) { out.push_back(std::move(cards[i])); cards[i].id.clear(); continue; }
+    ScreenCard all;
+    all.id = package(cards[i]);
+    all.name = core_.device_name(all.id, "");
+    all.room = cards[i].room;
+    std::vector<size_t> used;
+    for (size_t k = i; k < cards.size(); k++) {
+      Parts q;
+      if (cards[k].id.empty() || package(cards[k]) != all.id || cards[k].room != all.room || !parts(cards[k], q)) continue;
+      ScreenValue v = *q.target;
+      v.name = cards[k].name;
+      v.beside = q.now->text;
+      v.beside_look = q.heating && q.heating->value.available() && q.heating->value.num ? 'w' : 0;
+      all.values.push_back(std::move(v));
+      if (all.note.empty()) { all.note = cards[k].note; all.bad = cards[k].bad; }
+      used.push_back(k);
+    }
+    if (used.size() < 2) { out.push_back(std::move(cards[i])); cards[i].id.clear(); continue; }
+    for (size_t k : used) cards[k].id.clear();
+    all.total = all.values.size();
+    out.push_back(std::move(all));
+  }
+  cards = std::move(out);
 }
 
 // Installed packages of one kind, or the automations and the owner's own scripts.
@@ -137,7 +180,11 @@ void Screen::items_on_the_core_(ScreenData &d, const std::string &page) {
       default: i.state = tc_("Error"); i.look = 'b';
     }
     if (!p.error.empty()) { i.note = p.error; i.note_look = 'b'; }
-    else if (p.script && !p.script->status().empty()) { i.note = core_.translate(kv.first, p.script->status()); i.note_look = 'w'; }
+    else if (p.script && !p.script->status().empty()) {
+      i.note = core_.translate(kv.first, p.script->status());
+      if (std::string other = core_.same_address(p); !other.empty()) i.note += ". " + fill(tc_("{0} has the same address."), other);
+      i.note_look = 'w';
+    }
     else if (auto *c = core_.clash(kv.first)) { i.note = clash_(*c, kv.first); i.note_look = 'w'; }
     size_t many = 0;
     for (auto &x : core_.entities().devices()) many += x.second.package == kv.first;
@@ -352,7 +399,10 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
     cards_of_(kv.second, dev == std::string::npos ? "" : package.substr(dev), !package.empty() && devices.size() < 2, d->cards);
   }
   // By room, in the order of their names; without a room last.
-  if (package.empty()) std::stable_sort(d->cards.begin(), d->cards.end(), [](const ScreenCard &a, const ScreenCard &b) { return a.room.empty() != b.room.empty() ? b.room.empty() : a.room < b.room; });
+  if (package.empty()) {
+    std::stable_sort(d->cards.begin(), d->cards.end(), [](const ScreenCard &a, const ScreenCard &b) { return a.room.empty() != b.room.empty() ? b.room.empty() : a.room < b.room; });
+    thermostats_(d->cards);
+  }
   return d;
 }
 

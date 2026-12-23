@@ -262,7 +262,7 @@ std::string Screen::structure_() const {
   for (const ScreenItem &i : d.items) s += "\n" + i.id + "\t" + i.name + "\t" + i.state + "\t" + i.text + "\t" + i.note + "\t" + i.small + "\t" + i.update + (i.on ? '1' : '0');
   for (const ScreenCard &c : d.cards) {
     s += "\n" + c.id + c.name + c.room + c.note + std::to_string(c.total);
-    for (const ScreenValue &v : c.values) s += "\t" + v.id + v.name + v.control + std::to_string(v.options.size());
+    for (const ScreenValue &v : c.values) s += "\t" + v.id + v.name + v.control + (v.beside.empty() ? "" : "+") + std::to_string(v.options.size());
     for (const ScreenChart &h : c.charts) s += "\t#" + h.id;
   }
   return s;
@@ -546,6 +546,12 @@ void Screen::row_(lv_obj_t *parent, const ScreenValue &v) {
   lv_obj_t *n = text_(r, v.name, normal_, DIM);
   lv_obj_set_flex_grow(n, 1);
   std::string id = v.id, name = v.name;
+  auto narrow = [&v](lv_obj_t *b) {                     // where the temperature stands beside it
+    lv_obj_set_style_min_width(b, v.beside.empty() ? 76 : 64, 0);
+    if (!v.beside.empty()) lv_obj_set_style_pad_hor(b, 0, 0);
+  };
+  if (!v.beside.empty()) { lv_label_set_long_mode(n, LV_LABEL_LONG_MODE_DOTS); lv_obj_set_height(n, lv_font_get_line_height(normal_)); }
+  if (!v.beside.empty()) shown_["~" + id] = {text_(r, "", normal_, TEXT), nullptr, "", 0};
   if (page_ == Page::Package && (v.kind == 'n' || v.kind == 'b') && v.control != "button") {
     lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);         // how it has been
     on_(r, LV_EVENT_CLICKED, [this, id, name](lv_event_t *) { info_(id, name); });
@@ -581,7 +587,7 @@ void Screen::row_(lv_obj_t *parent, const ScreenValue &v) {
       show_(it->second.label, b);
       change_(id, Value::number(to));
     };
-    lv_obj_set_style_min_width(button_(r, "−", [step] { step(-1); }), 76, 0);
+    narrow(button_(r, "−", [step] { step(-1); }));
     lv_obj_t *type = button_(r, "", [this, id] {
       const ScreenValue *x = find_(id);
       if (!x) return;
@@ -596,8 +602,9 @@ void Screen::row_(lv_obj_t *parent, const ScreenValue &v) {
     });
     lv_obj_set_style_bg_opa(type, LV_OPA_TRANSP, 0);
     lv_obj_set_style_pad_hor(type, 6, 0);
+    if (!v.beside.empty()) lv_obj_set_style_min_width(type, 120, 0);
     s.label = lv_obj_get_child(type, 0);
-    lv_obj_set_style_min_width(button_(r, "+", [step] { step(1); }), 76, 0);
+    narrow(button_(r, "+", [step] { step(1); }));
   } else if (v.control == "text") {
     s.label = lv_obj_get_child(button_(r, "", [this, id] {
       const ScreenValue *x = find_(id);
@@ -946,6 +953,10 @@ void Screen::refresh_() {
   }
   for (const ScreenCard &c : data_->cards) {
     for (const ScreenValue &v : c.values) {
+      if (auto b = v.beside.empty() ? shown_.end() : shown_.find("~" + v.id); b != shown_.end()) {
+        show_(b->second.label, v.beside);
+        if (b->second.look != v.beside_look) { b->second.look = v.beside_look; lv_obj_set_style_text_color(b->second.label, lv_color_hex(color_of(v.beside_look)), 0); }
+      }
       auto it = shown_.find(v.id);
       if (it == shown_.end() || held_.count(v.id)) continue;
       Shown &s = it->second;
