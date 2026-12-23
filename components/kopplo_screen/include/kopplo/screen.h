@@ -34,7 +34,7 @@ struct ScreenChart {
   std::vector<Slot> slots;
 };
 struct ScreenCard {
-  std::string id, name, note;
+  std::string id, name, room, note;                    // id: "<package>/<device>"
   bool bad{false};                                     // about the note
   size_t total{0};                                     // how many values the package has
   std::vector<ScreenValue> values;
@@ -121,7 +121,7 @@ class Screen {
 
   // On the core's thread
   std::shared_ptr<const ScreenData> look_(const std::string &package);
-  ScreenCard card_(const Installed &p, bool all);
+  void cards_of_(const Installed &p, const std::string &only, bool all, std::vector<ScreenCard> &to);
   ScreenValue value_(const Entity &e);
   std::string tc_(const char *text) const;             // t_ for the core's thread
   std::string story_(const Automation &a);
@@ -183,6 +183,7 @@ class Screen {
   void restart_();
   void start_over_();
   void erase_card_();
+  void names_(const std::string &id);                  // of a device: its name, room and values
   void choose_values_();
   void info_(const std::string &id, const std::string &name, const std::string &span = "day");
   void new_automation_();

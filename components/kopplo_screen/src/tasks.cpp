@@ -493,6 +493,56 @@ void Screen::start_over_() {
   }, true);
   type_in_(pw);
 }
+// The owner's own names, the room, and which values the home page shows. The same as on the web page.
+void Screen::names_(const std::string &id) {
+  struct Line { std::string key, name, was; bool shown, shown_was; lv_obj_t *o; };
+  struct State { std::string name, room, model; std::set<std::string> rooms; std::vector<Line> lines; };
+  size_t cut = id.find('/');
+  std::string package = id.substr(0, cut), device = id.substr(cut);
+  ask_core_([this, package, device]() -> std::function<void()> {
+    auto s = std::make_shared<State>();
+    s->name = core_.device_name(package, device.substr(1));
+    s->room = core_.look(package, device).room;
+    auto d = core_.entities().devices().find(package + device);
+    if (d != core_.entities().devices().end()) s->model = d->second.model;
+    for (auto &p : core_.packages()) for (auto &l : p.second.looks) if (!l.second.room.empty()) s->rooms.insert(l.second.room);
+    std::vector<const Entity *> mine;
+    for (auto &e : core_.entities().all()) if (e.second.package == package && "/" + e.second.device == device) mine.push_back(&e.second);
+    std::sort(mine.begin(), mine.end(), [](const Entity *a, const Entity *b) { return a->order < b->order; });
+    for (const Entity *e : mine) { std::string n = core_.value_name(*e); bool on = !core_.look(package, e->key).hidden; s->lines.push_back({e->key, n, n, on, on, nullptr}); }
+    return [this, s, package, device] {
+      Panel &p = panel_(t_("Names and room"), false, "Cancel");
+      if (!s->model.empty()) words_(p.body, s->model, DIM);
+      lv_obj_t *name = field_(p, t_("Name"), s->name, Typing::Text), *room = field_(p, t_("Room"), s->room, Typing::Text, t_("For example: Kitchen"));
+      if (!s->rooms.empty()) {
+        lv_obj_t *r = box_(p.body, LV_FLEX_FLOW_ROW_WRAP);
+        for (const std::string &x : s->rooms) button_(r, x, [room, x] { lv_textarea_set_text(room, x.c_str()); });
+      }
+      words_(p.body, t_("Values on the home page. An empty name gives the original one back."), DIM, small_);
+      for (size_t i = 0; i < s->lines.size(); i++) {
+        lv_obj_t *r = box_(p.body, LV_FLEX_FLOW_ROW), *left = box_(r, LV_FLEX_FLOW_ROW);
+        lv_obj_set_width(left, 1);
+        lv_obj_set_flex_grow(left, 1);
+        s->lines[i].o = tick_(left, s->lines[i].name, s->lines[i].shown);
+        button_(r, t_("Rename"), [this, s, i] {
+          type_(t_("Name"), s->lines[i].name, Typing::Text, "", [s, i](const std::string &x, std::string &) { s->lines[i].name = x; show_(lv_obj_get_child(lv_obj_get_parent(s->lines[i].o), 0), x.empty() ? "…" : x); return true; });
+        });
+      }
+      main_(p, t_("Save"), [this, s, name, room, package, device] {
+        JsonDocument d;
+        d[device]["room"] = std::string(lv_textarea_get_text(room));
+        if (s->name != lv_textarea_get_text(name)) d[device]["name"] = std::string(lv_textarea_get_text(name));
+        for (Line &l : s->lines) {
+          bool shown = lv_obj_has_state(l.o, LV_STATE_CHECKED);
+          if (shown != l.shown_was) d[l.key]["hidden"] = !shown;
+          if (l.name != l.was) d[l.key]["name"] = l.name;
+        }
+        send_("PUT", "/api/looks/" + package, json(d), [this] { leave_all_(); });
+      });
+    };
+  });
+}
+
 void Screen::erase_card_() {
   owner_([this] {
     confirm_(t_("Erase the memory card?"), t_("Everything on the card is deleted, also what did not come from the hub. This cannot be undone."), t_("Erase"), true, [this] { send_("POST", "/api/card", "{\"do\":\"format\"}", [this] { leave_all_(); }); });

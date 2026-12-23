@@ -206,6 +206,7 @@ std::string Screen::structure_() const {
   if (page_ == Page::Settings) return s + d.shape;
   if (page_ == Page::Automations) s += lab_ ? "L" : "A";
   if (d.curves) s += "\n" + std::to_string((uintptr_t) d.curves.get());
+  for (const ScreenFound &f : d.found) s += "\n" + f.id + f.devices + (f.installed ? "1" : "");
   for (const ScreenItem &i : d.items) s += "\n" + i.id + "\t" + i.name + "\t" + i.state + "\t" + i.text + "\t" + i.note + "\t" + i.small + "\t" + i.update + (i.on ? '1' : '0');
   for (const ScreenCard &c : d.cards) {
     s += "\n" + c.id + c.note + std::to_string(c.total);
@@ -396,6 +397,8 @@ void Screen::card_of_(lv_obj_t *parent, const ScreenItem &i) {
 
 void Screen::home_() {
   bool all = page_ == Page::Package;
+  bool several = all && data_->cards.size() > 1;       // the devices of one package
+  lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_ROW_WRAP);
   auto column = columns_(all ? 1 : 2);
   std::vector<int> height(column.size());
   auto notice = [&](const std::string &s, uint32_t color) {
@@ -408,15 +411,25 @@ void Screen::home_() {
   if (all) {
     lv_obj_t *r = box_(column[0], LV_FLEX_FLOW_ROW);
     button_(r, "‹  " + t_("Back"), [this] { go_(from_); });
-    lv_obj_set_flex_grow(text_(r, data_->cards.empty() ? "" : data_->cards[0].name, title_, TEXT), 1);
+    lv_obj_set_flex_grow(text_(r, data_->cards.empty() ? "" : several ? "" : data_->cards[0].name, title_, TEXT), 1);
+    if (data_->cards.size() == 1 && data_->cards[0].total) button_(r, t_("Names and room"), [this, id = data_->cards[0].id] { names_(id); });
   }
   if (data_->safe_mode) notice(t_("Safe mode: the hub restarted several times, so packages are not running. Remove the one you added last, under Integrations."), BAD);
   if (data_->proposals) notice(t_("Your AI has made something. Open the hub's web page to look at it and decide."), MAIN);
   if (data_->cards.empty()) notice(all ? t_("Nothing to show. It is off, or it has no values yet.") : t_("Nothing here yet. Add your first integration, and its values are shown here."), TEXT);
   if (data_->cards.empty() && !all) button_(column[0], "+ " + t_("Add integration"), [this] { go_(Page::Integrations); add_("integration"); }, true);
+  if (several) { column = columns_(2); height.assign(column.size(), 0); }
+  std::string room;
   for (const ScreenCard &c : data_->cards) {
+    if (!all && !data_->cards[0].room.empty() && (c.room != room || &c == &data_->cards[0])) {
+      room = c.room;
+      if (&c == &data_->cards[0] && !height[0]) for (lv_obj_t *o : column) lv_obj_delete(o);   // no notices: nothing above the first room
+      text_(box_(body_, LV_FLEX_FLOW_ROW), room.empty() ? t_("Everything else") : room, title_, TEXT);
+      column = columns_(2);
+      height.assign(column.size(), 0);
+    }
     size_t i = std::min_element(height.begin(), height.end()) - height.begin();
-    draw_card_(column[i], c, all);
+    draw_card_(column[i], c, all && !several);
     height[i] += 160 + 58 * (int) c.values.size() + 240 * (int) c.charts.size();
   }
 }

@@ -376,7 +376,7 @@ function packageCard(p) {
     h('div', {className: 'row'}, h('h2', {}, p.name), h('span', {className: states[p.state][1]}, t(states[p.state][0]))),
     h('div', {className: 'dim'}, p.description), (p.error || p.status) && h('div', {className: p.error ? 'bad' : 'warn'}, p.error || p.status),
     h('div', {className: 'dim'}, p.signed ? t('Version {0}', p.version) : t('Version {0}, not signed by Kopplo', p.version)),
-    u.memory != null && h('div', {className: 'dim'}, t('Uses {0} of memory', kb(u.memory))),
+    u.memory != null && h('div', {className: 'dim'}, [p.devices?.length && (p.devices.length === 1 ? t('1 device') : t('{0} devices', p.devices.length)), u.entities > 0 && (u.entities === 1 ? t('1 value') : t('{0} values', u.entities)), t('Uses {0} of memory', kb(u.memory))].filter(Boolean).join(' · ')),
     h('div', {className: 'actions'}, update && h('button', {className: 'main', onclick: () => add(update)}, t('Update to {0}', update.version)), p.settings.length > 0 && h('button', {className: p.state === 'needs_setup' ? 'main' : '', onclick: () => settingsForm(p)}, t('Settings')),
       h('button', {onclick: act(p.state === 'off' ? '/enable' : '/disable')}, p.state === 'off' ? t('Turn on') : t('Turn off')),
       h('button', {className: 'bad', onclick: () => confirmBox(t('Remove {0}?', p.name), t('Its values, settings and passwords are deleted from the hub.'), t('Remove'), () => api('DELETE', '/packages/' + p.id))}, t('Remove'))));

@@ -46,6 +46,14 @@ local function put(d, part, name, unit, class, value, switch)
 end
 
 local function numbered(name, id, many) return many and name .. " " .. (id + 1) or name end
+-- Always in the same order, with what can be switched first.
+local function order(s)
+  local keys = {}
+  for k in pairs(s) do keys[#keys + 1] = k end
+  local function rank(k) return (k:match("^switch:") or k:match("^light:") or k:match("^cover:")) and "0" .. k or "1" .. k end
+  table.sort(keys, function(a, b) return rank(a) < rank(b) end)
+  return keys
+end
 local function count(s, kind)
   local n = 0
   for k in pairs(s) do if k:match("^" .. kind .. ":%d+$") then n = n + 1 end end
@@ -53,7 +61,8 @@ local function count(s, kind)
 end
 
 local function show_new(d, s)
-  for k, c in pairs(s) do
+  for _, k in ipairs(order(s)) do
+    local c = s[k]
     local kind, id = k:match("^(%l[%l%d]*):(%d+)$")
     if kind and type(c) == "table" then
       id = tonumber(id)

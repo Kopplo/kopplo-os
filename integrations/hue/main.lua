@@ -18,8 +18,16 @@ local function put(id, device, name, value, extra)
 end
 local function light(n, state) ask("/" .. key .. "/lights/" .. n .. "/state", "PUT", state, function() poll() end) end
 
+-- As the bridge has numbered them.
+local function order(d)
+  local keys = {}
+  for n in pairs(d) do keys[#keys + 1] = n end
+  table.sort(keys, function(a, b) return (tonumber(a) or 0) < (tonumber(b) or 0) end)
+  return keys
+end
 local function lights(d)
-  for n, l in pairs(d) do
+  for _, n in ipairs(order(d)) do
+    local l = d[n]
     local s = type(l) == "table" and l.state
     if type(s) == "table" then
       local id, there = "light" .. n, s.reachable ~= false
@@ -34,7 +42,8 @@ local function lights(d)
   end
 end
 local function sensors(d)
-  for n, x in pairs(d) do
+  for _, n in ipairs(order(d)) do
+    local x = d[n]
     local s, c = type(x) == "table" and x.state or {}, type(x) == "table" and x.config or {}
     if x.type == "ZLLTemperature" and s.temperature then put("sensor" .. n, x, "temperature", s.temperature / 100, {unit = "°C", class = "temperature"})
     elseif x.type == "ZLLPresence" then

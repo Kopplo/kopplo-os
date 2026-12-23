@@ -52,22 +52,36 @@ ScreenValue Screen::value_(const Entity &e) {
   return v;
 }
 
-ScreenCard Screen::card_(const Installed &p, bool all) {
+// A card for every device, and one for what belongs to the package itself.
+void Screen::cards_of_(const Installed &p, const std::string &only, bool all, std::vector<ScreenCard> &to) {
   static constexpr size_t FEW = 6;                     // on the home page
-  ScreenCard c;
-  c.id = p.manifest.id;
-  c.name = p.manifest.name;
-  if (p.state == PackageState::Error) { c.note = p.error; c.bad = true; }
-  else if (p.script && !p.script->status().empty()) c.note = core_.translate(c.id, p.script->status());
+  const std::string &id = p.manifest.id;
   std::vector<const Entity *> mine;
-  for (auto it = core_.entities().all().lower_bound(c.id + "."); it != core_.entities().all().end() && it->second.package == c.id; ++it) mine.push_back(&it->second);
+  for (auto it = core_.entities().all().lower_bound(id + "."); it != core_.entities().all().end() && it->second.package == id; ++it) mine.push_back(&it->second);
   std::sort(mine.begin(), mine.end(), [](const Entity *a, const Entity *b) { return a->order < b->order; });
-  c.total = mine.size();
+  size_t first = to.size();
+  auto card = [&](const std::string &device) -> ScreenCard & {
+    for (size_t i = first; i < to.size(); i++) if (to[i].id.compare(id.size() + 1, std::string::npos, device) == 0) return to[i];
+    ScreenCard c;
+    c.id = id + "/" + device;
+    c.name = core_.device_name(id, device);
+    c.room = core_.look(id, "/" + device).room;
+    to.push_back(std::move(c));
+    return to.back();
+  };
   for (const Entity *e : mine) {
+    if (!only.empty() && only != "/" + e->device) continue;
+    if (!all && core_.look(id, e->key).hidden) continue;
+    ScreenCard &c = card(e->device);
+    c.total++;
     if (all || c.values.size() < FEW) c.values.push_back(value_(*e));
-    if (!e->series.empty() && c.charts.size() < (all ? 4 : 1)) c.charts.push_back({e->id, core_.translate(c.id, e->name), e->unit, e->series_rev, e->series});
+    if (!e->series.empty() && c.charts.size() < (all ? 4 : 1)) c.charts.push_back({e->id, core_.value_name(*e), e->unit, e->series_rev, e->series});
   }
-  return c;
+  std::string note = p.state == PackageState::Error ? p.error : p.script ? core_.translate(id, p.script->status()) : "";
+  if (note.empty() || (to.size() == first && p.state != PackageState::Error)) return;
+  ScreenCard &c = to.size() == first ? card(only.empty() ? "" : only.substr(1)) : to[first];
+  c.note = note;
+  c.bad = p.state == PackageState::Error;
 }
 
 // Installed packages of one kind, or the automations and the owner's own scripts.
@@ -115,7 +129,10 @@ void Screen::items_on_the_core_(ScreenData &d, const std::string &page) {
     }
     if (!p.error.empty()) { i.note = p.error; i.note_look = 'b'; }
     else if (p.script && !p.script->status().empty()) { i.note = core_.translate(kv.first, p.script->status()); i.note_look = 'w'; }
+    size_t many = 0;
+    for (auto &x : core_.entities().devices()) many += x.second.package == kv.first;
     i.small = fill(p.is_signed ? tc_("Version {0}") : tc_("Version {0}, not signed by Kopplo"), p.manifest.version);
+    if (size_t values = core_.entities().count(kv.first)) i.small += "  ·  " + (many ? fill(many == 1 ? tc_("1 device") : tc_("{0} devices"), std::to_string(many)) + ", " : "") + fill(values == 1 ? tc_("1 value") : tc_("{0} values"), std::to_string(values));
     if (p.manifest.type != "script") i.update = core_.catalog.newer(kv.first, p.manifest.version);
     d.items.push_back(std::move(i));
   }
@@ -300,10 +317,14 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
     return d;
   }
   for (auto &kv : core_.packages()) {
-    if (!package.empty() && package != kv.first) continue;
-    ScreenCard c = card_(kv.second, !package.empty());
-    if (c.total || c.bad) d->cards.push_back(std::move(c));
+    if (!package.empty() && package.substr(0, package.find('/')) != kv.first) continue;
+    size_t dev = package.find('/');
+    std::set<std::string> devices;                     // one with several shows them as cards, to choose from
+    if (!package.empty() && dev == std::string::npos) for (auto &e : core_.entities().all()) if (e.second.package == kv.first) devices.insert(e.second.device);
+    cards_of_(kv.second, dev == std::string::npos ? "" : package.substr(dev), !package.empty() && devices.size() < 2, d->cards);
   }
+  // By room, in the order of their names; without a room last.
+  if (package.empty()) std::stable_sort(d->cards.begin(), d->cards.end(), [](const ScreenCard &a, const ScreenCard &b) { return a.room.empty() != b.room.empty() ? b.room.empty() : a.room < b.room; });
   return d;
 }
 
