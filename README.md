@@ -107,7 +107,7 @@ If the hub is without Wi-Fi for three minutes, for example after a change of rou
 | `web/` | The hub's web page, one file, and its languages in `web/lang/` |
 | `integrations/`, `addons/` | The packages: one folder each, with its own code, test and translations |
 | `simulator/`, `tests/`, `tools/` | For developers |
-| `docs/` | [How to write a package](docs/packages.md), [how it works inside](docs/architecture.md), [AI access](docs/ai.md), [releases](docs/releases.md) |
+| `docs/` | [How to write a package](docs/packages.md), [how it works inside](docs/architecture.md), [AI access](docs/ai.md), [releases](docs/releases.md), [what comes later](docs/roadmap.md) |
 
 ## License
 
