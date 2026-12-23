@@ -12,6 +12,12 @@
 - **English is the key.** Texts are looked up by their English wording, in the page and in packages, so a missing translation shows English. Ids and keys are never translated.
 - **The page** asks the browser, not the hub, to download packages. The hub checks the signature. That saves memory on the hub.
 
+## Devices, names and rooms
+
+As in Home Assistant, a package has devices and a device has values. The id of a value is `<package>.<key>` and never changes. The owner's own names, the room of a device and what the home page leaves out are kept beside it, in `set/<package>.look`: updates do not touch them, automations keep working, and they go when the package is removed.
+
+`Core::finder` asks the home network (mDNS) for the services that packages name in their manifest, when somebody opens the Integrations page and at most once a minute. The core itself knows no brand.
+
 ## History
 
 Every ten seconds the core looks at all numbers and switches, at most 250. It keeps the mean, the least and the most of every five minutes for two days, of every hour for five weeks and of every day for about a year. An hour is made from its five minutes and a day from its hours. That takes about 22 KB of the external RAM for each value. For energy, gas and water it keeps what was used, also when the meter begins again from zero.

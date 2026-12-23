@@ -29,6 +29,7 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
   "source": "Where the protocol is described",
   "memory_kb": 128,
   "permissions": { "hosts": ["api.example.com"], "lan": true, "read": ["open_meteo.*"], "control": [] },
+  "discover": ["_my-meter._tcp"],
   "settings": [
     { "key": "address", "label": "Address of the meter", "type": "text", "required": true },
     { "key": "token", "label": "Token", "type": "secret" },
@@ -41,12 +42,13 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
 - `category`: `energy_price`, `weather`, `heating`, `ventilation`, `charging`, `solar_battery`, `meter`, `energy`, `climate`, `notification` or `other`.
 - `countries`: two letter codes when it only works in some countries. Empty means everywhere.
 - All texts are in English. `id` and `key` never change, because other packages and the owner's rules depend on them.
-- `api`: 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
+- `discover`: how the hub recognises the device on the home network, by the mDNS service it announces: `_hue._tcp`, or `_http._tcp:shelly` when only the ones whose name begins so belong to you. The owner then sees it under "Found on your network". One setting needs `suggest` with `address`, or `addresses` for a list with commas.
+- `api`: 3 when it uses `device` in `entity`, 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
 - `memory_kb`: 48 to 1024. The simulator shows how much is really used; leave a third free.
 - `hosts`: exact names on the internet, https only. `lan`: private addresses on the home network.
 - `read` and `control`: values of other packages, as `package.key`, `package.*` or `*`. Control includes read.
 - Setting types: `text`, `secret`, `number`, `bool`, `select` (with `options`) and `entity` (another package's value; `class` limits the list, such as `monetary`). The hub makes the form.
-- `suggest`: `latitude`, `longitude` or `country`. The page fills it in from the owner's home. When the hub can fill in everything, the owner is not asked at all. For a `select` with `country`, the options that contain the country's code come first. A secret can never be read back on the page.
+- `suggest`: `latitude`, `longitude`, `country`, `address` or `addresses`. The hub fills it in from the owner's home or from what it has found on the network. When the hub can fill in everything, the owner is not asked at all. For a `select` with `country`, the options that contain the country's code come first. A secret can never be read back on the page.
 
 The owner sees the permissions before installing. Ask for as little as you can.
 
@@ -72,7 +74,7 @@ end)
 
 | Function | What it does |
 |---|---|
-| `entity{key, name, type, unit, class, min, max, step, options, on_set}` | Declares a value. With `on_set = function(value)` the owner can change it. `unit` and `class` follow Home Assistant's names. |
+| `entity{key, name, device, type, unit, class, min, max, step, options, on_set}` | Declares a value. When the package handles several devices, `device = {id, name, model}` says which one it belongs to. Each gets its own card, room and name, so the value's own name is only "Power". The `id` never changes; use the serial number, not the address. With `on_set = function(value)` the owner can change it. `unit` and `class` follow Home Assistant's names. |
 | `update(key, value)` | Sets it: number, text, true or false. `nil` means unavailable. |
 | `series(key, {{start, end, value}, ...})` | Prices or a forecast. Times are in seconds since 1970, in order. |
 | `setting(key)` | The owner's setting, or its default |

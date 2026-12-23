@@ -215,6 +215,7 @@ class Screen {
   void draw_curves_(lv_event_t *e, const ScreenCurves &c, int at);
   std::shared_ptr<const std::vector<ScreenCurves>> curves_on_the_core_(const std::string &span, int back);
   void home_();
+  void light_menu_();
   void settings_page_();
   void setup_();
   void draw_card_(lv_obj_t *parent, const ScreenCard &c, bool all);
@@ -240,6 +241,8 @@ class Screen {
   lv_display_t *display_{nullptr};
   lv_font_t *small_{nullptr}, *normal_{nullptr}, *title_{nullptr}, *big_{nullptr}, *huge_{nullptr};
   State state_{State::Awake};
+  uint32_t went_{0};                                  // when another page was asked for
+  std::vector<std::pair<Page, lv_obj_t *>> menu_buttons_;
   Page page_{Page::Home}, from_{Page::Home};           // from_: where a package's page was opened
   std::string package_, drawn_, span_{"day"};
   bool redraw_{true};                                  // later in loop(), never while an object handles a touch

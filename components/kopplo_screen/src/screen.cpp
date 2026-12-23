@@ -122,7 +122,10 @@ uint32_t Screen::loop() {
   uint32_t now = lv_tick_get(), pace = state_ == State::Clock ? 5000 : 1000;
   if (!waiting_ && (!asked_ || now - asked_ >= pace)) { asked_ = now | 1; ask_(); }
   tell_time_();
-  if (redraw_ && data_ && state_ == State::Awake && panels_.empty()) { redraw_ = false; draw_(); }
+  if (redraw_ && data_ && state_ == State::Awake && panels_.empty()) {
+    // The answer comes in an instant. Until then the page stays, and only the menu shows that the finger was felt.
+    if (data_->page != wanted_() && now - went_ < 400 && body_) light_menu_(); else { redraw_ = false; draw_(); }
+  }
   uint32_t wait = lv_timer_handler();
   if (state_ == State::Clock) return 60;
   return std::min<uint32_t>(std::max<uint32_t>(wait, 1), idle >= 3 ? 40 : 10);
@@ -146,6 +149,7 @@ void Screen::state_to_(State s) {
     shown_.clear();
     charts_.clear();
     drawn_.clear();
+    menu_buttons_.clear();
     body_ = header_time_ = header_state_ = nullptr;
   } else {
     if (lv_screen_active() == clock_) {
@@ -196,6 +200,7 @@ void Screen::go_(Page p, const std::string &package) {
   page_ = p;
   package_ = package;
   asked_ = 0;
+  went_ = lv_tick_get();
   redraw_ = true;
 }
 
@@ -209,7 +214,7 @@ std::string Screen::structure_() const {
   for (const ScreenFound &f : d.found) s += "\n" + f.id + f.devices + (f.installed ? "1" : "");
   for (const ScreenItem &i : d.items) s += "\n" + i.id + "\t" + i.name + "\t" + i.state + "\t" + i.text + "\t" + i.note + "\t" + i.small + "\t" + i.update + (i.on ? '1' : '0');
   for (const ScreenCard &c : d.cards) {
-    s += "\n" + c.id + c.note + std::to_string(c.total);
+    s += "\n" + c.id + c.name + c.room + c.note + std::to_string(c.total);
     for (const ScreenValue &v : c.values) s += "\t" + v.id + v.name + v.control + std::to_string(v.options.size());
     for (const ScreenChart &h : c.charts) s += "\t#" + h.id;
   }
@@ -224,6 +229,7 @@ void Screen::draw_() {
   shown_.clear();
   charts_.clear();
   body_ = header_time_ = header_state_ = nullptr;
+  menu_buttons_.clear();
   lv_obj_clean(page);
   lv_obj_clean(lv_layer_top());
   lv_obj_set_style_bg_color(page, lv_color_hex(BG), 0);
@@ -279,17 +285,26 @@ void Screen::menu_(lv_obj_t *parent, const lv_font_t *font) {
     lv_obj_set_width(m, LV_SIZE_CONTENT);
     to_the_left(m);
   }
-  Page here = page_ == Page::Package ? from_ : page_;
   const std::pair<Page, std::string> all[] = {{Page::Home, t_("Home")}, {Page::History, t_("History")}, {Page::Integrations, t_("Integrations")}, {Page::Automations, t_("Automations")}, {Page::Addons, t_("Add-ons")}, {Page::Settings, t_("Settings")}};
   for (auto &[page, name] : all) {
     Page to = page;
     lv_obj_t *b = button_(m, name, [this, to] { back_ = 0; go_(to); });
     lv_obj_t *l = lv_obj_get_child(b, 0);
     lv_obj_set_style_text_font(l, font, 0);
-    lv_obj_set_style_text_color(l, lv_color_hex(page == here ? MAIN : DIM), 0);
     lv_obj_set_style_bg_color(b, lv_color_hex(LINE), 0);
-    lv_obj_set_style_bg_opa(b, page == here ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+    menu_buttons_.push_back({page, b});
     lv_obj_set_style_pad_hor(b, wide_() ? 16 : 4, 0);
+  }
+  light_menu_();
+}
+void Screen::light_menu_() {
+  Page here = page_ == Page::Package ? from_ : page_;
+  for (auto &[page, b] : menu_buttons_) {
+    lv_opa_t opa = page == here ? LV_OPA_COVER : LV_OPA_TRANSP;
+    if (lv_obj_get_style_bg_opa(b, LV_PART_MAIN) == opa && lv_obj_has_flag(b, LV_OBJ_FLAG_USER_1)) continue;
+    lv_obj_add_flag(b, LV_OBJ_FLAG_USER_1);
+    lv_obj_set_style_text_color(lv_obj_get_child(b, 0), lv_color_hex(page == here ? MAIN : DIM), 0);
+    lv_obj_set_style_bg_opa(b, opa, 0);
   }
 }
 

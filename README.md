@@ -28,6 +28,7 @@ The M5Stack Tab5 has the same pages with the same buttons on its own screen, wit
 - **You see what it costs.** Settings, Resources shows processor and memory in percent, in total and for every package.
 - **It survives mistakes.** An update that does not start is undone. After three restarts in a row the hub starts without packages, so you can remove the one that caused it.
 
+- **It finds your devices.** What announces itself on the home network, such as Shelly, Philips Hue, HomeWizard and Daikin, is offered on the Integrations page and added with two taps. Give devices your own names and rooms, and choose which values you want to see.
 - **It remembers.** The History page shows what your values were, for a day up to a year, on the web and on the hub's own screen. The hub keeps it by itself; a memory card (FAT32) keeps every five minutes for years.
 - **Your own AI can help.** Claude, Gemini and others on your computer can read the hub through MCP and write a package for you. It runs only after you have approved it on the hub's page. See [AI access](docs/ai.md).
 - **Reach it from outside** through your own [Tailscale](https://tailscale.com) network. Nothing goes through Kopplo.
