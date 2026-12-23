@@ -5,6 +5,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include "kopplo/link.h"
 #include "kopplo/modbus.h"
 
 namespace kopplo {
@@ -21,9 +22,8 @@ struct HttpResponse {
 };
 using HttpDone = std::function<void(HttpResponse)>;
 
-class Platform {
+class Platform : public Crypto {
  public:
-  virtual ~Platform() = default;
   virtual uint32_t millis() = 0;
   virtual uint64_t micros() = 0;
   virtual int64_t now() = 0;                    // epoch seconds, 0 while the clock is not set
@@ -32,6 +32,10 @@ class Platform {
   // Redirects must NOT be followed: the core only checked the address it was given.
   virtual void http(HttpRequest req, HttpDone done) = 0;
   virtual void modbus(ModbusRequest req, ModbusDone done) = 0;      // the same way
+  // A connection that stays open, see link.h. 0: there are too many.
+  virtual int link_open(LinkRequest req, LinkHandler handler) = 0;
+  virtual bool link_send(int id, int type, const std::string &data) = 0;
+  virtual void link_close(int id) = 0;
   // Memory for packages (external RAM on the device). Same contract as realloc/free.
   virtual void *big_realloc(void *p, size_t size) = 0;
   virtual void big_free(void *p) = 0;
@@ -42,10 +46,8 @@ class Platform {
   // Is this SHA-256 that of a package that was built into the firmware?
   virtual bool built_in(const std::string &) { return false; }
 
-  // For logging in: random bytes, a slow password hash (PBKDF2) and SHA-256.
-  virtual void random(void *out, size_t n) = 0;
+  // For logging in: a slow password hash (PBKDF2).
   virtual std::string stretch(const std::string &password, const std::string &salt) = 0;
-  virtual std::string digest(const std::string &data) = 0;
 };
 
 }  // namespace kopplo

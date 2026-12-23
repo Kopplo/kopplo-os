@@ -14,6 +14,8 @@
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "keys.h"
+#include "mbedtls/chachapoly.h"
+#include "mbedtls/ecp.h"
 #include "mbedtls/md.h"
 #include "mbedtls/pk.h"
 #include "mbedtls/pkcs5.h"
@@ -93,8 +95,70 @@ void modbus_task(void *arg) {
   }
 }
 
+void link_task(void *arg) {
+  auto *links = static_cast<Links *>(arg);
+  for (;;) {
+    if (links->idle()) ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    else if (!network_online()) vTaskDelay(pdMS_TO_TICKS(300));
+    links->work(400);
+  }
+}
+
 class EspPlatform : public Platform {
  public:
+  int link_open(LinkRequest req, LinkHandler handler) override {
+    if (!links_) {                                     // only on hubs that use it
+      links_ = new Links(*this, [] { return (uint32_t) (esp_timer_get_time() / 1000); });
+      xTaskCreate(link_task, "links", 6144, links_, 4, &link_task_);
+    }
+    int id = links_->open(std::move(req), std::move(handler));
+    xTaskNotifyGive(link_task_);
+    return id;
+  }
+  bool link_send(int id, int type, const std::string &data) override { return links_ && links_->send(id, type, data); }
+  void link_close(int id) override { if (links_) links_->close(id); }
+  std::string x25519(const std::string &secret, const std::string &other) override {
+    uint8_t base[32] = {9}, k[32], out[32];
+    memcpy(k, secret.data(), 32);
+    k[0] &= 248;
+    k[31] = (k[31] & 127) | 64;
+    mbedtls_ecp_group g;
+    mbedtls_ecp_point p, r;
+    mbedtls_mpi d;
+    mbedtls_ecp_group_init(&g);
+    mbedtls_ecp_point_init(&p);
+    mbedtls_ecp_point_init(&r);
+    mbedtls_mpi_init(&d);
+    size_t n = 0;
+    auto noise = [](void *, uint8_t *o, size_t len) { esp_fill_random(o, len); return 0; };
+    // The answer zero would mean that the other side sent a point that gives away nothing and proves nothing.
+    bool ok = mbedtls_ecp_group_load(&g, MBEDTLS_ECP_DP_CURVE25519) == 0 && mbedtls_mpi_read_binary_le(&d, k, 32) == 0 &&
+              mbedtls_ecp_point_read_binary(&g, &p, other.empty() ? base : (const uint8_t *) other.data(), 32) == 0 &&
+              mbedtls_ecp_mul(&g, &r, &d, &p, noise, nullptr) == 0 && mbedtls_ecp_point_write_binary(&g, &r, MBEDTLS_ECP_PF_COMPRESSED, &n, out, 32) == 0 &&
+              n == 32 && std::any_of(out, out + 32, [](uint8_t c) { return c; });
+    mbedtls_mpi_free(&d);
+    mbedtls_ecp_point_free(&r);
+    mbedtls_ecp_point_free(&p);
+    mbedtls_ecp_group_free(&g);
+    return ok ? std::string((const char *) out, 32) : "";
+  }
+  bool chacha(bool seal, const std::string &key, uint64_t nonce, const std::string &also, std::string &text) override {
+    uint8_t iv[12] = {};
+    for (int i = 0; i < 8; i++) iv[4 + i] = (uint8_t) (nonce >> (8 * i));
+    if (!seal && text.size() < 16) return false;
+    const size_t size = seal ? text.size() : text.size() - 16;
+    text.resize(size + 16);
+    auto *p = (uint8_t *) &text[0];
+    auto *ad = (const uint8_t *) also.data();
+    mbedtls_chachapoly_context c;
+    mbedtls_chachapoly_init(&c);
+    bool ok = mbedtls_chachapoly_setkey(&c, (const uint8_t *) key.data()) == 0 &&
+              (seal ? mbedtls_chachapoly_encrypt_and_tag(&c, size, iv, ad, also.size(), p, p, p + size)
+                    : mbedtls_chachapoly_auth_decrypt(&c, size, iv, ad, also.size(), p + size, p, p)) == 0;
+    mbedtls_chachapoly_free(&c);
+    if (!seal) text.resize(size);
+    return ok;
+  }
   uint32_t millis() override { return (uint32_t) (esp_timer_get_time() / 1000); }
   uint64_t micros() override { return esp_timer_get_time(); }
   int64_t now() override { time_t t = time(nullptr); return t > 1700000000 ? t : 0; }
@@ -160,6 +224,8 @@ class EspPlatform : public Platform {
   }
 
  private:
+  Links *links_{nullptr};
+  TaskHandle_t link_task_{nullptr};
   QueueHandle_t queue_{nullptr}, modbus_queue_{nullptr};
 };
 

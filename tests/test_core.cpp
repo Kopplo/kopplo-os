@@ -21,6 +21,7 @@
 #include <set>
 #include <sstream>
 #include <thread>
+#include "openssl_crypto.h"
 #include "kopplo/api.h"
 #include "kopplo/sweep.h"
 using namespace kopplo;
@@ -30,6 +31,22 @@ static int checks = 0, failures = 0;
 #define CHECK_HAS(s, part) do { checks++; if ((s).find(part) == std::string::npos) { failures++; printf("  FAILED %d: '%s' not in '%s'\n", __LINE__, part, (s).c_str()); } } while (0)
 
 struct Fake : Platform {
+  std::string x25519(const std::string &secret, const std::string &other) override { return openssl_x25519(secret, other); }
+  bool chacha(bool seal, const std::string &key, uint64_t nonce, const std::string &also, std::string &text) override { return openssl_chacha(seal, key, nonce, also, text); }
+  // Connections: opened by hand, or by what a test puts in `peer`, which gets every message and answers with others.
+  struct Peer { LinkRequest req; LinkHandler tell; };
+  std::map<int, Peer> links;
+  int next_link = 0;
+  std::string link_error = "no connection";             // empty: it can be reached
+  std::function<void(int id, int type, const std::string &data)> peer;
+  int link_open(LinkRequest r, LinkHandler h) override {
+    if (!link_error.empty()) { h(LinkEvent::Closed, 0, link_error); return ++next_link; }
+    links[++next_link] = {std::move(r), h};
+    h(LinkEvent::Open, 0, "");
+    return next_link;
+  }
+  bool link_send(int id, int type, const std::string &data) override { if (!links.count(id)) return false; if (peer) peer(id, type, data); return true; }
+  void link_close(int id) override { links.erase(id); }
   uint32_t skew = 0;
   int64_t epoch = 1766404800;                           // 2025-12-22 12:00 UTC
   size_t used = 0, blocks = 0, total = 16 * 1024 * 1024;
@@ -410,6 +427,17 @@ static void test_every_package() {
         x.error = "no answer in test.json";
         return x;
       };
+      // "esphome": {"9": [[10, "0a03..."]]}: what an ESPHome device answers to message 9, a type and the bytes in hex.
+      std::vector<std::pair<int, std::string>> told;
+      auto from_hex = [](const std::string &h) { std::string o; for (size_t i = 0; i + 1 < h.size(); i += 2) o += (char) strtol(h.substr(i, 2).c_str(), nullptr, 16); return o; };
+      f.link_error.clear();
+      f.peer = [&](int id, int type, const std::string &data) {
+        asked++;
+        told.push_back({type, data});
+        if (trouble > 1) return;                                    // says nothing
+        for (JsonArray a : t["esphome"][std::to_string(type)].as<JsonArray>())
+          if (f.links.count(id)) { auto h = f.links[id].tell; h(LinkEvent::Data, a[0].as<int>(), from_hex(a[1].as<const char *>())); }
+      };
       // "registers": {"40001": [1, 2]} are the device's holding registers, "input_registers" the others.
       f.bus = [&](const ModbusRequest &r) {
         ModbusResponse x;
@@ -488,7 +516,7 @@ static void test_every_package() {
         JsonVariantConst to = x["to"];
         checks++;
         tried.insert(key);
-        sent.clear(); written.clear();
+        sent.clear(); written.clear(); told.clear();
         Value v = to.is<bool>() ? Value::boolean(to.as<bool>()) : to.is<double>() ? Value::number(to.as<double>()) : Value::string(to.as<const char *>());
         if (!c.set_value(id + "." + key, v, "test", err)) { wrong("setting " + key + ": " + err); continue; }
         run(f, c, x["seconds"] | 6);
@@ -506,6 +534,11 @@ static void test_every_package() {
           }
           if (!found) wrong("setting " + key + " did not send what it should, but:" + seen);
         }
+        if (JsonArrayConst want = x["tells"]) {
+          bool found = false;
+          for (auto &m : told) found |= m.first == want[0].as<int>() && m.second == from_hex(want[1].as<const char *>());
+          if (!found) wrong("setting " + key + " did not tell the device what it should");
+        }
         for (JsonPairConst kv : x["writes"].as<JsonObjectConst>()) {
           int at = atoi(kv.key().c_str());
           for (int n : kv.value().as<JsonArrayConst>()) { if (!written.count(at) || written[at] != (n & 0xFFFF)) wrong("setting " + key + ": register " + std::to_string(at) + " is " + (written.count(at) ? std::to_string(written[at]) : "not written")); at++; }
@@ -522,7 +555,7 @@ static void test_every_package() {
         return p.script && p.script->status().empty() ? std::string() : "still says " + (p.script ? p.script->status() : p.error);
       };
       const char *const troubles[] = {"no answer", "error 500", "a web page", "{}", "[]", "error 401", "null"};
-      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull();
+      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull() && t["esphome"].isNull();
       for (int kind = 1; !alone && kind <= (t["answers"].isNull() ? 3 : 7); kind++) {
         const std::string name = std::string(" after ") + troubles[kind - 1];
         bool fine = false;
@@ -530,6 +563,9 @@ static void test_every_package() {
         checks++;
         sent.clear(); asked = 0;
         trouble = kind;
+        if (kind != 2) f.link_error = "no connection";              // 2: it is reached, but says nothing
+        auto links = f.links;
+        for (auto &l : links) { f.links.erase(l.first); l.second.tell(LinkEvent::Closed, 0, "the connection was lost"); }
         int seconds = 900;
         if (!t["now"].isNull()) {                                   // the answers are right at that time only
           f.epoch = t["now"].as<int64_t>();
@@ -538,6 +574,7 @@ static void test_every_package() {
         run(f, c, seconds);
         for (; seconds < 3600 && p.script && p.script->status().empty(); seconds += 900) run(f, c, 900);     // some ask seldom
         trouble = 0;
+        f.link_error.clear();
         if (p.state != PackageState::Running) { wrong(std::string(to_string(p.state)) + " " + p.error + name); break; }
         if (p.script->usage().errors) { wrong(p.script->error() + name); break; }
         if (p.script->status().empty() && !fine) wrong("does not tell that something is wrong" + name);
@@ -970,6 +1007,62 @@ static void test_modbus() {
   device.join();
 }
 
+// The ESPHome connection against bytes made by another implementation (Python's noiseprotocol) with fixed keys.
+static void test_links() {
+  auto hex = [](const char *h) { std::string o; for (; *h; h += 2) o += (char) strtol(std::string(h, 2).c_str(), nullptr, 16); return o; };
+  struct Fixed : Fake { void random(void *p, size_t n) override { memset(p, 0x11, n); } } f;
+  std::string key;
+  for (int i = 0; i < 32; i++) key += (char) i;
+  int server = socket(AF_INET, SOCK_STREAM, 0);
+  sockaddr_in a = {};
+  a.sin_family = AF_INET;
+  a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  socklen_t n = sizeof(a);
+  CHECK(bind(server, (sockaddr *) &a, n) == 0 && listen(server, 4) == 0 && getsockname(server, (sockaddr *) &a, &n) == 0);
+  uint32_t skew = 0;
+  Links links(f, [&] { return (uint32_t) (Fake::real() / 1000) + skew; });
+  std::vector<std::string> seen;
+  auto open = [&](bool esphome, const std::string &k) {
+    seen.clear();
+    return links.open({"127.0.0.1", ntohs(a.sin_port), esphome, k}, [&](LinkEvent e, int type, std::string data) {
+      seen.push_back((e == LinkEvent::Open ? "open" : e == LinkEvent::Data ? "data " + std::to_string(type) + " " : "closed ") + data);
+    });
+  };
+  auto work = [&](int times = 4) { for (int i = 0; i < times; i++) links.work(20); };
+  auto call = [&] { links.work(20); int fd = accept(server, nullptr, nullptr); work(2); return fd; };
+  auto got = [&](int fd, size_t size) { std::string s(size, 0); return recv(fd, &s[0], size, MSG_WAITALL) == (ssize_t) size ? s : std::string("too short"); };
+  auto say = [&](int fd, const std::string &s) { for (size_t i = 0; i < s.size(); i += 7) { send(fd, s.data() + i, std::min<size_t>(7, s.size() - i), MSG_NOSIGNAL); work(1); } work(1); };
+  // encrypted
+  int id = open(true, key), fd = call();
+  CHECK(got(fd, 55) == hex("010000" "010031" "00" "7b4e909bbe7ffe44c465a220037d608ee35897d31ef972f07f74892cb0f73f13d1bc1a38b6793685dc7e2ffdf8ea0933"));
+  CHECK(!links.send(id, 1, "yo"));                                                            // not yet
+  say(fd, hex("010006" "016865617400") + hex("010031" "00" "0faa684ed28867b97f4a6a2dee5df8ce974e76b7018e3f22a1c4cf2678570f207336b95933b321b1ae86673f689f5c9f"));
+  CHECK(seen.size() == 1 && seen[0] == "open" && links.send(id, 1, "yo"));
+  CHECK(got(fd, 25) == hex("010016" "082c88d63438ab59874882b7362c0e28e0005362d04a"));
+  say(fd, hex("010016" "d9483bf6ef7c73edc117d34b7a7abb32926ad6f4718e") + hex("010014" "471627a10e823187c0393f9a0c58ad5b1f1ea30c"));
+  CHECK(seen.size() == 2 && seen[1] == "data 2 hi");
+  CHECK(got(fd, 23) == hex("010014" "43113a2b528b4d95999b3025531c7e3fb9ffc600"));             // the ping is answered here
+  say(fd, hex("010014" "471627a10e823187c0393f9a0c58ad5b1f1ea30c"));
+  CHECK(seen.back() == "closed damaged message" && !links.send(id, 1, "yo"));                 // the same message once more
+  close(fd); work(1); CHECK(links.idle());
+  open(true, key); fd = call(); say(fd, hex("010001" "01") + hex("010016" "01") + "Handshake MAC failure"); CHECK(seen.size() == 1 && seen[0] == "closed wrong encryption key"); close(fd);
+  open(true, key); fd = call(); say(fd, std::string("\0\0\5", 3)); CHECK(seen.back() == "closed the device does not use encryption"); close(fd);
+  // not encrypted
+  id = open(true, ""); fd = call();
+  CHECK(seen.back() == "open" && links.send(id, 1, std::string(200, 'x')) && got(fd, 204) == std::string("\0\xc8\1\1", 4) + std::string(200, 'x'));
+  say(fd, std::string("\0\2\x19hi\0\0\7", 8)); CHECK(seen.size() == 2 && seen[1] == "data 25 hi" && got(fd, 3) == std::string("\0\0\x8", 3));
+  skew += Links::QUIET_MS + 1; work(); CHECK(got(fd, 3) == std::string("\0\0\7", 3));          // silent for long: is it there?
+  skew += Links::DEAD_MS; work(); CHECK(seen.back() == "closed no answer"); close(fd);
+  open(true, ""); fd = call(); say(fd, std::string("\1\0\1\1", 4)); CHECK(seen.back() == "closed the device needs its encryption key"); close(fd);
+  open(true, ""); fd = call(); say(fd, std::string("\0\xff\xff\xff\xff\1", 6)); CHECK(seen.back() == "closed unexpected answer"); close(fd);
+  // bytes as they come
+  id = open(false, ""); fd = call(); say(fd, "abc"); CHECK(seen.size() == 2 && seen[1] == "data 0 abc" && links.send(id, 0, "hello") && got(fd, 5) == "hello");
+  links.close(id); work(1); CHECK(links.idle() && seen.size() == 2); close(fd);
+  id = open(false, ""); fd = call(); close(fd); work(); CHECK(seen.back() == "closed the connection was lost" && links.idle());
+  shutdown(server, SHUT_RDWR); close(server);
+  open(false, ""); work(); CHECK(seen.back() == "closed no connection");
+}
+
 static void test_mcp() {
   Fake f; Dir d; std::string err;
   Core c(f, d.p);
@@ -1181,7 +1274,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"updates", test_updates}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"updates", test_updates}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

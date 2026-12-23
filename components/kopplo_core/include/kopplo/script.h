@@ -24,7 +24,7 @@ class Script {
  public:
   static constexpr uint32_t CALL_MS = 400;             // longest single run
   static constexpr uint32_t START_MS = 2000;           // loading the code
-  static constexpr int MAX_TIMERS = 32, MAX_HTTP = 2, HTTP_PER_MINUTE = 60, MAX_MODBUS = 4;
+  static constexpr int MAX_TIMERS = 32, MAX_HTTP = 2, HTTP_PER_MINUTE = 60, MAX_MODBUS = 4, MAX_LINKS = 8;
 
   Script(Core &core, const Package &pkg, std::map<std::string, Value> settings, uint32_t generation);
   ~Script();
@@ -37,6 +37,7 @@ class Script {
   uint32_t next_due_ms() const;                        // ms until the next timer
   void on_http(int ref, const HttpResponse &res);
   void on_modbus(int ref, const ModbusResponse &res);
+  void on_link(int slot, LinkEvent event, int type, const std::string &data);
   void on_set(const std::string &key, const Value &v);
   void on_change(const Entity &e);
   bool wants(const std::string &id) const;
@@ -67,6 +68,9 @@ class Script {
   static int l_status_(lua_State *L);
   static int l_http_(lua_State *L);
   static int l_modbus_(lua_State *L);
+  static int l_connect_(lua_State *L);
+  static int l_send_(lua_State *L);
+  static int l_disconnect_(lua_State *L);
   static int l_base64_(lua_State *L);
   static int l_every_(lua_State *L);
   static int l_after_(lua_State *L);
@@ -101,6 +105,9 @@ class Script {
   std::vector<Timer> timers_;
   std::vector<Watch> watches_;
   std::map<std::string, int> setters_;
+  struct Plug { int link, ref; };
+  std::map<int, Plug> plugs_;                          // the package's own number -> the connection and its function
+  int next_plug_{0};
   int next_timer_{1}, http_open_{0}, modbus_open_{0};
   std::deque<uint32_t> http_times_;
 };

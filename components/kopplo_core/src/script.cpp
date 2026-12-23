@@ -21,6 +21,7 @@ Script::Script(Core &core, const Package &pkg, std::map<std::string, Value> sett
 }
 
 Script::~Script() {
+  for (auto &p : plugs_) core_.platform().link_close(p.second.link);
   if (L_) lua_close(L_);
 }
 
@@ -85,7 +86,7 @@ int Script::setup_(lua_State *L) {
   for (auto &f : base) lua_register(L, f.name, f.func);
   static const luaL_Reg api[] = {
       {"entity", l_entity_}, {"update", l_update_}, {"series", l_series_}, {"setting", l_setting_}, {"status", l_status_},
-      {"http", l_http_}, {"modbus", l_modbus_}, {"base64", l_base64_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
+      {"http", l_http_}, {"modbus", l_modbus_}, {"connect", l_connect_}, {"send", l_send_}, {"disconnect", l_disconnect_}, {"base64", l_base64_}, {"every", l_every_}, {"after", l_after_}, {"cancel", l_cancel_}, {"now", l_now_}, {"time", l_time_},
       {"json_decode", l_json_decode_}, {"json_encode", l_json_encode_}, {"log", l_print_}, {"get", l_get_}, {"keep", l_keep_}, {"kept", l_kept_},
       {"get_series", l_get_series_}, {"set", l_set_}, {"on_change", l_on_change_}, {nullptr, nullptr}};
   luaL_newlib(L, api);
@@ -557,6 +558,20 @@ void Script::on_http(int ref, const HttpResponse &res) {
   call_(1, CALL_MS);
 }
 
+static bool from_base64(const std::string &s, std::string &out) {
+  uint32_t v = 0;
+  int bits = 0;
+  for (size_t i = 0; i < s.size(); i++) {
+    const char c = s[i];
+    if (c == '=' && i + 2 >= s.size()) break;
+    const int d = c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52 : c == '+' ? 62 : c == '/' ? 63 : -1;
+    if (d < 0) return false;
+    v = v << 6 | (uint32_t) d;
+    if ((bits += 6) >= 8) out += (char) (v >> (bits -= 8));
+  }
+  return true;
+}
+
 int Script::l_base64_(lua_State *L) {
   static const char d[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   size_t n;
@@ -649,6 +664,83 @@ void Script::on_modbus(int ref, const ModbusResponse &res) {
     lua_setfield(L, -2, a->res->error.empty() ? "data" : "error");
     if (a->res->exception) { lua_pushinteger(L, a->res->exception); lua_setfield(L, -2, "exception"); }
     lua_call(L, 1, 0);
+    return 0;
+  });
+  lua_pushlightuserdata(L_, &arg);
+  call_(1, CALL_MS);
+}
+
+// kopplo.connect({host=, port=, esphome=, key=}, function(event, data, type) end) -> number
+// event: "open", "data" or "closed", then with the reason as data. A closed connection is not opened again by itself.
+int Script::l_connect_(lua_State *L) {
+  auto *s = self_(L);
+  luaL_checktype(L, 1, LUA_TTABLE);
+  luaL_checktype(L, 2, LUA_TFUNCTION);
+  LinkRequest r;
+  lua_getfield(L, 1, "esphome");
+  r.esphome = lua_toboolean(L, -1);
+  int ok = 1;
+  lua_Integer port = lua_getfield(L, 1, "port") == LUA_TNIL && r.esphome ? 6053 : lua_tointegerx(L, -1, &ok);
+  if (!ok || port < 1 || port > 65535) return luaL_error(L, "port must be a whole number from 1 to 65535");
+  r.port = (uint16_t) port;
+  r.host = field(L, 1, "host");
+  std::string err, key = field(L, 1, "key");
+  if (!url_allowed("http://" + r.host + "/", s->manifest_.permissions, err)) return luaL_error(L, "%s", err.c_str());
+  if (r.host.find_first_not_of("0123456789.") != std::string::npos) return luaL_error(L, "the address must be like 192.168.1.20");
+  if (!key.empty() && (!from_base64(key, r.key) || r.key.size() != 32)) return luaL_error(L, "the encryption key must be 44 characters, as ESPHome shows it");
+  if (s->plugs_.size() >= MAX_LINKS) return luaL_error(L, "too many connections");
+  Core *core = &s->core_;
+  const std::string id = s->manifest_.id;
+  const uint32_t gen = s->generation_;
+  const int slot = ++s->next_plug_;
+  const int link = core->platform().link_open(std::move(r), [core, id, gen, slot](LinkEvent event, int type, std::string data) {
+    auto shared = std::make_shared<std::string>(std::move(data));
+    core->post([core, id, gen, slot, event, type, shared]() {
+      if (Script *x = core->script(id, gen)) x->on_link(slot, event, type, *shared);
+    });
+  });
+  if (!link) return luaL_error(L, "too many connections");
+  lua_settop(L, 2);
+  s->plugs_[slot] = {link, luaL_ref(L, LUA_REGISTRYINDEX)};
+  s->usage_.http_requests++;
+  lua_pushinteger(L, slot);
+  return 1;
+}
+
+int Script::l_send_(lua_State *L) {                    // kopplo.send(number, data, type) -> true or false
+  auto *s = self_(L);
+  auto it = s->plugs_.find((int) luaL_checkinteger(L, 1));
+  size_t n;
+  const char *p = luaL_checklstring(L, 2, &n);
+  const lua_Integer type = luaL_optinteger(L, 3, 0);
+  if (n > 16384 || type < 0 || type > 65535) return luaL_error(L, "the message is too long");
+  lua_pushboolean(L, it != s->plugs_.end() && s->core_.platform().link_send(it->second.link, (int) type, std::string(p, n)));
+  return 1;
+}
+
+int Script::l_disconnect_(lua_State *L) {              // kopplo.disconnect(number), without a "closed" afterwards
+  auto *s = self_(L);
+  auto it = s->plugs_.find((int) luaL_checkinteger(L, 1));
+  if (it == s->plugs_.end()) return 0;
+  s->core_.platform().link_close(it->second.link);
+  luaL_unref(L, LUA_REGISTRYINDEX, it->second.ref);
+  s->plugs_.erase(it);
+  return 0;
+}
+
+void Script::on_link(int slot, LinkEvent event, int type, const std::string &data) {
+  auto it = plugs_.find(slot);
+  if (it == plugs_.end()) return;
+  struct Arg { int ref; LinkEvent event; int type; const std::string *data; } arg{it->second.ref, event, type, &data};
+  if (event == LinkEvent::Closed) plugs_.erase(it);
+  lua_pushcfunction(L_, [](lua_State *L) -> int {
+    auto *a = static_cast<Arg *>(lua_touserdata(L, 1));
+    lua_rawgeti(L, LUA_REGISTRYINDEX, a->ref);
+    if (a->event == LinkEvent::Closed) luaL_unref(L, LUA_REGISTRYINDEX, a->ref);
+    lua_pushstring(L, a->event == LinkEvent::Open ? "open" : a->event == LinkEvent::Data ? "data" : "closed");
+    lua_pushlstring(L, a->data->data(), a->data->size());
+    lua_pushinteger(L, a->type);
+    lua_call(L, 3, 0);
     return 0;
   });
   lua_pushlightuserdata(L_, &arg);

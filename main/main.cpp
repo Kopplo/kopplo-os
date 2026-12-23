@@ -77,6 +77,24 @@ static void core_task(void *) {
 #if KOPPLO_SCREEN_TEST
     static bool searched = false;
     std::string none;
+    static bool tried = false;
+    if (!tried && esp_platform().micros() > 78000000ULL) {   // the encryption of ESPHome on this chip, against a known answer
+      tried = true;
+      xTaskCreate([](void *) {
+        Platform &p = esp_platform();
+        const int64_t from = esp_timer_get_time();
+        const std::string a(32, '\x11'), b(32, '\x22'), pa = p.x25519(a, ""), pb = p.x25519(b, ""), ab = p.x25519(a, pb);
+        const int64_t to = esp_timer_get_time();
+        std::string text = "Kopplo", changed;
+        bool ok = pa.compare(0, 4, "\x7b\x4e\x90\x9b") == 0 && pb.compare(0, 4, "\x0f\xaa\x68\x4e") == 0 && ab.size() == 32 && ab == p.x25519(b, pa) &&
+                  p.x25519(a, std::string(32, '\0')).empty() && p.chacha(true, ab, 7, "x", text) && text.size() == 22;
+        changed = text;
+        changed[0] ^= 1;
+        ok = ok && !p.chacha(false, ab, 7, "x", changed) && p.chacha(false, ab, 7, "x", text) && text == "Kopplo";
+        ESP_LOGI("kopplo", "encryption for ESPHome: %s, three keys in %d ms, %u of 6144 bytes of stack left", ok ? "right" : "WRONG", (int) ((to - from) / 1000), (unsigned) uxTaskGetStackHighWaterMark(nullptr));
+        vTaskDelete(nullptr);
+      }, "try", 6144, nullptr, 4, nullptr);
+    }
     if (!searched && esp_platform().micros() > 80000000ULL) searched = core.finder.search(none);
 #endif
     if (wait) xSemaphoreTake(wake, pdMS_TO_TICKS(wait));

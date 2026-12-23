@@ -11,6 +11,7 @@
 #include <iostream>
 #include <map>
 #include <thread>
+#include "../tests/openssl_crypto.h"
 #include "kopplo/api.h"
 #ifdef SCREEN
 #include "screen_sim.h"
@@ -50,6 +51,18 @@ struct Pc : Platform {
     for (auto &h : r.headers) d["headers"][h.first] = h.second;
     send(d);
   }
+  std::string x25519(const std::string &secret, const std::string &other) override { return openssl_x25519(secret, other); }
+  bool chacha(bool seal, const std::string &key, uint64_t nonce, const std::string &also, std::string &text) override { return openssl_chacha(seal, key, nonce, also, text); }
+  Links links{*this, [] { return (uint32_t) (clock_us() / 1000); }};
+  std::once_flag linked;
+  int link_open(LinkRequest r, LinkHandler h) override {
+    std::call_once(linked, [this] {
+      std::thread([this] { for (;;) if (links.idle()) std::this_thread::sleep_for(std::chrono::milliseconds(50)); else links.work(200); }).detach();
+    });
+    return links.open(std::move(r), std::move(h));
+  }
+  bool link_send(int id, int type, const std::string &data) override { return links.send(id, type, data); }
+  void link_close(int id) override { links.close(id); }
   std::mutex modbus_mu;
   void modbus(ModbusRequest r, ModbusDone done) override {
     std::thread([this, r, done] {

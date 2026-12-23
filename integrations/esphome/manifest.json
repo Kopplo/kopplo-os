@@ -1,0 +1,33 @@
+{
+  "id": "esphome",
+  "type": "integration",
+  "name": "ESPHome",
+  "version": "1.0.0",
+  "description": "Devices that run ESPHome, also those that pass on Modbus, Bluetooth or a heat pump's own bus. They tell every change by themselves, over the home network and encrypted. No cloud.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "https://esphome.io/components/api/ and https://www.home-assistant.io/integrations/esphome",
+  "api": 4,
+  "memory_kb": 384,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_esphomelib._tcp"
+  ],
+  "settings": [
+    {
+      "key": "addresses",
+      "label": "Addresses, with commas between them (at most 8)",
+      "type": "text",
+      "required": true,
+      "suggest": "addresses"
+    },
+    {
+      "key": "keys",
+      "label": "Encryption key from the device's YAML (api, encryption, key). With several keys: in the same order as the addresses, commas between them, and - for a device without one",
+      "type": "secret"
+    }
+  ]
+}

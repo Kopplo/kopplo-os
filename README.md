@@ -53,7 +53,7 @@ The M5Stack Tab5 has the same pages with the same buttons on its own screen, wit
 | Energy-Charts, Elpriset just nu, Open-Meteo | internet | yes |
 | Cheapest hours | add-on | yes |
 
-The integrations follow the ones in Home Assistant. MELCloud, NIBE, myUplink, LK, HERU, Easee, Zaptec, go-e, Huawei, Daikin, Sensibo, Shelly, Tasmota, Philips Hue and the HomeWizard socket can also be controlled, by you, by automations and by an AI you allow it. Most have only been tried against recorded answers, so watch the first change you make.
+The integrations follow the ones in Home Assistant. MELCloud, NIBE, myUplink, LK, HERU, Easee, Zaptec, go-e, Huawei, Daikin, Sensibo, Shelly, Tasmota, Philips Hue, ESPHome devices and the HomeWizard socket can also be controlled, by you, by automations and by an AI you allow it. Most have only been tried against recorded answers, so watch the first change you make.
 
 ## Made for every country
 

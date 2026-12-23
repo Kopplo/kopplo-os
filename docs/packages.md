@@ -43,7 +43,7 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
 - `countries`: two letter codes when it only works in some countries. Empty means everywhere.
 - All texts are in English. `id` and `key` never change, because other packages and the owner's rules depend on them.
 - `discover`: how the hub recognises the device on the home network, by the mDNS service it announces: `_hue._tcp`, or `_http._tcp:shelly` when only the ones whose name begins so belong to you. The owner then sees it under "Found on your network". One setting needs `suggest` with `address`, or `addresses` for a list with commas. For devices that announce nothing there is `GET /shelly mac`: when the owner presses "Search the network", the hub asks every address for `/shelly`, and whoever answers with JSON that has `mac` in it is yours.
-- `api`: 4 when it uses `rtu` of `modbus`, 3 when it uses `device` in `entity`, 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
+- `api`: 4 when it uses `rtu` of `modbus`, or `connect`, 3 when it uses `device` in `entity`, 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
 - `memory_kb`: 48 to 1024. The simulator shows how much is really used; leave a third free.
 - `hosts`: exact names on the internet, https only. `lan`: private addresses on the home network.
 - `read` and `control`: values of other packages, as `package.key`, `package.*` or `*`. Control includes read.
@@ -81,6 +81,8 @@ end)
 | `status(text, ...)` | Shows a problem to the owner; each `%s` is filled in with the next value. Without text: all is well. |
 | `http({url, method, headers, body, timeout, max_body}, function(res))` | `res.status`, `res.body`. Status 0 means no answer, see `res.error`. At most 2 at a time and 60 a minute. Redirects are not followed. |
 | `modbus({host, port, unit, start, count, input, bits, timeout, settle}, function(res))` | Reads registers with Modbus TCP, with permission `lan`. `res.data` is a text for `string.unpack`, two bytes for each register; otherwise `res.error`, and `res.exception` when the device refused. `input = true` reads input registers, `bits = "coil"` or `"input"` single bits. `write = {1, 2}` writes from `start`, with `bits = "coil"` single bits; `many = true` uses the function for several registers for one as well. The connection stays open and is shared. `settle` is a pause after connecting. `rtu = true` is for an RS485 adapter that passes on the bytes as they are, which Home Assistant calls "RTU over TCP"; such adapters often use port 8899 or 502. |
+| `connect({host, port, esphome, key}, function(event, data, type))` | Opens a connection that stays open, with permission `lan`, and gives its number. `event` is `"open"`, `"data"` or `"closed"`, then with the reason in `data`. It is not opened again by itself: wait longer each time. Bytes come as they come, in pieces of any size. `esphome = true` speaks ESPHome's native API: whole messages with a `type`, encrypted when there is a `key`; pings are answered for you. At most 8 at a time. |
+| `send(number, data, type)`, `disconnect(number)` | `send` gives `false` when it is not open. |
 | `keep(key, text)`, `kept(key)` | Remembers something small through a restart, such as the key a device gave when pairing. Not shown, not in a backup, gone when the package is removed. |
 | `base64(text)` | For a login with `Authorization: Basic` |
 | `every(seconds, fn)`, `after(seconds, fn)`, `cancel(id)` | Timers |
@@ -90,6 +92,18 @@ end)
 | `set(id, value)` | Changes it, with permission `control`. Gives `true`, or `false` and the reason. |
 
 All are in the table `kopplo`. The standard `string`, `table`, `math` and `utf8` are there; files, the operating system, `require` and `load` are not.
+
+## Which way to connect
+
+| The device has | Use | An example to start from |
+|---|---|---|
+| a web address at home or on the internet that answers with JSON | `http` | `homewizard`, `tibber` |
+| Modbus over the network | `modbus` | `systemair_save`, `nibe_s_series` |
+| Modbus on RS485, with an adapter to the network | `modbus` with `rtu = true` | the same |
+| ESPHome | nothing to write: the integration `esphome` shows all its values | `esphome` |
+| its own protocol over TCP | `connect` | `esphome` |
+
+Name the values and choose `unit` and `class` as the Home Assistant integration for the same device does. Then automations, the history and people who come from there find what they expect. Read many registers at once, ask no more often than the value changes, and let a device that tells changes by itself do so.
 
 ## test.json
 
@@ -106,6 +120,8 @@ The tests install every package, give it these settings, answer its requests and
 ```
 
 `url` is how the address starts. A Modbus device is described by `registers`, `input_registers`, `coils` and `discrete_inputs`, such as `{ "100": [231, 5] }` for registers 100 and 101; asking for others is refused, as a real device does. `expect_periods` gives the number of periods in a series, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
+
+`esphome` says what an ESPHome device answers: `{"9": [[10, "0a03..."]]}` means that message 9 is answered with a message of type 10 and these bytes in hex. In `changes`, `"tells": [33, "0d..."]` is the message the device should get.
 
 After that the test makes trouble by itself: no answer, error 500, a web page, `{}`, `[]`, error 401 and `null`, and for Modbus no answer, a device failure and a busy device. The package has to tell it with `kopplo.status`, must not call the device up more than every other second, and all its values have to come back without help. If such an answer can be right, name it: `"fine": ["{}"]`.
 
