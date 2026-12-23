@@ -46,9 +46,6 @@ struct Panel {
   float pixel_mhz, lane_mbps;
   uint16_t h_back, h_pulse, h_front, v_back, v_pulse, v_front;
 };
-extern "C" int kopplo_drawing;                          // components/kopplo_screen/src/memory.c
-static int small_notes = 256;
-
 static const Panel ST7123{"ST7123", ST7123_START, sizeof(ST7123_START), 70, 965, 40, 2, 40, 8, 2, 220};
 static const Panel ST7121{"ST7121", ST7121_START, sizeof(ST7121_START), 70, 965, 40, 2, 40, 24, 20, 200};
 static const Panel ILI9881C{"ILI9881C", ILI9881C_START, sizeof(ILI9881C_START), 60, 730, 140, 40, 40, 20, 4, 20};
@@ -246,8 +243,7 @@ bool Tab5Screen::start() {
   lv_display_set_user_data(display, this);
   lv_display_set_flush_cb(display, [](lv_display_t *d, const lv_area_t *a, uint8_t *strip) { ((Tab5Screen *) lv_display_get_user_data(d))->flush_(*a, strip); });
   lv_display_set_flush_wait_cb(display, [](lv_display_t *d) { ((Tab5Screen *) lv_display_get_user_data(d))->turned_all_(); });
-  lv_display_add_event_cb(display, [](lv_event_t *e) { ((Tab5Screen *) lv_event_get_user_data(e))->begin_(); kopplo_drawing = small_notes; }, LV_EVENT_RENDER_START, this);
-  lv_display_add_event_cb(display, [](lv_event_t *) { kopplo_drawing = 0; }, LV_EVENT_RENDER_READY, nullptr);
+  lv_display_add_event_cb(display, [](lv_event_t *e) { ((Tab5Screen *) lv_event_get_user_data(e))->begin_(); }, LV_EVENT_RENDER_START, this);
   mover_.start(display);
   mover = &mover_;
   rotate(0);
@@ -397,9 +393,6 @@ void Tab5Screen::try_parts() {
   draw("two strips of 8", strip_, strip_ + STRIP / 2, STRIP / 2);
   if (more) draw("two strips of 16", strip_, more, STRIP);
   draw("one strip of 128 in large memory", large, nullptr, STRIP * 8);
-  small_notes = 0;
-  draw("one strip of 16, notes in large memory", strip_, nullptr, STRIP);
-  small_notes = 256;
   draw("one strip of 16", strip_, nullptr, STRIP);
   free(more);
   free(large);
@@ -502,7 +495,7 @@ static void measure(Screen &screen, Tab5Screen &board) {
   static int part = -1;
   int64_t now = esp_timer_get_time();
   if (!begin) begin = told = now;
-  if (part >= 9) return;
+  if (part >= 6) return;
   static bool tried = false;
   if (!tried && now - begin > 15000000) { tried = true; board.try_parts(); told = esp_timer_get_time(); }
   lv_display_trigger_activity(board.display);
@@ -513,17 +506,16 @@ static void measure(Screen &screen, Tab5Screen &board) {
   drawing += t;
   if (board.rounds != before) longest = std::max(longest, t);
   if (tried && now - told > 5000000) {
-    static const char *const pages[] = {"home", "history", "settings"}, *const speeds[] = {"slow", "fast", "fast and held back"};
+    static const char *const pages[] = {"home", "history", "settings"}, *const speeds[] = {"slow", "fast"};
     if (part >= 0) {
       int n = std::max(1, board.rounds);
       ESP_LOGI(TAG, "measured: %s, %s: %.1f pictures/s, each %d us (longest %d), %d us copying, %d us waiting; fast %u KB (least %u), large %u KB, stack %u, %s",
-               pages[part / 3], speeds[part % 3], board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) longest, (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
+               pages[part / 2], speeds[part % 2], board.rounds * 1e6 / (now - told), (int) (drawing / n), (int) longest, (int) (board.copying / n), (int) (board.waiting / n), (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024,
                (unsigned) heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024, (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024, (unsigned) uxTaskGetStackHighWaterMark(nullptr), board_load().substr(0, 20).c_str());
     }
     part++;
-    board.page = part / 3 % 3;
-    board.speed = part % 3 > 0;
-    screen.fastest = part % 3 == 2 ? 2.5f : 0;
+    board.page = part / 2 % 3;
+    board.speed = part % 2 > 0;
     board.since = now;
     board.rounds = 0;
     drawing = board.copying = board.waiting = longest = 0;

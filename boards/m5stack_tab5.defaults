@@ -20,6 +20,7 @@ CONFIG_LV_USE_CUSTOM_MALLOC=y
 CONFIG_LV_USE_CLIB_STRING=y
 CONFIG_LV_USE_CLIB_SPRINTF=y
 CONFIG_LV_DEF_REFR_PERIOD=16
+# One thread draws. Two of them, on both cores, took twice as long: they mostly waited for each other.
 CONFIG_LV_OS_NONE=y
 CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=1
 # The innermost loops from fast memory instead of flash

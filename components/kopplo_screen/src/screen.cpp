@@ -123,14 +123,7 @@ void Screen::start(lv_display_t *display) {
   lv_indev_set_scroll_limit(finger, 12);
   lv_indev_set_read_cb(finger, [](lv_indev_t *i, lv_indev_data_t *d) {
     Screen &s = *(Screen *) lv_indev_get_user_data(i);
-    int y = s.y_;
     bool down = s.board_.touch(s.x_, s.y_);
-    // A page that has to jump far takes long to draw, and then it has to jump even further. So on a
-    // very fast drag it comes along a little later, in even steps.
-    uint32_t now = lv_tick_get(), dt = std::min<uint32_t>(now - s.read_at_, 50);
-    s.read_at_ = now;
-    if (down && s.down_ && s.fastest > 0) s.y_ = std::max(y - (int) (dt * s.fastest), std::min(y + (int) (dt * s.fastest), s.y_));
-    s.down_ = down;
     if (down && s.state_ != State::Awake) s.swallow_ = true;
     if (s.swallow_) {
       if (down) lv_display_trigger_activity(s.display_);

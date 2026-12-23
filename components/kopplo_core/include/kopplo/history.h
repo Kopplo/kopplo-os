@@ -130,6 +130,7 @@ class History {
   std::string state_{"none"}, error_, asked_;
   uint64_t total_{0}, free_{0}, used_{0};
   std::string since_;                                  // the oldest file on the card
+  bool had_card_{false};
   int64_t written_{0};
 
   HistoryFiles own_;                                   // only on the thread of work()

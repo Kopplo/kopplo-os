@@ -79,7 +79,6 @@ class Screen {
   // {"sv": {"English text": "translation"}}; before start(). It has to stay where it is.
   const char *languages{"{}"};
   bool look_only{false};                               // nothing is switched, set or run: for tests with a pretended finger
-  float fastest{0};                                    // how far a page follows the finger, in pixels per ms; 0 = all the way
   void start(lv_display_t *display);                   // LVGL is running and the display exists
   uint32_t loop();                                     // ms until it wants to be called again
   void use(const ScreenSettings &s);                   // from any thread
@@ -144,8 +143,6 @@ class Screen {
   bool redraw_{true};                                  // later in loop(), never while an object handles a touch
   bool swallow_{false};                                // the touch that woke the screen does nothing else
   int x_{0}, y_{0};
-  bool down_{false};
-  uint32_t read_at_{0};
   std::shared_ptr<const ScreenData> data_;
   std::map<std::string, Shown> shown_;
   std::map<std::string, lv_obj_t *> charts_;

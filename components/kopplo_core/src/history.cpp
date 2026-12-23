@@ -17,6 +17,7 @@ namespace kopplo {
 constexpr int32_t History::KEEP[];
 static constexpr int32_t STEP[3] = {300, 3600, 86400};
 static constexpr size_t HEAD = 12, CELL = 14, MAX_FILE = 6 * 1024 * 1024;
+static constexpr size_t LARGE = 2048 / sizeof(HistoryCell) + 1;     // cells: from this size on they are kept in the external RAM
 static constexpr size_t WAITING = 48;                  // records kept while the card is out: about four hours
 
 // ---------------------------------------------------------------- time
@@ -178,7 +179,7 @@ std::vector<HistoryRecord> HistoryFiles::read(int level, const std::string &file
     if (d[i] != 'K' || d[i + 1] != 'H' || i + HEAD + n > d.size() ||
         sum != (crc32((const uint8_t *) &d[i + 2], 6) ^ crc32((const uint8_t *) d.data() + i + HEAD, n))) { i++; continue; }     // half of one: look for the next
     HistoryRecord r{level, slot, {}};
-    r.cells.reserve(count);
+    r.cells.reserve(std::max<size_t>(count, LARGE));
     for (size_t p = i + HEAD; p < i + HEAD + n; p += CELL) {
       HistoryCell c;
       memcpy(&c.name, &d[p], 2);
@@ -323,13 +324,14 @@ void History::send_(HistoryRecord r) {
   auto p = std::make_shared<const HistoryRecord>(std::move(r));
   std::lock_guard<std::mutex> l(mu_);
   if (p->level > 0) { for_own_.push_back(p); if (for_own_.size() > WAITING) for_own_.pop_front(); }
-  if (!card.path.empty()) { for_card_.push_back(p); if (for_card_.size() > WAITING) for_card_.pop_front(); }
+  if (had_card_) { for_card_.push_back(p); if (for_card_.size() > WAITING) for_card_.pop_front(); }
 }
 
 // The time of a slot is over: write it down and go on with the slot `next`. Level 0 comes first, so
 // that the hour finds its last five minutes, and the day its last hour.
 void History::close_(int level, int32_t next) {
   HistoryRecord r{level, at_[level], {}};
+  r.cells.reserve(std::max(series_.size(), LARGE));
   for (auto &kv : series_) {
     Series &s = kv.second;
     if (s.meter && level == 0 && s.n && std::isnan(s.before)) {      // since a restart: what was it before that?
@@ -549,6 +551,7 @@ void History::try_card_() {
     card.space(total, free);
     std::vector<std::string> days = on_card_->list(0);
     std::lock_guard<std::mutex> l(mu_);
+    had_card_ = true;                                  // from now on it is waited for when it is out
     state_ = "ready"; error_.clear(); total_ = total; free_ = free; used_ = on_card_->used(); since_ = days.empty() ? "" : days[0].substr(0, 8);
   } else {
     if (mounted) card.unmount();

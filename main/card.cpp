@@ -78,9 +78,8 @@ static HistoryCard::Result look(std::string &err) {
     bool there = card.ocr || card.cid.name[0] || card.csd.capacity;
     r = there ? HistoryCard::Failed : HistoryCard::None;
     err = std::string("it does not start: ") + esp_err_to_name(e);
-    static esp_err_t told;
-    if (told != e) ESP_LOGW(TAG, "%s at %d kHz (%s, answers %08lx)", err.c_str(), speed, there ? card.cid.name : "nothing there", (unsigned long) card.ocr);
-    told = e;
+    static int told;
+    if (there && told++ < 6) ESP_LOGW(TAG, "%s at %d kHz (%s, answers %08lx)", err.c_str(), speed, there ? card.cid.name : "nothing there", (unsigned long) card.ocr);
   } else {
     void *sector = heap_caps_malloc(512, MALLOC_CAP_DMA);
     e = sector ? sdmmc_read_sectors(&card, sector, 0, 1) : ESP_ERR_NO_MEM;
