@@ -1,0 +1,550 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "t",
+    "allow_open": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+      "method": "POST",
+      "body": {
+        "execId": "1"
+      }
+    },
+    {
+      "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/setup/devices",
+      "body": [
+        {
+          "label": "Living room",
+          "controllableName": "io:X",
+          "deviceURL": "io://1234-5678-6508/6380765",
+          "states": [
+            {
+              "name": "core:ClosureState",
+              "type": 3,
+              "value": 100
+            },
+            {
+              "name": "core:OpenClosedState",
+              "type": 3,
+              "value": "closed"
+            },
+            {
+              "name": "core:BatteryLevelState",
+              "type": 3,
+              "value": 80
+            }
+          ],
+          "definition": {
+            "uiClass": "RollerShutter",
+            "commands": [
+              {
+                "commandName": "open",
+                "nparams": 0
+              },
+              {
+                "commandName": "close",
+                "nparams": 0
+              },
+              {
+                "commandName": "stop",
+                "nparams": 0
+              },
+              {
+                "commandName": "my",
+                "nparams": 0
+              },
+              {
+                "commandName": "setClosure",
+                "nparams": 0
+              }
+            ]
+          }
+        },
+        {
+          "label": "Office",
+          "controllableName": "io:X",
+          "deviceURL": "io://1234-5678-6508/4877511",
+          "states": [
+            {
+              "name": "core:ClosureState",
+              "type": 3,
+              "value": 0
+            },
+            {
+              "name": "core:SlateOrientationState",
+              "type": 3,
+              "value": 32
+            }
+          ],
+          "definition": {
+            "uiClass": "ExteriorVenetianBlind",
+            "commands": [
+              {
+                "commandName": "open",
+                "nparams": 0
+              },
+              {
+                "commandName": "close",
+                "nparams": 0
+              },
+              {
+                "commandName": "stop",
+                "nparams": 0
+              },
+              {
+                "commandName": "setClosure",
+                "nparams": 0
+              },
+              {
+                "commandName": "setOrientation",
+                "nparams": 0
+              },
+              {
+                "commandName": "setClosureAndOrientation",
+                "nparams": 0
+              }
+            ]
+          }
+        },
+        {
+          "label": "Garage",
+          "controllableName": "io:X",
+          "deviceURL": "io://1234-5678-6508/11292138",
+          "states": [
+            {
+              "name": "core:OpenClosedState",
+              "type": 3,
+              "value": "closed"
+            }
+          ],
+          "definition": {
+            "uiClass": "GarageDoor",
+            "commands": [
+              {
+                "commandName": "open",
+                "nparams": 0
+              },
+              {
+                "commandName": "close",
+                "nparams": 0
+              },
+              {
+                "commandName": "stop",
+                "nparams": 0
+              }
+            ]
+          }
+        },
+        {
+          "label": "Lamp",
+          "controllableName": "io:X",
+          "deviceURL": "io://1234-5678-6508/3333333",
+          "states": [
+            {
+              "name": "core:OnOffState",
+              "type": 3,
+              "value": "on"
+            },
+            {
+              "name": "core:LightIntensityState",
+              "type": 3,
+              "value": 60
+            }
+          ],
+          "definition": {
+            "uiClass": "Light",
+            "commands": [
+              {
+                "commandName": "on",
+                "nparams": 0
+              },
+              {
+                "commandName": "off",
+                "nparams": 0
+              },
+              {
+                "commandName": "setIntensity",
+                "nparams": 0
+              }
+            ]
+          }
+        },
+        {
+          "label": "Weather",
+          "controllableName": "io:X",
+          "deviceURL": "io://1234-5678-6508/2840629#4",
+          "states": [
+            {
+              "name": "core:TemperatureState",
+              "type": 3,
+              "value": 19.2
+            }
+          ],
+          "definition": {
+            "uiClass": "TemperatureSensor",
+            "commands": []
+          }
+        },
+        {
+          "label": "Window",
+          "controllableName": "io:X",
+          "deviceURL": "io://1234-5678-6508/777",
+          "states": [
+            {
+              "name": "core:ContactState",
+              "type": 3,
+              "value": "open"
+            }
+          ],
+          "definition": {
+            "uiClass": "ContactSensor",
+            "commands": []
+          }
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "d6380765_position": 0,
+    "d6380765_battery": 80,
+    "d4877511_position": 100,
+    "d4877511_tilt": 32,
+    "d11292138_closed": true,
+    "d3333333_on": true,
+    "d3333333_brightness": 60,
+    "d2840629_4_temperature": 19.2,
+    "d777_open": true
+  },
+  "changes": [
+    {
+      "set": "d6380765_position",
+      "to": 40,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/6380765",
+              "commands": [
+                {
+                  "name": "setClosure",
+                  "parameters": [
+                    60
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d4877511_position",
+      "to": 0,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/4877511",
+              "commands": [
+                {
+                  "name": "setClosure",
+                  "parameters": [
+                    100
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d4877511_tilt",
+      "to": 50,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/4877511",
+              "commands": [
+                {
+                  "name": "setOrientation",
+                  "parameters": [
+                    50
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d3333333_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/3333333",
+              "commands": [
+                {
+                  "name": "off"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d3333333_brightness",
+      "to": 20,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/3333333",
+              "commands": [
+                {
+                  "name": "setIntensity",
+                  "parameters": [
+                    20
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d6380765_up",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/6380765",
+              "commands": [
+                {
+                  "name": "open"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d6380765_down",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/6380765",
+              "commands": [
+                {
+                  "name": "close"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d6380765_stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/6380765",
+              "commands": [
+                {
+                  "name": "stop"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d4877511_up",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/4877511",
+              "commands": [
+                {
+                  "name": "open"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d4877511_down",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/4877511",
+              "commands": [
+                {
+                  "name": "close"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d4877511_stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/4877511",
+              "commands": [
+                {
+                  "name": "stop"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d11292138_up",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/11292138",
+              "commands": [
+                {
+                  "name": "open"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d11292138_down",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/11292138",
+              "commands": [
+                {
+                  "name": "close"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d11292138_stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/11292138",
+              "commands": [
+                {
+                  "name": "stop"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "d6380765_my",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8443/enduser-mobile-web/1/enduserAPI/exec/apply",
+        "body": {
+          "label": "Kopplo OS",
+          "actions": [
+            {
+              "deviceURL": "io://1234-5678-6508/6380765",
+              "commands": [
+                {
+                  "name": "my"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

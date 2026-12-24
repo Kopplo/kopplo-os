@@ -116,7 +116,8 @@ struct Fake : Platform {
   }
   std::string shipped;
   bool built_in(const std::string &h) override { return !shipped.empty() && h == digest(shipped); }
-  void random(void *p, size_t n) override { RAND_bytes((uint8_t *) p, (int) n); }
+  int same{-1};                                              // what `random` gives each time, to have the same secrets as an answer
+  void random(void *p, size_t n) override { if (same >= 0) memset(p, same, n); else RAND_bytes((uint8_t *) p, (int) n); }
   std::string stretch(const std::string &pw, const std::string &salt) override {
     std::string out(32, 0);
     PKCS5_PBKDF2_HMAC(pw.data(), pw.size(), (const uint8_t *) salt.data(), salt.size(), 1000, EVP_sha256(), 32, (uint8_t *) &out[0]);
@@ -564,6 +565,8 @@ static void test_every_package() {
       Fake f; Dir d; std::string err;
       f.epoch = t["now"] | (int64_t) 1798027200;
       setenv("TZ", t["time_zone"] | "UTC0", 1); tzset();
+      f.same = t["random"] | -1;
+      auto from_hex = [](const std::string &h) { std::string o; for (size_t i = 0; i + 1 < h.size(); i += 2) o += (char) strtol(h.substr(i, 2).c_str(), nullptr, 16); return o; };
       std::vector<HttpRequest> sent;
       std::map<int, int> written;
       bool changing = false;
@@ -584,7 +587,8 @@ static void test_every_package() {
           std::string url = a["url"] | "";
           if (r.url.compare(0, url.size(), url) != 0 || r.method != std::string(a["method"] | "GET")) continue;
           x.status = a["status"] | 200;
-          if (a["body"].is<const char *>()) x.body = a["body"].as<const char *>(); else serializeJson(a["body"], x.body);
+          if (a["hex"].is<const char *>()) x.body = from_hex(a["hex"].as<const char *>());      // an answer in bytes
+          else if (a["body"].is<const char *>()) x.body = a["body"].as<const char *>(); else serializeJson(a["body"], x.body);
           for (JsonPair h : a["headers"].as<JsonObject>()) if (r.keep.count(h.key().c_str())) x.headers[h.key().c_str()] = h.value().as<const char *>();
           return x;
         }
@@ -594,7 +598,6 @@ static void test_every_package() {
       };
       // "esphome": {"9": [[10, "0a03..."]]}: what an ESPHome device answers to message 9, a type and the bytes in hex.
       std::vector<std::pair<int, std::string>> told;
-      auto from_hex = [](const std::string &h) { std::string o; for (size_t i = 0; i + 1 < h.size(); i += 2) o += (char) strtol(h.substr(i, 2).c_str(), nullptr, 16); return o; };
       KnxInterface knx;
       for (JsonPair g : t["knx"].as<JsonObject>()) knx.groups[KnxInterface::group(g.key().c_str())] = g.value().as<const char *>();
       Visitor visitor;
@@ -746,6 +749,7 @@ static void test_every_package() {
             if (r.method != "GET") seen += " " + r.method + " " + r.url + " " + r.body;
             bool ok = r.method == std::string(want["method"] | "POST") && r.url.compare(0, url.size(), url) == 0;
             if (want["body"].is<const char*>()) ok = ok && r.body == want["body"].as<const char*>();
+            if (want["hex"].is<const char*>()) ok = ok && r.body == from_hex(want["hex"].as<const char*>());
             for (JsonPairConst kv : want["body"].as<JsonObjectConst>()) ok = ok && b[kv.key()] == kv.value();
             found |= ok;
           }

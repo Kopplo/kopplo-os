@@ -1,0 +1,462 @@
+{
+  "now": 1798095600,
+  "settings": {
+    "token": "t",
+    "secret": "s"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0001/status",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceId": "AA0001",
+          "deviceType": "Meter",
+          "version": "V3.3",
+          "temperature": 21.8,
+          "battery": 100,
+          "humidity": 32
+        }
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0002/status",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceId": "AA0002",
+          "deviceType": "Contact Sensor",
+          "battery": 60,
+          "moveDetected": true,
+          "brightness": "bright",
+          "openState": "timeOutNotClose"
+        }
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0003/status",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceId": "AA0003",
+          "deviceType": "Plug Mini (EU)",
+          "voltage": 233,
+          "weight": 120.5,
+          "electricityOfDay": 30,
+          "electricCurrent": 520,
+          "power": "on"
+        }
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0004/status",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceId": "AA0004",
+          "deviceType": "Curtain3",
+          "battery": 88,
+          "moving": false,
+          "slidePosition": 30,
+          "calibrate": true
+        }
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0005/status",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceId": "AA0005",
+          "deviceType": "Smart Lock Pro",
+          "battery": 77,
+          "lockState": "locked",
+          "doorState": "closed",
+          "calibrate": true
+        }
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0006/status",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceId": "AA0006",
+          "deviceType": "Color Bulb",
+          "power": "on",
+          "brightness": 70,
+          "color": "255:0:0",
+          "colorTemperature": 2700
+        }
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0007/status",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceId": "AA0007",
+          "deviceType": "Bot",
+          "power": "off",
+          "battery": 50,
+          "deviceMode": "switchMode"
+        }
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0008/status",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceId": "AA0008",
+          "deviceType": "Robot Vacuum Cleaner S10",
+          "workingStatus": "Charging",
+          "onlineStatus": "online",
+          "battery": 95
+        }
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0001/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0002/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0003/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0004/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0005/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0006/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0007/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/AA0008/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices/02-1/commands",
+      "method": "POST",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {}
+      }
+    },
+    {
+      "url": "https://api.switch-bot.com/v1.1/devices",
+      "body": {
+        "statusCode": 100,
+        "message": "success",
+        "body": {
+          "deviceList": [
+            {
+              "deviceId": "AA0001",
+              "deviceType": "Meter",
+              "deviceName": "Bathroom",
+              "hubDeviceId": "H"
+            },
+            {
+              "deviceId": "AA0002",
+              "deviceType": "Contact Sensor",
+              "deviceName": "Door",
+              "hubDeviceId": "H"
+            },
+            {
+              "deviceId": "AA0003",
+              "deviceType": "Plug Mini (EU)",
+              "deviceName": "Coffee",
+              "hubDeviceId": "H"
+            },
+            {
+              "deviceId": "AA0004",
+              "deviceType": "Curtain3",
+              "deviceName": "Curtain",
+              "hubDeviceId": "H"
+            },
+            {
+              "deviceId": "AA0005",
+              "deviceType": "Smart Lock Pro",
+              "deviceName": "Lock",
+              "hubDeviceId": "H"
+            },
+            {
+              "deviceId": "AA0006",
+              "deviceType": "Color Bulb",
+              "deviceName": "Lamp",
+              "hubDeviceId": "H"
+            },
+            {
+              "deviceId": "AA0007",
+              "deviceType": "Bot",
+              "deviceName": "Boiler",
+              "hubDeviceId": "H"
+            },
+            {
+              "deviceId": "AA0008",
+              "deviceType": "Robot Vacuum Cleaner S10",
+              "deviceName": "Vacuum",
+              "hubDeviceId": "H"
+            },
+            {
+              "deviceId": "H",
+              "deviceType": "Hub Mini",
+              "deviceName": "Hub"
+            }
+          ],
+          "infraredRemoteList": [
+            {
+              "deviceId": "02-1",
+              "deviceName": "TV",
+              "remoteType": "TV",
+              "hubDeviceId": "H"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "daa0001_temperature": 21.8,
+    "daa0002_open": true,
+    "daa0003_power": 120.5,
+    "daa0003_current": 0.52,
+    "daa0004_position": 70,
+    "daa0005_locked": true,
+    "daa0005_door": false,
+    "daa0006_brightness": 70,
+    "daa0007_on": false,
+    "daa0008_state": "Charging",
+    "daa0008_battery": 95
+  },
+  "changes": [
+    {
+      "set": "daa0003_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0003/commands",
+        "body": {
+          "command": "turnOff",
+          "parameter": "default",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0004_position",
+      "to": 40,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0004/commands",
+        "body": {
+          "command": "setPosition",
+          "parameter": "0,ff,60",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0005_locked",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0005/commands",
+        "body": {
+          "command": "lock",
+          "parameter": "default",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0006_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0006/commands",
+        "body": {
+          "command": "turnOff",
+          "parameter": "default",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0006_brightness",
+      "to": 20,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0006/commands",
+        "body": {
+          "command": "setBrightness",
+          "parameter": "20",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0006_temperature_of_light",
+      "to": 4000,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0006/commands",
+        "body": {
+          "command": "setColorTemperature",
+          "parameter": "4000",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0007_on",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0007/commands",
+        "body": {
+          "command": "turnOn",
+          "parameter": "default",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0008_start",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0008/commands",
+        "body": {
+          "command": "start",
+          "parameter": "default",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0008_dock",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0008/commands",
+        "body": {
+          "command": "dock",
+          "parameter": "default",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0008_pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0008/commands",
+        "body": {
+          "command": "stop",
+          "parameter": "default",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "daa0004_stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/AA0004/commands",
+        "body": {
+          "command": "pause",
+          "parameter": "default",
+          "commandType": "command"
+        }
+      }
+    },
+    {
+      "set": "r02_1_on",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/02-1/commands",
+        "body": {
+          "command": "turnOn"
+        }
+      }
+    },
+    {
+      "set": "r02_1_off",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api.switch-bot.com/v1.1/devices/02-1/commands",
+        "body": {
+          "command": "turnOff"
+        }
+      }
+    }
+  ]
+}

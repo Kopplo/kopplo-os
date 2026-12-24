@@ -1,0 +1,32 @@
+{
+  "id": "lifx",
+  "type": "integration",
+  "name": "LIFX",
+  "version": "1.0.0",
+  "description": "LIFX lamps and strips at home, without the cloud: on and off, brightness, colour temperature and colour.",
+  "category": "light",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "aiolifx/aiolifx",
+  "api": 5,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the lamp",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

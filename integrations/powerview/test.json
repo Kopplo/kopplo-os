@@ -1,0 +1,184 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "hub": "Third generation (gateway)"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/home/scenes/220/activate",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/home/scenes/218/activate",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/home/shades/stop?ids=110",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/home/shades/stop?ids=51",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/home/shades/positions?ids=51",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/home/shades/positions?ids=110",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/home/shades",
+      "body": [
+        {
+          "id": 110,
+          "type": 5,
+          "name": "U3R1ZHk=",
+          "ptName": "Study",
+          "capabilities": 0,
+          "batteryStatus": 3,
+          "positions": {
+            "primary": 0.25,
+            "secondary": 0,
+            "tilt": 0,
+            "velocity": 0
+          }
+        },
+        {
+          "id": 51,
+          "type": 54,
+          "name": "QmVk",
+          "ptName": "Bed",
+          "capabilities": 2,
+          "batteryStatus": 1,
+          "positions": {
+            "primary": 0,
+            "secondary": 0,
+            "tilt": 0.5,
+            "velocity": 0
+          }
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/home/scenes",
+      "body": [
+        {
+          "id": 218,
+          "name": "Q2xvc2UgTG91bmdlIFJvb20=",
+          "ptName": "Close Lounge Room",
+          "networkNumber": 45057,
+          "color": "4",
+          "icon": "183",
+          "roomIds": [
+            291
+          ],
+          "shadeIds": [
+            110,
+            51
+          ]
+        },
+        {
+          "id": 220,
+          "name": "Q2xvc2UgQmVkIDQ=",
+          "ptName": "Close Bed 4",
+          "networkNumber": 45058,
+          "color": "4",
+          "icon": "185",
+          "roomIds": [
+            277
+          ],
+          "shadeIds": [
+            173
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "s110_open": 25,
+    "s110_battery": "High",
+    "s51_tilt": 50
+  },
+  "changes": [
+    {
+      "set": "s110_open",
+      "to": 80,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/home/shades/positions?ids=110",
+        "body": {
+          "positions": {
+            "primary": 0.8
+          }
+        }
+      }
+    },
+    {
+      "set": "s51_open",
+      "to": 10,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/home/shades/positions?ids=51",
+        "body": {
+          "positions": {
+            "primary": 0.1
+          }
+        }
+      }
+    },
+    {
+      "set": "s51_tilt",
+      "to": 20,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/home/shades/positions?ids=51",
+        "body": {
+          "positions": {
+            "tilt": 0.2
+          }
+        }
+      }
+    },
+    {
+      "set": "s51_stop",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/home/shades/stop?ids=51"
+      }
+    },
+    {
+      "set": "s110_stop",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/home/shades/stop?ids=110"
+      }
+    },
+    {
+      "set": "scene218",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/home/scenes/218/activate"
+      }
+    },
+    {
+      "set": "scene220",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/home/scenes/220/activate"
+      }
+    }
+  ]
+}

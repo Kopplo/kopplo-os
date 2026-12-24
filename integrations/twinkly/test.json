@@ -1,0 +1,169 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/xled/v1/movies/current",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/led/color",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/led/out/brightness",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/led/mode",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/login",
+      "method": "POST",
+      "body": {
+        "authentication_token": "t",
+        "challenge-response": "c",
+        "code": 1000
+      }
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/verify",
+      "method": "POST",
+      "body": {
+        "code": 1000
+      }
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/gestalt",
+      "body": {
+        "product_name": "Twinkly",
+        "product_version": "1",
+        "hardware_version": "1",
+        "flash_size": 4,
+        "led_type": 1,
+        "led_version": "1",
+        "product_code": "TW2016",
+        "device_name": "Tree 1",
+        "uptime": "4087441",
+        "rssi": -78,
+        "hw_id": "002d133b",
+        "mac": "00:2d:13:3b:aa:bb",
+        "uuid": "00000000-0000-0000-0000-000000000000",
+        "max_supported_led": 100,
+        "base_leds_number": 100,
+        "number_of_led": 100,
+        "led_profile": "RGB",
+        "frame_rate": 14,
+        "movie_capacity": 708,
+        "copyright": "LEDWORKS 2017",
+        "code": 1000
+      }
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/movies/current",
+      "body": {
+        "id": 1
+      }
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/movies",
+      "body": {
+        "movies": [
+          {
+            "id": 1,
+            "name": "Rainbow"
+          },
+          {
+            "id": 2,
+            "name": "Flare"
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/led/mode",
+      "body": {
+        "mode": "movie",
+        "code": 1000
+      }
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/led/out/brightness",
+      "body": {
+        "mode": "enabled",
+        "value": 26
+      }
+    },
+    {
+      "url": "http://192.168.1.50/xled/v1/led/color",
+      "body": {
+        "hue": 120,
+        "saturation": 255,
+        "value": 255
+      }
+    }
+  ],
+  "expect": {
+    "on": true,
+    "brightness": 26,
+    "colour": 120,
+    "effect": "Rainbow"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/xled/v1/led/mode",
+        "body": {
+          "mode": "off"
+        }
+      }
+    },
+    {
+      "set": "brightness",
+      "to": 50,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/xled/v1/led/out/brightness",
+        "body": {
+          "mode": "enabled",
+          "type": "A",
+          "value": 50
+        }
+      }
+    },
+    {
+      "set": "colour",
+      "to": 30,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/xled/v1/led/color",
+        "body": {
+          "hue": 30,
+          "saturation": 255,
+          "value": 255
+        }
+      }
+    },
+    {
+      "set": "effect",
+      "to": "Flare",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/xled/v1/movies/current",
+        "body": {
+          "id": 2
+        }
+      }
+    }
+  ]
+}

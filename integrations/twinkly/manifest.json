@@ -1,0 +1,32 @@
+{
+  "id": "twinkly",
+  "type": "integration",
+  "name": "Twinkly",
+  "version": "1.0.0",
+  "description": "Twinkly light strings: on and off, brightness, one colour for all, and the effects saved in the lights.",
+  "category": "light",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "dr1rrb/py-twinkly-client",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the lights",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

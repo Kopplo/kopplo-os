@@ -1,0 +1,46 @@
+{
+  "id": "switchbot_cloud",
+  "type": "integration",
+  "name": "SwitchBot",
+  "version": "1.0.0",
+  "description": "SwitchBot devices through the SwitchBot hub and cloud: Bot, curtains, blinds, plugs, lamps, meters, motion and door sensors, leak sensors, locks, vacuums, and remotes taught to the hub.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "SeraphicCorp/py-switchbot-api",
+  "api": 6,
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.switch-bot.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Client secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 120,
+      "max": 3600,
+      "default": 600
+    },
+    {
+      "key": "allow_unlock",
+      "label": "Allow the hub to unlock locks",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

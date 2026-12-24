@@ -1,0 +1,59 @@
+{
+  "id": "somfy_tahoma",
+  "type": "integration",
+  "name": "Somfy TaHoma",
+  "version": "1.0.0",
+  "description": "Somfy TaHoma and Connexoon boxes at home: shutters, blinds, awnings, garage doors and gates, lamps, plugs, and sensors for temperature, light, doors, motion and smoke.",
+  "category": "home",
+  "countries": [
+    "FR",
+    "DE",
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "NL",
+    "BE",
+    "ES",
+    "IT",
+    "CH",
+    "AT",
+    "GB",
+    "PL"
+  ],
+  "license": "Apache-2.0",
+  "source": "iMicknl/python-overkiz-api",
+  "api": 6,
+  "memory_kb": 512,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the TaHoma box",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    },
+    {
+      "key": "allow_open",
+      "label": "Allow the hub to open garage doors, gates and locks",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

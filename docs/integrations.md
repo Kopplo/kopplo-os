@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-232 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+238 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -228,8 +228,10 @@
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [Elgato Key Light](../integrations/elgato/README.md) | At home | [Elgato Light](https://www.home-assistant.io/integrations/elgato/) | not yet |
+| [LIFX](../integrations/lifx/README.md) | At home | [LIFX](https://www.home-assistant.io/integrations/lifx/) | not yet |
 | [Nanoleaf](../integrations/nanoleaf/README.md) | At home | [Nanoleaf](https://www.home-assistant.io/integrations/nanoleaf/) | not yet |
 | [Philips Hue](../integrations/hue/README.md) | At home | [Philips Hue](https://www.home-assistant.io/integrations/hue/) | not yet |
+| [Twinkly](../integrations/twinkly/README.md) | At home | [Twinkly](https://www.home-assistant.io/integrations/twinkly/) | not yet |
 | [WiZ lights](../integrations/wiz/README.md) | At home | [WiZ](https://www.home-assistant.io/integrations/wiz/) | not yet |
 | [WLED](../integrations/wled/README.md) | At home | [WLED](https://www.home-assistant.io/integrations/wled/) | not yet |
 | [Yeelight](../integrations/yeelight/README.md) | At home | [Yeelight](https://www.home-assistant.io/integrations/yeelight/) | not yet |
@@ -240,13 +242,17 @@
 |---|---|---|---|
 | [FRITZ!Box smart home](../integrations/fritzbox/README.md) | At home | [FRITZ!SmartHome](https://www.home-assistant.io/integrations/fritzbox/) | not yet |
 | [Home Assistant](../integrations/home_assistant/README.md) | At home | no counterpart | not yet |
+| [Hunter Douglas PowerView](../integrations/powerview/README.md) | At home | [Hunter Douglas PowerView](https://www.home-assistant.io/integrations/hunterdouglas_powerview/) | not yet |
 | [IKEA DIRIGERA](../integrations/ikea_dirigera/README.md) | At home | [dirigera_platform](https://github.com/sanjoyg/dirigera_platform), from the community | not yet |
 | [myStrom Switch](../integrations/mystrom/README.md) | At home | [myStrom](https://www.home-assistant.io/integrations/mystrom/) | not yet |
 | [Shelly](../integrations/shelly/README.md) | At home | [Shelly](https://www.home-assistant.io/integrations/shelly/) | RGBW2 |
+| [Somfy TaHoma](../integrations/somfy_tahoma/README.md) | At home | [Overkiz](https://www.home-assistant.io/integrations/overkiz/) | not yet |
 | [Sonoff in DIY mode](../integrations/sonoff_diy/README.md) | At home | [SonoffLAN](https://github.com/AlexxIT/SonoffLAN), from the community | not yet |
+| [SwitchBot](../integrations/switchbot_cloud/README.md) | Internet | [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/) | not yet |
 | [Tasmota](../integrations/tasmota/README.md) | At home | [Tasmota](https://www.home-assistant.io/integrations/tasmota/) | not yet |
 | [Telldus Live](../integrations/telldus_live/README.md) | Internet | [Telldus Live](https://www.home-assistant.io/integrations/tellduslive/) | not yet |
 | [TP-Link Kasa plugs](../integrations/tplink_kasa/README.md) | At home | [TP-Link Smart Home](https://www.home-assistant.io/integrations/tplink/) | not yet |
+| [TP-Link Tapo](../integrations/tplink_tapo/README.md) | At home | [TP-Link Smart Home](https://www.home-assistant.io/integrations/tplink/) | not yet |
 
 ## Appliances and printers
 
