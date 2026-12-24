@@ -23,7 +23,7 @@ end
 local show
 local function capital(s) return s:sub(1, 1):upper() .. s:sub(2) end
 local function get(path, done)
-  kopplo.http({url = BASE .. path, timeout = 30, max_body = 262144, headers = {Authorization = "Bearer " .. token, Accept = "application/json", ["Accept-Language"] = "en-GB"}}, function(res)
+  kopplo.http({url = BASE .. path, timeout = 30, max_body = 524288, headers = {Authorization = "Bearer " .. token, Accept = "application/json", ["Accept-Language"] = "en-GB"}}, function(res)
     if res.status == 200 then return done(res.body) end
     if res.status == 401 then token = nil end
     failed(res.status == 429 and "myUplink asks us to wait" or "No contact with myUplink: %s", res.error or res.status)
@@ -58,10 +58,20 @@ end
 
 -- Every model has its own list, often with hundreds of rows. The ones that say how it is doing
 -- are kept: those with a unit, and those with words for their states.
-show = function(body, extra)
-  local first, ids, n, settings, rows = wanted == nil, {}, 0, 0, 0
-  for text in body:gmatch("%b{}") do                      -- one row at a time, the whole list is large
+show = function(body, extra, so_far)
+  -- A new heat pump has 900 rows: some at a time, or the hub would have to wait for it.
+  local x = so_far or {first = wanted == nil, ids = {}, n = 0, settings = 0, rows = 0, at = 1}
+  local first, ids, n, settings, rows = x.first, x.ids, x.n, x.settings, x.rows
+  for i = 1, 26 do
     if n >= 60 then break end
+    local from, to = body:find("%b{}", x.at)
+    if not from then break end
+    if i == 26 then
+      x.n, x.settings, x.rows = n, settings, rows
+      return kopplo.after(0.05, function() show(body, extra, x) end)
+    end
+    x.at = to + 1
+    local text = body:sub(from, to)
     local p = kopplo.json_decode(text)
     if type(p) == "table" and p.parameterId then
       rows = rows + 1

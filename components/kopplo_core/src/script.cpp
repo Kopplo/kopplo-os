@@ -544,7 +544,7 @@ int Script::l_http_(lua_State *L) {
   r.own_certificate = lua_toboolean(L, -1);
   if (r.own_certificate && lane_of(r.url).find_first_not_of("0123456789.:") != std::string::npos) return luaL_error(L, "own_certificate is only for devices at home");
   if (lua_getfield(L, 1, "timeout") == LUA_TNUMBER) r.timeout_ms = (uint32_t) (std::min(60.0, std::max(1.0, (double) lua_tonumber(L, -1))) * 1000);
-  if (lua_getfield(L, 1, "max_body") == LUA_TNUMBER) r.max_body = (size_t) std::min(262144.0, std::max(256.0, (double) lua_tonumber(L, -1)));
+  if (lua_getfield(L, 1, "max_body") == LUA_TNUMBER) r.max_body = (size_t) std::min(524288.0, std::max(256.0, (double) lua_tonumber(L, -1)));
 
   uint32_t now = s->core_.platform().millis();
   while (!s->http_times_.empty() && now - s->http_times_.front() > 60000) s->http_times_.pop_front();

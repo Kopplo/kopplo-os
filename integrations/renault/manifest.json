@@ -2,7 +2,7 @@
   "id": "renault",
   "type": "integration",
   "name": "Renault and Dacia",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Renault and Dacia cars with My Renault or My Dacia, in Europe: battery, range, charging, mileage, fuel and temperature; start charging and preheat.",
   "category": "car",
   "countries": [],

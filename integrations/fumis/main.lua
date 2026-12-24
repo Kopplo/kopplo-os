@@ -24,7 +24,7 @@ again = poll{who = "Fumis", denied = "Fumis refuses the MAC address or the PIN",
   if type(fuel) == "number" then show("fuel", math.floor(fuel * 100 + 0.5), {name = "Fuel left", unit = "%"}) end
   local s = type(c.statistic) == "table" and c.statistic or {}
   if s.heatingTime then show("burning_time", math.floor(s.heatingTime / 360) / 10, {name = "Time burning", unit = "h", class = "duration"}) end
-  show("service", c.timeToService, {name = "Time to service", unit = "h", class = "duration"})
+  show("service", (tonumber(c.timeToService) or -1) >= 0 and c.timeToService or nil, {name = "Time to service", unit = "h", class = "duration"})
   show("starts", s.igniterStarts, {name = "Times lit"})
   show("misfires", s.misfires, {name = "Failed starts"})
   show("overheated", s.overheatings, {name = "Times overheated"})

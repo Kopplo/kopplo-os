@@ -1,6 +1,6 @@
 # Shelly
 
-Switches, dimmers, covers, meters and sensors from Shelly, all generations, read directly over the home network. No cloud.
+Switches, dimmers, covers, thermostats, chargers, meters and sensors from Shelly, all generations, read directly over the home network. No cloud.
 
 **In Home Assistant:** [Shelly](https://www.home-assistant.io/integrations/shelly/)  
 **Compared with:** Home Assistant 2026.12.3  
@@ -24,6 +24,7 @@ Switches, dimmers, covers, meters and sensors from Shelly, all generations, read
 ### Settings
 
 - **Addresses, with commas between them (at most 8)**
+- **Password, if the devices have one**: Kept on the hub only, and never shown again. Can be left empty.
 - **Read every (seconds)**: How often the values are read. From 10 to 3600, 30 from the start.
 
 Everything can be changed later, without adding it again. For one more, press **Add another** on its card.

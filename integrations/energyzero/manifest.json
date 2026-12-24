@@ -2,7 +2,7 @@
   "id": "energyzero",
   "type": "integration",
   "name": "EnergyZero",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The hourly electricity price in the Netherlands, today and tomorrow, from EnergyZero. Used by many Dutch suppliers.",
   "category": "energy_price",
   "countries": [
@@ -10,7 +10,7 @@
   ],
   "license": "Apache-2.0",
   "source": "Home Assistant's integration energyzero",
-  "memory_kb": 128,
+  "memory_kb": 320,
   "permissions": {
     "hosts": [
       "public.api.energyzero.nl"

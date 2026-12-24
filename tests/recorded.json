@@ -1,0 +1,3876 @@
+{
+ "version": "2026.12.3",
+ "devices": [
+  {
+   "id": "advantage_air",
+   "name": "getSystemData",
+   "answers": {
+    "/getSystemData": "getSystemData.json"
+   },
+   "expect": {
+    "ac1_fan": "High",
+    "ac1_mode": "Fan only",
+    "ac1_z01_target": 24,
+    "ac1_z02_target": 24,
+    "ac1_z03_target": 24,
+    "ac1_z04_target": 24,
+    "ac1_z05_target": 24,
+    "ac2_filter": true,
+    "ac2_target": 24,
+    "ac2_z02_target": 23,
+    "ac3_filter": true,
+    "ac3_target": 24,
+    "ac3_z02_open": false,
+    "light_101_level": 50
+   }
+  },
+  {
+   "id": "advantage_air",
+   "name": "getSystemDataNoRid",
+   "answers": {
+    "/getSystemData": "getSystemDataNoRid.json"
+   },
+   "expect": {
+    "ac1_fan": "High",
+    "ac1_mode": "Fan only",
+    "ac1_z01_target": 24,
+    "ac1_z02_target": 24,
+    "ac1_z03_target": 24,
+    "ac1_z04_target": 24,
+    "ac1_z05_target": 24,
+    "ac2_filter": true,
+    "ac2_target": 24,
+    "ac2_z02_target": 23,
+    "ac3_filter": true,
+    "ac3_target": 24,
+    "ac3_z02_open": false,
+    "light_101_level": 50
+   }
+  },
+  {
+   "id": "advantage_air",
+   "name": "needsUpdate",
+   "answers": {
+    "/getSystemData": "needsUpdate.json"
+   },
+   "expect": {
+    "ac1_fan": "High",
+    "ac1_filter": false,
+    "ac1_fresh": false,
+    "ac1_mode": "Fan only",
+    "ac1_on": true,
+    "ac1_target": 24,
+    "ac1_z01_target": 24,
+    "ac1_z01_temperature": 25
+   }
+  },
+  {
+   "id": "airgradient",
+   "name": "indoor",
+   "answers": {
+    "/measures/current": "current_measures_indoor.json",
+    "/config": "get_config_local.json"
+   },
+   "expect": {
+    "co2": 778,
+    "display": 0,
+    "humidity": 47,
+    "led": 100,
+    "mode": "co2",
+    "nox": 1,
+    "pm1": 22,
+    "pm10": 41,
+    "pm25": 34,
+    "signal": -52,
+    "temperature": 22.17,
+    "voc": 99
+   }
+  },
+  {
+   "id": "airgradient",
+   "name": "outdoor",
+   "answers": {
+    "/measures/current": "current_measures_outdoor.json",
+    "/config": "get_config_local.json"
+   },
+   "expect": {
+    "display": 0,
+    "humidity": 92,
+    "led": 100,
+    "mode": "co2",
+    "nox": 1,
+    "pm1": 3,
+    "pm10": 5,
+    "pm25": 5,
+    "signal": -64,
+    "temperature": 17.09,
+    "voc": 49
+   }
+  },
+  {
+   "id": "airly",
+   "name": "station",
+   "answers": {
+    "/v2/measurements/point": "valid_station.json"
+   },
+   "expect": {
+    "advice": "Catch your breath!",
+    "co": 162.49,
+    "humidity": 68.35,
+    "index": 7.29,
+    "level": "Very low",
+    "no2": 16.04,
+    "o3": 41.52,
+    "pm1": 2.83,
+    "pm10": 6.06,
+    "pm25": 4.37,
+    "pressure": 1019.86,
+    "so2": 13.97,
+    "temperature": 14.37
+   }
+  },
+  {
+   "id": "altruist",
+   "name": "sensor",
+   "answers": {
+    "/data.json": {
+     "file": "real_data.json",
+     "wrap": "sensordatavalues"
+    }
+   },
+   "expect": {
+    "humidity": 54.94141,
+    "noise": 51,
+    "noise_max": 60,
+    "pm10": 0.1,
+    "pm25": 0.23,
+    "pressure": 999.7816,
+    "radiation": 15.2,
+    "temperature": 22.95313,
+    "wifi": -48
+   }
+  },
+  {
+   "id": "awair",
+   "name": "awair-local",
+   "answers": {
+    "/air-data/latest": "awair-local.json"
+   },
+   "expect": {
+    "co2": 426,
+    "dew_point": 14.47,
+    "humidity": 56.45,
+    "pm10": 3,
+    "pm25": 2,
+    "score": 94,
+    "temperature": 23.64,
+    "voc": 149
+   }
+  },
+  {
+   "id": "buienradar",
+   "name": "feed",
+   "answers": {
+    "/2.0/feed/json": "feed.json"
+   },
+   "expect": {
+    "feels_like": 6.1,
+    "ground": 7.5,
+    "gust": 7.2,
+    "humidity": 87,
+    "pressure": 1012.4,
+    "rain_day": 1.2,
+    "rain_hour": 0,
+    "station": "De Bilt",
+    "sun": 120,
+    "temperature": 7,
+    "visibility": 23.4,
+    "wind": 4.1,
+    "wind_direction": 225,
+    "wind_force": 3
+   }
+  },
+  {
+   "id": "easyenergy",
+   "name": "prices",
+   "now": 1776596400,
+   "answers": {
+    "/api/prices": "today_energy.json"
+   },
+   "expect": {
+    "price": 0.13178
+   }
+  },
+  {
+   "id": "energyzero",
+   "name": "prices",
+   "now": 1775728800,
+   "answers": {
+    "/public/v1/prices": "today_energy.json"
+   },
+   "expect": {
+    "price": 0.11977
+   }
+  },
+  {
+   "id": "enigma2",
+   "name": "on",
+   "answers": {
+    "/api/statusinfo": "device_statusinfo_on.json",
+    "/api/about": "device_about.json"
+   },
+   "expect": {
+    "channel_down": true,
+    "channel_up": true,
+    "ends": "17:15",
+    "mute": false,
+    "on": true,
+    "recording": false,
+    "source": "ZDFinfo HD",
+    "state": "On",
+    "title": "Flucht aus Saudi-Arabien",
+    "volume": 100
+   }
+  },
+  {
+   "id": "enigma2",
+   "name": "standby",
+   "answers": {
+    "/api/statusinfo": "device_statusinfo_standby.json",
+    "/api/about": "device_about.json"
+   },
+   "expect": {
+    "channel_down": true,
+    "channel_up": true,
+    "mute": true,
+    "on": false,
+    "recording": false,
+    "state": "Off",
+    "volume": 100
+   }
+  },
+  {
+   "id": "evil_genius_labs",
+   "name": "lights",
+   "answers": {
+    "/all": "data.json"
+   },
+   "expect": {
+    "brightness": 50,
+    "pattern": "Beat",
+    "power": true
+   }
+  },
+  {
+   "id": "fronius",
+   "name": "gen24",
+   "answers": {
+    "/solar_api/v1/GetPowerFlowRealtimeData.fcgi": "gen24/GetPowerFlowRealtimeData.json"
+   },
+   "expect": {
+    "battery": 0,
+    "grid": 658.4,
+    "house": 695.68,
+    "self_sufficient": 5.36,
+    "solar": 62.95,
+    "solar_total": 1530.19
+   }
+  },
+  {
+   "id": "fronius",
+   "name": "gen24_storage",
+   "answers": {
+    "/solar_api/v1/GetPowerFlowRealtimeData.fcgi": "gen24_storage/GetPowerFlowRealtimeData.json"
+   },
+   "expect": {
+    "battery": 4.6,
+    "battery_power": 0.16,
+    "grid": 2274.9,
+    "house": 2459.31,
+    "self_sufficient": 7.5,
+    "solar": 216.43,
+    "solar_total": 7512.66
+   }
+  },
+  {
+   "id": "fronius",
+   "name": "igplus_v2",
+   "answers": {
+    "/solar_api/v1/GetPowerFlowRealtimeData.fcgi": "igplus_v2/GetPowerFlowRealtimeData.json"
+   },
+   "expect": {
+    "solar": 2241,
+    "solar_today": 43,
+    "solar_total": 1230
+   }
+  },
+  {
+   "id": "fronius",
+   "name": "igplus_v2_night",
+   "answers": {
+    "/solar_api/v1/GetPowerFlowRealtimeData.fcgi": "igplus_v2/GetPowerFlowRealtimeData_night.json"
+   },
+   "expect": {
+    "solar": 0
+   }
+  },
+  {
+   "id": "fronius",
+   "name": "primo_s0",
+   "answers": {
+    "/solar_api/v1/GetPowerFlowRealtimeData.fcgi": "primo_s0/GetPowerFlowRealtimeData.json"
+   },
+   "expect": {
+    "grid": 384.93,
+    "house": 2218.93,
+    "self_sufficient": 82.65,
+    "solar": 1834,
+    "solar_today": 36.72,
+    "solar_total": 22910.92
+   }
+  },
+  {
+   "id": "fronius",
+   "name": "symo",
+   "answers": {
+    "/solar_api/v1/GetPowerFlowRealtimeData.fcgi": "symo/GetPowerFlowRealtimeData.json"
+   },
+   "expect": {
+    "grid": 1703.74,
+    "house": 2814.74,
+    "self_sufficient": 39.47,
+    "solar": 1111,
+    "solar_today": 1.1,
+    "solar_total": 44188
+   }
+  },
+  {
+   "id": "fronius",
+   "name": "symo_night",
+   "answers": {
+    "/solar_api/v1/GetPowerFlowRealtimeData.fcgi": "symo/GetPowerFlowRealtimeData_night.json"
+   },
+   "expect": {
+    "grid": 975.31,
+    "house": 975.31,
+    "self_sufficient": 0,
+    "solar": 0,
+    "solar_today": 10.83,
+    "solar_total": 44186.9
+   }
+  },
+  {
+   "id": "fuelprices_dk",
+   "name": "stations",
+   "answers": {
+    "/api/v1/stations/bulk": "bulk_prices.json"
+   },
+   "expect": {
+    "s1234_blyfri95": 14.29,
+    "s1234_blyfri98": 14.99,
+    "s1234_diesel": 12.99,
+    "s4321_blyfri95": 15.29,
+    "s4321_blyfri98": 15.99,
+    "s4321_diesel": 13.99
+   }
+  },
+  {
+   "id": "fully_kiosk",
+   "name": "tablet",
+   "answers": {
+    "/?type=json&password=pw&cmd=deviceInfo": "deviceinfo.json"
+   },
+   "expect": {
+    "app": "de.ozerov.fully",
+    "battery": 100,
+    "battery_temperature": 27,
+    "brightness": 9,
+    "charging": true,
+    "front": true,
+    "kiosk": true,
+    "memory": 362.3731,
+    "now": "https://homeassistant.local",
+    "restart_app": true,
+    "saver": false,
+    "screen": true,
+    "start_page": true,
+    "storage": 11.6755
+   }
+  },
+  {
+   "id": "fumis",
+   "name": "info",
+   "answers": {
+    "/v1/status": "info.json"
+   },
+   "expect": {
+    "alert": false,
+    "burning_time": 1.1,
+    "chamber": 206,
+    "eco": false,
+    "fault": false,
+    "fault_code": 0,
+    "fuel": 95,
+    "level": 5,
+    "misfires": 0,
+    "on": true,
+    "overheated": 0,
+    "power": 4.6,
+    "service": 2159,
+    "set": 25
+   }
+  },
+  {
+   "id": "fumis",
+   "name": "info_minimal",
+   "answers": {
+    "/v1/status": "info_minimal.json"
+   },
+   "expect": {
+    "alert": false,
+    "burning_time": 0,
+    "fault": false,
+    "fault_code": 0,
+    "level": 0,
+    "misfires": 0,
+    "on": false,
+    "overheated": 0,
+    "power": 0,
+    "starts": 0,
+    "state": "State 999",
+    "timer": false
+   }
+  },
+  {
+   "id": "fumis",
+   "name": "info_error_alert",
+   "answers": {
+    "/v1/status": "info_error_alert.json"
+   },
+   "expect": {
+    "alert": true,
+    "burning_time": 1.1,
+    "chamber": 206,
+    "eco": false,
+    "fault": true,
+    "fault_code": 101,
+    "fuel": 95,
+    "level": 5,
+    "misfires": 0,
+    "on": true,
+    "overheated": 0,
+    "power": 4.6,
+    "service": 2159,
+    "set": 25
+   }
+  },
+  {
+   "id": "gatus",
+   "name": "group",
+   "answers": {
+    "/api/v1/endpoints/statuses": "group.json"
+   },
+   "expect": {
+    "count": 1,
+    "down": 1,
+    "s_backend_service": false,
+    "s_backend_service_ms": 45
+   }
+  },
+  {
+   "id": "gatus",
+   "name": "no_group",
+   "answers": {
+    "/api/v1/endpoints/statuses": "no_group.json"
+   },
+   "expect": {
+    "count": 1,
+    "down": 0,
+    "s_backend_service": true,
+    "s_backend_service_ms": 13
+   }
+  },
+  {
+   "id": "github",
+   "name": "repository",
+   "answers": {
+    "/repos/octocat/Hello-World/releases/latest": {
+     "body": {
+      "tag_name": "v1"
+     }
+    },
+    "/repos/octocat/Hello-World/commits": {
+     "body": []
+    },
+    "/repos/octocat/Hello-World": "repository.json"
+   },
+   "expect": {
+    "forks": 9,
+    "issues": -2,
+    "pulls": 2,
+    "stars": 80,
+    "version": "v1",
+    "watchers": 42
+   }
+  },
+  {
+   "id": "goalzero",
+   "name": "yeti",
+   "answers": {
+    "/state": "state_data.json"
+   },
+   "expect": {
+    "charging": false,
+    "current_in": 0,
+    "current_out": 2.1,
+    "energy_out": 5.23,
+    "port_12v": false,
+    "port_ac": true,
+    "port_usb": false,
+    "power_in": 0,
+    "power_out": 50.5,
+    "signal": -62,
+    "soc": 95,
+    "stored": 1330,
+    "temperature": 25,
+    "voltage": 12
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-BAT",
+   "answers": {
+    "/api/v1/data": "HWE-BAT/data.json",
+    "/api": "HWE-BAT/device.json"
+   },
+   "expect": {
+    "battery": 50,
+    "current": 1.5,
+    "cycles": 123,
+    "exported": 123.456,
+    "frequency": 50,
+    "imported": 123.456,
+    "power": 123,
+    "voltage": 230
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-KWH1",
+   "answers": {
+    "/api/v1/data": "HWE-KWH1/data.json",
+    "/api": "HWE-KWH1/device.json"
+   },
+   "expect": {
+    "current": 0.273,
+    "exported": 255.551,
+    "frequency": 50,
+    "imported": 2.705,
+    "power": -1058.296,
+    "power_factor": 0.611,
+    "power_l1": -1058.296,
+    "voltage": 228.472
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-KWH3",
+   "answers": {
+    "/api/v1/data": "HWE-KWH3/data.json",
+    "/api": "HWE-KWH3/device.json"
+   },
+   "expect": {
+    "current": 30.999,
+    "current_l1": 0,
+    "current_l2": 15.521,
+    "current_l3": 15.477,
+    "exported": 0.523,
+    "frequency": 49.926,
+    "imported": 0.101,
+    "power": -900.194,
+    "power_l1": -1058.296,
+    "power_l2": 158.102,
+    "power_l3": 0,
+    "voltage_l1": 230.751,
+    "voltage_l2": 228.391,
+    "voltage_l3": 229.612
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-P1",
+   "answers": {
+    "/api/v1/data": "HWE-P1/data.json",
+    "/api": "HWE-P1/device.json"
+   },
+   "expect": {
+    "average_power": 123,
+    "current_l1": -4,
+    "current_l2": 2,
+    "current_l3": 0,
+    "exported": 13086.777,
+    "frequency": 50,
+    "gas": 1122.333,
+    "imported": 13779.338,
+    "month_peak": 1111,
+    "power": -123,
+    "power_l1": -123,
+    "power_l2": 456,
+    "power_l3": 123.456,
+    "voltage_l1": 230.111
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-P1-invalid-EAN",
+   "answers": {
+    "/api/v1/data": "HWE-P1-invalid-EAN/data.json",
+    "/api": "HWE-P1-invalid-EAN/device.json"
+   },
+   "expect": {
+    "average_power": 123,
+    "current_l1": -4,
+    "current_l2": 2,
+    "current_l3": 0,
+    "exported": 13086.777,
+    "frequency": 50,
+    "gas": 1122.333,
+    "imported": 13779.338,
+    "month_peak": 1111,
+    "power": -123,
+    "power_l1": -123,
+    "power_l2": 456,
+    "power_l3": 123.456,
+    "voltage_l1": 230.111
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-P1-no-batteries",
+   "answers": {
+    "/api/v1/data": "HWE-P1-no-batteries/data.json",
+    "/api": "HWE-P1-no-batteries/device.json"
+   },
+   "expect": {
+    "average_power": 123,
+    "current_l1": -4,
+    "current_l2": 2,
+    "current_l3": 0,
+    "exported": 13086.777,
+    "frequency": 50,
+    "gas": 1122.333,
+    "imported": 13779.338,
+    "month_peak": 1111,
+    "power": -123,
+    "power_l1": -123,
+    "power_l2": 456,
+    "power_l3": 123.456,
+    "voltage_l1": 230.111
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-P1-predictive",
+   "answers": {
+    "/api/v1/data": "HWE-P1-predictive/data.json",
+    "/api": "HWE-P1-predictive/device.json"
+   },
+   "expect": {
+    "average_power": 123,
+    "current_l1": -4,
+    "current_l2": 2,
+    "current_l3": 0,
+    "exported": 13086.777,
+    "frequency": 50,
+    "gas": 1122.333,
+    "imported": 13779.338,
+    "month_peak": 1111,
+    "power": -123,
+    "power_l1": -123,
+    "power_l2": 456,
+    "power_l3": 123.456,
+    "voltage_l1": 230.111
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-P1-unused-exports",
+   "answers": {
+    "/api/v1/data": "HWE-P1-unused-exports/data.json",
+    "/api": "HWE-P1-unused-exports/device.json"
+   },
+   "expect": {
+    "average_power": 123,
+    "current_l1": -4,
+    "current_l2": 2,
+    "current_l3": 0,
+    "exported": 0,
+    "frequency": 50,
+    "gas": 1122.333,
+    "imported": 13779.338,
+    "month_peak": 1111,
+    "power": -123,
+    "power_l1": -123,
+    "power_l2": 456,
+    "power_l3": 123.456,
+    "voltage_l1": 230.111
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-P1-zero-values",
+   "answers": {
+    "/api/v1/data": "HWE-P1-zero-values/data.json",
+    "/api": "HWE-P1-zero-values/device.json"
+   },
+   "expect": {
+    "average_power": 0,
+    "current_l1": 0,
+    "current_l2": 0,
+    "current_l3": 0,
+    "exported": 0,
+    "frequency": 0,
+    "gas": 0,
+    "imported": 0,
+    "month_peak": 0,
+    "power": 0,
+    "power_l1": 0,
+    "power_l2": 0,
+    "power_l3": 0,
+    "voltage_l1": 0
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-SKT-11",
+   "answers": {
+    "/api/v1/data": "HWE-SKT-11/data.json",
+    "/api/v1/state": "HWE-SKT-11/state.json",
+    "/api": "HWE-SKT-11/device.json"
+   },
+   "expect": {
+    "exported": 0,
+    "imported": 63.651,
+    "light": 100,
+    "lock": false,
+    "on": true,
+    "power": 1457.277,
+    "power_l1": 1457.277
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-SKT-21",
+   "answers": {
+    "/api/v1/data": "HWE-SKT-21/data.json",
+    "/api/v1/state": "HWE-SKT-21/state.json",
+    "/api": "HWE-SKT-21/device.json"
+   },
+   "expect": {
+    "current": 2.346,
+    "exported": 85.951,
+    "frequency": 50.005,
+    "imported": 30.511,
+    "light": 100,
+    "lock": false,
+    "on": true,
+    "power": 543.312,
+    "power_factor": 0.81688,
+    "power_l1": 543.312,
+    "voltage": 231.539
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "HWE-WTR",
+   "answers": {
+    "/api/v1/data": "HWE-WTR/data.json",
+    "/api": "HWE-WTR/device.json"
+   },
+   "expect": {
+    "water": 17.014,
+    "water_flow": 0
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "SDM230",
+   "answers": {
+    "/api/v1/data": "SDM230/data.json",
+    "/api": "SDM230/device.json"
+   },
+   "expect": {
+    "current": 0.273,
+    "exported": 255.551,
+    "frequency": 50,
+    "imported": 2.705,
+    "power": -1058.296,
+    "power_factor": 0.611,
+    "power_l1": -1058.296,
+    "voltage": 228.472
+   }
+  },
+  {
+   "id": "homewizard",
+   "name": "SDM630",
+   "answers": {
+    "/api/v1/data": "SDM630/data.json",
+    "/api": "SDM630/device.json"
+   },
+   "expect": {
+    "current": 30.999,
+    "current_l1": 0,
+    "current_l2": 15.521,
+    "current_l3": 15.477,
+    "exported": 0.523,
+    "frequency": 49.926,
+    "imported": 0.101,
+    "power": -900.194,
+    "power_l1": -1058.296,
+    "power_l2": 158.102,
+    "power_l3": 0,
+    "voltage_l1": 230.751,
+    "voltage_l2": 228.391,
+    "voltage_l3": 229.612
+   }
+  },
+  {
+   "id": "husqvarna_automower",
+   "name": "mowers",
+   "answers": {
+    "/v1/mowers": "mower.json"
+   },
+   "expect": {
+    "c7233734_activity": "Parked",
+    "c7233734_blades": 0.0342,
+    "c7233734_charges": 1380,
+    "c7233734_cutting": 1165,
+    "c7233734_error": false,
+    "c7233734_height": 4,
+    "c7233734_next": "19:00",
+    "c7233734_start": true,
+    "c7233734_stay": true,
+    "n1234_battery": 50,
+    "n1234_error": false,
+    "n1234_mow": true,
+    "n1234_park": true,
+    "n1234_state": "In operation"
+   }
+  },
+  {
+   "id": "iometer",
+   "name": "meter",
+   "answers": {
+    "/v1/reading": "reading.json",
+    "/v1/status": "status.json"
+   },
+   "expect": {
+    "attached": true,
+    "battery": 100,
+    "export": 5.432,
+    "grid": 100,
+    "head": true,
+    "import": 1.235,
+    "import_1": 1.905,
+    "import_2": 9.876,
+    "pin": true,
+    "power_1": 33.1,
+    "power_2": 34.2,
+    "power_3": 32.7
+   }
+  },
+  {
+   "id": "jellyfin",
+   "name": "sessions",
+   "answers": {
+    "/Sessions": "sessions.json"
+   },
+   "expect": {
+    "transcoding": 4,
+    "watching": 5,
+    "what": "string: SERIES, EPISODE; string: SERIES, MOVIE; USER: MUSIC FILE; USER: TEST SERIES, TEST VIDEO; USER: TEST SERIES, TEST VIDEO"
+   }
+  },
+  {
+   "id": "lametric",
+   "name": "device",
+   "answers": {
+    "/api/v2/device": "device.json"
+   },
+   "expect": {
+    "auto": true,
+    "bluetooth": false,
+    "brightness": 100,
+    "mode": "auto",
+    "volume": 100
+   }
+  },
+  {
+   "id": "lametric",
+   "name": "device_sa5",
+   "answers": {
+    "/api/v2/device": "device_sa5.json"
+   },
+   "expect": {
+    "auto": false,
+    "bluetooth": true,
+    "brightness": 66,
+    "mode": "manual",
+    "volume": 100,
+    "wifi": 58
+   }
+  },
+  {
+   "id": "lametric",
+   "name": "device_wifi_connecting",
+   "answers": {
+    "/api/v2/device": "device_wifi_connecting.json"
+   },
+   "expect": {
+    "auto": true,
+    "bluetooth": false,
+    "brightness": 100,
+    "mode": "manual",
+    "volume": 46
+   }
+  },
+  {
+   "id": "lektrico",
+   "name": "charger",
+   "answers": {
+    "/rpc/charger_info.get": "get_info.json"
+   },
+   "expect": {
+    "energy": 1.123,
+    "limit": 32,
+    "power": 0,
+    "session": 0,
+    "status": "available",
+    "temperature": 34.5
+   }
+  },
+  {
+   "id": "libre_hardware_monitor",
+   "name": "pc",
+   "answers": {
+    "/data.json": "libre_hardware_monitor.json"
+   },
+   "expect": {
+    "amd_ryzen_7_7800x3d_l_cpu_total": 9.1,
+    "amd_ryzen_7_7800x3d_p_package": 39.6,
+    "amd_ryzen_7_7800x3d_t_package": 52.8,
+    "nuvoton_nct6687d_f_cpu_fan": 0,
+    "nuvoton_nct6687d_f_pump_fan": 0,
+    "nuvoton_nct6687d_t_cpu": 55,
+    "nuvoton_nct6687d_t_system": 45.5,
+    "rtx_4080_super_f_gpu_fan_1": 0,
+    "rtx_4080_super_f_gpu_fan_2": 0,
+    "rtx_4080_super_l_gpu_core": 5,
+    "rtx_4080_super_p_gpu_package": 59.6,
+    "rtx_4080_super_t_gpu_core": 36,
+    "rtx_4080_super_t_gpu_hot_spot": 43,
+    "super_l_gpu_memory_controller": 0
+   }
+  },
+  {
+   "id": "librenms",
+   "name": "devices",
+   "answers": {
+    "/api/v0/devices": {
+     "file": "device_1.json",
+     "wrap": "devices/[]"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "d1_ping": 0.149,
+    "d1_up": true,
+    "d1_uptime": 30,
+    "down": 0
+   }
+  },
+  {
+   "id": "lidarr",
+   "name": "music",
+   "answers": {
+    "/api/v1/queue": "queue.json",
+    "/api/v1/wanted/missing": "wanted-missing.json"
+   },
+   "expect": {
+    "fault": "No indexers",
+    "faults": 1,
+    "free_1": 282.5,
+    "queue": 2,
+    "wanted": 1
+   }
+  },
+  {
+   "id": "linkplay",
+   "name": "player",
+   "answers": {
+    "/httpapi.asp?command=getPlayerStatusEx": "getPlayerEx.json"
+   },
+   "expect": {
+    "album": "Record",
+    "artist": "Band",
+    "mute": false,
+    "preset": "None",
+    "source": "Network",
+    "state": "Idle",
+    "title": "Tune \u2013 live",
+    "volume": 80
+   }
+  },
+  {
+   "id": "linkplay",
+   "name": "player_follower",
+   "answers": {
+    "/httpapi.asp?command=getPlayerStatusEx": "getPlayerEx_follower.json"
+   },
+   "expect": {
+    "album": "Record",
+    "artist": "Band",
+    "mute": false,
+    "preset": "None",
+    "source": "Network",
+    "state": "Playing",
+    "title": "Tune \u2013 live",
+    "volume": 80
+   }
+  },
+  {
+   "id": "london_underground",
+   "name": "lines",
+   "answers": {
+    "/Line/": "line_status.json"
+   },
+   "expect": {
+    "bakerloo": "Good Service",
+    "central": "Good Service",
+    "circle": "Good Service",
+    "district": "Part Suspended",
+    "district_why": "District Line: No service between Turnham Green and Ealing Broadway while we remove a tree from the track at Ealing Common. Valid tickets will be accepted on local buses. GOOD SERVICE on the rest of the line ",
+    "dlr": "Good Service",
+    "elizabeth": "Good Service",
+    "hammersmith_city": "Good Service",
+    "jubilee": "Good Service",
+    "london_overground": "Good Service",
+    "metropolitan": "Good Service",
+    "northern": "Good Service",
+    "piccadilly": "Part Suspended",
+    "piccadilly_why": "Piccadilly Line: No service between Acton Town and Uxbridge while we remove a tree from the track at Ealing Common. Severe delays between Acton Town and Cockfosters, eastbound only. GOOD SERVICE on the rest of the line. Valid tickets will be accepted on local buses, London Overground, Great Northern and South Western Railway. "
+   }
+  },
+  {
+   "id": "mastodon",
+   "name": "account",
+   "answers": {
+    "/api/v1/accounts/verify_credentials": {
+     "file": "account.json",
+     "pick": "_mastopy_data"
+    }
+   },
+   "expect": {
+    "followers": 3169,
+    "following": 328,
+    "posts": 69523
+   }
+  },
+  {
+   "id": "mill",
+   "name": "heater",
+   "answers": {
+    "/control-status": "local_status.json"
+   },
+   "expect": {
+    "heating": 0,
+    "mode": "On",
+    "power": 0,
+    "temperature": 20,
+    "wanted": 22
+   }
+  },
+  {
+   "id": "modern_forms",
+   "name": "fan",
+   "answers": {
+    "POST /mf": "device_status.json"
+   },
+   "expect": {
+    "away": false,
+    "brightness": 50,
+    "fan": true,
+    "learning": false,
+    "light": true,
+    "reverse": false,
+    "speed": 3
+   }
+  },
+  {
+   "id": "modern_forms",
+   "name": "breeze",
+   "answers": {
+    "POST /mf": "device_status_breeze.json"
+   },
+   "expect": {
+    "away": false,
+    "breeze": false,
+    "breeze_speed": 2,
+    "brightness": 50,
+    "fan": true,
+    "learning": false,
+    "light": true,
+    "reverse": false,
+    "speed": 3
+   }
+  },
+  {
+   "id": "modern_forms",
+   "name": "breeze_active",
+   "answers": {
+    "POST /mf": "device_status_breeze_active.json"
+   },
+   "expect": {
+    "away": false,
+    "breeze": true,
+    "breeze_speed": 3,
+    "brightness": 50,
+    "fan": true,
+    "learning": false,
+    "light": true,
+    "reverse": false,
+    "speed": 3
+   }
+  },
+  {
+   "id": "modern_forms",
+   "name": "no_light",
+   "answers": {
+    "POST /mf": "device_status_no_light.json"
+   },
+   "expect": {
+    "away": false,
+    "fan": true,
+    "learning": false,
+    "reverse": false,
+    "speed": 3
+   }
+  },
+  {
+   "id": "modern_forms",
+   "name": "timers_active",
+   "answers": {
+    "POST /mf": "device_status_timers_active.json"
+   },
+   "expect": {
+    "away": false,
+    "brightness": 50,
+    "fan": true,
+    "learning": false,
+    "light": true,
+    "reverse": false,
+    "speed": 3
+   }
+  },
+  {
+   "id": "myuplink",
+   "name": "nibe_f730",
+   "answers": {
+    "/v2/systems/me": "systems.json",
+    "/v2/devices/batman-r-1234-20240201-123456-aa-bb-cc-dd-ee-ff/points": "device_points_nibe_f730.json"
+   },
+   "expect": {
+    "alarm": false,
+    "p40008": 39.7,
+    "p40014": 44.4,
+    "p40019": 34.4,
+    "p40025": 22.5,
+    "p40067": -12.2,
+    "p40083": 5.7,
+    "p40940": -875,
+    "p43009": 37.9,
+    "p43116": 0,
+    "p43125": -1.1,
+    "p43161": "Off",
+    "p47011": 1,
+    "p48740": 19
+   }
+  },
+  {
+   "id": "myuplink",
+   "name": "nibe_smo20",
+   "answers": {
+    "/v2/systems/me": "systems.json",
+    "/v2/devices/batman-r-1234-20240201-123456-aa-bb-cc-dd-ee-ff/points": "device_points_nibe_smo20.json"
+   },
+   "expect": {
+    "alarm": false,
+    "p40067": 9.7,
+    "p40152": 30,
+    "p41019": 0,
+    "p41929": "Low",
+    "p44058": 64.8,
+    "p44064": "Operating",
+    "p44701": 40,
+    "p47015": 25,
+    "p47023": 32,
+    "p47027": 0,
+    "p47045": 43,
+    "p47388": 0,
+    "p48132": "One time increase"
+   }
+  },
+  {
+   "id": "nederlandse_spoorwegen",
+   "name": "trips",
+   "answers": {
+    "/reisinformatie-api/api/v3/trips": "trip.json"
+   },
+   "expect": {
+    "arrives": "18:40",
+    "cancelled": false,
+    "changes": 3,
+    "later_2": "16:35  IC  Rotterdam Centraal",
+    "later_3": "16:35  IC  Rotterdam Centraal",
+    "later_4": "16:46  IC  Rotterdam Centraal",
+    "next_at": "16:25",
+    "next_delay": 1,
+    "next_line": "IC",
+    "next_platform": "4b",
+    "next_to": "Rotterdam Centraal",
+    "stop": "Amsterdam Centraal"
+   }
+  },
+  {
+   "id": "netatmo",
+   "name": "stations",
+   "answers": {
+    "/api/getstationsdata": "getstationsdata.json",
+    "/api/gethomecoachsdata": "gethomecoachsdata.json"
+   },
+   "expect": {
+    "n0011222cbec8_pressure": 1015.6,
+    "n12345602b3da_rain_today": 0.1,
+    "n123456031be5_gust": 9,
+    "n123456037660_temperature": 19.6,
+    "n123456055120_rain": 0,
+    "n12345607bb0e_temperature": 26.4,
+    "n1234561c682e_humidity": 41,
+    "n1234561d682e_noise": 34,
+    "n123456266892_pressure": 1021.4,
+    "n12345632a760_temperature": 18.2,
+    "n12345636fcde_temperature": 28.6,
+    "n1234563ec546_co2": 494,
+    "n123456804492_co2": 1076,
+    "n123456807e18_temperature": 19.4
+   }
+  },
+  {
+   "id": "nextdns",
+   "name": "profile",
+   "answers": {
+    "/profiles/abc123/analytics/status": {
+     "body": {
+      "data": [
+       {
+        "id": "default",
+        "queries": 40
+       },
+       {
+        "id": "blocked",
+        "queries": 20
+       },
+       {
+        "id": "allowed",
+        "queries": 30
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "ai_threats": true,
+    "allowed": 0,
+    "blocked": 0,
+    "bypass": false,
+    "cryptojacking": true,
+    "new_domains": false,
+    "queries": 0,
+    "safe_browsing": false,
+    "safe_search": false,
+    "share": 0,
+    "threats": true,
+    "youtube": false
+   }
+  },
+  {
+   "id": "nordpool",
+   "name": "today",
+   "now": 1759312800,
+   "answers": {
+    "/api/DayAheadPrices?date=2025-10-01": "delivery_period_today.json",
+    "/api/DayAheadPrices?date=2025-10-02": "delivery_period_tomorrow.json",
+    "/api/DayAheadPrices?date=2025-09-30": "delivery_period_yesterday.json"
+   },
+   "expect": {
+    "price": 0.67405
+   }
+  },
+  {
+   "id": "nrgkick",
+   "name": "charger",
+   "answers": {
+    "/info": "info.json",
+    "/values": "values_sensor.json",
+    "/control": "control.json"
+   },
+   "expect": {
+    "charge": true,
+    "current": 16,
+    "current_1": 16,
+    "current_2": 16,
+    "current_3": 16,
+    "energy": 100,
+    "energy_limit": 0,
+    "limit": 16,
+    "power": 11000,
+    "session": 5,
+    "status": "Charging",
+    "temperature": 35,
+    "voltage_1": 230,
+    "voltage_2": 230
+   }
+  },
+  {
+   "id": "nuki",
+   "name": "bridge",
+   "answers": {
+    "/list": "list.json"
+   },
+   "expect": {
+    "n1_battery": 85,
+    "n1_battery_low": false,
+    "n1_door": false,
+    "n1_locked": true,
+    "n1_state": "Locked",
+    "n1_stuck": false,
+    "n1_unlatch": true,
+    "n2_battery_low": false,
+    "n2_open_now": true,
+    "n2_ring": true,
+    "n2_state": "Ring to open"
+   }
+  },
+  {
+   "id": "opensensemap",
+   "name": "box",
+   "answers": {
+    "/boxes/": "station.json"
+   },
+   "expect": {
+    "measured": 1704067200,
+    "s_sensor_humidity": 47.1,
+    "s_sensor_illuminance": 12500,
+    "s_sensor_pm1": 3.1,
+    "s_sensor_pm10": 9.17,
+    "s_sensor_pm25": 5.42,
+    "s_sensor_precipitation": 0.3,
+    "s_sensor_pressure": 1013.2,
+    "s_sensor_temperature": 21.3,
+    "s_sensor_uv": 3.4,
+    "s_sensor_wind_direction": 180,
+    "s_sensor_wind_speed": 2.5
+   }
+  },
+  {
+   "id": "openuv",
+   "name": "uv",
+   "answers": {
+    "/api/v1/uv": "uv_index_data.json"
+   },
+   "expect": {
+    "highest": 10.3335,
+    "level": "Very high",
+    "ozone": 300.7,
+    "time": 24,
+    "uv": 8.2
+   }
+  },
+  {
+   "id": "p1_monitor",
+   "name": "meter",
+   "answers": {
+    "/api/v1/smartmeter": "smartmeter.json",
+    "/api/v1/status": "phases.json",
+    "/api/v2/watermeter/day": "watermeter.json"
+   },
+   "expect": {
+    "bought": 7758.204,
+    "current_1": 1.6,
+    "current_2": 4.44,
+    "current_3": 3.51,
+    "gas": 2273.447,
+    "grid": 877,
+    "power_1": 0.315,
+    "power_2": 0,
+    "power_3": 0.624,
+    "sold": 5403.883,
+    "sold_1": 0,
+    "sold_2": 0,
+    "sold_3": 0,
+    "tariff": "High"
+   }
+  },
+  {
+   "id": "paperless_ngx",
+   "name": "server",
+   "answers": {
+    "/api/statistics/": "test_data_statistic.json",
+    "/api/status/": "test_data_status.json"
+   },
+   "expect": {
+    "characters": 99999,
+    "correspondents": 99,
+    "disk": 62.1017,
+    "documents": 999,
+    "fault": false,
+    "free": 25.3769,
+    "inbox": 9,
+    "tags": 99,
+    "types": 99
+   }
+  },
+  {
+   "id": "portainer",
+   "name": "docker",
+   "answers": {
+    "/api/endpoints/1/docker/containers/json": "containers.json",
+    "/api/endpoints": "endpoints.json"
+   },
+   "expect": {
+    "c_dashy_dashy_1_qgza68hnz4n1": true,
+    "c_focused_einstein": true,
+    "c_funny_chatelet": true,
+    "c_practical_morse": true,
+    "c_serene_banach": true,
+    "c_stoic_turing": true,
+    "running": 6,
+    "stopped": 0
+   }
+  },
+  {
+   "id": "powerwall",
+   "name": "battery",
+   "answers": {
+    "/api/meters/aggregates": "meters.json"
+   },
+   "expect": {
+    "battery": 50,
+    "battery_power": -8550,
+    "bought": 4824.1916,
+    "charged": 4216.17,
+    "discharged": 3620.01,
+    "grid": 31.800385,
+    "grid_there": true,
+    "home": 1971.460052,
+    "home_energy": 4692.9879,
+    "solar": 10489.65967,
+    "solar_energy": 9864.2058,
+    "sold": 10429.452
+   }
+  },
+  {
+   "id": "proxmoxve",
+   "name": "cluster",
+   "answers": {
+    "/api2/json/cluster/resources": {
+     "file": "cluster/resources.json",
+     "wrap": "data"
+    }
+   },
+   "expect": {
+    "vm100_cpu": 15,
+    "vm100_memory": 25,
+    "vm100_running": true,
+    "vm101_cpu": 0,
+    "vm101_memory": 0,
+    "vm101_running": false,
+    "vm200_cpu": 5,
+    "vm200_memory": 25,
+    "vm200_running": true
+   }
+  },
+  {
+   "id": "pure_energie",
+   "name": "meter",
+   "answers": {
+    "/meter/now": "smartbridge.json"
+   },
+   "expect": {
+    "bought": 17762.055,
+    "grid": 338,
+    "sold": 21214.589
+   }
+  },
+  {
+   "id": "qbittorrent",
+   "name": "client",
+   "answers": {
+    "/api/v2/sync/maindata": "sync_maindata.json"
+   },
+   "expect": {
+    "active": 0,
+    "count": 12,
+    "down": 0,
+    "finished": 6,
+    "free": 87.5475,
+    "slow": false,
+    "state": "connected",
+    "total_down": 861.0983,
+    "total_up": 724.7595,
+    "up": 0
+   }
+  },
+  {
+   "id": "radarr",
+   "name": "films",
+   "answers": {
+    "/api/v3/queue": "queue.json",
+    "/api/v3/health": "health.json",
+    "/api/v3/wanted/missing": "queue.json"
+   },
+   "expect": {
+    "fault": "All download clients are unavailable due to failures",
+    "faults": 1,
+    "free_1": 282.5,
+    "queue": 2,
+    "wanted": 2
+   }
+  },
+  {
+   "id": "rainmachine",
+   "name": "irrigation",
+   "answers": {
+    "/api/4/zone": {
+     "file": "zones_data.json",
+     "wrap": "zones"
+    },
+    "/api/4/restrictions/currently": "restrictions_current_data.json",
+    "/api/4/program": {
+     "file": "programs_data.json",
+     "wrap": "programs"
+    }
+   },
+   "expect": {
+    "freeze": false,
+    "hold": 0,
+    "program_1": true,
+    "rain_delay": false,
+    "rain_sensor": false,
+    "zone_1": false,
+    "zone_1_left": 0,
+    "zone_2": false,
+    "zone_2_left": 0
+   }
+  },
+  {
+   "id": "rdw",
+   "name": "car",
+   "answers": {
+    "/resource/m9d7-ebf2.json": {
+     "file": "11ZKZ3.json",
+     "wrap": "[]"
+    }
+   },
+   "expect": {
+    "apk": "2022-01-04",
+    "apk_days": -1814,
+    "insured": false,
+    "model": "SKODA CITIGO",
+    "recall": false
+   }
+  },
+  {
+   "id": "renault",
+   "name": "zoe_40",
+   "answers": {
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/vehicles": "vehicle_zoe_40.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v2/cars/VF1ZOE40VIN/battery-status": "battery_status_charging.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1ZOE40VIN/cockpit": "cockpit_ev.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1ZOE40VIN/hvac-status": "hvac_status.1.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v2/cars/VYSP0100875XXXXXX/battery-status": "battery_status_not_charging.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VYSP0100875XXXXXX/cockpit": "cockpit_ev.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VYSP0100875XXXXXX/hvac-status": "hvac_status.2.json"
+   },
+   "expect": {
+    "re40vin_battery": 60,
+    "re40vin_battery_temperature": 20,
+    "re40vin_charging": "Charging",
+    "re40vin_energy": 31,
+    "re40vin_left": 145,
+    "re40vin_odometer": 49114,
+    "re40vin_outside": 8,
+    "re40vin_plug": "Plugged in",
+    "re40vin_preheat": true,
+    "re40vin_range": 141,
+    "re40vin_start": true,
+    "rxxxxxx_battery": 50,
+    "rxxxxxx_charging": "Error",
+    "rxxxxxx_energy": 0
+   }
+  },
+  {
+   "id": "renault",
+   "name": "zoe_50",
+   "answers": {
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/vehicles": "vehicle_zoe_50.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v2/cars/VF1ZOE50VIN/battery-status": "battery_status_charging.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1ZOE50VIN/cockpit": "cockpit_ev.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1ZOE50VIN/hvac-status": "hvac_status.2.json"
+   },
+   "expect": {
+    "re50vin_battery": 60,
+    "re50vin_battery_temperature": 20,
+    "re50vin_charging": "Charging",
+    "re50vin_energy": 31,
+    "re50vin_left": 145,
+    "re50vin_odometer": 49114,
+    "re50vin_plug": "Plugged in",
+    "re50vin_preheat": true,
+    "re50vin_range": 141,
+    "re50vin_start": true
+   }
+  },
+  {
+   "id": "renault",
+   "name": "captur_fuel",
+   "answers": {
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/vehicles": "vehicle_captur_fuel.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v2/cars/VF1CAPTURFUELVIN/battery-status": "battery_status_charging.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1CAPTURFUELVIN/cockpit": "cockpit_fuel.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1CAPTURFUELVIN/hvac-status": "hvac_status.1.json"
+   },
+   "expect": {
+    "ruelvin_battery": 60,
+    "ruelvin_battery_temperature": 20,
+    "ruelvin_charging": "Charging",
+    "ruelvin_energy": 31,
+    "ruelvin_fuel": 3,
+    "ruelvin_fuel_range": 35,
+    "ruelvin_left": 145,
+    "ruelvin_odometer": 5566,
+    "ruelvin_outside": 8,
+    "ruelvin_plug": "Plugged in",
+    "ruelvin_preheat": true,
+    "ruelvin_range": 141,
+    "ruelvin_start": true
+   }
+  },
+  {
+   "id": "renault",
+   "name": "captur_phev",
+   "answers": {
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/vehicles": "vehicle_captur_phev.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v2/cars/VF1CAPTURPHEVVIN/battery-status": "battery_status_charging.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1CAPTURPHEVVIN/cockpit": "cockpit_fuel.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1CAPTURPHEVVIN/hvac-status": "hvac_status.1.json"
+   },
+   "expect": {
+    "rhevvin_battery": 60,
+    "rhevvin_battery_temperature": 20,
+    "rhevvin_charging": "Charging",
+    "rhevvin_energy": 31,
+    "rhevvin_fuel": 3,
+    "rhevvin_fuel_range": 35,
+    "rhevvin_left": 145,
+    "rhevvin_odometer": 5566,
+    "rhevvin_outside": 8,
+    "rhevvin_plug": "Plugged in",
+    "rhevvin_preheat": true,
+    "rhevvin_range": 141,
+    "rhevvin_start": true
+   }
+  },
+  {
+   "id": "renault",
+   "name": "megane_e_tech",
+   "answers": {
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/vehicles": "vehicle_megane_e_tech.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v2/cars/VF1MEGANEETECHVIN/battery-status": "battery_status_waiting_for_charger.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1MEGANEETECHVIN/cockpit": "cockpit_ev.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1MEGANEETECHVIN/hvac-status": "hvac_status.1.json"
+   },
+   "expect": {
+    "rechvin_battery": 96,
+    "rechvin_charging": "Waiting for current",
+    "rechvin_left": 15,
+    "rechvin_odometer": 49114,
+    "rechvin_outside": 8,
+    "rechvin_plug": "Plugged in, waiting",
+    "rechvin_preheat": true,
+    "rechvin_range": 182,
+    "rechvin_start": true
+   }
+  },
+  {
+   "id": "renault",
+   "name": "twingo_3_electric",
+   "answers": {
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/vehicles": "vehicle_twingo_3_electric.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v2/cars/VF1TWINGOIIIVIN/battery-status": "battery_status_charging.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1TWINGOIIIVIN/cockpit": "cockpit_ev.json",
+    "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1TWINGOIIIVIN/hvac-status": "hvac_status.1.json"
+   },
+   "expect": {
+    "riiivin_battery": 60,
+    "riiivin_battery_temperature": 20,
+    "riiivin_charging": "Charging",
+    "riiivin_energy": 31,
+    "riiivin_left": 145,
+    "riiivin_odometer": 49114,
+    "riiivin_outside": 8,
+    "riiivin_plug": "Plugged in",
+    "riiivin_preheat": true,
+    "riiivin_range": 141,
+    "riiivin_start": true
+   }
+  },
+  {
+   "id": "sabnzbd",
+   "name": "downloads",
+   "answers": {
+    "/api?output=json&apikey=abc123&mode=queue": {
+     "file": "queue.json",
+     "wrap": "queue"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "free": 444.95,
+    "left": 0,
+    "paused": true,
+    "size": 0,
+    "speed": 0,
+    "state": "Paused",
+    "time_left": "0:00:00"
+   }
+  },
+  {
+   "id": "sensibo",
+   "name": "pods",
+   "answers": {
+    "/api/v2/users/me/pods": "data.json"
+   },
+   "expect": {
+    "aazzaazz_air": "Good",
+    "aazzaazz_fan": "low",
+    "aazzaazz_mode": "Fan",
+    "aazzaazz_motion": false,
+    "aazzaazz_on": false,
+    "abc999111_fan": "high",
+    "abc999111_feels_like": 21.2,
+    "abc999111_humidity": 32.9,
+    "abc999111_mode": "Heating",
+    "abc999111_motion": true,
+    "abc999111_occupied": true,
+    "abc999111_on": true,
+    "abc999111_target": 25,
+    "abc999111_temperature": 21.2
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "2pm_gen3",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "2pm_gen3.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "2pm_gen3.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "2pm_gen3.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_input0": false,
+    "sddeeff_input1": false,
+    "sddeeff_switch0": false,
+    "sddeeff_switch0_current": 0,
+    "sddeeff_switch0_energy": 0,
+    "sddeeff_switch0_power": 0,
+    "sddeeff_switch0_returned": 0,
+    "sddeeff_switch0_voltage": 216.2,
+    "sddeeff_switch1": false,
+    "sddeeff_switch1_current": 0,
+    "sddeeff_switch1_energy": 0,
+    "sddeeff_switch1_power": 0,
+    "sddeeff_switch1_returned": 0,
+    "sddeeff_switch1_voltage": 216.3
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "2pm_gen3_cover",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "2pm_gen3_cover.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "2pm_gen3_cover.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "2pm_gen3_cover.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_cover0": "stopped",
+    "sddeeff_cover0_current": 0,
+    "sddeeff_cover0_energy": 0,
+    "sddeeff_cover0_power": 0,
+    "sddeeff_cover0_voltage": 217.7,
+    "sddeeff_input0": false,
+    "sddeeff_input1": false
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "cury_gen4",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "cury_gen4.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "cury_gen4.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "cury_gen4.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_cury0_left": false,
+    "sddeeff_cury0_left_left": 100,
+    "sddeeff_cury0_left_strength": 70,
+    "sddeeff_cury0_right": true,
+    "sddeeff_cury0_right_left": 93,
+    "sddeeff_cury0_right_strength": 45
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "duo_bulb_gen3",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "duo_bulb_gen3.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "duo_bulb_gen3.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "duo_bulb_gen3.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_cct0": false,
+    "sddeeff_cct0_brightness": 5,
+    "sddeeff_cct0_energy": 0.200589,
+    "sddeeff_cct0_power": 0,
+    "sddeeff_cct0_white": 2700
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "ev_charger_gen4",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "ev_charger_gen4.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "ev_charger_gen4.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "ev_charger_gen4.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_boolean200": false,
+    "sddeeff_enum200": "Pause",
+    "sddeeff_number200": 32,
+    "sddeeff_number201": 0,
+    "sddeeff_number202": 0,
+    "sddeeff_object200_current": 0,
+    "sddeeff_object200_energy": 0.13,
+    "sddeeff_object200_power": 0
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "fk-06x_gen3_irrigation",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "fk-06x_gen3_irrigation.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "fk-06x_gen3_irrigation.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "fk-06x_gen3_irrigation.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_boolean200": false,
+    "sddeeff_boolean201": false,
+    "sddeeff_boolean202": false,
+    "sddeeff_boolean203": false,
+    "sddeeff_boolean204": false,
+    "sddeeff_boolean205": false,
+    "sddeeff_enum200": "None",
+    "sddeeff_number200": 0,
+    "sddeeff_number201": 0
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "power_strip_gen4",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "power_strip_gen4.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "power_strip_gen4.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "power_strip_gen4.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_switch0": true,
+    "sddeeff_switch0_current": 0.017,
+    "sddeeff_switch0_energy": 6.468282,
+    "sddeeff_switch0_power": 0,
+    "sddeeff_switch0_returned": 0,
+    "sddeeff_switch0_voltage": 232.5,
+    "sddeeff_switch1": true,
+    "sddeeff_switch1_current": 0.017,
+    "sddeeff_switch1_energy": 4.22756,
+    "sddeeff_switch1_power": 1.7,
+    "sddeeff_switch1_returned": 0,
+    "sddeeff_switch1_voltage": 232.6,
+    "sddeeff_switch2": false,
+    "sddeeff_switch2_current": 0
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "presence_gen4",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "presence_gen4.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "presence_gen4.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "presence_gen4.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_illuminance0_word": "twilight",
+    "sddeeff_presence200": true,
+    "sddeeff_presence200_count": 1,
+    "sddeeff_presence201": true,
+    "sddeeff_presence201_count": 1,
+    "sddeeff_presence202": false,
+    "sddeeff_presence202_count": 0
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "pro1cb_gen2",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "pro1cb_gen2.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "pro1cb_gen2.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "pro1cb_gen2.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_cb0": true,
+    "sddeeff_cb0_safety": false,
+    "sddeeff_voltmeter0": 222.33
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "pro_3em",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "pro_3em.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "pro_3em.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "pro_3em.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_em0_current_a": 9.592,
+    "sddeeff_em0_current_b": 0.044,
+    "sddeeff_em0_current_c": 1.479,
+    "sddeeff_em0_energy": 5415.41419,
+    "sddeeff_em0_power": 2413.825,
+    "sddeeff_em0_power_a": 2166.2,
+    "sddeeff_em0_power_b": 3.6,
+    "sddeeff_em0_power_c": 244,
+    "sddeeff_em0_returned": 0,
+    "sddeeff_em0_voltage_a": 227,
+    "sddeeff_em0_voltage_b": 230,
+    "sddeeff_em0_voltage_c": 230.2,
+    "sddeeff_temperature0": 46.3
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "st1820_gen3",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "st1820_gen3.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "st1820_gen3.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "st1820_gen3.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_boolean200": false,
+    "sddeeff_boolean201": true,
+    "sddeeff_boolean202": true,
+    "sddeeff_number200": 59,
+    "sddeeff_number201": 25.5,
+    "sddeeff_number202": 27
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "st802_gen3",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "st802_gen3.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "st802_gen3.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "st802_gen3.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_boolean200": false,
+    "sddeeff_boolean201": true,
+    "sddeeff_enum200": "Auto",
+    "sddeeff_enum201": "Heat",
+    "sddeeff_number200": 58,
+    "sddeeff_number201": 25.1,
+    "sddeeff_number202": 60,
+    "sddeeff_number203": 20.5
+   }
+  },
+  {
+   "id": "shelly",
+   "name": "wall_display_xl",
+   "settings": {
+    "addresses": "192.168.1.31"
+   },
+   "answers": {
+    "/shelly": {
+     "file": "wall_display_xl.json",
+     "pick": "shelly"
+    },
+    "/rpc/Shelly.GetStatus": {
+     "file": "wall_display_xl.json",
+     "pick": "status"
+    },
+    "/rpc/Shelly.GetConfig": {
+     "file": "wall_display_xl.json",
+     "pick": "config"
+    }
+   },
+   "expect": {
+    "sddeeff_humidity0": -2,
+    "sddeeff_illuminance0": 120,
+    "sddeeff_illuminance0_word": "twilight",
+    "sddeeff_input0": false,
+    "sddeeff_input2": true,
+    "sddeeff_switch0": true,
+    "sddeeff_temperature0": -275.149994
+   }
+  },
+  {
+   "id": "smhi",
+   "name": "forecast",
+   "answers": {
+    "/api/category/snow1g/version/1/geotype/": "smhi.json"
+   },
+   "expect": {
+    "condition": "Overcast",
+    "gust": 6.8,
+    "humidity": 80,
+    "rain": 0,
+    "rain_forecast": 0,
+    "temperature": 10.4,
+    "temperature_forecast": 10.4,
+    "wind": 3.4
+   }
+  },
+  {
+   "id": "smlight",
+   "name": "coordinator",
+   "answers": {
+    "/ha_sensors": {
+     "file": "sensors.json",
+     "wrap": "Sensors"
+    },
+    "/ha_info": {
+     "file": "info.json",
+     "wrap": "Info"
+    }
+   },
+   "expect": {
+    "cable": true,
+    "in_use": true,
+    "memory": 99,
+    "restart": true,
+    "restart_zigbee": true,
+    "socket": 0.0353,
+    "storage": 188,
+    "temperature": 35,
+    "uptime": 141.1458,
+    "vpn": true,
+    "wifi": false,
+    "zigbee": 32.7,
+    "zigbee_2": 34.2
+   }
+  },
+  {
+   "id": "solaredge",
+   "name": "site",
+   "answers": {
+    "/site/12345/currentPowerFlow": "power_flow.json",
+    "/site/12345/overview": "overview.json"
+   },
+   "expect": {
+    "battery": 75,
+    "battery_power": -250,
+    "grid": 250,
+    "house": 1500,
+    "solar": 1500,
+    "solar_today": 0.25,
+    "solar_total": 100
+   }
+  },
+  {
+   "id": "solarman",
+   "name": "P1-2W",
+   "answers": {
+    "/rpc/Sys.GetConfig": "P1-2W/config.json",
+    "/rpc/P1.JsonData": "P1-2W/data.json",
+    "/rpc/Plug.GetData": "P1-2W/data.json",
+    "/rpc/Shelly.GetStatus": "P1-2W/data.json",
+    "/rpc/": "P1-2W/data.json"
+   },
+   "expect": {
+    "bought": 63573.51,
+    "current_1": 12,
+    "current_2": 0,
+    "current_3": 0,
+    "grid": -2940,
+    "sold": 63573.51,
+    "voltage_1": 237,
+    "voltage_2": 237,
+    "voltage_3": 236
+   }
+  },
+  {
+   "id": "solarman",
+   "name": "SP-2W-EU",
+   "answers": {
+    "/rpc/Sys.GetConfig": "SP-2W-EU/config.json",
+    "/rpc/P1.JsonData": "SP-2W-EU/data.json",
+    "/rpc/Plug.GetData": "SP-2W-EU/data.json",
+    "/rpc/Shelly.GetStatus": "SP-2W-EU/data.json",
+    "/rpc/": "SP-2W-EU/data.json"
+   },
+   "expect": {
+    "bought": 1.730654,
+    "current": 0,
+    "power": 1.217517,
+    "sold": 0,
+    "voltage": 230
+   }
+  },
+  {
+   "id": "solarman",
+   "name": "gl_meter",
+   "answers": {
+    "/rpc/Sys.GetConfig": "gl_meter/config.json",
+    "/rpc/P1.JsonData": "gl_meter/data.json",
+    "/rpc/Plug.GetData": "gl_meter/data.json",
+    "/rpc/Shelly.GetStatus": "gl_meter/data.json",
+    "/rpc/": "gl_meter/data.json"
+   },
+   "expect": {
+    "bought": 3.53,
+    "current": 0.66,
+    "frequency": 50.03,
+    "sold": 0.18,
+    "voltage": 229.87
+   }
+  },
+  {
+   "id": "sonarr",
+   "name": "series",
+   "answers": {
+    "/api/v3/queue": "queue.json",
+    "/api/v3/diskspace": "diskspace.json",
+    "/api/v3/wanted/missing": "wanted-missing.json"
+   },
+   "expect": {
+    "fault": "No indexers",
+    "faults": 1,
+    "free_1": 282.5,
+    "queue": 1,
+    "wanted": 2
+   }
+  },
+  {
+   "id": "soundtouch",
+   "name": "aux",
+   "answers": {
+    "/now_playing": "device1_now_playing_aux.xml",
+    "/volume": "device1_volume.xml",
+    "/presets": "device1_presets.xml"
+   },
+   "expect": {
+    "mute": false,
+    "on": true,
+    "preset_1": true,
+    "preset_2": true,
+    "source": "AUX",
+    "state": "Playing",
+    "volume": 12
+   }
+  },
+  {
+   "id": "soundtouch",
+   "name": "bluetooth",
+   "answers": {
+    "/now_playing": "device1_now_playing_bluetooth.xml",
+    "/volume": "device1_volume.xml",
+    "/presets": "device1_presets.xml"
+   },
+   "expect": {
+    "album": "MockAlbum",
+    "artist": "MockArtist",
+    "mute": false,
+    "on": true,
+    "preset_1": true,
+    "preset_2": true,
+    "source": "BLUETOOTH",
+    "state": "Playing",
+    "title": "MockTrack",
+    "volume": 12
+   }
+  },
+  {
+   "id": "soundtouch",
+   "name": "radio",
+   "answers": {
+    "/now_playing": "device1_now_playing_radio.xml",
+    "/volume": "device1_volume.xml",
+    "/presets": "device1_presets.xml"
+   },
+   "expect": {
+    "album": "MockAlbum",
+    "artist": "MockArtist",
+    "mute": false,
+    "on": true,
+    "preset_1": true,
+    "preset_2": true,
+    "source": "TUNEIN",
+    "state": "Playing",
+    "title": "MockTrack",
+    "volume": 12
+   }
+  },
+  {
+   "id": "soundtouch",
+   "name": "standby",
+   "answers": {
+    "/now_playing": "device1_now_playing_standby.xml",
+    "/volume": "device1_volume.xml",
+    "/presets": "device1_presets.xml"
+   },
+   "expect": {
+    "mute": false,
+    "on": false,
+    "preset_1": true,
+    "preset_2": true,
+    "source": "STANDBY",
+    "state": "Off",
+    "volume": 12
+   }
+  },
+  {
+   "id": "soundtouch",
+   "name": "upnp",
+   "answers": {
+    "/now_playing": "device1_now_playing_upnp.xml",
+    "/volume": "device1_volume.xml",
+    "/presets": "device1_presets.xml"
+   },
+   "expect": {
+    "album": "MockAlbum",
+    "artist": "MockArtist",
+    "mute": false,
+    "on": true,
+    "preset_1": true,
+    "preset_2": true,
+    "source": "UPNP",
+    "state": "Playing",
+    "title": "MockTrack",
+    "volume": 12
+   }
+  },
+  {
+   "id": "soundtouch",
+   "name": "upnp_paused",
+   "answers": {
+    "/now_playing": "device1_now_playing_upnp_paused.xml",
+    "/volume": "device1_volume.xml",
+    "/presets": "device1_presets.xml"
+   },
+   "expect": {
+    "album": "MockAlbum",
+    "artist": "MockArtist",
+    "mute": false,
+    "on": true,
+    "preset_1": true,
+    "preset_2": true,
+    "source": "UPNP",
+    "state": "Paused",
+    "title": "MockTrack",
+    "volume": 12
+   }
+  },
+  {
+   "id": "soundtouch",
+   "name": "muted",
+   "answers": {
+    "/now_playing": "device2_now_playing_standby.xml",
+    "/volume": "device1_volume_muted.xml",
+    "/presets": "device1_presets.xml"
+   },
+   "expect": {
+    "mute": true,
+    "on": false,
+    "preset_1": true,
+    "preset_2": true,
+    "source": "STANDBY",
+    "state": "Off",
+    "volume": 12
+   }
+  },
+  {
+   "id": "syncthing",
+   "name": "folders",
+   "answers": {
+    "/rest/config/folders": {
+     "file": "config.json",
+     "pick": "folders"
+    },
+    "/rest/db/status": "folder_status.json"
+   },
+   "expect": {
+    "f1_errors": 0,
+    "f1_files": 100,
+    "f1_left": 0,
+    "f1_size": 0.001,
+    "f1_state": "Idle",
+    "uptime": 2
+   }
+  },
+  {
+   "id": "tado",
+   "name": "home",
+   "answers": {
+    "https://my.tado.com/api/v2/homes/1/zoneStates": "zone_states.json",
+    "https://my.tado.com/api/v2/homes/1/zones": "zones.json",
+    "https://my.tado.com/api/v2/homes/1/state": "home_state.json",
+    "https://my.tado.com/api/v2/homes/1": "home.json",
+    "https://my.tado.com/api/v2/me": "me.json"
+   },
+   "expect": {
+    "presence": "Home",
+    "z1_heating": 0,
+    "z1_mode": "On",
+    "z1_temperature": 20.65,
+    "z2_contact": true,
+    "z2_set": 65,
+    "z3_contact": true,
+    "z3_mode": "Cool",
+    "z3_temperature": 24.76,
+    "z4_contact": true,
+    "z4_set": 30,
+    "z5_contact": true,
+    "z5_mode": "Schedule",
+    "z5_temperature": 20.88
+   }
+  },
+  {
+   "id": "tailscale",
+   "name": "devices",
+   "answers": {
+    "/api/v2/tailnet/-/devices": "devices.json"
+   },
+   "expect": {
+    "count": 3,
+    "d123456_key": 56,
+    "d123456_new": true,
+    "d123456_on": true,
+    "d123457_key": 66,
+    "d123457_new": true,
+    "d123457_on": true,
+    "d123458_key": 66,
+    "d123458_new": true,
+    "d123458_on": false,
+    "on": 2,
+    "updates": 3
+   }
+  },
+  {
+   "id": "tailwind",
+   "name": "iq3",
+   "answers": {
+    "POST /json": "iq3.json"
+   },
+   "expect": {
+    "door1_locked_out": false,
+    "door2_locked_out": false,
+    "led": 100,
+    "night": false
+   }
+  },
+  {
+   "id": "tautulli",
+   "name": "activity",
+   "answers": {
+    "/api/v2?apikey=abc&cmd=get_activity": "get_activity.json"
+   },
+   "expect": {
+    "bandwidth": 0.587,
+    "direct": 1,
+    "lan": 0.587,
+    "playing": "What If\u2026? Ultron Won (user1)",
+    "remux": 0,
+    "streams": 1,
+    "transcode": 0,
+    "wan": 0
+   }
+  },
+  {
+   "id": "technove",
+   "name": "charging",
+   "answers": {
+    "/station/get/info": "station_charging.json"
+   },
+   "expect": {
+    "auto": false,
+    "charge": true,
+    "conflict": false,
+    "current": 23.75,
+    "energy": 1234,
+    "limit": 24,
+    "power": 5652.5,
+    "saving": false,
+    "session": 12.34,
+    "sharing": false,
+    "signal": -82,
+    "status": "Charging",
+    "voltage": 238,
+    "voltage_out": 238
+   }
+  },
+  {
+   "id": "technove",
+   "name": "bad_status",
+   "answers": {
+    "/station/get/info": "station_bad_status.json"
+   },
+   "expect": {
+    "auto": true,
+    "charge": true,
+    "conflict": false,
+    "current": 23.75,
+    "energy": 1234,
+    "limit": 24,
+    "power": 0,
+    "saving": false,
+    "session": 12.34,
+    "sharing": true,
+    "signal": -82,
+    "status": "Unknown",
+    "voltage": 238,
+    "voltage_out": 238
+   }
+  },
+  {
+   "id": "tedee",
+   "name": "locks",
+   "answers": {
+    "/v1.0/lock": "locks.json"
+   },
+   "expect": {
+    "l12345_battery": 70,
+    "l12345_charging": false,
+    "l12345_contact": true,
+    "l12345_locked": false,
+    "l12345_open_now": true,
+    "l12345_state": "Unlocked",
+    "l98765_battery": 70,
+    "l98765_charging": false,
+    "l98765_contact": true,
+    "l98765_door": true,
+    "l98765_locked": false,
+    "l98765_state": "Unlocked"
+   }
+  },
+  {
+   "id": "teslemetry",
+   "name": "car",
+   "answers": {
+    "/api/1/products": "products.json",
+    "/api/1/vehicles/LRW3F7EK4NC700000/vehicle_data": "vehicle_data.json"
+   },
+   "expect": {
+    "t700000_added": 0,
+    "t700000_amps": 16,
+    "t700000_battery": 77,
+    "t700000_charge": false,
+    "t700000_charging": "Stopped",
+    "t700000_climate": true,
+    "t700000_current": 0,
+    "t700000_inside": 29.8,
+    "t700000_left": 0,
+    "t700000_limit": 80,
+    "t700000_locked": false,
+    "t700000_odometer": 10430,
+    "t700000_outside": 30,
+    "t700000_power": 0
+   }
+  },
+  {
+   "id": "teslemetry",
+   "name": "car_alt",
+   "answers": {
+    "/api/1/products": "products.json",
+    "/api/1/vehicles/LRW3F7EK4NC700000/vehicle_data": "vehicle_data_alt.json"
+   },
+   "expect": {
+    "t700000_added": 0,
+    "t700000_amps": 16,
+    "t700000_battery": 77,
+    "t700000_charge": false,
+    "t700000_charging": "Stopped",
+    "t700000_climate": false,
+    "t700000_current": 0,
+    "t700000_inside": 29.8,
+    "t700000_limit": 80,
+    "t700000_locked": false,
+    "t700000_odometer": 10430,
+    "t700000_outside": 30,
+    "t700000_power": 0,
+    "t700000_range": 429
+   }
+  },
+  {
+   "id": "tessie",
+   "name": "cars",
+   "answers": {
+    "/vehicles": "vehicles.json"
+   },
+   "expect": {
+    "tvinvin_added": 18.47,
+    "tvinvin_amps": 32,
+    "tvinvin_awake": true,
+    "tvinvin_battery": 75,
+    "tvinvin_charge": true,
+    "tvinvin_charging": "Charging",
+    "tvinvin_climate": false,
+    "tvinvin_current": 32,
+    "tvinvin_inside": 30.4,
+    "tvinvin_left": 0,
+    "tvinvin_limit": 80,
+    "tvinvin_locked": true,
+    "tvinvin_odometer": 8778,
+    "tvinvin_outside": 30.5
+   }
+  },
+  {
+   "id": "traccar_server",
+   "name": "trackers",
+   "answers": {
+    "/api/devices": "devices.json",
+    "/api/positions": "positions.json"
+   },
+   "expect": {
+    "d0_battery": 15,
+    "d0_contact": true,
+    "d0_distance": 882.3,
+    "d0_home": false,
+    "d0_speed": 8461408
+   }
+  },
+  {
+   "id": "twinkly",
+   "name": "lights",
+   "answers": {
+    "/xled/v1/gestalt": "get_details.json",
+    "/xled/v1/movies/current": "get_current_movie.json",
+    "/xled/v1/movies": "get_saved_movies.json",
+    "/xled/v1/led/mode": "get_mode.json"
+   },
+   "expect": {
+    "brightness": 26,
+    "colour": 120,
+    "effect": "None",
+    "on": true
+   }
+  },
+  {
+   "id": "venstar",
+   "name": "colortouch",
+   "answers": {
+    "/query/info": "colortouch_info.json",
+    "/query/sensors": "colortouch_sensors.json",
+    "/query/alerts": "colortouch_alerts.json"
+   },
+   "expect": {
+    "away": false,
+    "cool_to": 23.3,
+    "fan": false,
+    "fan_running": false,
+    "filter": true,
+    "heat_to": 20.6,
+    "humidity": 41,
+    "mode": "Heat",
+    "schedule": false,
+    "state": "Idle",
+    "temperature": 21.7
+   }
+  },
+  {
+   "id": "venstar",
+   "name": "t2k",
+   "answers": {
+    "/query/info": "t2k_info.json",
+    "/query/sensors": "t2k_sensors.json",
+    "/query/alerts": "t2k_alerts.json"
+   },
+   "expect": {
+    "away": false,
+    "cool_to": -1.4,
+    "fan": false,
+    "fan_running": false,
+    "filter": true,
+    "heat_to": -12.2,
+    "mode": "Off",
+    "schedule": false,
+    "state": "Idle",
+    "temperature": -9.7
+   }
+  },
+  {
+   "id": "waqi",
+   "name": "station",
+   "answers": {
+    "/feed/": {
+     "file": "air_quality_sensor.json",
+     "wrap": "data"
+    }
+   },
+   "expect": {
+    "co": 2.3,
+    "humidity": 80,
+    "index": 29,
+    "level": "Good",
+    "no2": 2.3,
+    "ozone": 29.4,
+    "pm10": 12,
+    "pm25": 17,
+    "pressure": 1008.8,
+    "so2": 2.3,
+    "station": "de Jongweg, Utrecht",
+    "temperature": 16
+   }
+  },
+  {
+   "id": "weatherflow_cloud",
+   "name": "station",
+   "answers": {
+    "/swd/rest/observations/station/24432": "station_observation.json"
+   },
+   "expect": {
+    "dew_point": -10.4,
+    "feels_like": 10.5,
+    "gust": 3.2,
+    "humidity": 22,
+    "light": 757,
+    "lightning": 0,
+    "lightning_distance": 26,
+    "pressure": 1006.2,
+    "pressure_trend": "steady",
+    "rain_hour": 0,
+    "rain_today": 0,
+    "sun": 6,
+    "temperature": 10.5,
+    "uv": 0.03
+   }
+  },
+  {
+   "id": "weatherflow_cloud",
+   "name": "without values",
+   "answers": {
+    "/swd/rest/observations/station/24432": "station_observation_error.json"
+   },
+   "expect": {
+    "dew_point": -10.4,
+    "feels_like": 10.5,
+    "gust": 3.2,
+    "humidity": 22,
+    "light": 757,
+    "lightning": 0,
+    "lightning_distance": 26,
+    "pressure": 1006.2,
+    "pressure_trend": "steady",
+    "rain_hour": 0,
+    "rain_today": 0,
+    "sun": 6,
+    "temperature": 10.5,
+    "uv": 0.03
+   }
+  },
+  {
+   "id": "wled",
+   "name": "cct",
+   "answers": {
+    "/json/si": "cct.json"
+   },
+   "expect": {
+    "brightness": 100,
+    "current": 0,
+    "on": true,
+    "preset": 2,
+    "signal": 100
+   }
+  },
+  {
+   "id": "wled",
+   "name": "rgb",
+   "answers": {
+    "/json/si": "rgb.json"
+   },
+   "expect": {
+    "brightness": 50,
+    "current": 0.515,
+    "on": true,
+    "preset": 0,
+    "signal": 100
+   }
+  },
+  {
+   "id": "wled",
+   "name": "rgb_single_segment",
+   "answers": {
+    "/json/si": "rgb_single_segment.json"
+   },
+   "expect": {
+    "brightness": 50,
+    "current": 0.536,
+    "on": true,
+    "preset": 0,
+    "signal": 100
+   }
+  },
+  {
+   "id": "wled",
+   "name": "rgb_websocket",
+   "answers": {
+    "/json/si": "rgb_websocket.json"
+   },
+   "expect": {
+    "brightness": 50,
+    "current": 0.536,
+    "on": true,
+    "preset": 0,
+    "signal": 100
+   }
+  },
+  {
+   "id": "wled",
+   "name": "rgbw",
+   "answers": {
+    "/json/si": "rgbw.json"
+   },
+   "expect": {
+    "brightness": 50,
+    "current": 0.536,
+    "on": true,
+    "preset": 0,
+    "signal": 100
+   }
+  },
+  {
+   "id": "yale_smart_alarm",
+   "name": "alarm",
+   "answers": {
+    "/yapi/yapi/api/panel/cycle/": {
+     "file": "get_all.json",
+     "wrap": "data"
+    }
+   },
+   "expect": {}
+  },
+  {
+   "id": "youless",
+   "name": "meter",
+   "answers": {
+    "/e": "enologic.json",
+    "/f": "phase.json"
+   },
+   "expect": {
+    "bought": 9194.193,
+    "bought_1": 4703.562,
+    "bought_2": 4490.631,
+    "current_1": 0.123,
+    "current_2": 0.123,
+    "current_3": 0.123,
+    "extra_energy": 0,
+    "extra_power": 0,
+    "gas": 1624.264,
+    "power": 2382,
+    "power_1": 462,
+    "power_2": 230,
+    "power_3": 230,
+    "sold": 0.029
+   }
+  },
+  {
+   "id": "zendure",
+   "name": "battery",
+   "answers": {
+    "/properties/report": "device_snapshot.json"
+   },
+   "expect": {
+    "battery": 57,
+    "battery_power": -220,
+    "charge_to": 10,
+    "input": 0,
+    "input_limit": 0,
+    "keep": 1,
+    "mode": "Give to the house",
+    "output": 120,
+    "output_limit": 200,
+    "solar": 340,
+    "solar_1": 180,
+    "solar_2": 160,
+    "solar_3": 0,
+    "solar_4": 0
+   }
+  },
+  {
+   "id": "elgato",
+   "name": "key light",
+   "answers": {
+    "/elgato/lights": {
+     "file": "key-light/state.json",
+     "wrap": "lights/[]"
+    }
+   },
+   "expect": {
+    "brightness": 21,
+    "colour": 3400,
+    "on": true
+   }
+  },
+  {
+   "id": "elgato",
+   "name": "key light mini",
+   "answers": {
+    "/elgato/lights": {
+     "file": "key-light-mini/state.json",
+     "wrap": "lights/[]"
+    }
+   },
+   "expect": {
+    "brightness": 21,
+    "colour": 3400,
+    "on": true
+   }
+  },
+  {
+   "id": "elgato",
+   "name": "light strip",
+   "answers": {
+    "/elgato/lights": {
+     "file": "light-strip/state.json",
+     "wrap": "lights/[]"
+    }
+   },
+   "expect": {
+    "brightness": 50,
+    "on": true
+   }
+  },
+  {
+   "id": "elgato",
+   "name": "light strip white",
+   "answers": {
+    "/elgato/lights": {
+     "file": "light-strip/state-color-temperature.json",
+     "wrap": "lights/[]"
+    }
+   },
+   "expect": {
+    "brightness": 21,
+    "colour": 3400,
+    "on": true
+   }
+  },
+  {
+   "id": "lg_thinq",
+   "name": "air_conditioner",
+   "answers": {
+    "/devices/MW2-2E247F93-B570-46A6-B827-920E9E10F966/profile": {
+     "file": "air_conditioner/profile.json",
+     "wrap": "response"
+    },
+    "/devices/MW2-2E247F93-B570-46A6-B827-920E9E10F966/state": {
+     "file": "air_conditioner/status.json",
+     "wrap": "response"
+    },
+    "/devices": {
+     "file": "air_conditioner/device.json",
+     "wrap": "response/[]"
+    }
+   },
+   "expect": {
+    "l10f966_contact": true,
+    "l10f966_fan": "Mid",
+    "l10f966_filter_lifetime": 540,
+    "l10f966_humidity": 40,
+    "l10f966_mode": "Cool",
+    "l10f966_monitoring_enabled": "On working",
+    "l10f966_on": true,
+    "l10f966_pm1": 12,
+    "l10f966_pm10": 7,
+    "l10f966_pm2_5": 24,
+    "l10f966_power_save_enabled": false,
+    "l10f966_rotate_left_right": false,
+    "l10f966_rotate_up_down": false,
+    "l10f966_set_temperature": 19
+   }
+  },
+  {
+   "id": "lg_thinq",
+   "name": "air_purifier",
+   "answers": {
+    "/devices/MW2-5E747ABC-6542-4DEF-AA89-4EC4353B2E90/profile": {
+     "file": "air_purifier/profile.json",
+     "wrap": "response"
+    },
+    "/devices/MW2-5E747ABC-6542-4DEF-AA89-4EC4353B2E90/state": {
+     "file": "air_purifier/status.json",
+     "wrap": "response"
+    },
+    "/devices": {
+     "file": "air_purifier/device.json",
+     "wrap": "response/[]"
+    }
+   },
+   "expect": {
+    "l3b2e90_contact": true,
+    "l3b2e90_on": true
+   }
+  },
+  {
+   "id": "lg_thinq",
+   "name": "dehumidifier",
+   "answers": {
+    "/devices/TQS-25A89504-EF8E-4C4E-99F3-3956ED3BD397/profile": {
+     "file": "dehumidifier/profile.json",
+     "wrap": "response"
+    },
+    "/devices/TQS-25A89504-EF8E-4C4E-99F3-3956ED3BD397/state": {
+     "file": "dehumidifier/status.json",
+     "wrap": "response"
+    },
+    "/devices": {
+     "file": "dehumidifier/device.json",
+     "wrap": "response/[]"
+    }
+   },
+   "expect": {
+    "l3bd397_contact": true,
+    "l3bd397_fan": "High",
+    "l3bd397_humidity": 80,
+    "l3bd397_mode": "Smart humidity",
+    "l3bd397_on": true,
+    "l3bd397_set_humidity": 55
+   }
+  },
+  {
+   "id": "lg_thinq",
+   "name": "hood",
+   "answers": {
+    "/devices/MW2-2E247F93-B570-46A6-B827-920E9E10F966/profile": {
+     "file": "hood/profile.json",
+     "wrap": "response"
+    },
+    "/devices/MW2-2E247F93-B570-46A6-B827-920E9E10F966/state": {
+     "file": "hood/status.json",
+     "wrap": "response"
+    },
+    "/devices": {
+     "file": "hood/device.json",
+     "wrap": "response/[]"
+    }
+   },
+   "expect": {
+    "l10f966_contact": true,
+    "l10f966_fan_speed": 1,
+    "l10f966_lamp_brightness": 2
+   }
+  },
+  {
+   "id": "lg_thinq",
+   "name": "kimchi_refrigerator",
+   "answers": {
+    "/devices/MW2-FD94EF23-EF86-4D65-92AB-5399A90C228F/profile": {
+     "file": "kimchi_refrigerator/profile.json",
+     "wrap": "response"
+    },
+    "/devices/MW2-FD94EF23-EF86-4D65-92AB-5399A90C228F/state": {
+     "file": "kimchi_refrigerator/status.json",
+     "wrap": "response"
+    },
+    "/devices": {
+     "file": "kimchi_refrigerator/device.json",
+     "wrap": "response/[]"
+    }
+   },
+   "expect": {
+    "l0c228f_contact": true,
+    "l0c228f_middle_set_temperature": "Kimchi",
+    "l0c228f_top_set_temperature": 6
+   }
+  },
+  {
+   "id": "lg_thinq",
+   "name": "washer",
+   "answers": {
+    "/devices/MW2-0B530EFD-1ADF-4F54-A2C3-46C37F94C689/profile": {
+     "file": "washer/profile.json",
+     "wrap": "response"
+    },
+    "/devices/MW2-0B530EFD-1ADF-4F54-A2C3-46C37F94C689/state": {
+     "file": "washer/status.json",
+     "wrap": "response"
+    },
+    "/devices": {
+     "file": "washer/device.json",
+     "wrap": "response/[]"
+    }
+   },
+   "expect": {
+    "l94c689_contact": true,
+    "l94c689_left": 45,
+    "l94c689_number_of_washes": 10,
+    "l94c689_remote_control_allowed": false,
+    "l94c689_state": "Power off"
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "botched",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "botched/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/2738909/status": "botched/status_2738909.json"
+   },
+   "expect": {
+    "y432522_mode": "Saving",
+    "y432522_water_mode": "Off",
+    "z3432521_schedule": true,
+    "z3432576_contact": true,
+    "z3432576_set": 17,
+    "z3432577_contact": true,
+    "z3432577_set": 21,
+    "z3432578_contact": true,
+    "z3432578_set": 17,
+    "z3432579_contact": true,
+    "z3432579_set": 16,
+    "z3432580_contact": true,
+    "z3432580_set": 16,
+    "z3449703_contact": true
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "default",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "default/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/2738909/status": "default/status_2738909.json"
+   },
+   "expect": {
+    "y432522_mode": "Saving",
+    "y432522_water_mode": "Off",
+    "z3432521_schedule": true,
+    "z3432576_contact": true,
+    "z3432576_set": 17,
+    "z3432577_contact": true,
+    "z3432577_set": 21,
+    "z3432578_contact": true,
+    "z3432578_set": 17,
+    "z3432579_contact": true,
+    "z3432579_set": 16,
+    "z3432580_contact": true,
+    "z3432580_set": 16,
+    "z3449703_contact": true
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "h032585",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "h032585/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/111111/status": "h032585/status_111111.json"
+   },
+   "expect": {
+    "y416856_mode": "Heat",
+    "z416856_contact": true,
+    "z416856_schedule": true,
+    "z416856_set": 21.5,
+    "z416856_temperature": 21.5
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "h099625",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "h099625/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/111111/status": "h099625/status_111111.json"
+   },
+   "expect": {
+    "y557535_mode": "By the schedule",
+    "z8557539_contact": true,
+    "z8557539_schedule": true,
+    "z8557539_set": 21.5,
+    "z8557539_temperature": 21.5,
+    "z8557541_contact": true,
+    "z8557541_schedule": true,
+    "z8557541_set": 21.5,
+    "z8557541_temperature": 21.5
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "h139906",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "h139906/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/2727366/status": "h139906/status_2727366.json"
+   },
+   "expect": {
+    "y454856_mode": "By the schedule",
+    "z3454854_contact": true,
+    "z3454854_schedule": true,
+    "z3454854_set": 5,
+    "z3454854_temperature": 22,
+    "z3454855_contact": true,
+    "z3454855_schedule": true,
+    "z3454855_set": 20,
+    "z3454855_temperature": 22
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "h157546",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "h157546/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/7647411/status": "h157546/status_7647411.json"
+   },
+   "expect": {
+    "y090510_mode": "By the schedule",
+    "z0090505_contact": true,
+    "z0090505_schedule": true,
+    "z0090505_set": 5,
+    "z0090505_temperature": 15.5,
+    "z0090506_contact": true,
+    "z0090506_schedule": true,
+    "z0090506_set": 18,
+    "z0090506_temperature": 18,
+    "z0090507_contact": true,
+    "z0090507_schedule": true,
+    "z0090507_set": 15,
+    "z0090507_temperature": 16,
+    "z0090508_contact": true
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "minimal",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "minimal/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/2738909/status": "minimal/status_2738909.json"
+   },
+   "expect": {
+    "y432522_mode": "Saving",
+    "z3432576_contact": true,
+    "z3432576_schedule": true,
+    "z3432576_set": 17,
+    "z3432576_temperature": 19
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "sys_004",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "sys_004/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/2664492/status": "sys_004/status_2664492.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/2738909/status": "sys_004/status_2738909.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/3164610/status": "sys_004/status_3164610.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/5262737/status": "sys_004/status_5262737.json"
+   },
+   "expect": {
+    "y187769_mode": "Away",
+    "z4187768_contact": true,
+    "z4187768_schedule": false,
+    "z4187768_set": 15,
+    "z4187768_temperature": 19.5
+   }
+  },
+  {
+   "id": "evohome",
+   "name": "sys_006",
+   "answers": {
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo": "sys_006/user_locations.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/0001001/status": "sys_006/status_0001001.json",
+    "https://tccna.resideo.com/WebAPI/emea/api/v1/location/0002001/status": "sys_006/status_0002001.json"
+   },
+   "expect": {
+    "y001003_mode": "Saving",
+    "y001003_water": 45.5,
+    "y001003_water_mode": "By the schedule",
+    "z0001004_contact": true,
+    "z0001004_schedule": true,
+    "z0001004_set": 14,
+    "z0001004_temperature": 19.5
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "700series_vacuum",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/700series_vacuum.json",
+    "/api/v1/appliances/A1/state": "appliance_states/700series_vacuum.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "700series_vacuum",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_battery": 100,
+    "ea1_contact": true,
+    "ea1_state": "Idle",
+    "ea1_vacuum_mode": "Powerful"
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "ayran_fridge",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/ayran_fridge.json",
+    "/api/v1/appliances/A1/state": "appliance_states/ayran_fridge.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "ayran_fridge",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "Air sensor broken",
+    "ea1_child_lock": false,
+    "ea1_contact": false,
+    "ea1_energy_saving": false,
+    "ea1_freezer_door": "Closed",
+    "ea1_freezer_fast_cooling": false,
+    "ea1_freezer_set_temperature": -18,
+    "ea1_freezer_state": "Running",
+    "ea1_fridge_door": "Closed",
+    "ea1_fridge_fast_cooling": false,
+    "ea1_fridge_set_temperature": 4,
+    "ea1_fridge_state": "Running",
+    "ea1_holiday_mode": false
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "cybele_vacuum",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/cybele_vacuum.json",
+    "/api/v1/appliances/A1/state": "appliance_states/cybele_vacuum.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "cybele_vacuum",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_battery": 100,
+    "ea1_contact": true,
+    "ea1_state": "Idle",
+    "ea1_vacuum_mode": "Powerful"
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "dish_washer",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/dish_washer.json",
+    "/api/v1/appliances/A1/state": "appliance_states/dish_washer.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "dish_washer",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "Dish alarm salt missing, Dish alarm rinse aid low",
+    "ea1_contact": true,
+    "ea1_door": "Open",
+    "ea1_number_of_programs": 3,
+    "ea1_phase": "Unavailable",
+    "ea1_remote_control": "Temporary locked",
+    "ea1_rinse_aid_level": 5,
+    "ea1_sound_when_done": "No sound",
+    "ea1_state": "Off",
+    "ea1_time_left": 139,
+    "ea1_water_hardness": "Step 9"
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "electrolux_ac",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/electrolux_ac.json",
+    "/api/v1/appliances/A1/state": "appliance_states/electrolux_ac.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "electrolux_ac",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_clean_air": false,
+    "ea1_contact": true,
+    "ea1_fan": "Low",
+    "ea1_filter": "Good",
+    "ea1_mode": "Off",
+    "ea1_set_temperature": 26,
+    "ea1_sleep_mode": false,
+    "ea1_state": "Off",
+    "ea1_temperature": 22
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "electrolux_air_purifier",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/electrolux_air_purifier.json",
+    "/api/v1/appliances/A1/state": "appliance_states/electrolux_air_purifier.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "electrolux_air_purifier",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_contact": true,
+    "ea1_fan_speed": 1,
+    "ea1_lights_on_it": true,
+    "ea1_mode": "Auto",
+    "ea1_pm2_5": 4.5
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "electrolux_dam_ac",
+   "answers": {
+    "/api/v1/appliances/1:A1/info": "appliance_details/electrolux_dam_ac.json",
+    "/api/v1/appliances/1:A1/state": "appliance_states/electrolux_dam_ac.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "1:A1",
+       "applianceName": "electrolux_dam_ac",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "e1a1_ac_fan": "Low",
+    "e1a1_ac_mode": "Cool",
+    "e1a1_ac_set_temperature": 19,
+    "e1a1_ac_sleep_mode": false,
+    "e1a1_ac_state": "Off",
+    "e1a1_alerts": "None",
+    "e1a1_contact": true,
+    "e1a1_on": false,
+    "e1a1_temperature": 25
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "electrolux_dehumidifier",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/electrolux_dehumidifier.json",
+    "/api/v1/appliances/A1/state": "appliance_states/electrolux_dehumidifier.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "electrolux_dehumidifier",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_child_lock": false,
+    "ea1_clean_air": false,
+    "ea1_contact": true,
+    "ea1_fan": "High",
+    "ea1_filter": "Good",
+    "ea1_humidity": 50,
+    "ea1_mode": "Off",
+    "ea1_set_humidity": 35,
+    "ea1_state": "Off",
+    "ea1_swing": false
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "fenix_oven",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/fenix_oven.json",
+    "/api/v1/appliances/A1/state": "appliance_states/fenix_oven.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "fenix_oven",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_contact": true,
+    "ea1_door": "Closed",
+    "ea1_food_probe": 23,
+    "ea1_remote_control": "Enabled",
+    "ea1_set_temperature": 180,
+    "ea1_state": "Ready to start",
+    "ea1_temperature_inside": 30
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "fridge_with_filters",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/fridge_with_filters.json",
+    "/api/v1/appliances/A1/state": "appliance_states/fridge_with_filters.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "fridge_with_filters",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_air_filter": "Buy",
+    "ea1_alerts": "None",
+    "ea1_child_lock": false,
+    "ea1_contact": true,
+    "ea1_extracavity_door": "Closed",
+    "ea1_extracavity_set_temperature": 3.5,
+    "ea1_extracavity_state": "Running",
+    "ea1_freezer_door": "Closed",
+    "ea1_freezer_fast_cooling": false,
+    "ea1_freezer_set_temperature": -18,
+    "ea1_freezer_state": "Running",
+    "ea1_fridge_door": "Closed",
+    "ea1_fridge_fast_cooling": false,
+    "ea1_fridge_set_temperature": 4
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "gordias_vacuum",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/gordias_vacuum.json",
+    "/api/v1/appliances/A1/state": "appliance_states/gordias_vacuum.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "gordias_vacuum",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_battery": 100,
+    "ea1_contact": true,
+    "ea1_state": "Idle",
+    "ea1_vacuum_mode": "Quiet"
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "hood",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/hood.json",
+    "/api/v1/appliances/A1/state": "appliance_states/hood.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "hood",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_contact": true,
+    "ea1_remote_control": "Enabled",
+    "ea1_state": "Idle",
+    "ea1_time_left": 0
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "peacock_hob",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/peacock_hob.json",
+    "/api/v1/appliances/A1/state": "appliance_states/peacock_hob.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "peacock_hob",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_contact": true,
+    "ea1_remote_control": "Not safety relevant enabled",
+    "ea1_state": "Off"
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "purei9_vacuum",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/purei9_vacuum.json",
+    "/api/v1/appliances/A1/state": "appliance_states/purei9_vacuum.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "purei9_vacuum",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_battery": 6,
+    "ea1_contact": true
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "pux_oven",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/pux_oven.json",
+    "/api/v1/appliances/A1/state": "appliance_states/pux_oven.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "pux_oven",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_contact": true,
+    "ea1_door": "Closed",
+    "ea1_remote_control": "Not safety relevant enabled",
+    "ea1_set_temperature": 150,
+    "ea1_state": "Ready to start",
+    "ea1_temperature_inside": 30
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "supex_structured_oven",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/supex_structured_oven.json",
+    "/api/v1/appliances/A1/state": "appliance_states/supex_structured_oven.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "supex_structured_oven",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_contact": true,
+    "ea1_remote_control": "Enabled",
+    "ea1_state": "Off",
+    "ea1_upperoven_door": "Closed",
+    "ea1_upperoven_set_temperature": 180,
+    "ea1_upperoven_state": "Ready to start",
+    "ea1_upperoven_temperature_inside": 30,
+    "ea1_upperoven_time_left": 59,
+    "ea1_water_hardness": "Step 4"
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "tumble_dryer",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/tumble_dryer.json",
+    "/api/v1/appliances/A1/state": "appliance_states/tumble_dryer.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "tumble_dryer",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_child_lock": false,
+    "ea1_contact": false,
+    "ea1_door": "Open",
+    "ea1_number_of_programs": 0,
+    "ea1_phase": "Unavailable",
+    "ea1_remote_control": "Enabled",
+    "ea1_sound_when_done": "No sound",
+    "ea1_state": "Ready to start",
+    "ea1_time_left": 34,
+    "ea1_water_hardness": "Medium",
+    "ea1_worked_in_total": 0
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "washer_dryer",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/washer_dryer.json",
+    "/api/v1/appliances/A1/state": "appliance_states/washer_dryer.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "washer_dryer",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "Detergent overdosing",
+    "ea1_child_lock": false,
+    "ea1_contact": true,
+    "ea1_door": "Closed",
+    "ea1_number_of_programs": 22,
+    "ea1_phase": "Unavailable",
+    "ea1_remote_control": "Not safety relevant enabled",
+    "ea1_sound_when_done": "No sound",
+    "ea1_state": "Delayed start",
+    "ea1_time_left": 90,
+    "ea1_water_hardness": "Step 4",
+    "ea1_worked_in_total": 44
+   }
+  },
+  {
+   "id": "electrolux",
+   "name": "washing_machine",
+   "answers": {
+    "/api/v1/appliances/A1/info": "appliance_details/washing_machine.json",
+    "/api/v1/appliances/A1/state": "appliance_states/washing_machine.json",
+    "/api/v1/appliances": {
+     "body": [
+      {
+       "applianceId": "A1",
+       "applianceName": "washing_machine",
+       "applianceType": "X"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "ea1_alerts": "None",
+    "ea1_child_lock": false,
+    "ea1_contact": true,
+    "ea1_door": "Closed",
+    "ea1_number_of_programs": 82,
+    "ea1_phase": "Unavailable",
+    "ea1_remote_control": "Not safety relevant enabled",
+    "ea1_sound_when_done": "Short sound",
+    "ea1_state": "Delayed start",
+    "ea1_time_left": 30,
+    "ea1_water_hardness": "Step 4",
+    "ea1_worked_in_total": 36
+   }
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 {
   "settings": {
-    "addresses": "192.168.1.31, 192.168.1.32"
+    "addresses": "192.168.1.31, 192.168.1.32, 192.168.1.33, 192.168.1.34",
+    "password": "pw"
   },
   "answers": [
     {
@@ -84,6 +85,334 @@
       "body": {
         "ison": true
       }
+    },
+    {
+      "url": "http://192.168.1.33/shelly",
+      "body": {
+        "name": "Bedroom",
+        "mac": "AABBCC070809",
+        "model": "S3SW-002P16EU",
+        "gen": 3,
+        "auth_en": false
+      }
+    },
+    {
+      "url": "http://192.168.1.33/rpc/Shelly.GetConfig",
+      "body": {
+        "boolean:200": {
+          "id": 200,
+          "name": "Anti-freeze",
+          "access": "crw",
+          "meta": {
+            "ui": {
+              "view": "toggle"
+            }
+          }
+        },
+        "number:200": {
+          "id": 200,
+          "name": "Current limit",
+          "access": "crw",
+          "min": 6,
+          "max": 32,
+          "meta": {
+            "ui": {
+              "unit": "A",
+              "view": "slider"
+            }
+          }
+        },
+        "number:201": {
+          "id": 201,
+          "name": "Session energy",
+          "access": "cr",
+          "min": 0,
+          "max": 9999,
+          "meta": {
+            "ui": {
+              "unit": "kWh",
+              "view": "label"
+            }
+          }
+        },
+        "enum:200": {
+          "id": 200,
+          "name": "Fan speed",
+          "access": "crw",
+          "options": [
+            "low",
+            "high"
+          ],
+          "meta": {
+            "ui": {
+              "view": "select",
+              "titles": {
+                "low": "Low",
+                "high": "High"
+              }
+            }
+          }
+        },
+        "text:200": {
+          "id": 200,
+          "name": "Note",
+          "access": "crw",
+          "meta": {
+            "ui": {
+              "view": "label"
+            }
+          }
+        },
+        "object:200": {
+          "id": 200,
+          "name": "Consumption",
+          "access": "cr"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.33/rpc/Shelly.GetStatus",
+      "body": {
+        "cover:0": {
+          "id": 0,
+          "state": "stopped",
+          "apower": 0,
+          "voltage": 230.1,
+          "current": 0,
+          "aenergy": {
+            "total": 1500
+          },
+          "current_pos": 40
+        },
+        "light:0": {
+          "id": 0,
+          "output": true,
+          "brightness": 60
+        },
+        "cct:0": {
+          "id": 0,
+          "output": false,
+          "brightness": 20,
+          "ct": 3000
+        },
+        "input:0": {
+          "id": 0,
+          "state": true
+        },
+        "input:1": {
+          "id": 1,
+          "percent": 12.5
+        },
+        "smoke:0": {
+          "id": 0,
+          "alarm": false
+        },
+        "flood:0": {
+          "id": 0,
+          "alarm": true
+        },
+        "humidity:0": {
+          "id": 0,
+          "rh": 48.5
+        },
+        "temperature:0": {
+          "id": 0,
+          "tC": 21.4
+        },
+        "devicepower:0": {
+          "id": 0,
+          "battery": {
+            "percent": 88
+          }
+        },
+        "presencezone:200": {
+          "id": 200,
+          "value": true,
+          "num_objects": 2
+        },
+        "illuminance:0": {
+          "id": 0,
+          "lux": 120,
+          "illumination": "bright"
+        },
+        "voltmeter:100": {
+          "id": 100,
+          "voltage": 12.1
+        },
+        "cb:0": {
+          "id": 0,
+          "output": true,
+          "safety": false
+        },
+        "thermostat:0": {
+          "id": 0,
+          "enable": true,
+          "target_C": 20.5,
+          "current_C": 21.4,
+          "output": false
+        },
+        "blutrv:200": {
+          "id": 200,
+          "target_C": 19,
+          "current_C": 18.6,
+          "pos": 35,
+          "battery": 77
+        },
+        "cury:0": {
+          "id": 0,
+          "slots": {
+            "left": {
+              "on": false,
+              "intensity": 70,
+              "vial": {
+                "level": 90
+              }
+            },
+            "right": {
+              "on": true,
+              "intensity": 45,
+              "vial": {
+                "level": 30
+              }
+            }
+          }
+        },
+        "em1:0": {
+          "id": 0,
+          "act_power": 450.5,
+          "current": 2.1,
+          "voltage": 229.9
+        },
+        "em1data:0": {
+          "id": 0,
+          "total_act_energy": 7000,
+          "total_act_ret_energy": 1000
+        },
+        "boolean:200": {
+          "value": false
+        },
+        "number:200": {
+          "value": 16
+        },
+        "number:201": {
+          "value": 4.2
+        },
+        "enum:200": {
+          "value": "low"
+        },
+        "text:200": {
+          "value": "Hello"
+        },
+        "object:200": {
+          "value": {
+            "total_power": 3.6,
+            "total_current": 16,
+            "total_act_energy": 812.4
+          }
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.33/rpc/",
+      "method": "POST",
+      "body": {
+        "was_on": true
+      }
+    },
+    {
+      "url": "http://192.168.1.33/rpc/",
+      "body": {
+        "was_on": true
+      }
+    },
+    {
+      "url": "http://192.168.1.34/shelly",
+      "body": {
+        "type": "SHSW-25",
+        "mac": "AABBCC0A0B0C",
+        "auth": false
+      }
+    },
+    {
+      "url": "http://192.168.1.34/status",
+      "body": {
+        "rollers": [
+          {
+            "state": "stop",
+            "positioning": true,
+            "current_pos": 70
+          }
+        ],
+        "lights": [
+          {
+            "ison": true,
+            "mode": "color",
+            "gain": 80,
+            "brightness": 10
+          }
+        ],
+        "thermostats": [
+          {
+            "pos": 25,
+            "target_t": {
+              "value": 21,
+              "units": "C"
+            },
+            "tmp": {
+              "value": 20.2,
+              "units": "C"
+            }
+          }
+        ],
+        "inputs": [
+          {
+            "input": 1
+          }
+        ],
+        "emeters": [
+          {
+            "power": 510.2,
+            "voltage": 231.4,
+            "current": 2.4,
+            "total": 12000,
+            "total_returned": 3000
+          }
+        ],
+        "sensor": {
+          "state": "open",
+          "motion": false
+        },
+        "flood": false,
+        "smoke": false,
+        "lux": {
+          "value": 340
+        },
+        "bat": {
+          "value": 95
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.34/roller/",
+      "body": {
+        "state": "open"
+      }
+    },
+    {
+      "url": "http://192.168.1.34/light/",
+      "body": {
+        "ison": true
+      }
+    },
+    {
+      "url": "http://192.168.1.34/thermostat/",
+      "body": {
+        "pos": 25
+      }
+    },
+    {
+      "url": "http://192.168.1.31/rpc/Shelly.GetConfig",
+      "body": {}
     }
   ],
   "expect": {
@@ -95,7 +424,48 @@
     "s040506_switch1": true,
     "s040506_meter1_power": 60.5,
     "s040506_meter1_energy": 2,
-    "s040506_temperature": 48.1
+    "s040506_temperature": 48.1,
+    "s070809_cover0": "stopped",
+    "s070809_cover0_position": 40,
+    "s070809_cover0_energy": 1.5,
+    "s070809_light0": true,
+    "s070809_light0_brightness": 60,
+    "s070809_cct0_white": 3000,
+    "s070809_input0": true,
+    "s070809_input1_analog": 12.5,
+    "s070809_smoke0": false,
+    "s070809_flood0": true,
+    "s070809_humidity0": 48.5,
+    "s070809_battery": 88,
+    "s070809_presence200_count": 2,
+    "s070809_illuminance0": 120,
+    "s070809_voltmeter100": 12.1,
+    "s070809_cb0": true,
+    "s070809_thermostat0_set": 20.5,
+    "s070809_blutrv200_valve": 35,
+    "s070809_cury0_right_left": 30,
+    "s070809_em10_power": 450.5,
+    "s070809_em10_energy": 7,
+    "s070809_em10_returned": 1,
+    "s070809_boolean200": false,
+    "s070809_number200": 16,
+    "s070809_number201": 4.2,
+    "s070809_enum200": "Low",
+    "s070809_text200": "Hello",
+    "s070809_object200_power": 3.6,
+    "s070809_object200_energy": 812.4,
+    "s0a0b0c_cover0": "stop",
+    "s0a0b0c_cover0_position": 70,
+    "s0a0b0c_light0_brightness": 80,
+    "s0a0b0c_thermostat0_set": 21,
+    "s0a0b0c_thermostat0_valve": 25,
+    "s0a0b0c_em0_returned": 3,
+    "s0a0b0c_em0_voltage": 231.4,
+    "s0a0b0c_door": true,
+    "s0a0b0c_motion": false,
+    "s0a0b0c_lux": 340,
+    "s0a0b0c_battery": 95,
+    "s0a0b0c_input0": true
   },
   "changes": [
     {
@@ -120,6 +490,292 @@
       "sends": {
         "method": "GET",
         "url": "http://192.168.1.32/relay/1?turn=off"
+      }
+    },
+    {
+      "set": "s070809_light0",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.33/rpc/Light.Set?id=0&on=false"
+      }
+    },
+    {
+      "set": "s070809_cct0",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.33/rpc/CCT.Set?id=0&on=true"
+      }
+    },
+    {
+      "set": "s070809_light0_brightness",
+      "to": 35,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Light.Set",
+        "body": {
+          "id": 0,
+          "on": true,
+          "brightness": 35
+        }
+      }
+    },
+    {
+      "set": "s070809_cct0_brightness",
+      "to": 0,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/CCT.Set",
+        "body": {
+          "id": 0,
+          "on": false
+        }
+      }
+    },
+    {
+      "set": "s070809_cct0_white",
+      "to": 4000,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/CCT.Set",
+        "body": {
+          "id": 0,
+          "ct": 4000
+        }
+      }
+    },
+    {
+      "set": "s070809_cover0_open",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Cover.Open",
+        "body": {
+          "id": 0
+        }
+      }
+    },
+    {
+      "set": "s0a0b0c_cover0_open",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.34/roller/0?go=open"
+      }
+    },
+    {
+      "set": "s070809_cover0_stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Cover.Stop",
+        "body": {
+          "id": 0
+        }
+      }
+    },
+    {
+      "set": "s0a0b0c_cover0_stop",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.34/roller/0?go=stop"
+      }
+    },
+    {
+      "set": "s070809_cover0_close",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Cover.Close",
+        "body": {
+          "id": 0
+        }
+      }
+    },
+    {
+      "set": "s0a0b0c_cover0_close",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.34/roller/0?go=close"
+      }
+    },
+    {
+      "set": "s070809_cover0_position",
+      "to": 75,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Cover.GoToPosition",
+        "body": {
+          "id": 0,
+          "pos": 75
+        }
+      }
+    },
+    {
+      "set": "s0a0b0c_cover0_position",
+      "to": 20,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.34/roller/0?go=to_pos&roller_pos=20"
+      }
+    },
+    {
+      "set": "s070809_thermostat0_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Thermostat.SetConfig",
+        "body": {
+          "id": 0,
+          "config": {
+            "enable": false
+          }
+        }
+      }
+    },
+    {
+      "set": "s070809_thermostat0_set",
+      "to": 22.5,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Thermostat.SetConfig",
+        "body": {
+          "id": 0,
+          "config": {
+            "target_C": 22.5
+          }
+        }
+      }
+    },
+    {
+      "set": "s070809_blutrv200_set",
+      "to": 20.5,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/BluTRV.Call",
+        "body": {
+          "id": 200,
+          "method": "TRV.SetTarget",
+          "params": {
+            "id": 0,
+            "target_C": 20.5
+          }
+        }
+      }
+    },
+    {
+      "set": "s070809_cury0_left",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Cury.Set",
+        "body": {
+          "id": 0,
+          "slot": "left",
+          "on": true
+        }
+      }
+    },
+    {
+      "set": "s070809_cury0_right",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Cury.Set",
+        "body": {
+          "id": 0,
+          "slot": "right",
+          "on": false
+        }
+      }
+    },
+    {
+      "set": "s070809_cury0_left_strength",
+      "to": 50,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Cury.Set",
+        "body": {
+          "id": 0,
+          "slot": "left",
+          "intensity": 50
+        }
+      }
+    },
+    {
+      "set": "s070809_cury0_right_strength",
+      "to": 10,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Cury.Set",
+        "body": {
+          "id": 0,
+          "slot": "right",
+          "intensity": 10
+        }
+      }
+    },
+    {
+      "set": "s070809_boolean200",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Boolean.Set",
+        "body": {
+          "id": 200,
+          "value": true
+        }
+      }
+    },
+    {
+      "set": "s070809_number200",
+      "to": 10,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Number.Set",
+        "body": {
+          "id": 200,
+          "value": 10
+        }
+      }
+    },
+    {
+      "set": "s070809_enum200",
+      "to": "High",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.33/rpc/Enum.Set",
+        "body": {
+          "id": 200,
+          "value": "high"
+        }
+      }
+    },
+    {
+      "set": "s0a0b0c_light0",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.34/light/0?turn=off"
+      }
+    },
+    {
+      "set": "s0a0b0c_light0_brightness",
+      "to": 55,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.34/light/0?turn=on&gain=55"
+      }
+    },
+    {
+      "set": "s0a0b0c_thermostat0_set",
+      "to": 18.5,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.34/thermostat/0?target_t_enabled=1&target_t=18.5"
       }
     }
   ]

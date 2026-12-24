@@ -40,7 +40,7 @@ local function ask(r, done)
     request(copy, function(d, res) if res.status == 401 then jwt = nil end done(d, res) end)
   end)
 end
-local PLUG = {[0] = "Not plugged in", [1] = "Plugged in", [-1] = "Error"}
+local PLUG = {[0] = "Not plugged in", [1] = "Plugged in", [3] = "Plugged in, waiting", [-1] = "Error"}
 local CHARGE = {["0.0"] = "Not charging", ["0.1"] = "Waiting for the planned time", ["0.2"] = "Charged", ["0.3"] = "Waiting for current", ["0.4"] = "Flap open", ["1.0"] = "Charging", ["-1.0"] = "Error", ["-1.1"] = "Not available"}
 local known = {}
 local function car(v, n)

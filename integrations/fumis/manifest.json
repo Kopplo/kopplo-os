@@ -2,7 +2,7 @@
   "id": "fumis",
   "type": "integration",
   "name": "Fumis pellet stoves",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pellet stoves with a Fumis WiRCU box (Austroflamm, Haas+Sohn, HETA, Sunday, Blaze King and others): on and off, room temperature, power level, fuel, and what the stove is doing.",
   "category": "heating",
   "countries": [],

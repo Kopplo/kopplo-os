@@ -560,10 +560,22 @@ static void test_every_package() {
     for (auto &id : ids) {
       if (!only.empty() && only.find("," + id + ",") == std::string::npos) continue;
       const std::string base = std::string(ROOT "/") + group + "/" + id;
-      auto wrong = [&](const std::string &what) { failures++; printf("  FAILED %s: %s\n", id.c_str(), what.c_str()); };
+      // RECORDED=folder: instead of its own test, what real devices of this brand have answered: id.model.json, made by tools/recorded.py.
+      std::vector<std::string> files = {base + "/test.json"};
+      const char *recorded = getenv("RECORDED");
+      if (recorded) {
+        files.clear();
+        DIR *all = opendir(recorded);
+        while (dirent *e = readdir(all)) if (std::string(e->d_name).compare(0, id.size() + 1, id + ".") == 0) files.push_back(std::string(recorded) + "/" + e->d_name);
+        closedir(all);
+        std::sort(files.begin(), files.end());
+      }
+      for (const std::string &test_file : files) {
+      const std::string model = recorded ? " " + test_file.substr(strlen(recorded) + 2 + id.size(), test_file.size() - strlen(recorded) - 7 - id.size()) : "";
+      auto wrong = [&](const std::string &what) { failures++; printf("  FAILED %s%s: %s\n", id.c_str(), model.c_str(), what.c_str()); };
       n++; checks++;
       JsonDocument t;
-      if (deserializeJson(t, slurp(base + "/test.json"), DeserializationOption::NestingLimit(20))) { wrong("test.json is missing or damaged"); continue; }
+      if (deserializeJson(t, slurp(test_file), DeserializationOption::NestingLimit(30))) { wrong("test.json is missing or damaged"); continue; }
       Fake f; Dir d; std::string err;
       f.epoch = t["now"] | (int64_t) 1798027200;
       setenv("TZ", t["time_zone"] | "UTC0", 1); tzset();
@@ -758,6 +770,13 @@ static void test_every_package() {
         std::string line; serializeJson(v, line);
         if (FILE *o = fopen(file, "a")) { fprintf(o, "%s\n", line.c_str()); fclose(o); }
       }
+      if (recorded) {                                                  // what it shows, for somebody or something to look at
+        if (getenv("SHOW")) for (auto &e : c.entities().all()) if (e.second.package == id)
+          printf("%s%s\t%s\t%s\t%s\t%s\n", id.c_str(), model.c_str(), e.second.id.substr(id.size() + 1).c_str(), e.second.value.type == ValueType::Text ? e.second.value.text.c_str() : e.second.value.type == ValueType::Bool ? (e.second.value.num != 0 ? "true" : "false") : e.second.value.available() ? std::to_string(e.second.value.num).c_str() : "-", e.second.unit.c_str(), e.second.name.c_str());
+        for (auto &x : fakes) c.uninstall(x.first, err);
+        c.uninstall(id, err);
+        continue;
+      }
       // What the owner changes, and what has to go to the device then.
       std::set<std::string> tried;
       changing = true;
@@ -886,6 +905,7 @@ static void test_every_package() {
       for (JsonPair o : t["others"].as<JsonObject>()) { std::string x = o.key().c_str(); c.history.forget(x.substr(0, x.find('.'))); }
       for (auto &x : fakes) c.uninstall(x.first, err);
       if (!c.uninstall(id, err) || f.blocks || c.entities().count(id)) wrong("removing it left something behind");
+      }
     }
   }
   CHECK(n >= (getenv("ONLY") ? 1 : 4));

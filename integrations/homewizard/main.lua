@@ -1,7 +1,23 @@
 local base = "http://" .. kopplo.setting("address"):gsub("%s", "") .. "/api"
 local url = base .. "/v1/data"
 -- name in the answer, key, name, unit, class
+-- A meter that counts in tariffs has no sum of its own.
+local function sum(d, way)
+  if d["total_power_" .. way .. "_kwh"] ~= nil then return end
+  local all
+  for t = 1, 4 do
+    local x = d["total_power_" .. way .. "_t" .. t .. "_kwh"]
+    if type(x) == "number" then all = (all or 0) + x end
+  end
+  d["total_power_" .. way .. "_kwh"] = all and math.floor(all * 1000 + 0.5) / 1000
+end
 local VALUES = {
+  {"state_of_charge_pct", "battery", "Battery", "%", "battery"},
+  {"cycles", "cycles", "Times charged"},
+  {"active_voltage_v", "voltage", "Voltage", "V", "voltage"},
+  {"active_current_a", "current", "Current", "A", "current"},
+  {"active_frequency_hz", "frequency", "Frequency", "Hz", "frequency"},
+  {"active_power_factor", "power_factor", "Power factor", nil, "power_factor"},
   {"active_power_w", "power", "Power", "W", "power"},
   {"total_power_import_kwh", "imported", "Energy bought", "kWh", "energy"},
   {"total_power_export_kwh", "exported", "Energy sold", "kWh", "energy"},
@@ -64,6 +80,8 @@ local function poll()
         if socket then state() end
       end)
     elseif socket then state() end
+    sum(d, "import")
+    sum(d, "export")
     for _, v in ipairs(VALUES) do
       local x = d[v[1]]
       if type(x) == "number" then

@@ -2,7 +2,7 @@
   "id": "electrolux",
   "type": "integration",
   "name": "Electrolux, AEG and Frigidaire",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Connected appliances from Electrolux, AEG and Frigidaire: washing machines, dryers, dishwashers, fridges, air conditioners and purifiers. What they are doing, and settings you can change.",
   "category": "appliance",
   "countries": [],

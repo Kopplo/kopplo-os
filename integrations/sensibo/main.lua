@@ -26,7 +26,7 @@ end
 poll = function()
   if busy or (kopplo.now() or 0) < wait_until then return end
   busy = true
-  kopplo.http({url = BASE .. "users/me/pods?fields=id,room,acState,measurements,connectionStatus&" .. auth, timeout = 20, max_body = 60000}, function(res)
+  kopplo.http({url = BASE .. "users/me/pods?fields=id,room,productModel,acState,measurements,connectionStatus&" .. auth, timeout = 20, max_body = 60000}, function(res)
     busy = false
     local d = res.status == 200 and kopplo.json_decode(res.body)
     if type(d) ~= "table" or type(d.result) ~= "table" then
@@ -50,6 +50,13 @@ poll = function()
       put(id, room, "mode", "mode", MODE[s.mode], {type = "select", options = {"Automatic", "Heating", "Cooling", "Drying", "Fan"},
         on_set = function(v) for m, word in pairs(MODE) do if word == v then change(p.id, "mode", m) end end end})
       put(id, room, "fan", "fan", s.fanLevel)
+      put(id, room, "feels_like", "feels like", m.feelsLike, {unit = "°C", class = "temperature"})
+      put(id, room, "motion", "motion", m.motion, {type = "binary_sensor", class = "motion"})
+      put(id, room, "occupied", "somebody there", m.roomIsOccupied, {type = "binary_sensor", class = "occupancy"})
+      put(id, room, "voc", "VOC", m.tvoc, {unit = "ppb", class = "volatile_organic_compounds_parts"})
+      -- A Pure only says how good the air is, the others measure it.
+      if p.productModel == "pure" then put(id, room, "air", "air quality", ({"Good", "Moderate", "Bad"})[m.pm25])
+      else put(id, room, "pm25", "particles PM2.5", m.pm25, {unit = "µg/m³", class = "pm25"}) end
       put(id, room, "co2", "carbon dioxide", m.co2, {unit = "ppm", class = "carbon_dioxide"})
     end
   end)

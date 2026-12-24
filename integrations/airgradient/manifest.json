@@ -2,7 +2,7 @@
   "id": "airgradient",
   "type": "integration",
   "name": "AirGradient",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "AirGradient ONE and Open Air sensors at home: carbon dioxide, particles, temperature, humidity, VOC and NOx.",
   "category": "climate",
   "countries": [],
