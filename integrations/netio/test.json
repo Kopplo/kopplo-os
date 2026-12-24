@@ -1,0 +1,166 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "user": "netio",
+    "password": "x"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/netio.json",
+      "body": {
+        "Agent": {
+          "Model": "PowerCable REST 101x",
+          "DeviceName": "NETIO",
+          "Version": "2.5.2"
+        },
+        "GlobalMeasure": {
+          "Voltage": 234.1,
+          "Frequency": 50.0,
+          "TotalCurrent": 600,
+          "TotalLoad": 121,
+          "TotalEnergy": 24800
+        },
+        "Outputs": [
+          {
+            "ID": 1,
+            "Name": "Pump",
+            "State": 1,
+            "Action": 6,
+            "Delay": 5000,
+            "Current": 500,
+            "PowerFactor": 0.9,
+            "Load": 101,
+            "Energy": 21500
+          },
+          {
+            "ID": 2,
+            "Name": "Lamp",
+            "State": 0,
+            "Action": 6,
+            "Current": 100,
+            "PowerFactor": 0,
+            "Load": 20,
+            "Energy": 3300
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/netio.json",
+      "method": "POST",
+      "body": {
+        "Agent": {
+          "Model": "PowerCable REST 101x",
+          "DeviceName": "NETIO",
+          "Version": "2.5.2"
+        },
+        "GlobalMeasure": {
+          "Voltage": 234.1,
+          "Frequency": 50.0,
+          "TotalCurrent": 600,
+          "TotalLoad": 121,
+          "TotalEnergy": 24800
+        },
+        "Outputs": [
+          {
+            "ID": 1,
+            "Name": "Pump",
+            "State": 1,
+            "Action": 6,
+            "Delay": 5000,
+            "Current": 500,
+            "PowerFactor": 0.9,
+            "Load": 101,
+            "Energy": 21500
+          },
+          {
+            "ID": 2,
+            "Name": "Lamp",
+            "State": 0,
+            "Action": 6,
+            "Current": 100,
+            "PowerFactor": 0,
+            "Load": 20,
+            "Energy": 3300
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "voltage": 234.1,
+    "power": 121,
+    "energy": 24.8,
+    "o1_on": true,
+    "o1_power": 101,
+    "o1_current": 0.5,
+    "o2_on": false
+  },
+  "changes": [
+    {
+      "set": "o1_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/netio.json",
+        "body": {
+          "Outputs": [
+            {
+              "ID": 1,
+              "Action": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "o2_on",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/netio.json",
+        "body": {
+          "Outputs": [
+            {
+              "ID": 2,
+              "Action": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "o1_restart",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/netio.json",
+        "body": {
+          "Outputs": [
+            {
+              "ID": 1,
+              "Action": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "o2_restart",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/netio.json",
+        "body": {
+          "Outputs": [
+            {
+              "ID": 2,
+              "Action": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

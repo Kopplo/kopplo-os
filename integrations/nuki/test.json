@@ -1,0 +1,111 @@
+{
+  "now": 1798095600,
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "abc",
+    "allow_unlock": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8080/lockAction?nukiId=1002&deviceType=2&action=3&ts=2026-12-24T07:",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8080/lockAction?nukiId=1002&deviceType=2&action=1&ts=2026-12-24T07:",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8080/lockAction?nukiId=1001&deviceType=4&action=3&ts=2026-12-24T07:",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8080/lockAction?nukiId=1001&deviceType=4&action=1&ts=2026-12-24T07:",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8080/lockAction",
+      "body": {
+        "success": true,
+        "batteryCritical": false
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8080/list",
+      "body": [
+        {
+          "deviceType": 4,
+          "nukiId": 1001,
+          "name": "Front door",
+          "lastKnownState": {
+            "mode": 2,
+            "state": 1,
+            "stateName": "locked",
+            "batteryCritical": false,
+            "batteryCharging": false,
+            "batteryChargeState": 85,
+            "doorsensorState": 2,
+            "doorsensorStateName": "door closed"
+          }
+        },
+        {
+          "deviceType": 2,
+          "nukiId": 1002,
+          "name": "Gate",
+          "lastKnownState": {
+            "mode": 2,
+            "state": 1,
+            "stateName": "online",
+            "batteryCritical": true
+          }
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "n3e9_state": "Locked",
+    "n3e9_locked": true,
+    "n3e9_door": false,
+    "n3e9_battery": 85,
+    "n3ea_state": "Ready",
+    "n3ea_battery_low": true
+  },
+  "changes": [
+    {
+      "set": "n3e9_locked",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:8080/lockAction?nukiId=1001&deviceType=4&action=1&ts=2026-12-24T07:"
+      }
+    },
+    {
+      "set": "n3e9_unlatch",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:8080/lockAction?nukiId=1001&deviceType=4&action=3&ts=2026-12-24T07:"
+      }
+    },
+    {
+      "set": "n3ea_ring",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:8080/lockAction?nukiId=1002&deviceType=2&action=1&ts=2026-12-24T07:"
+      }
+    },
+    {
+      "set": "n3ea_open_now",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:8080/lockAction?nukiId=1002&deviceType=2&action=3&ts=2026-12-24T07:"
+      }
+    }
+  ]
+}

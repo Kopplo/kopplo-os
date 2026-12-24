@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-238 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+245 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -240,15 +240,20 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [Belkin Wemo](../integrations/wemo/README.md) | At home | [Belkin WeMo](https://www.home-assistant.io/integrations/wemo/) | not yet |
+| [Bond](../integrations/bond/README.md) | At home | [Bond](https://www.home-assistant.io/integrations/bond/) | not yet |
 | [FRITZ!Box smart home](../integrations/fritzbox/README.md) | At home | [FRITZ!SmartHome](https://www.home-assistant.io/integrations/fritzbox/) | not yet |
 | [Home Assistant](../integrations/home_assistant/README.md) | At home | no counterpart | not yet |
 | [Hunter Douglas PowerView](../integrations/powerview/README.md) | At home | [Hunter Douglas PowerView](https://www.home-assistant.io/integrations/hunterdouglas_powerview/) | not yet |
 | [IKEA DIRIGERA](../integrations/ikea_dirigera/README.md) | At home | [dirigera_platform](https://github.com/sanjoyg/dirigera_platform), from the community | not yet |
 | [myStrom Switch](../integrations/mystrom/README.md) | At home | [myStrom](https://www.home-assistant.io/integrations/mystrom/) | not yet |
+| [NETIO](../integrations/netio/README.md) | At home | [Netio](https://www.home-assistant.io/integrations/netio/) | not yet |
+| [OpenGarage](../integrations/opengarage/README.md) | At home | [OpenGarage](https://www.home-assistant.io/integrations/opengarage/) | not yet |
 | [Shelly](../integrations/shelly/README.md) | At home | [Shelly](https://www.home-assistant.io/integrations/shelly/) | RGBW2 |
 | [Somfy TaHoma](../integrations/somfy_tahoma/README.md) | At home | [Overkiz](https://www.home-assistant.io/integrations/overkiz/) | not yet |
 | [Sonoff in DIY mode](../integrations/sonoff_diy/README.md) | At home | [SonoffLAN](https://github.com/AlexxIT/SonoffLAN), from the community | not yet |
 | [SwitchBot](../integrations/switchbot_cloud/README.md) | Internet | [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/) | not yet |
+| [Tailwind](../integrations/tailwind/README.md) | At home | [Tailwind](https://www.home-assistant.io/integrations/tailwind/) | not yet |
 | [Tasmota](../integrations/tasmota/README.md) | At home | [Tasmota](https://www.home-assistant.io/integrations/tasmota/) | not yet |
 | [Telldus Live](../integrations/telldus_live/README.md) | Internet | [Telldus Live](https://www.home-assistant.io/integrations/tellduslive/) | not yet |
 | [TP-Link Kasa plugs](../integrations/tplink_kasa/README.md) | At home | [TP-Link Smart Home](https://www.home-assistant.io/integrations/tplink/) | not yet |
@@ -283,6 +288,13 @@
 | [OpenSprinkler](../integrations/opensprinkler/README.md) | At home | [hass-opensprinkler](https://github.com/vinteo/hass-opensprinkler), from the community | not yet |
 | [Rachio](../integrations/rachio/README.md) | Internet | [Rachio](https://www.home-assistant.io/integrations/rachio/) | not yet |
 | [RainMachine](../integrations/rainmachine/README.md) | At home | [RainMachine](https://www.home-assistant.io/integrations/rainmachine/) | not yet |
+
+## Locks and alarms
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Nuki](../integrations/nuki/README.md) | At home | [Nuki Bridge](https://www.home-assistant.io/integrations/nuki/) | not yet |
+| [tedee](../integrations/tedee/README.md) | At home | [Tedee](https://www.home-assistant.io/integrations/tedee/) | not yet |
 
 ## Network and computers
 

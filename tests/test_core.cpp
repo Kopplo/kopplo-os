@@ -586,6 +586,7 @@ static void test_every_package() {
         for (JsonObject a : t["answers"].as<JsonArray>()) {
           std::string url = a["url"] | "";
           if (r.url.compare(0, url.size(), url) != 0 || r.method != std::string(a["method"] | "GET")) continue;
+          if (const char *asks = a["asks"]) if (r.body.find(asks) == std::string::npos) continue;              // a text that is in the question
           x.status = a["status"] | 200;
           if (a["hex"].is<const char *>()) x.body = from_hex(a["hex"].as<const char *>());      // an answer in bytes
           else if (a["body"].is<const char *>()) x.body = a["body"].as<const char *>(); else serializeJson(a["body"], x.body);

@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "kind": "Insight plug (measures power)"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:49153/upnp/control/basicevent1",
+      "method": "POST",
+      "body": "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetBinaryStateResponse xmlns:u=\"urn:Belkin:service:basicevent:1\"><BinaryState>1</BinaryState><brightness>45</brightness></u:GetBinaryStateResponse></s:Body></s:Envelope>"
+    },
+    {
+      "url": "http://192.168.1.50:49153/upnp/control/insight1",
+      "method": "POST",
+      "body": "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetInsightParamsResponse xmlns:u=\"urn:Belkin:service:insight:1\"><InsightParams>1|1700000000|300|7200|900000|1209600|19|25500|14400000|720000000|8000</InsightParams></u:GetInsightParamsResponse></s:Body></s:Envelope>"
+    }
+  ],
+  "expect": {
+    "on": true,
+    "brightness": 45,
+    "power": 25.5,
+    "energy_today": 0.24,
+    "energy": 12,
+    "on_today": 120
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:49153/upnp/control/basicevent1",
+        "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:SetBinaryState xmlns:u=\"urn:Belkin:service:basicevent:1\"><BinaryState>0</BinaryState></u:SetBinaryState></s:Body></s:Envelope>"
+      }
+    },
+    {
+      "set": "brightness",
+      "to": 80,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:49153/upnp/control/basicevent1",
+        "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:SetBinaryState xmlns:u=\"urn:Belkin:service:basicevent:1\"><BinaryState>1</BinaryState><brightness>80</brightness></u:SetBinaryState></s:Body></s:Envelope>"
+      }
+    }
+  ]
+}

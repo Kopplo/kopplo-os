@@ -1,0 +1,46 @@
+{
+  "id": "opengarage",
+  "type": "integration",
+  "name": "OpenGarage",
+  "version": "1.0.0",
+  "description": "OpenGarage controllers: is the door open, is a car there, distance, temperature, and opening and closing when you allow it.",
+  "category": "home",
+  "countries": [
+    "US",
+    "CA"
+  ],
+  "license": "Apache-2.0",
+  "source": "Danielhiversen/pyOpenGarage",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the OpenGarage",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "Device key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    },
+    {
+      "key": "allow_open",
+      "label": "Allow the hub to open the door",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

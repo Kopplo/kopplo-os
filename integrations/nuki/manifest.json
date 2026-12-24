@@ -1,0 +1,52 @@
+{
+  "id": "nuki",
+  "type": "integration",
+  "name": "Nuki",
+  "version": "1.0.0",
+  "description": "Nuki smart locks and openers through a Nuki Bridge at home: locked or not, the door, battery, locking, and unlocking when you allow it.",
+  "category": "security",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "pschmitt/pynuki",
+  "api": 7,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Nuki Bridge",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "min": 1,
+      "max": 65535,
+      "default": 8080
+    },
+    {
+      "key": "token",
+      "label": "Token of the bridge",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 30
+    },
+    {
+      "key": "allow_unlock",
+      "label": "Allow the hub to unlock and open",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

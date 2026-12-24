@@ -1,0 +1,99 @@
+{
+  "now": 1798095600,
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "abc",
+    "allow_unlock": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/v1.0/lock/98765/lock",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v1.0/lock/12345/unlock?mode=4",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v1.0/lock/12345/lock",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v1.0/lock/12345/",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v1.0/lock/98765/",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v1.0/lock",
+      "body": [
+        {
+          "name": "Lock-1A2B",
+          "id": 12345,
+          "type": 2,
+          "state": 2,
+          "battery_level": 70,
+          "is_connected": true,
+          "is_charging": false,
+          "state_change_result": 0,
+          "is_enabled_pullspring": 1,
+          "duration_pullspring": 2,
+          "door_state": 0
+        },
+        {
+          "name": "Lock-2C3D",
+          "id": 98765,
+          "type": 4,
+          "state": 2,
+          "battery_level": 70,
+          "is_connected": true,
+          "is_charging": false,
+          "state_change_result": 0,
+          "is_enabled_pullspring": 0,
+          "duration_pullspring": 0,
+          "door_state": 2
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "l12345_battery": 70,
+    "l12345_locked": false,
+    "l98765_state": "Unlocked",
+    "l98765_door": true
+  },
+  "changes": [
+    {
+      "set": "l12345_locked",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/v1.0/lock/12345/lock"
+      }
+    },
+    {
+      "set": "l12345_open_now",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/v1.0/lock/12345/unlock?mode=4"
+      }
+    },
+    {
+      "set": "l98765_locked",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/v1.0/lock/98765/lock"
+      }
+    }
+  ]
+}

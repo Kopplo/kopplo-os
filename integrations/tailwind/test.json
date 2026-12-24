@@ -1,0 +1,102 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "123456",
+    "allow_open": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/json",
+      "method": "POST",
+      "body": {
+        "result": "OK",
+        "product": "iQ3",
+        "dev_id": "_3c_e9_e_6d_21_84_",
+        "proto_ver": "0.1",
+        "door_num": 2,
+        "night_mode_en": 0,
+        "fw_ver": "10.10",
+        "led_brightness": 100,
+        "data": {
+          "door1": {
+            "index": 0,
+            "status": "open",
+            "lockup": 0,
+            "disabled": 0
+          },
+          "door2": {
+            "index": 1,
+            "status": "close",
+            "lockup": 0,
+            "disabled": 0
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "door1_open": true,
+    "door2_open": false,
+    "led": 100,
+    "door1_locked_out": false
+  },
+  "changes": [
+    {
+      "set": "door2_open",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/json",
+        "body": {
+          "version": "0.1",
+          "data": {
+            "type": "set",
+            "name": "door_op",
+            "value": {
+              "door_idx": 1,
+              "cmd": "open"
+            }
+          }
+        }
+      }
+    },
+    {
+      "set": "door1_open",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/json",
+        "body": {
+          "version": "0.1",
+          "data": {
+            "type": "set",
+            "name": "door_op",
+            "value": {
+              "door_idx": 0,
+              "cmd": "close"
+            }
+          }
+        }
+      }
+    },
+    {
+      "set": "led",
+      "to": 40,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/json",
+        "body": {
+          "version": "0.1",
+          "data": {
+            "type": "set",
+            "name": "status_led",
+            "value": {
+              "brightness": 40
+            }
+          }
+        }
+      }
+    }
+  ]
+}

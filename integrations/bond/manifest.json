@@ -1,0 +1,41 @@
+{
+  "id": "bond",
+  "type": "integration",
+  "name": "Bond",
+  "version": "1.0.0",
+  "description": "Bond Bridge and Smart by Bond: ceiling fans, their lamps, motor shades, fireplaces and other things with a remote, at home.",
+  "category": "home",
+  "countries": [
+    "US",
+    "CA"
+  ],
+  "license": "Apache-2.0",
+  "source": "bondhome/bond-async",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Bond",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "key": "opendoor",
+    "allow_open": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/cc?dkey=opendoor&open=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cc",
+      "body": {
+        "result": 1
+      }
+    },
+    {
+      "url": "http://192.168.1.50/jc",
+      "body": {
+        "dist": 151,
+        "door": 0,
+        "vehicle": 1,
+        "rcnt": 10,
+        "fwv": 120,
+        "name": "Garage",
+        "mac": "X",
+        "rssi": -60,
+        "temp": 18.5,
+        "humid": 40
+      }
+    }
+  ],
+  "expect": {
+    "open": false,
+    "car": true,
+    "distance": 151,
+    "temperature": 18.5
+  },
+  "changes": [
+    {
+      "set": "open",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cc?dkey=opendoor&open=1"
+      }
+    }
+  ]
+}

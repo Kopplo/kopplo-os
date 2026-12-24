@@ -45,6 +45,7 @@ again = poll{who = "The hub", url = host .. (new and "/home/shades" or "/api/sha
   end
 end}
 poll{who = "The hub", url = host .. (new and "/home/scenes" or "/api/scenes"), every = 3600, keys = {}, first = 3, use = function(d)
+  if not new and type(d.sceneData) ~= "table" then return "not understood" end
   scenes = {}
   for _, x in ipairs(new and d or type(d.sceneData) == "table" and d.sceneData or {}) do
     if x.id then local id = math.floor(x.id) scenes[#scenes + 1] = {id = id, name = x.ptName or text(x.name) or "Scene " .. id} end

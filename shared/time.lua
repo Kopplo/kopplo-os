@@ -12,3 +12,15 @@ local function epoch(s, offset)
   elseif sign then off = (tonumber(oh) * 60 + tonumber(om)) * (sign == "-" and -60 or 60) end
   return math.tointeger(n + sec - off)
 end
+-- stamp(t): seconds since 1970 as "2026-12-22T00:15:00Z"
+local function stamp(t)
+  t = math.floor(t)
+  local z, s = t // 86400 + 719468, t % 86400
+  local era = z // 146097
+  local doe = z - era * 146097
+  local yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
+  local doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+  local mp = (5 * doy + 2) // 153
+  local m = mp < 10 and mp + 3 or mp - 9
+  return string.format("%04d-%02d-%02dT%02d:%02d:%02dZ", yoe + era * 400 + (m <= 2 and 1 or 0), m, doy - (153 * mp + 2) // 5 + 1, s // 3600, s // 60 % 60, s % 60)
+end

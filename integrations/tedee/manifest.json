@@ -1,0 +1,55 @@
+{
+  "id": "tedee",
+  "type": "integration",
+  "name": "tedee",
+  "version": "1.0.0",
+  "description": "tedee smart locks through a tedee bridge at home: locked or not, the door, battery, locking, and unlocking when you allow it.",
+  "category": "security",
+  "countries": [
+    "DE",
+    "PL",
+    "AT",
+    "CH",
+    "NL",
+    "BE",
+    "DK",
+    "SE",
+    "NO",
+    "FI"
+  ],
+  "license": "Apache-2.0",
+  "source": "zweckj/aiotedee",
+  "api": 7,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the tedee bridge",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token of the bridge",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    },
+    {
+      "key": "allow_unlock",
+      "label": "Allow the hub to unlock and open",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "tailwind",
+  "type": "integration",
+  "name": "Tailwind",
+  "version": "1.0.0",
+  "description": "Tailwind iQ3 garage door controllers at home: each door open or closed, locked out or not, and opening and closing when you allow it.",
+  "category": "home",
+  "countries": [
+    "US",
+    "CA"
+  ],
+  "license": "Apache-2.0",
+  "source": "frenck/python-gotailwind",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Tailwind",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Local control key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    },
+    {
+      "key": "allow_open",
+      "label": "Allow the hub to open the doors",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

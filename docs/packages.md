@@ -112,7 +112,7 @@ Most integrations need no more than a table. A line `--@use name` puts one of th
 | `digest` | A login where the device first asks a riddle, as printers and Shelly devices with a password do. See `prusalink` |
 | `wire` | A connection that stays open, over TCP, UDP or WebSocket, with lines and a new try when it is lost. See `denon_avr` |
 | `once` | One question over TCP or UDP. See `nut` |
-| `time` | `epoch("2026-12-22T00:15:00+01:00")` |
+| `time` | `epoch("2026-12-22T00:15:00+01:00")` gives seconds, `stamp(seconds)` the text in UTC |
 | `contact` | Tells the owner when the device is away, and shows a value the first time there is one. The others use it |
 
 A whole integration for a meter with Modbus:

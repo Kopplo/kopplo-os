@@ -1,0 +1,327 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "t"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/state",
+      "body": {
+        "power": 1,
+        "speed": 2,
+        "light": 1,
+        "brightness": 40,
+        "direction": 1
+      }
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/properties",
+      "body": {
+        "max_speed": 6
+      }
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1",
+      "body": {
+        "name": "Fan",
+        "type": "CF",
+        "location": "Bedroom",
+        "actions": [
+          "TurnOn",
+          "TurnOff",
+          "SetSpeed",
+          "SetDirection",
+          "TurnLightOn",
+          "TurnLightOff",
+          "SetBrightness",
+          "Stop"
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/actions/TurnOn",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/actions/TurnOff",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/actions/SetSpeed",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/actions/SetDirection",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/actions/TurnLightOn",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/actions/TurnLightOff",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/actions/SetBrightness",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/aaa1/actions/Stop",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/bbb2/state",
+      "body": {
+        "open": 1,
+        "position": 30
+      }
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/bbb2/properties",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/bbb2",
+      "body": {
+        "name": "Shade",
+        "type": "MS",
+        "location": "Hall",
+        "actions": [
+          "Open",
+          "Close",
+          "Hold",
+          "SetPosition",
+          "Preset"
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/bbb2/actions/Open",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/bbb2/actions/Close",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/bbb2/actions/Hold",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/bbb2/actions/SetPosition",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/bbb2/actions/Preset",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/ccc3/state",
+      "body": {
+        "power": 0,
+        "flame": 50
+      }
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/ccc3/properties",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/ccc3",
+      "body": {
+        "name": "Fireplace",
+        "type": "FP",
+        "location": "Living room",
+        "actions": [
+          "TurnOn",
+          "TurnOff",
+          "SetFlame"
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/ccc3/actions/TurnOn",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/ccc3/actions/TurnOff",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices/ccc3/actions/SetFlame",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/v2/devices",
+      "body": {
+        "_": "h",
+        "aaa1": {
+          "_": "1"
+        },
+        "bbb2": {
+          "_": "2"
+        },
+        "ccc3": {
+          "_": "3"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "daaa1_on": true,
+    "daaa1_speed": 2,
+    "daaa1_direction": "Forward",
+    "daaa1_light": true,
+    "daaa1_brightness": 40,
+    "dbbb2_position": 70,
+    "dccc3_on": false,
+    "dccc3_flame": 50
+  },
+  "changes": [
+    {
+      "set": "daaa1_on",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/aaa1/actions/TurnOff",
+        "body": {}
+      }
+    },
+    {
+      "set": "daaa1_speed",
+      "to": 4,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/aaa1/actions/SetSpeed",
+        "body": {
+          "argument": 4
+        }
+      }
+    },
+    {
+      "set": "daaa1_direction",
+      "to": "Reverse",
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/aaa1/actions/SetDirection",
+        "body": {
+          "argument": -1
+        }
+      }
+    },
+    {
+      "set": "daaa1_light",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/aaa1/actions/TurnLightOff",
+        "body": {}
+      }
+    },
+    {
+      "set": "daaa1_brightness",
+      "to": 80,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/aaa1/actions/SetBrightness",
+        "body": {
+          "argument": 80
+        }
+      }
+    },
+    {
+      "set": "daaa1_stop",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/aaa1/actions/Stop",
+        "body": {}
+      }
+    },
+    {
+      "set": "dbbb2_position",
+      "to": 10,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/bbb2/actions/SetPosition",
+        "body": {
+          "argument": 90
+        }
+      }
+    },
+    {
+      "set": "dbbb2_up",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/bbb2/actions/Open",
+        "body": {}
+      }
+    },
+    {
+      "set": "dbbb2_down",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/bbb2/actions/Close",
+        "body": {}
+      }
+    },
+    {
+      "set": "dbbb2_stop",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/bbb2/actions/Hold",
+        "body": {}
+      }
+    },
+    {
+      "set": "dbbb2_preset",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/bbb2/actions/Preset",
+        "body": {}
+      }
+    },
+    {
+      "set": "dccc3_on",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/ccc3/actions/TurnOn",
+        "body": {}
+      }
+    },
+    {
+      "set": "dccc3_flame",
+      "to": 20,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/v2/devices/ccc3/actions/SetFlame",
+        "body": {
+          "argument": 20
+        }
+      }
+    }
+  ]
+}

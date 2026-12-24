@@ -1,0 +1,42 @@
+{
+  "id": "netio",
+  "type": "integration",
+  "name": "NETIO",
+  "version": "1.0.0",
+  "description": "NETIO power sockets and PDUs with a network connection: each output on or off, with power, current and energy.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "NETIO's description of its JSON API",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the NETIO",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name for JSON API",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password for JSON API",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}
