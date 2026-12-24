@@ -1,7 +1,7 @@
 -- One question over TCP or UDP, then the connection is closed.
 --@use contact
--- once({host=, port=, udp=, send = "text" or function(buffer) return text end, want = function(buffer) return result end, timeout = 5}, function(result, why) end)
--- want: gives the result when all of it has come; until then nil. `next` with several steps: return nil, "text to send now".
+-- once({host=, port=, udp=, send = "text", want = function(buffer) return result end, timeout = 5}, function(result, why) end)
+-- send is left out when the device speaks first. want: gives the result when all of it has come; until then nil. `next` with several steps: return nil, "text to send now".
 local function once(r, done)
   local buffer, link, timer, over = "", nil, nil, false
   local function finish(result, why)
@@ -13,7 +13,7 @@ local function once(r, done)
   end
   link = kopplo.connect({host = r.host, port = r.port, udp = r.udp}, function(event, data)
     if over then return end
-    if event == "open" then kopplo.send(link, r.send, 0)
+    if event == "open" then if r.send then kopplo.send(link, r.send, 0) end
     elseif event == "data" then
       buffer = r.udp and data or buffer .. data
       if #buffer > 65536 then return finish(nil, "the answer is too large") end

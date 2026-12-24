@@ -1,0 +1,46 @@
+{
+  "id": "onkyo",
+  "type": "integration",
+  "name": "Onkyo, Pioneer and Integra receivers",
+  "version": "1.0.0",
+  "description": "Onkyo, Integra and newer Pioneer receivers with a network connection: on and off, volume, mute, source, what is playing, and zone 2.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Onkyo's published ISCP protocol",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the receiver",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "max",
+      "label": "Steps of the volume from silent to loudest",
+      "type": "number",
+      "min": 50,
+      "max": 200,
+      "default": 80
+    },
+    {
+      "key": "zone2",
+      "label": "Also zone 2",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

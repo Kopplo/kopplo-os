@@ -1,0 +1,128 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v1/commands/?cmd=prev",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/commands/?cmd=next",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/commands/?cmd=stop",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/commands/?cmd=pause",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/commands/?cmd=play",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/commands/?cmd=volume&volume=mute",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/commands/?cmd=volume&volume=20",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/getState",
+      "body": {
+        "status": "play",
+        "position": 1,
+        "title": "Tune",
+        "artist": "Band",
+        "album": "Record",
+        "volume": 55,
+        "mute": false,
+        "service": "webradio"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/commands/",
+      "body": {
+        "time": 1,
+        "response": "ok"
+      }
+    }
+  ],
+  "expect": {
+    "state": "Playing",
+    "volume": 55,
+    "mute": false,
+    "title": "Tune",
+    "source": "webradio"
+  },
+  "changes": [
+    {
+      "set": "volume",
+      "to": 20,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/api/v1/commands/?cmd=volume&volume=20"
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/api/v1/commands/?cmd=volume&volume=mute"
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/api/v1/commands/?cmd=play"
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/api/v1/commands/?cmd=pause"
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/api/v1/commands/?cmd=stop"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/api/v1/commands/?cmd=next"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/api/v1/commands/?cmd=prev"
+      }
+    }
+  ]
+}

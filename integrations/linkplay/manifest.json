@@ -1,0 +1,42 @@
+{
+  "id": "linkplay",
+  "type": "integration",
+  "name": "WiiM and LinkPlay",
+  "version": "1.0.0",
+  "description": "WiiM, Arylic, Audio Pro, iEAST and other speakers and streamers with LinkPlay: what is playing, volume, mute, input, presets and the buttons.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Velleman/python-linkplay",
+  "api": 6,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the player",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "safe",
+      "label": "Connection",
+      "type": "select",
+      "options": [
+        "Encrypted (WiiM and newer)",
+        "Plain (older ones)"
+      ],
+      "default": "Encrypted (WiiM and newer)"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

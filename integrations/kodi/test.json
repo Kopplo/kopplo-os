@@ -1,0 +1,175 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8080/jsonrpc",
+      "method": "POST",
+      "body": [
+        {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "volume": 80,
+            "muted": false,
+            "name": "Kodi"
+          }
+        },
+        {
+          "id": 2,
+          "jsonrpc": "2.0",
+          "result": [
+            {
+              "playerid": 1,
+              "type": "video"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "error": {
+            "code": -32100
+          }
+        },
+        {
+          "id": 4,
+          "jsonrpc": "2.0",
+          "result": {
+            "item": {
+              "type": "movie",
+              "label": "The Film",
+              "title": "The Film",
+              "artist": [],
+              "album": ""
+            }
+          }
+        },
+        {
+          "id": 5,
+          "error": {}
+        },
+        {
+          "id": 6,
+          "jsonrpc": "2.0",
+          "result": {
+            "speed": 0,
+            "percentage": 12.5
+          }
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "volume": 80,
+    "mute": false,
+    "state": "Paused",
+    "title": "The Film",
+    "progress": 13
+  },
+  "changes": [
+    {
+      "set": "volume",
+      "to": 30,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/jsonrpc",
+        "body": {
+          "method": "Application.SetVolume",
+          "params": {
+            "volume": 30
+          }
+        }
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/jsonrpc",
+        "body": {
+          "method": "Application.SetMute",
+          "params": {
+            "mute": true
+          }
+        }
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/jsonrpc",
+        "body": {
+          "method": "Player.PlayPause",
+          "params": {
+            "playerid": 1,
+            "play": true
+          }
+        }
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/jsonrpc",
+        "body": {
+          "method": "Player.PlayPause",
+          "params": {
+            "playerid": 1,
+            "play": false
+          }
+        }
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/jsonrpc",
+        "body": {
+          "method": "Player.Stop",
+          "params": {
+            "playerid": 1
+          }
+        }
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/jsonrpc",
+        "body": {
+          "method": "Player.GoTo",
+          "params": {
+            "playerid": 1,
+            "to": "next"
+          }
+        }
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/jsonrpc",
+        "body": {
+          "method": "Player.GoTo",
+          "params": {
+            "playerid": 1,
+            "to": "previous"
+          }
+        }
+      }
+    }
+  ]
+}

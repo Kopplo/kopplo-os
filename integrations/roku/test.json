@@ -1,0 +1,226 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8060/keypress/VolumeMute",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/VolumeDown",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/VolumeUp",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Right",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Left",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Down",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Up",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Select",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Back",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Home",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Rev",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Fwd",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/Play",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/launch/837",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/keypress/PowerOff",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8060/query/device-info",
+      "body": "<device-info><model-name>Roku 3</model-name><is-tv>true</is-tv><user-device-name>TV</user-device-name><power-mode>PowerOn</power-mode></device-info>"
+    },
+    {
+      "url": "http://192.168.1.50:8060/query/active-app",
+      "body": "<active-app><app id=\"12\" subtype=\"ndka\" type=\"appl\" version=\"4.1.218\">Netflix</app></active-app>"
+    },
+    {
+      "url": "http://192.168.1.50:8060/query/apps",
+      "body": "<apps><app id=\"12\" version=\"1\">Netflix</app><app id=\"837\" version=\"2\">YouTube &amp; more</app></apps>"
+    },
+    {
+      "url": "http://192.168.1.50:8060/query/media-player",
+      "body": "<player error=\"false\" state=\"pause\"><plugin id=\"12\"/></player>"
+    }
+  ],
+  "expect": {
+    "on": true,
+    "state": "Paused",
+    "source": "Netflix"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/PowerOff"
+      }
+    },
+    {
+      "set": "source",
+      "to": "YouTube & more",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/launch/837"
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Play"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Fwd"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Rev"
+      }
+    },
+    {
+      "set": "home",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Home"
+      }
+    },
+    {
+      "set": "back",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Back"
+      }
+    },
+    {
+      "set": "select",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Select"
+      }
+    },
+    {
+      "set": "up",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Up"
+      }
+    },
+    {
+      "set": "down",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Down"
+      }
+    },
+    {
+      "set": "left",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Left"
+      }
+    },
+    {
+      "set": "right",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/Right"
+      }
+    },
+    {
+      "set": "louder",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/VolumeUp"
+      }
+    },
+    {
+      "set": "quieter",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/VolumeDown"
+      }
+    },
+    {
+      "set": "silent",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8060/keypress/VolumeMute"
+      }
+    }
+  ]
+}

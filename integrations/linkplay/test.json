@@ -1,0 +1,163 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:prev",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:next",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:stop",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:pause",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:resume",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=MCUKeyShortClick:2",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:switchmode:optical",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:mute:1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:vol:20",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=getPlayerStatusEx",
+      "body": {
+        "type": "0",
+        "mode": "31",
+        "status": "play",
+        "Title": "54756E65",
+        "Artist": "42616E64",
+        "Album": "5265636F7264",
+        "vol": "44",
+        "mute": "0"
+      }
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=getMetaInfo",
+      "body": {
+        "metaData": {
+          "album": "Record",
+          "title": "Tune – live",
+          "artist": "Band"
+        }
+      }
+    },
+    {
+      "url": "https://192.168.1.50/httpapi.asp?command=",
+      "body": "OK"
+    }
+  ],
+  "expect": {
+    "volume": 44,
+    "mute": false,
+    "state": "Playing",
+    "title": "Tune – live",
+    "artist": "Band",
+    "source": "Network",
+    "preset": "None"
+  },
+  "changes": [
+    {
+      "set": "volume",
+      "to": 20,
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:vol:20"
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:mute:1"
+      }
+    },
+    {
+      "set": "source",
+      "to": "Optical",
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:switchmode:optical"
+      }
+    },
+    {
+      "set": "preset",
+      "to": "2",
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=MCUKeyShortClick:2"
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:resume"
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:pause"
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:stop"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:next"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://192.168.1.50/httpapi.asp?command=setPlayerCmd:prev"
+      }
+    }
+  ]
+}

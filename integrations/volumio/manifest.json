@@ -1,0 +1,31 @@
+{
+  "id": "volumio",
+  "type": "integration",
+  "name": "Volumio",
+  "version": "1.0.0",
+  "description": "Volumio music players: what is playing, volume, mute, and play, pause, stop, next and previous.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Volumio's published REST API",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Volumio",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 10
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "password": "JBMIAProjectorLink"
+  },
+  "seconds": 30,
+  "stream": "PJLINK 1 498e4a67\r",
+  "talk": {
+    "5d8409bc1c3fa39749434aa3a5c38682%1POWR ?": "%1POWR=1\r",
+    "%1INPT ?": "%1INPT=31\r",
+    "%1LAMP ?": "%1LAMP=1234 1\r",
+    "%1ERST ?": "%1ERST=000010\r",
+    "%1AVMT ?": "%1AVMT=30\r",
+    "%1INST ?": "%1INST=11 31 32\r",
+    "%1NAME ?": "%1NAME=Hall\r"
+  },
+  "expect": {
+    "on": true,
+    "state": "On",
+    "input": "Digital 1",
+    "lamp": 1234,
+    "fault": false,
+    "filter": true,
+    "hot": false,
+    "blank": false
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "text": "5d8409bc1c3fa39749434aa3a5c38682%1POWR 0\r"
+    },
+    {
+      "set": "input",
+      "to": "RGB 1",
+      "text": "%1INPT 11\r"
+    },
+    {
+      "set": "blank",
+      "to": true,
+      "text": "%1AVMT 11\r"
+    }
+  ]
+}

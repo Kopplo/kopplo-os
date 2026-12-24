@@ -1,0 +1,215 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:9000/jsonrpc.js",
+      "method": "POST",
+      "body": {
+        "id": 1,
+        "result": {
+          "count": 1,
+          "players_loop": [
+            {
+              "playerid": "aa:bb:cc:dd:ee:01",
+              "name": "Kitchen",
+              "modelname": "Squeezebox Radio",
+              "power": 1,
+              "connected": 1
+            }
+          ]
+        }
+      },
+      "asks": "\"players\""
+    },
+    {
+      "url": "http://192.168.1.50:9000/jsonrpc.js",
+      "method": "POST",
+      "body": {
+        "id": 1,
+        "result": {
+          "mode": "play",
+          "power": 1,
+          "mixer volume": 35,
+          "player_name": "Kitchen",
+          "playlist_loop": [
+            {
+              "playlist index": 0,
+              "id": 1,
+              "title": "Tune",
+              "artist": "Band",
+              "album": "Record"
+            }
+          ]
+        }
+      },
+      "asks": "\"status\""
+    },
+    {
+      "url": "http://192.168.1.50:9000/jsonrpc.js",
+      "method": "POST",
+      "body": {
+        "id": 1,
+        "result": {}
+      }
+    }
+  ],
+  "expect": {
+    "pddee01_on": true,
+    "pddee01_state": "Playing",
+    "pddee01_volume": 35,
+    "pddee01_mute": false,
+    "pddee01_title": "Tune",
+    "pddee01_artist": "Band"
+  },
+  "changes": [
+    {
+      "set": "pddee01_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:9000/jsonrpc.js",
+        "body": {
+          "method": "slim.request",
+          "params": [
+            "aa:bb:cc:dd:ee:01",
+            [
+              "power",
+              "0"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "set": "pddee01_volume",
+      "to": 50,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:9000/jsonrpc.js",
+        "body": {
+          "method": "slim.request",
+          "params": [
+            "aa:bb:cc:dd:ee:01",
+            [
+              "mixer",
+              "volume",
+              "50"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "set": "pddee01_mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:9000/jsonrpc.js",
+        "body": {
+          "method": "slim.request",
+          "params": [
+            "aa:bb:cc:dd:ee:01",
+            [
+              "mixer",
+              "muting",
+              "1"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "set": "pddee01_play",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:9000/jsonrpc.js",
+        "body": {
+          "method": "slim.request",
+          "params": [
+            "aa:bb:cc:dd:ee:01",
+            [
+              "play"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "set": "pddee01_pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:9000/jsonrpc.js",
+        "body": {
+          "method": "slim.request",
+          "params": [
+            "aa:bb:cc:dd:ee:01",
+            [
+              "pause",
+              "1"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "set": "pddee01_stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:9000/jsonrpc.js",
+        "body": {
+          "method": "slim.request",
+          "params": [
+            "aa:bb:cc:dd:ee:01",
+            [
+              "stop"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "set": "pddee01_next",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:9000/jsonrpc.js",
+        "body": {
+          "method": "slim.request",
+          "params": [
+            "aa:bb:cc:dd:ee:01",
+            [
+              "playlist",
+              "index",
+              "+1"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "set": "pddee01_previous",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:9000/jsonrpc.js",
+        "body": {
+          "method": "slim.request",
+          "params": [
+            "aa:bb:cc:dd:ee:01",
+            [
+              "playlist",
+              "index",
+              "-1"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

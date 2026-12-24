@@ -1,0 +1,157 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "key": "0000"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/sony/system",
+      "method": "POST",
+      "body": {
+        "result": [
+          {
+            "status": "active"
+          }
+        ],
+        "id": 1
+      },
+      "asks": "getPowerStatus"
+    },
+    {
+      "url": "http://192.168.1.50/sony/audio",
+      "method": "POST",
+      "body": {
+        "result": [
+          [
+            {
+              "target": "speaker",
+              "volume": 15,
+              "mute": false,
+              "maxVolume": 100,
+              "minVolume": 0
+            }
+          ]
+        ],
+        "id": 1
+      },
+      "asks": "getVolumeInformation"
+    },
+    {
+      "url": "http://192.168.1.50/sony/avContent",
+      "method": "POST",
+      "body": {
+        "result": [
+          {
+            "uri": "extInput:hdmi?port=2",
+            "source": "extInput:hdmi",
+            "title": "HDMI 2"
+          }
+        ],
+        "id": 1
+      },
+      "asks": "getPlayingContentInfo"
+    },
+    {
+      "url": "http://192.168.1.50/sony/avContent",
+      "method": "POST",
+      "body": {
+        "result": [
+          [
+            {
+              "uri": "extInput:hdmi?port=1",
+              "title": "HDMI 1",
+              "label": "",
+              "connection": false
+            },
+            {
+              "uri": "extInput:hdmi?port=2",
+              "title": "HDMI 2",
+              "label": "Player",
+              "connection": true
+            }
+          ]
+        ],
+        "id": 1
+      },
+      "asks": "getCurrentExternalInputsStatus"
+    },
+    {
+      "url": "http://192.168.1.50/sony/",
+      "method": "POST",
+      "body": {
+        "result": [],
+        "id": 1
+      }
+    }
+  ],
+  "expect": {
+    "on": true,
+    "volume": 15,
+    "mute": false,
+    "source": "Player",
+    "title": "HDMI 2"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/sony/system",
+        "body": {
+          "method": "setPowerStatus",
+          "params": [
+            {
+              "status": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "volume",
+      "to": 30,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/sony/audio",
+        "body": {
+          "method": "setAudioVolume",
+          "params": [
+            {
+              "target": "speaker",
+              "volume": "30"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/sony/audio",
+        "body": {
+          "method": "setAudioMute"
+        }
+      }
+    },
+    {
+      "set": "source",
+      "to": "HDMI 1",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/sony/avContent",
+        "body": {
+          "method": "setPlayContent",
+          "params": [
+            {
+              "uri": "extInput:hdmi?port=1"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

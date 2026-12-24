@@ -1,0 +1,37 @@
+{
+  "id": "pjlink",
+  "type": "integration",
+  "name": "PJLink projectors",
+  "version": "1.0.0",
+  "description": "Projectors and displays that know PJLink, from Epson, Sony, Panasonic, NEC, Optoma, BenQ, Christie and others: on and off, input, hours of the lamp, and faults.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "the published PJLink class 1 specification",
+  "api": 7,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the projector",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password, if one is set",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

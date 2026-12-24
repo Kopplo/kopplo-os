@@ -1,0 +1,37 @@
+{
+  "id": "roku",
+  "type": "integration",
+  "name": "Roku",
+  "version": "1.0.0",
+  "description": "Roku players and TVs with Roku: on and off, which app is open, starting an app, and the buttons of the remote.",
+  "category": "media",
+  "countries": [
+    "US",
+    "CA",
+    "GB",
+    "MX"
+  ],
+  "license": "Apache-2.0",
+  "source": "Roku's published External Control Protocol",
+  "api": 3,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Roku",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}
