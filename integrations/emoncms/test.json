@@ -1,0 +1,34 @@
+{
+  "settings": {
+    "address": "192.168.1.50/emoncms",
+    "key": "k"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/emoncms/feed/list.json",
+      "body": [
+        {
+          "id": "1",
+          "userid": "1",
+          "name": "use",
+          "tag": "emonpi",
+          "unit": "W",
+          "time": 1798095000,
+          "value": "423.5"
+        },
+        {
+          "id": "2",
+          "name": "use_kwh",
+          "tag": "emonpi",
+          "unit": "kWh",
+          "value": 1234.5
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "feed_1": 423.5,
+    "feed_2": 1234.5
+  }
+}

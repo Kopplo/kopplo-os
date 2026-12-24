@@ -1,0 +1,33 @@
+{
+  "id": "eloverblik",
+  "type": "integration",
+  "name": "Eloverblik (Denmark)",
+  "version": "1.0.0",
+  "description": "Your electricity use in Denmark from the grid company: the last whole day, each hour of it, this month and this year.",
+  "category": "meter",
+  "countries": [
+    "DK"
+  ],
+  "license": "Apache-2.0",
+  "source": "JonasPed/homeassistant-eloverblik",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "api.eloverblik.dk"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "point",
+      "label": "Metering point (18 digits)",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

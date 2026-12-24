@@ -1,0 +1,43 @@
+{
+  "id": "homevolt",
+  "type": "integration",
+  "name": "Tibber Homevolt",
+  "version": "1.0.0",
+  "description": "Tibber's Homevolt battery on the home network: charge, power, energy, what grid and solar meters say. With local control on, tell it to charge, discharge or rest.",
+  "category": "solar_battery",
+  "countries": [
+    "SE",
+    "NO",
+    "DE",
+    "NL",
+    "DK",
+    "FI"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration homevolt",
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Homevolt",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password, when it has one",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

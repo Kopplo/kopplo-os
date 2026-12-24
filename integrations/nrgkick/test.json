@@ -1,0 +1,196 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/control?phase_count=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/control?energy_limit=20000",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/control?charge_pause=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/control?current_set=10",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/info",
+      "body": {
+        "general": {
+          "serial_number": "TEST123456",
+          "model_type": "NRGkick Gen2 SIM",
+          "device_name": "NRGkick Test",
+          "rated_current": 32.0
+        },
+        "connector": {
+          "phase_count": 3,
+          "max_current": 32.0,
+          "type": 3,
+          "serial": "CONN123"
+        },
+        "grid": {
+          "voltage": 230,
+          "frequency": 50.0,
+          "phases": 7
+        },
+        "network": {
+          "ip_address": "192.168.1.100",
+          "mac_address": "AA:BB:CC:DD:EE:FF",
+          "ssid": "TestNetwork",
+          "rssi": -45
+        },
+        "cellular": {
+          "imei": "123456789012345",
+          "imsi": "001010123456789",
+          "operator": "Test operator",
+          "rssi": -85,
+          "mode": 3
+        },
+        "gps": {
+          "latitude": 47.0748,
+          "longitude": 15.4376,
+          "altitude": 353.0,
+          "accuracy": 1.5
+        },
+        "versions": {
+          "sw_sm": "4.1.0.0",
+          "hw_sm": "1.0.0.0",
+          "sw_ma": "1.0.0",
+          "hw_ma": "1.0.0",
+          "sw_to": "1.0.0",
+          "hw_to": "1.0.0",
+          "sw_st": "1.0.0",
+          "hw_st": "1.0.0",
+          "sw_cm": "1.0.0"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/values",
+      "body": {
+        "powerflow": {
+          "total_active_power": 11000,
+          "l1": {
+            "voltage": 230.0,
+            "current": 16.0,
+            "active_power": 3680,
+            "reactive_power": 0,
+            "apparent_power": 3680,
+            "power_factor": 0.99
+          },
+          "l2": {
+            "voltage": 230.0,
+            "current": 16.0,
+            "active_power": 3680,
+            "reactive_power": 0,
+            "apparent_power": 3680,
+            "power_factor": 0.97
+          },
+          "l3": {
+            "voltage": 230.0,
+            "current": 16.0,
+            "active_power": 3680,
+            "reactive_power": 0,
+            "apparent_power": 3680,
+            "power_factor": 0.96
+          },
+          "charging_voltage": 230.0,
+          "charging_current": 16.0,
+          "grid_frequency": 50.0,
+          "peak_power": 11000,
+          "total_reactive_power": 0,
+          "total_apparent_power": 11040,
+          "total_power_factor": 0.98,
+          "n": {
+            "current": 0.0
+          }
+        },
+        "general": {
+          "status": 3,
+          "charging_rate": 11.0,
+          "vehicle_connect_time": 100,
+          "vehicle_charging_time": 50,
+          "charge_permitted": 1,
+          "charge_count": 5,
+          "rcd_trigger": 0,
+          "warning_code": 0,
+          "error_code": 0
+        },
+        "temperatures": {
+          "housing": 35.0,
+          "connector_l1": 28.0,
+          "connector_l2": 29.0,
+          "connector_l3": 28.5,
+          "domestic_plug_1": 0.0,
+          "domestic_plug_2": 0.0
+        },
+        "energy": {
+          "total_charged_energy": 100000,
+          "charged_energy": 5000
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/control",
+      "body": {
+        "current_set": 16.0,
+        "charge_pause": 0,
+        "energy_limit": 0,
+        "phase_count": 3
+      }
+    }
+  ],
+  "expect": {
+    "status": "Charging",
+    "power": 11000,
+    "current": 16,
+    "limit": 16,
+    "charge": true,
+    "phases": "3"
+  },
+  "changes": [
+    {
+      "set": "limit",
+      "to": 10,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/control?current_set=10"
+      }
+    },
+    {
+      "set": "charge",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/control?charge_pause=1"
+      }
+    },
+    {
+      "set": "energy_limit",
+      "to": 20,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/control?energy_limit=20000"
+      }
+    },
+    {
+      "set": "phases",
+      "to": "1",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/control?phase_count=1"
+      }
+    }
+  ]
+}

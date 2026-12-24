@@ -1,0 +1,117 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/ctrl",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/inverter/list",
+      "body": {
+        "inverter": [
+          {
+            "enabled": true,
+            "id": 0,
+            "name": "Balcony",
+            "serial": "114182912345",
+            "channels": 2,
+            "max_pwr": 800,
+            "ch_name": [
+              "East",
+              "West"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/inverter/id/0",
+      "body": {
+        "id": 0,
+        "enabled": true,
+        "name": "Balcony",
+        "serial": "114182912345",
+        "version": "10014",
+        "power_limit_read": 100,
+        "ts_last_success": 1798027200,
+        "generation": 0,
+        "ch": [
+          [
+            230.1,
+            1.52,
+            349.8,
+            50.01,
+            1.0,
+            31.5,
+            1523.2,
+            2450,
+            368.1,
+            95.0,
+            0.4,
+            800
+          ],
+          [
+            36.1,
+            5.1,
+            184.2,
+            1.2,
+            761.1,
+            45
+          ],
+          [
+            36.0,
+            5.1,
+            183.9,
+            1.25,
+            762.1,
+            45
+          ]
+        ],
+        "ch_name": [
+          "AC",
+          "East",
+          "West"
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "i0_power": 349.8,
+    "i0_today": 2.45,
+    "i0_energy": 1523.2,
+    "i0_p1_power": 184.2,
+    "i0_limit": 100
+  },
+  "changes": [
+    {
+      "set": "i0_limit",
+      "to": 50,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/ctrl",
+        "body": {
+          "id": 0,
+          "cmd": "limit_nonpersistent_relative",
+          "val": 50,
+          "token": "*"
+        }
+      }
+    },
+    {
+      "set": "i0_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/ctrl",
+        "body": {
+          "cmd": "power",
+          "val": 0
+        }
+      }
+    }
+  ]
+}

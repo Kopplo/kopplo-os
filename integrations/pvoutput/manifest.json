@@ -1,0 +1,39 @@
+{
+  "id": "pvoutput",
+  "type": "integration",
+  "name": "PVOutput",
+  "version": "1.0.0",
+  "description": "The power and energy of a solar system that is registered at PVOutput.org, yours or somebody else's.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration pvoutput",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "pvoutput.org"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "system",
+      "label": "System ID",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 120,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "nrgkick",
+  "type": "integration",
+  "name": "NRGkick",
+  "version": "1.0.0",
+  "description": "The NRGkick charging cable (second generation): power, current and energy, and set the current, pause, phases and a limit in kWh.",
+  "category": "charging",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nrgkick",
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the NRGkick",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name, when it has one",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "key": "k",
+    "latitude": 55.6,
+    "longitude": 13
+  },
+  "seconds": 60,
+  "fine": [
+    "{}",
+    "[]"
+  ],
+  "answers": [
+    {
+      "url": "https://api.electricitymaps.com/v3/carbon-intensity/latest",
+      "body": {
+        "zone": "SE-SE4",
+        "carbonIntensity": 27,
+        "datetime": "2026-12-24T07:00:00.000Z"
+      }
+    },
+    {
+      "url": "https://api.electricitymaps.com/v3/power-breakdown/latest",
+      "body": {
+        "zone": "SE-SE4",
+        "fossilFreePercentage": 97,
+        "renewablePercentage": 71
+      }
+    }
+  ],
+  "expect": {
+    "carbon": 27,
+    "zone": "SE-SE4",
+    "fossil_free": 97,
+    "renewable": 71
+  }
+}

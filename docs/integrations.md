@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-192 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+216 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -52,6 +52,7 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [AhoyDTU](../integrations/ahoydtu/README.md) | At home | [ahoy](https://github.com/lumapu/ahoy), from the community | not yet |
 | [AlphaESS](../integrations/alphaess/README.md) | At home | [homeassistant-alphaESS](https://github.com/CharlesGillanders/homeassistant-alphaESS), from the community | not yet |
 | [Anker SOLIX](../integrations/anker_solix/README.md) | At home | [ha-anker-solix](https://github.com/thomluther/ha-anker-solix), from the community | not yet |
 | [APsystems EZ1](../integrations/apsystems_ez1/README.md) | At home | [APsystems](https://www.home-assistant.io/integrations/apsystems/) | not yet |
@@ -65,10 +66,13 @@
 | [GoodWe](../integrations/goodwe/README.md) | At home | [GoodWe Inverter](https://www.home-assistant.io/integrations/goodwe/) | not yet |
 | [Growatt](../integrations/growatt/README.md) | At home | [Growatt](https://www.home-assistant.io/integrations/growatt_server/) | not yet |
 | [Huawei SUN2000 and LUNA2000](../integrations/huawei_solar/README.md) | At home | [huawei_solar](https://github.com/wlcrs/huawei_solar), from the community | SUN2000 with LUNA2000 and SDongle |
+| [Indevolt](../integrations/indevolt/README.md) | At home | [Indevolt](https://www.home-assistant.io/integrations/indevolt/) | not yet |
 | [Kostal Plenticore](../integrations/kostal/README.md) | At home | [Kostal Plenticore Solar Inverter](https://www.home-assistant.io/integrations/kostal_plenticore/) | not yet |
 | [Marstek Venus](../integrations/marstek/README.md) | At home | [ha-marstek-local-api](https://github.com/jaapp/ha-marstek-local-api), from the community | not yet |
 | [OpenDTU (Hoymiles)](../integrations/opendtu/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
+| [PVOutput](../integrations/pvoutput/README.md) | Internet | [PVOutput](https://www.home-assistant.io/integrations/pvoutput/) | not yet |
 | [SAJ H2](../integrations/saj/README.md) | At home | [home-assistant-saj-h2-modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus), from the community | not yet |
+| [SENEC.Home](../integrations/senec/README.md) | At home | [ha-senec-v3](https://github.com/marq24/ha-senec-v3), from the community | not yet |
 | [Sessy](../integrations/sessy/README.md) | At home | [ha-sessy](https://github.com/PimDoos/ha-sessy), from the community | not yet |
 | [Sigenergy](../integrations/sigenergy/README.md) | At home | [Sigenergy-Local-Modbus](https://github.com/TypQxQ/Sigenergy-Local-Modbus), from the community | not yet |
 | [SMA](../integrations/sma/README.md) | At home | [SMA Solar](https://www.home-assistant.io/integrations/sma/) | not yet |
@@ -76,10 +80,13 @@
 | [Solar-Log](../integrations/solarlog/README.md) | At home | [Solar-Log](https://www.home-assistant.io/integrations/solarlog/) | not yet |
 | [SolarEdge](../integrations/solaredge/README.md) | Internet | [SolarEdge](https://www.home-assistant.io/integrations/solaredge/) | not yet |
 | [SolaX](../integrations/solax/README.md) | At home | [SolaX Power](https://www.home-assistant.io/integrations/solax/) | not yet |
+| [Solcast (solar forecast)](../integrations/solcast/README.md) | Internet | [ha-solcast-solar](https://github.com/BJReplay/ha-solcast-solar), from the community | not yet |
 | [Solis (Ginlong)](../integrations/solis/README.md) | At home | [solis-sensor](https://github.com/hultenvp/solis-sensor), from the community | not yet |
 | [sonnenBatterie](../integrations/sonnen/README.md) | At home | [ha_sonnenbatterie](https://github.com/weltmeyer/ha_sonnenbatterie), from the community | not yet |
 | [Sungrow SH](../integrations/sungrow/README.md) | At home | [Sungrow-SHx-Inverter-Modbus-Home-Assistant](https://github.com/mkaiser/Sungrow-SHx-Inverter-Modbus-Home-Assistant), from the community | not yet |
 | [SunSpec](../integrations/sunspec/README.md) | At home | [ha-sunspec](https://github.com/CJNE/ha-sunspec), from the community | not yet |
+| [Tesla Powerwall](../integrations/powerwall/README.md) | At home | [Tesla Powerwall](https://www.home-assistant.io/integrations/powerwall/) | not yet |
+| [Tibber Homevolt](../integrations/homevolt/README.md) | At home | [Homevolt](https://www.home-assistant.io/integrations/homevolt/) | not yet |
 | [VARTA home battery](../integrations/varta/README.md) | At home | [varta_storage](https://github.com/weaseel/varta_storage), from the community | not yet |
 | [Victron GX](../integrations/victron/README.md) | At home | [Victron GX](https://www.home-assistant.io/integrations/victron_gx/) | not yet |
 | [Zendure SolarFlow](../integrations/zendure/README.md) | At home | [zendure-ha](https://github.com/zendure/zendure-ha), from the community | not yet |
@@ -100,6 +107,7 @@
 | [Heidelberg and Amperfied](../integrations/heidelberg/README.md) | At home | no counterpart | not yet |
 | [KEBA KeContact](../integrations/keba/README.md) | At home | [Keba Charging Station](https://www.home-assistant.io/integrations/keba/) | not yet |
 | [Lektri.co](../integrations/lektrico/README.md) | At home | [Lektrico Charging Station](https://www.home-assistant.io/integrations/lektrico/) | not yet |
+| [NRGkick](../integrations/nrgkick/README.md) | At home | [NRGkick](https://www.home-assistant.io/integrations/nrgkick/) | not yet |
 | [OCPP charger](../integrations/ocpp/README.md) | At home | [ocpp](https://github.com/lbbrhzn/ocpp), from the community | not yet |
 | [OpenEVSE](../integrations/openevse/README.md) | At home | [OpenEVSE](https://www.home-assistant.io/integrations/openevse/) | not yet |
 | [Peblar](../integrations/peblar/README.md) | At home | [Peblar](https://www.home-assistant.io/integrations/peblar/) | not yet |
@@ -131,11 +139,17 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [Amber Electric](../integrations/amberelectric/README.md) | Internet | [Amber Electric](https://www.home-assistant.io/integrations/amberelectric/) | not yet |
+| [aWATTar (Germany and Austria)](../integrations/awattar/README.md) | Internet | [ha_epex_spot](https://github.com/mampfes/ha_epex_spot), from the community | not yet |
+| [easyEnergy](../integrations/easyenergy/README.md) | Internet | [easyEnergy](https://www.home-assistant.io/integrations/easyenergy/) | not yet |
 | [Elpriset just nu](../integrations/elprisetjustnu/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | yes |
 | [Energi Data Service](../integrations/energi_data_service/README.md) | Internet | [energidataservice](https://github.com/MTrab/energidataservice), from the community | not yet |
 | [Energy-Charts](../integrations/energy_charts/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | yes |
+| [EnergyZero](../integrations/energyzero/README.md) | Internet | [EnergyZero](https://www.home-assistant.io/integrations/energyzero/) | not yet |
 | [Hva koster strømmen](../integrations/hvakosterstrommen/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
 | [Nord Pool](../integrations/nordpool/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
+| [PVPC (Spain)](../integrations/pvpc/README.md) | Internet | [Spain electricity hourly pricing (PVPC)](https://www.home-assistant.io/integrations/pvpc_hourly_pricing/) | not yet |
+| [smartENERGY (Austria)](../integrations/smartenergy_at/README.md) | Internet | [ha_epex_spot](https://github.com/mampfes/ha_epex_spot), from the community | not yet |
 | [Spot-hinta.fi](../integrations/spot_hinta/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
 | [Tibber](../integrations/tibber/README.md) | Internet | [Tibber](https://www.home-assistant.io/integrations/tibber/) | not yet |
 
@@ -147,13 +161,22 @@
 | [Carlo Gavazzi EM24 and EM340](../integrations/carlo_gavazzi/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
 | [Chint DTSU666](../integrations/chint_dtsu666/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
 | [Eastron SDM630 and SDM72](../integrations/eastron_sdm/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
+| [Eloverblik (Denmark)](../integrations/eloverblik/README.md) | Internet | [homeassistant-eloverblik](https://github.com/JonasPed/homeassistant-eloverblik), from the community | not yet |
+| [Emoncms (OpenEnergyMonitor)](../integrations/emoncms/README.md) | At home | [Emoncms](https://www.home-assistant.io/integrations/emoncms/) | not yet |
 | [everHome EcoTracker](../integrations/everhome_ecotracker/README.md) | At home | no counterpart | not yet |
 | [HomeWizard](../integrations/homewizard/README.md) | At home | [HomeWizard](https://www.home-assistant.io/integrations/homewizard/) | not yet |
 | [IAMMETER](../integrations/iammeter/README.md) | At home | [IamMeter](https://www.home-assistant.io/integrations/iammeter/) | not yet |
 | [Inepro PRO380](../integrations/inepro/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
+| [inexogy (Discovergy)](../integrations/discovergy/README.md) | Internet | [inexogy](https://www.home-assistant.io/integrations/discovergy/) | not yet |
 | [IoTaWatt](../integrations/iotawatt/README.md) | At home | [IoTaWatt](https://www.home-assistant.io/integrations/iotawatt/) | not yet |
+| [Iskra](../integrations/iskra/README.md) | At home | [iskra](https://www.home-assistant.io/integrations/iskra/) | not yet |
 | [P1 meter reader](../integrations/p1_meter/README.md) | At home | [DSMR Smart Meter](https://www.home-assistant.io/integrations/dsmr/) | not yet |
+| [Powerfox (poweropti)](../integrations/powerfox/README.md) | Internet | [Powerfox Cloud](https://www.home-assistant.io/integrations/powerfox/) | not yet |
+| [Powerfox at home (poweropti)](../integrations/powerfox_local/README.md) | At home | [Powerfox Local](https://www.home-assistant.io/integrations/powerfox_local/) | not yet |
+| [Refoss](../integrations/refoss/README.md) | At home | [Refoss](https://www.home-assistant.io/integrations/refoss/) | not yet |
 | [Schneider iEM3000](../integrations/schneider_iem/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
+| [Tibber Pulse at home](../integrations/tibber_pulse/README.md) | At home | [ha-tibber-pulse-local](https://github.com/marq24/ha-tibber-pulse-local), from the community | not yet |
+| [Volkszähler](../integrations/volkszaehler/README.md) | At home | [Volkszaehler](https://www.home-assistant.io/integrations/volkszaehler/) | not yet |
 | [YouLess](../integrations/youless/README.md) | At home | [YouLess](https://www.home-assistant.io/integrations/youless/) | not yet |
 
 ## Energy
@@ -161,6 +184,7 @@
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [Cheapest hours](../addons/cheapest_hours/README.md) | At home | no counterpart | yes |
+| [Electricity Maps](../integrations/electricity_maps/README.md) | Internet | [Electricity Maps](https://www.home-assistant.io/integrations/co2signal/) | not yet |
 
 ## Weather and air
 

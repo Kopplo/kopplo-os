@@ -1,0 +1,35 @@
+{
+  "id": "amberelectric",
+  "type": "integration",
+  "name": "Amber Electric",
+  "version": "1.0.0",
+  "description": "Australia: what you pay now, what you get for solar power now, the forecast, and how much of the power is renewable.",
+  "category": "energy_price",
+  "countries": [
+    "AU"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration amberelectric",
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.amber.com.au"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "API token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

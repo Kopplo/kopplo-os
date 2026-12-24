@@ -1,0 +1,32 @@
+{
+  "id": "refoss",
+  "type": "integration",
+  "name": "Refoss",
+  "version": "1.0.0",
+  "description": "Refoss energy monitors and smart plugs on the home network: power, current, voltage and energy of each channel, and on and off.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration refoss",
+  "api": 6,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Refoss device",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

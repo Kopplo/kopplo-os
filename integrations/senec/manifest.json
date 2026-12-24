@@ -1,0 +1,38 @@
+{
+  "id": "senec",
+  "type": "integration",
+  "name": "SENEC.Home",
+  "version": "1.0.0",
+  "description": "SENEC battery systems (V2.1, V3 and Home 4 with a local page): charge, power of battery, home, sun and grid.",
+  "category": "solar_battery",
+  "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "IT",
+    "AU"
+  ],
+  "license": "Apache-2.0",
+  "source": "marq24/ha-senec-v3",
+  "api": 6,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the SENEC",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

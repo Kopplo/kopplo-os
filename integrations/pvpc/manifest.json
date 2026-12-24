@@ -1,0 +1,31 @@
+{
+  "id": "pvpc",
+  "type": "integration",
+  "name": "PVPC (Spain)",
+  "version": "1.0.0",
+  "description": "The regulated hourly electricity price in Spain (PVPC 2.0TD), today and tomorrow, from Red Eléctrica.",
+  "category": "energy_price",
+  "countries": [
+    "ES"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration pvpc_hourly_pricing",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.esios.ree.es"
+    ]
+  },
+  "settings": [
+    {
+      "key": "area",
+      "label": "Area",
+      "type": "select",
+      "options": [
+        "Península, Baleares, Canarias",
+        "Ceuta, Melilla"
+      ],
+      "default": "Península, Baleares, Canarias"
+    }
+  ]
+}

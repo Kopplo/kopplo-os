@@ -1,0 +1,73 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/measurement/0",
+      "body": {
+        "measurements": {
+          "Phases": [
+            {
+              "U": {
+                "value": "231.2",
+                "unit": "V"
+              },
+              "I": {
+                "value": "1.2",
+                "unit": "A"
+              },
+              "P": {
+                "value": "250.5",
+                "unit": "W"
+              },
+              "PF": {
+                "value": "0.98",
+                "unit": ""
+              }
+            }
+          ],
+          "Total": {
+            "P": {
+              "value": "0.7505",
+              "unit": "kW"
+            }
+          },
+          "Frequency": {
+            "value": "50.01",
+            "unit": "Hz"
+          }
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/counter/0",
+      "body": {
+        "counters": {
+          "non_resettable": [
+            {
+              "name": "A+",
+              "value": 1234.5,
+              "unit": "kWh",
+              "direction": "Import"
+            },
+            {
+              "value": 99000,
+              "unit": "Wh",
+              "direction": "Export"
+            }
+          ],
+          "resettable": []
+        }
+      }
+    }
+  ],
+  "expect": {
+    "power": 750.5,
+    "voltage_l1": 231.2,
+    "power_l1": 250.5,
+    "energy_1": 1234.5,
+    "energy_2": 99
+  }
+}

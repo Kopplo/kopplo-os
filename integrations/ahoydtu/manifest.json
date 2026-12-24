@@ -1,0 +1,37 @@
+{
+  "id": "ahoydtu",
+  "type": "integration",
+  "name": "AhoyDTU",
+  "version": "1.0.0",
+  "description": "Hoymiles micro inverters through an AhoyDTU: power and energy of each inverter and panel, on and off, and a power limit.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "lumapu/ahoy",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the AhoyDTU",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password, when it has one",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

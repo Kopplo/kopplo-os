@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://192.168.1.50/lala.cgi",
+      "method": "POST",
+      "body": {
+        "ENERGY": {
+          "STAT_STATE": "u8_0E",
+          "GUI_GRID_POW": "fl_C2F10000",
+          "GUI_HOUSE_POW": "fl_44200000",
+          "GUI_INVERTER_POWER": "fl_450FC000",
+          "GUI_BAT_DATA_POWER": "fl_44C07000",
+          "GUI_BAT_DATA_FUEL_CHARGE": "fl_428F0000",
+          "GUI_BAT_DATA_VOLTAGE": "fl_42506666",
+          "GUI_BAT_DATA_CURRENT": "fl_41EC0000"
+        },
+        "TEMPMEASURE": {
+          "BATTERY_TEMP": "fl_41C40000",
+          "CASE_TEMP": "fl_41F00000"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "battery": 71.5,
+    "battery_power": -1539.5,
+    "home": 640,
+    "solar": 2300,
+    "grid": -120.5,
+    "status": "Charging",
+    "temperature": 24.5
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "volkszaehler",
+  "type": "integration",
+  "name": "Volkszähler",
+  "version": "1.0.0",
+  "description": "Channels of a Volkszähler server at home: the latest value and the energy of the last day.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration volkszaehler",
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the server, with a port when it has one",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "channels",
+      "label": "Channels: name=UUID, with commas between",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

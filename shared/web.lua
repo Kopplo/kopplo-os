@@ -4,7 +4,8 @@
 local function pick(d, path)
   for part in path:gmatch("[^.]+") do
     if type(d) ~= "table" then return nil end
-    d = d[math.tointeger(tonumber(part)) or part]
+    local n = math.tointeger(tonumber(part))
+    if n and d[n] ~= nil then d = d[n] else d = d[part] end          -- a place in a list, or a name that is a number
   end
   return d
 end

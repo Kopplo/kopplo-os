@@ -1,0 +1,27 @@
+{
+  "id": "smartenergy_at",
+  "type": "integration",
+  "name": "smartENERGY (Austria)",
+  "version": "1.0.0",
+  "description": "The electricity price every quarter of an hour in Austria, today and tomorrow, from smartENERGY.",
+  "category": "energy_price",
+  "countries": [
+    "AT"
+  ],
+  "license": "Apache-2.0",
+  "source": "mampfes/ha_epex_spot",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "apis.smartenergy.at"
+    ]
+  },
+  "settings": [
+    {
+      "key": "net",
+      "label": "Without VAT",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "electricity_maps",
+  "type": "integration",
+  "name": "Electricity Maps",
+  "version": "1.0.0",
+  "description": "How clean the electricity is where you live right now: grams of carbon dioxide for each kWh, and the share without fossil fuel.",
+  "category": "energy",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration co2signal",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.electricitymaps.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}

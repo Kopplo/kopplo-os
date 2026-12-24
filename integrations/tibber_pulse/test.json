@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "password": "AB12-CD34"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/data.json",
+      "body": "/LGF5E360\r\n\r\n1-0:1.8.0(00012345.678*kWh)\r\n1-0:2.8.0(00000012.000*kWh)\r\n1-0:1.7.0(0001.234*kW)\r\n1-0:2.7.0(0000.000*kW)\r\n1-0:32.7.0(231.4*V)\r\n1-0:31.7.0(002.5*A)\r\n!1234\r\n"
+    }
+  ],
+  "expect": {
+    "power": 1234,
+    "energy": 12345.678,
+    "energy_out": 12,
+    "voltage_l1": 231.4,
+    "current_l1": 2.5
+  }
+}

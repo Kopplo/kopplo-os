@@ -1,0 +1,42 @@
+{
+  "id": "emoncms",
+  "type": "integration",
+  "name": "Emoncms (OpenEnergyMonitor)",
+  "version": "1.0.0",
+  "description": "The feeds of your own Emoncms server, such as an emonPi: power, energy, temperature and all else it collects.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration emoncms",
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of Emoncms, with its folder, such as 192.168.1.5/emoncms",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "Read API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "feeds",
+      "label": "Only these feeds (numbers, with commas between)",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "tibber_pulse",
+  "type": "integration",
+  "name": "Tibber Pulse at home",
+  "version": "1.0.0",
+  "description": "The Tibber Pulse on the electricity meter, read directly from its bridge on the home network: power now, energy bought and sold, current and voltage.",
+  "category": "meter",
+  "countries": [
+    "SE",
+    "NO",
+    "DE",
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "marq24/ha-tibber-pulse-local",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Tibber bridge",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password on the bridge",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "node",
+      "label": "Number of the Pulse",
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "default": 1
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 3,
+      "max": 3600,
+      "default": 10
+    }
+  ]
+}

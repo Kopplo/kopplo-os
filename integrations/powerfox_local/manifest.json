@@ -1,0 +1,39 @@
+{
+  "id": "powerfox_local",
+  "type": "integration",
+  "name": "Powerfox at home (poweropti)",
+  "version": "1.0.0",
+  "description": "A Powerfox reader on the electricity meter, read directly on the home network: power now, energy bought and sold.",
+  "category": "meter",
+  "countries": [
+    "DE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration powerfox_local",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the poweropti",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 10
+    }
+  ]
+}

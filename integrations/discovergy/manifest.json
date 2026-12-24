@@ -1,0 +1,41 @@
+{
+  "id": "discovergy",
+  "type": "integration",
+  "name": "inexogy (Discovergy)",
+  "version": "1.0.0",
+  "description": "Smart meters from inexogy, earlier Discovergy: power now for each phase, energy bought and sold, voltage.",
+  "category": "meter",
+  "countries": [
+    "DE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration discovergy",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.inexogy.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

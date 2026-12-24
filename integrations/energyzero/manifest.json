@@ -1,0 +1,37 @@
+{
+  "id": "energyzero",
+  "type": "integration",
+  "name": "EnergyZero",
+  "version": "1.0.0",
+  "description": "The hourly electricity price in the Netherlands, today and tomorrow, from EnergyZero. Used by many Dutch suppliers.",
+  "category": "energy_price",
+  "countries": [
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration energyzero",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "public.api.energyzero.nl"
+    ]
+  },
+  "settings": [
+    {
+      "key": "add",
+      "label": "Add to every kWh (EUR)",
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "key": "vat",
+      "label": "VAT (%)",
+      "type": "number",
+      "min": 0,
+      "max": 30,
+      "default": 21
+    }
+  ]
+}

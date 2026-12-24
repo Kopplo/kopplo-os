@@ -1,0 +1,90 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "token": "t"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.amber.com.au/v1/sites/01A/prices/current",
+      "body": [
+        {
+          "type": "CurrentInterval",
+          "date": "2026-12-24",
+          "duration": 30,
+          "startTime": "2026-12-24T07:00:01Z",
+          "endTime": "2026-12-24T07:30:00Z",
+          "nemTime": "x",
+          "perKwh": 24.33,
+          "renewables": 45.0,
+          "spotPerKwh": 6.12,
+          "channelType": "general",
+          "spikeStatus": "none",
+          "descriptor": "neutral"
+        },
+        {
+          "type": "CurrentInterval",
+          "date": "2026-12-24",
+          "duration": 30,
+          "startTime": "2026-12-24T07:00:01Z",
+          "endTime": "2026-12-24T07:30:00Z",
+          "nemTime": "x",
+          "perKwh": -5.1,
+          "renewables": 45.0,
+          "spotPerKwh": 6.12,
+          "channelType": "feedIn",
+          "spikeStatus": "none",
+          "descriptor": "neutral"
+        },
+        {
+          "type": "ForecastInterval",
+          "date": "2026-12-24",
+          "duration": 30,
+          "startTime": "2026-12-24T07:30:01Z",
+          "endTime": "2026-12-24T08:00:00Z",
+          "nemTime": "x",
+          "perKwh": 30,
+          "renewables": 45.0,
+          "spotPerKwh": 8,
+          "channelType": "general",
+          "spikeStatus": "none",
+          "descriptor": "neutral"
+        },
+        {
+          "type": "ForecastInterval",
+          "date": "2026-12-24",
+          "duration": 30,
+          "startTime": "2026-12-24T07:30:01Z",
+          "endTime": "2026-12-24T08:00:00Z",
+          "nemTime": "x",
+          "perKwh": -8,
+          "renewables": 45.0,
+          "spotPerKwh": 8,
+          "channelType": "feedIn",
+          "spikeStatus": "none",
+          "descriptor": "neutral"
+        }
+      ]
+    },
+    {
+      "url": "https://api.amber.com.au/v1/sites",
+      "body": [
+        {
+          "id": "01A",
+          "nmi": "3052282872",
+          "status": "active",
+          "network": "Ausgrid",
+          "channels": []
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "price": 0.2433,
+    "price_sell": 0.051,
+    "renewable": 45,
+    "level": "Neutral",
+    "spike": false
+  }
+}

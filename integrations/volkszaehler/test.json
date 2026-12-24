@@ -1,0 +1,48 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "channels": "House=57acbef0-88a9-11e4-934f-6b0f9ecd95a8"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/middleware.php/data/57acbef0-88a9-11e4-934f-6b0f9ecd95a8.json",
+      "body": {
+        "version": "0.3",
+        "data": {
+          "tuples": [
+            [
+              1798000000000,
+              410.5,
+              1
+            ],
+            [
+              1798095000000,
+              523.1,
+              1
+            ]
+          ],
+          "uuid": "57acbef0-88a9-11e4-934f-6b0f9ecd95a8",
+          "from": 1,
+          "to": 2,
+          "min": [
+            1,
+            100
+          ],
+          "max": [
+            2,
+            3200
+          ],
+          "average": 400,
+          "consumption": 9600.5,
+          "rows": 2
+        }
+      }
+    }
+  ],
+  "expect": {
+    "house": 523.1,
+    "house_day": 9.601,
+    "house_highest": 3200
+  }
+}

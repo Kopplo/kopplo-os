@@ -1,0 +1,261 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "kind": "What you pay"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://price-graph.mijn.easyenergy.com/api/prices?start=2026-12-24&end=2026-12-25",
+      "body": {
+        "providedAt": "2026-12-23T22:16:44Z",
+        "prices": [
+          {
+            "from": "2026-12-24T00:00:00.0000000",
+            "until": "",
+            "price": 0.1,
+            "unit": "kWh",
+            "priceIncVat": 0.12,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.2
+          },
+          {
+            "from": "2026-12-24T01:00:00.0000000",
+            "until": "",
+            "price": 0.11,
+            "unit": "kWh",
+            "priceIncVat": 0.13,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.21000000000000002
+          },
+          {
+            "from": "2026-12-24T02:00:00.0000000",
+            "until": "",
+            "price": 0.12000000000000001,
+            "unit": "kWh",
+            "priceIncVat": 0.13999999999999999,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.22
+          },
+          {
+            "from": "2026-12-24T03:00:00.0000000",
+            "until": "",
+            "price": 0.13,
+            "unit": "kWh",
+            "priceIncVat": 0.15,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.23
+          },
+          {
+            "from": "2026-12-24T04:00:00.0000000",
+            "until": "",
+            "price": 0.14,
+            "unit": "kWh",
+            "priceIncVat": 0.16,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.24000000000000002
+          },
+          {
+            "from": "2026-12-24T05:00:00.0000000",
+            "until": "",
+            "price": 0.15000000000000002,
+            "unit": "kWh",
+            "priceIncVat": 0.16999999999999998,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.25
+          },
+          {
+            "from": "2026-12-24T06:00:00.0000000",
+            "until": "",
+            "price": 0.16,
+            "unit": "kWh",
+            "priceIncVat": 0.18,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.26
+          },
+          {
+            "from": "2026-12-24T07:00:00.0000000",
+            "until": "",
+            "price": 0.17,
+            "unit": "kWh",
+            "priceIncVat": 0.19,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.27
+          },
+          {
+            "from": "2026-12-24T08:00:00.0000000",
+            "until": "",
+            "price": 0.18,
+            "unit": "kWh",
+            "priceIncVat": 0.2,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.28
+          },
+          {
+            "from": "2026-12-24T09:00:00.0000000",
+            "until": "",
+            "price": 0.19,
+            "unit": "kWh",
+            "priceIncVat": 0.21,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.29000000000000004
+          },
+          {
+            "from": "2026-12-24T10:00:00.0000000",
+            "until": "",
+            "price": 0.2,
+            "unit": "kWh",
+            "priceIncVat": 0.22,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.30000000000000004
+          },
+          {
+            "from": "2026-12-24T11:00:00.0000000",
+            "until": "",
+            "price": 0.21000000000000002,
+            "unit": "kWh",
+            "priceIncVat": 0.22999999999999998,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.31
+          },
+          {
+            "from": "2026-12-24T12:00:00.0000000",
+            "until": "",
+            "price": 0.22,
+            "unit": "kWh",
+            "priceIncVat": 0.24,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.32
+          },
+          {
+            "from": "2026-12-24T13:00:00.0000000",
+            "until": "",
+            "price": 0.23,
+            "unit": "kWh",
+            "priceIncVat": 0.25,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.33
+          },
+          {
+            "from": "2026-12-24T14:00:00.0000000",
+            "until": "",
+            "price": 0.24000000000000002,
+            "unit": "kWh",
+            "priceIncVat": 0.26,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.34
+          },
+          {
+            "from": "2026-12-24T15:00:00.0000000",
+            "until": "",
+            "price": 0.25,
+            "unit": "kWh",
+            "priceIncVat": 0.27,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.35
+          },
+          {
+            "from": "2026-12-24T16:00:00.0000000",
+            "until": "",
+            "price": 0.26,
+            "unit": "kWh",
+            "priceIncVat": 0.28,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.36
+          },
+          {
+            "from": "2026-12-24T17:00:00.0000000",
+            "until": "",
+            "price": 0.27,
+            "unit": "kWh",
+            "priceIncVat": 0.29000000000000004,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.37
+          },
+          {
+            "from": "2026-12-24T18:00:00.0000000",
+            "until": "",
+            "price": 0.28,
+            "unit": "kWh",
+            "priceIncVat": 0.3,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.38
+          },
+          {
+            "from": "2026-12-24T19:00:00.0000000",
+            "until": "",
+            "price": 0.29000000000000004,
+            "unit": "kWh",
+            "priceIncVat": 0.31,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.39
+          },
+          {
+            "from": "2026-12-24T20:00:00.0000000",
+            "until": "",
+            "price": 0.30000000000000004,
+            "unit": "kWh",
+            "priceIncVat": 0.32,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.4
+          },
+          {
+            "from": "2026-12-24T21:00:00.0000000",
+            "until": "",
+            "price": 0.31,
+            "unit": "kWh",
+            "priceIncVat": 0.32999999999999996,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.41000000000000003
+          },
+          {
+            "from": "2026-12-24T22:00:00.0000000",
+            "until": "",
+            "price": 0.32,
+            "unit": "kWh",
+            "priceIncVat": 0.33999999999999997,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.42000000000000004
+          },
+          {
+            "from": "2026-12-24T23:00:00.0000000",
+            "until": "",
+            "price": 0.33,
+            "unit": "kWh",
+            "priceIncVat": 0.35,
+            "energyTax": 0.11085,
+            "purchasePrice": 0.02178,
+            "invoicePrice": 0.43000000000000005
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "price": 0.28
+  }
+}

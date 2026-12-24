@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "key": "k"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/value",
+      "body": {
+        "timestamp": 1757053304,
+        "values": [
+          {
+            "obis": "1.7.0",
+            "value": 228
+          },
+          {
+            "obis": "1.8.0",
+            "value": 17784955
+          },
+          {
+            "obis": "1.8.1",
+            "value": 17784955
+          },
+          {
+            "obis": "1.8.2",
+            "value": 0
+          },
+          {
+            "obis": "2.8.0",
+            "value": 181
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "power": 228,
+    "energy": 17784.955,
+    "energy_out": 0.181
+  }
+}

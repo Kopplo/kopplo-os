@@ -1,0 +1,32 @@
+{
+  "id": "easyenergy",
+  "type": "integration",
+  "name": "easyEnergy",
+  "version": "1.0.0",
+  "description": "The hourly electricity price in the Netherlands, today and tomorrow, as easyEnergy tells it: on the exchange, with VAT, or all that you pay per kWh.",
+  "category": "energy_price",
+  "countries": [
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration easyenergy",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "price-graph.mijn.easyenergy.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "kind",
+      "label": "Price",
+      "type": "select",
+      "options": [
+        "What you pay",
+        "On the exchange, with VAT",
+        "On the exchange"
+      ],
+      "default": "What you pay"
+    }
+  ]
+}

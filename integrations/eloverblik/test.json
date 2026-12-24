@@ -1,0 +1,83 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "token": "t",
+    "point": "571313100000000000"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.eloverblik.dk/customerapi/api/token",
+      "body": {
+        "result": "short"
+      }
+    },
+    {
+      "url": "https://api.eloverblik.dk/customerapi/api/meterdata/gettimeseries/2026-01-01/2026-12-24/Day",
+      "method": "POST",
+      "body": {
+        "result": [
+          {
+            "MyEnergyData_MarketDocument": {
+              "TimeSeries": [
+                {
+                  "mRID": "571313100000000000",
+                  "Period": [
+                    {
+                      "resolution": "PT1D",
+                      "timeInterval": {
+                        "start": "2026-12-20T23:00:00Z",
+                        "end": "2026-12-21T23:00:00Z"
+                      },
+                      "Point": [
+                        {
+                          "position": "1",
+                          "out_Quantity.quantity": "12.5",
+                          "out_Quantity.quality": "A04"
+                        }
+                      ]
+                    },
+                    {
+                      "resolution": "PT1D",
+                      "timeInterval": {
+                        "start": "2026-12-21T23:00:00Z",
+                        "end": "2026-12-22T23:00:00Z"
+                      },
+                      "Point": [
+                        {
+                          "position": "1",
+                          "out_Quantity.quantity": "10.25",
+                          "out_Quantity.quality": "A04"
+                        }
+                      ]
+                    },
+                    {
+                      "timeInterval": {
+                        "start": "2026-12-22T23:00:00Z"
+                      },
+                      "Point": [
+                        {
+                          "position": "1",
+                          "out_Quantity.quantity": "0",
+                          "out_Quantity.quality": "A02"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "success": true
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "day": 10.25,
+    "date": "2026-12-22",
+    "month": 22.75,
+    "year": 22.75
+  }
+}

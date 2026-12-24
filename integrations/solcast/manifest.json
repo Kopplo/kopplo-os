@@ -1,0 +1,47 @@
+{
+  "id": "solcast",
+  "type": "integration",
+  "name": "Solcast (solar forecast)",
+  "version": "1.0.0",
+  "description": "How much your solar panels will give today and tomorrow, and the power for each half hour ahead, from Solcast's satellites.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "BJReplay/ha-solcast-solar",
+  "memory_kb": 384,
+  "permissions": {
+    "hosts": [
+      "api.solcast.com.au"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "site",
+      "label": "Resource ID of the roof",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "site2",
+      "label": "Resource ID of another roof",
+      "type": "text"
+    },
+    {
+      "key": "which",
+      "label": "Show",
+      "type": "select",
+      "options": [
+        "Most likely",
+        "Careful",
+        "Hopeful"
+      ],
+      "default": "Most likely"
+    }
+  ]
+}

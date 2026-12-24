@@ -1,0 +1,49 @@
+{
+  "id": "awattar",
+  "type": "integration",
+  "name": "aWATTar (Germany and Austria)",
+  "version": "1.0.0",
+  "description": "The hourly electricity price on the exchange for Germany or Austria, today and tomorrow, from aWATTar.",
+  "category": "energy_price",
+  "countries": [
+    "DE",
+    "AT"
+  ],
+  "license": "Apache-2.0",
+  "source": "mampfes/ha_epex_spot",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.awattar.de",
+      "api.awattar.at"
+    ]
+  },
+  "settings": [
+    {
+      "key": "country",
+      "label": "Country",
+      "type": "select",
+      "options": [
+        "Germany",
+        "Austria"
+      ],
+      "default": "Germany"
+    },
+    {
+      "key": "add",
+      "label": "Add to every kWh (ct)",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0
+    },
+    {
+      "key": "vat",
+      "label": "VAT (%)",
+      "type": "number",
+      "min": 0,
+      "max": 30,
+      "default": 0
+    }
+  ]
+}

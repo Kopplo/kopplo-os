@@ -1,0 +1,42 @@
+{
+  "id": "powerfox",
+  "type": "integration",
+  "name": "Powerfox (poweropti)",
+  "version": "1.0.0",
+  "description": "Powerfox readers on the electricity meter through Powerfox' service: power now, energy bought and sold. Heat and water meters as well.",
+  "category": "meter",
+  "countries": [
+    "DE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration powerfox",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "backend.powerfox.energy"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/params.json",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/console.json",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ems.json",
+      "body": {
+        "$type": "ems_data",
+        "aggregated": {
+          "error_str": "No error",
+          "op_state": 1,
+          "op_state_str": "idle",
+          "ems_data": {
+            "timestamp_ms": 1766130780000,
+            "state": 4,
+            "state_str": "Throttled",
+            "info": 269,
+            "info_str": [
+              "EMS_INFO_FAN_STATE_ON",
+              "EMS_INFO_CONNECTED_TO_BACKEND",
+              "EMS_INFO_RTC_SYNCRONIZED",
+              "EMS_INFO_LOW_POWER_MODE"
+            ],
+            "warning": 64,
+            "warning_str": [
+              "EMS_WARNING_UNDER_SOC_MIN_WARNING"
+            ],
+            "alarm": 0,
+            "alarm_str": [],
+            "phase_angle": 90,
+            "frequency": 49997,
+            "phase_seq": 1,
+            "power": -10,
+            "apparent_power": 10,
+            "reactive_power": 0,
+            "energy_produced": 5237025,
+            "energy_consumed": 6177742,
+            "sys_temp": 204,
+            "avail_cap": 23033,
+            "freq_res_state": 0,
+            "soc_avg": 131
+          },
+          "ems_prediction": {
+            "avail_ch_pwr": 12056,
+            "avail_di_pwr": 0,
+            "avail_ch_energy": 22722,
+            "avail_di_energy": 311,
+            "avail_inv_ch_pwr": 12056,
+            "avail_inv_di_pwr": 0,
+            "avail_group_fuse_ch_pwr": 11040,
+            "avail_group_fuse_di_pwr": 11040
+          }
+        },
+        "sensors": [
+          {
+            "function": "battery",
+            "available": true,
+            "total_power": -7,
+            "energy_imported": 916.37,
+            "energy_exported": 4197.55
+          },
+          {
+            "function": "solar",
+            "available": true,
+            "total_power": 6,
+            "energy_imported": 13292.32,
+            "energy_exported": 12.85
+          },
+          {
+            "function": "grid",
+            "available": true,
+            "total_power": 3282,
+            "energy_imported": 8337.99,
+            "energy_exported": 7485
+          },
+          {
+            "function": "load",
+            "available": true,
+            "total_power": -3278,
+            "energy_imported": 489.16,
+            "energy_exported": 14019.34
+          },
+          {
+            "function": "battery",
+            "available": true,
+            "total_power": -3,
+            "energy_imported": 1211.98,
+            "energy_exported": 1599.11
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/schedule.json",
+      "body": {
+        "local_mode": true,
+        "schedule_id": "x",
+        "schedule": [
+          {
+            "type": 0,
+            "min": 10,
+            "max": 95,
+            "params": {
+              "setpoint": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "battery": 131,
+    "battery_power": -10,
+    "frequency": 49.997,
+    "temperature": 20.4,
+    "local_control": true,
+    "order": "Rest"
+  },
+  "changes": [
+    {
+      "set": "order",
+      "to": "Charge",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/console.json"
+      }
+    },
+    {
+      "set": "power",
+      "to": 2000,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/console.json"
+      }
+    },
+    {
+      "set": "local_control",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/params.json"
+      }
+    }
+  ]
+}

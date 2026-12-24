@@ -1,0 +1,38 @@
+{
+  "id": "powerwall",
+  "type": "integration",
+  "name": "Tesla Powerwall",
+  "version": "1.0.0",
+  "description": "The Powerwall through its gateway on the home network: charge, power of battery, home, sun and grid, energy, and whether the grid is there.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration powerwall",
+  "api": 6,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the gateway",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password of the gateway",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}
