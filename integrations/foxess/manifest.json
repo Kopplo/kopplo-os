@@ -2,8 +2,8 @@
   "id": "foxess",
   "type": "integration",
   "name": "FoxESS",
-  "version": "1.0.0",
-  "description": "FoxESS hybrid inverters of the H3 family over Modbus: solar, battery and grid.",
+  "version": "1.1.0",
+  "description": "FoxESS hybrid inverters of the H3 and H1 families over Modbus: solar, battery and grid.",
   "category": "solar_battery",
   "countries": [],
   "license": "Apache-2.0",
@@ -19,6 +19,16 @@
       "label": "Address of the inverter",
       "type": "text",
       "required": true
+    },
+    {
+      "key": "model",
+      "label": "Model",
+      "type": "select",
+      "options": [
+        "H3",
+        "H1"
+      ],
+      "default": "H3"
     },
     {
       "key": "unit",

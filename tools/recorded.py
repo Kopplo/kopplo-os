@@ -3,7 +3,8 @@
 
 The tests in integrations/<id>/test.json were written together with the integration, so both can hold the same mistake.
 Home Assistant's own tests hold answers that owners have recorded from their devices (Apache 2.0). tests/recorded.json
-says which recording belongs to which question. This program fetches them (they are not kept here), makes one simulated
+says which recording belongs to which question. For Modbus, tests/registers.json holds the registers as evcc (MIT) describes
+them, another project that reads the same devices. This program fetches them (they are not kept here), makes one simulated
 device of each, and the test program runs the integration against it.
 
   python3 tools/recorded.py                       all of them
@@ -13,10 +14,11 @@ device of each, and the test program runs the integration against it.
 
 It needs the test program: cmake -B build-tests tests && cmake --build build-tests
 """
-import argparse, concurrent.futures, copy, json, os, pathlib, re, subprocess, sys, tempfile, urllib.request
+import argparse, concurrent.futures, json, os, pathlib, re, struct, subprocess, sys, tempfile, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIST = json.loads((ROOT / "tests/recorded.json").read_text())
+REGISTERS = json.loads((ROOT / "tests/registers.json").read_text())
 
 
 def text(cache, source, id, file):
@@ -66,6 +68,35 @@ def device(get, one):
     return test
 
 
+def words(kind, raw):
+    """A value as Modbus registers, the way the independent source describes them."""
+    low, kind = kind.endswith("l"), kind.rstrip("l")
+    data = struct.pack(">" + {"u16": "H", "i16": "h", "u32": "I", "i32": "i", "u64": "Q", "f32": "f", "f64": "d"}[kind], raw if kind[0] == "f" else round(raw))
+    list_ = list(struct.unpack(f">{len(data) // 2}H", data))
+    return list_[::-1] if low else list_
+
+
+def modbus_device(one):
+    """A device after a map of registers that others have written, tests/registers.json: [address, kind, factor, value, key in our integration]."""
+    test = json.loads((ROOT / "integrations" / one["id"] / "test.json").read_text())
+    for key in ("expect", "expect_periods", "changes", "fine", "registers", "input_registers", "coils", "discrete_inputs"): test.pop(key, None)
+    test["settings"] = {**test.get("settings", {}), **one.get("settings", {})}
+    held, expect = {}, dict(one.get("expect", {}))
+    for address, kind, factor, value, *key in one["registers"]:
+        for i, w in enumerate(words(kind, value / factor)): held[address + i] = w
+        if key: expect[key[0]] = value
+    # What nobody has described is 0 and not an error, so that neighbours can be read together.
+    for a in list(held):
+        for near in range(max(0, a - 60), a + 61): held.setdefault(near, 0)
+    runs, last = {}, None
+    for a in sorted(held):
+        if last is None or a != last + 1: start = a; runs[str(start)] = []
+        runs[str(start)].append(held[a]); last = a
+    for table in (["registers", "input_registers"] if one.get("both") else ["input_registers" if one.get("input") else "registers"]): test[table] = runs
+    test["expect"] = expect
+    return test
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--only", default="", help="ids of integrations, with commas")
@@ -77,16 +108,19 @@ def main():
     o = p.parse_args()
     only = set(filter(None, o.only.split(",")))
     chosen = [d for d in LIST["devices"] if not only or d["id"] in only]
-    if not chosen: sys.exit("nothing chosen")
+    modbus = [d for d in REGISTERS["devices"] if not only or d["id"] in only]
+    if not chosen and not modbus: sys.exit("nothing chosen")
     cache = pathlib.Path(o.cache)
     wanted = {(d["id"], w if isinstance(w, str) else w["file"]) for d in chosen for w in d["answers"].values() if isinstance(w, str) or "file" in w}
     with concurrent.futures.ThreadPoolExecutor(8) as pool: got = dict(zip(wanted, pool.map(lambda w: text(cache, o.source, *w), wanted)))
     with tempfile.TemporaryDirectory() as temporary:
         folder = pathlib.Path(o.make or temporary)
         folder.mkdir(parents=True, exist_ok=True)
-        for d in chosen:
+        for d in chosen + modbus:
             name = re.sub(r"[^A-Za-z0-9]+", "-", d["name"]).strip("-")
-            (folder / f"{d['id']}.{name}.json").write_text(json.dumps(device(lambda f: got[d["id"], f], d)))
+            made = modbus_device(d) if "registers" in d else device(lambda f: got[d["id"], f], d)
+            (folder / f"{d['id']}.{name}.json").write_text(json.dumps(made))
+        chosen += modbus
         if o.make: return print(f"{len(chosen)} devices in {folder}")
         ids = sorted({d["id"] for d in chosen})
         parts = [ids[i::3] for i in range(3) if ids[i::3]]
@@ -97,7 +131,7 @@ def main():
             for line in r.communicate()[0].splitlines():
                 if "FAILED" in line or "\t" in line: print(line)
             bad |= r.returncode
-        print(f"{len(chosen)} recorded devices of {len(ids)} integrations: " + ("something failed" if bad else "all right"))
+        print(f"{len(chosen)} devices of {len(ids)} integrations: " + ("something failed" if bad else "all right"))
         sys.exit(1 if bad else 0)
 
 

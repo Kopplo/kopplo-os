@@ -2,8 +2,8 @@
   "id": "growatt",
   "type": "integration",
   "name": "Growatt",
-  "version": "1.0.0",
-  "description": "Growatt inverters of the MIN, MOD and TL-XH families, with or without battery, over Modbus.",
+  "version": "1.1.0",
+  "description": "Growatt inverters over Modbus, with or without battery: MIN, MOD and TL-XH, SPH and SPA, and older ones.",
   "category": "solar_battery",
   "countries": [],
   "license": "Apache-2.0",
@@ -19,6 +19,17 @@
       "label": "Address of the inverter",
       "type": "text",
       "required": true
+    },
+    {
+      "key": "model",
+      "label": "Model",
+      "type": "select",
+      "options": [
+        "TL-XH, MIN and MOD",
+        "SPH and SPA",
+        "Without battery"
+      ],
+      "default": "TL-XH, MIN and MOD"
     },
     {
       "key": "unit",

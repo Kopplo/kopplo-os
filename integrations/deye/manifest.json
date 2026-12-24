@@ -2,14 +2,14 @@
   "id": "deye",
   "type": "integration",
   "name": "Deye and Sunsynk, three phases",
-  "version": "1.0.0",
-  "description": "Three-phase hybrid inverters from Deye, Sunsynk and Sol-Ark with low voltage battery, over Modbus.",
+  "version": "1.1.0",
+  "description": "Hybrid inverters from Deye, Sunsynk and Sol-Ark over Modbus, with one or three phases and low or high voltage battery.",
   "category": "solar_battery",
   "countries": [],
   "license": "Apache-2.0",
   "source": "Deye three-phase hybrid Modbus list, checked against evcc (MIT) and ha-solarman (MIT)",
   "api": 4,
-  "memory_kb": 128,
+  "memory_kb": 192,
   "permissions": {
     "lan": true
   },
@@ -19,6 +19,17 @@
       "label": "Address of the inverter",
       "type": "text",
       "required": true
+    },
+    {
+      "key": "model",
+      "label": "Model",
+      "type": "select",
+      "options": [
+        "Three-phase, low voltage battery",
+        "Three-phase, high voltage battery",
+        "Single-phase"
+      ],
+      "default": "Three-phase, low voltage battery"
     },
     {
       "key": "unit",

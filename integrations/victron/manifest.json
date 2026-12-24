@@ -2,7 +2,7 @@
   "id": "victron",
   "type": "integration",
   "name": "Victron GX",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Victron systems with a Cerbo GX, Venus GX or Ekrano over Modbus TCP: battery, grid, solar, house and the ESS settings.",
   "category": "solar_battery",
   "countries": [],

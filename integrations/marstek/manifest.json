@@ -2,8 +2,8 @@
   "id": "marstek",
   "type": "integration",
   "name": "Marstek Venus",
-  "version": "1.0.0",
-  "description": "Marstek Venus E plug-in battery over Modbus: power, charge and energy.",
+  "version": "1.1.0",
+  "description": "Marstek Venus E and Venus A plug-in batteries over Modbus: power, charge, solar and energy.",
   "category": "solar_battery",
   "countries": [],
   "license": "Apache-2.0",
@@ -19,6 +19,17 @@
       "label": "Address of the battery",
       "type": "text",
       "required": true
+    },
+    {
+      "key": "model",
+      "label": "Model",
+      "type": "select",
+      "options": [
+        "Venus E, version 1 and 2",
+        "Venus E, version 3",
+        "Venus A"
+      ],
+      "default": "Venus E, version 1 and 2"
     },
     {
       "key": "unit",

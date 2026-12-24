@@ -2,7 +2,7 @@
   "id": "lambda_heat_pump",
   "type": "integration",
   "name": "Lambda and Zewotherm heat pumps",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lambda Eureka and Zewotherm heat pumps over Modbus: temperatures, power, energy, hot water and solar surplus.",
   "category": "heating",
   "countries": [],
@@ -18,6 +18,16 @@
       "label": "Address of the heat pump",
       "type": "text",
       "required": true
+    },
+    {
+      "key": "model",
+      "label": "Software in the heat pump",
+      "type": "select",
+      "options": [
+        "V0.0.10 and later",
+        "Before V0.0.10"
+      ],
+      "default": "V0.0.10 and later"
     },
     {
       "key": "unit",
