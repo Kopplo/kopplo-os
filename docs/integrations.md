@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-167 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+174 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -114,6 +114,18 @@
 | [Webasto Next](../integrations/webasto_next/README.md) | At home | no counterpart | not yet |
 | [Webasto Unite and Vestel EVC04](../integrations/webasto_unite/README.md) | At home | no counterpart | not yet |
 | [Zaptec](../integrations/zaptec/README.md) | Internet | [zaptec](https://github.com/custom-components/zaptec), from the community | not yet |
+
+## Cars and fuel
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Fuel prices in Denmark](../integrations/fuelprices_dk/README.md) | Internet | [Fuelprices.dk](https://www.home-assistant.io/integrations/fuelprices_dk/) | not yet |
+| [RDW (Dutch vehicles)](../integrations/rdw/README.md) | Internet | [RDW](https://www.home-assistant.io/integrations/rdw/) | not yet |
+| [Renault and Dacia](../integrations/renault/README.md) | Internet | [Renault](https://www.home-assistant.io/integrations/renault/) | not yet |
+| [Tankerkönig (fuel prices in Germany)](../integrations/tankerkoenig/README.md) | Internet | [Tankerkoenig](https://www.home-assistant.io/integrations/tankerkoenig/) | not yet |
+| [Tesla through Teslemetry](../integrations/teslemetry/README.md) | Internet | [Teslemetry](https://www.home-assistant.io/integrations/teslemetry/) | not yet |
+| [Tesla through Tessie](../integrations/tessie/README.md) | Internet | [Tessie](https://www.home-assistant.io/integrations/tessie/) | not yet |
+| [Traccar](../integrations/traccar_server/README.md) | At home | [Traccar Server](https://www.home-assistant.io/integrations/traccar_server/) | not yet |
 
 ## Electricity prices
 

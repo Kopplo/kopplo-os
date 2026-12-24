@@ -1,0 +1,34 @@
+{
+  "id": "tessie",
+  "type": "integration",
+  "name": "Tesla through Tessie",
+  "version": "1.0.0",
+  "description": "Tesla cars through the service Tessie: battery, range, charging, climate, tyres and lock; start and stop charging, its limit and current, and climate.",
+  "category": "car",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration tessie",
+  "api": 3,
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "api.tessie.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "Access token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "rdw",
+  "type": "integration",
+  "name": "RDW (Dutch vehicles)",
+  "version": "1.0.0",
+  "description": "Facts about a car with a Dutch number plate: when the APK inspection is due, insurance and recalls.",
+  "category": "car",
+  "countries": [
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration rdw",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "opendata.rdw.nl"
+    ]
+  },
+  "settings": [
+    {
+      "key": "plate",
+      "label": "Number plate",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

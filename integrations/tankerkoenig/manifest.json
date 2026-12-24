@@ -1,0 +1,69 @@
+{
+  "id": "tankerkoenig",
+  "type": "integration",
+  "name": "Tankerkönig (fuel prices in Germany)",
+  "version": "1.0.0",
+  "description": "The prices of diesel, E5 and E10 at the petrol stations around you in Germany, and which is cheapest now.",
+  "category": "car",
+  "countries": [
+    "DE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration tankerkoenig",
+  "memory_kb": 384,
+  "permissions": {
+    "hosts": [
+      "creativecommons.tankerkoenig.de"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "radius",
+      "label": "Within (km)",
+      "type": "number",
+      "min": 1,
+      "max": 25,
+      "default": 5
+    },
+    {
+      "key": "most",
+      "label": "Show how many stations",
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "default": 5
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}

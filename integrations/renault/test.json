@@ -1,0 +1,158 @@
+{
+  "settings": {
+    "user": "me@example.com",
+    "password": "p",
+    "country": "SE"
+  },
+  "seconds": 90,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1AAAAA555777999/actions/hvac-start",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1AAAAA555777999/actions/charging-start",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://accounts.eu1.gigya.com/accounts.login",
+      "method": "POST",
+      "body": {
+        "statusCode": 200,
+        "errorCode": 0,
+        "sessionInfo": {
+          "cookieValue": "c"
+        }
+      }
+    },
+    {
+      "url": "https://accounts.eu1.gigya.com/accounts.getAccountInfo",
+      "method": "POST",
+      "body": {
+        "statusCode": 200,
+        "errorCode": 0,
+        "data": {
+          "personId": "p1"
+        }
+      }
+    },
+    {
+      "url": "https://accounts.eu1.gigya.com/accounts.getJWT",
+      "method": "POST",
+      "body": {
+        "statusCode": 200,
+        "errorCode": 0,
+        "id_token": "j"
+      }
+    },
+    {
+      "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/persons/p1?country=SE",
+      "body": {
+        "personId": "p1",
+        "accounts": [
+          {
+            "accountId": "sfdc",
+            "accountType": "SFDC",
+            "accountStatus": "ACTIVE"
+          },
+          {
+            "accountId": "acc1",
+            "accountType": "MYRENAULT",
+            "accountStatus": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/vehicles",
+      "body": {
+        "vehicleLinks": [
+          {
+            "vin": "VF1AAAAA555777999",
+            "vehicleDetails": {
+              "model": {
+                "label": "ZOE"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v2/cars/VF1AAAAA555777999/battery-status",
+      "body": {
+        "data": {
+          "type": "Car",
+          "id": "VF1AAAAA555777999",
+          "attributes": {
+            "timestamp": "2020-01-12T21:40:16Z",
+            "batteryLevel": 60,
+            "batteryTemperature": 20,
+            "batteryAutonomy": 141,
+            "batteryCapacity": 0,
+            "batteryAvailableEnergy": 31,
+            "plugStatus": 1,
+            "chargingStatus": 1.0,
+            "chargingRemainingTime": 145,
+            "chargingInstantaneousPower": 27
+          }
+        }
+      }
+    },
+    {
+      "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1AAAAA555777999/cockpit",
+      "body": {
+        "data": {
+          "type": "Car",
+          "id": "VF1AAAAA555777999",
+          "attributes": {
+            "totalMileage": 49114.27
+          }
+        }
+      }
+    },
+    {
+      "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1AAAAA555777999/hvac-status",
+      "body": {
+        "data": {
+          "type": "Car",
+          "id": "VF1AAAAA555777999",
+          "attributes": {
+            "externalTemperature": 8.0,
+            "hvacStatus": "off"
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "r777999_battery": 60,
+    "r777999_plug": "Plugged in",
+    "r777999_charging": "Charging",
+    "r777999_odometer": 49114,
+    "r777999_outside": 8
+  },
+  "changes": [
+    {
+      "set": "r777999_start",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1AAAAA555777999/actions/charging-start"
+      }
+    },
+    {
+      "set": "r777999_preheat",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-wired-prod-1-euw1.wrd-aws.com/commerce/v1/accounts/acc1/kamereon/kca/car-adapter/v1/cars/VF1AAAAA555777999/actions/hvac-start"
+      }
+    }
+  ]
+}

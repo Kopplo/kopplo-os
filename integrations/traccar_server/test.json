@@ -1,0 +1,51 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "t",
+    "latitude": 55.6,
+    "longitude": 13.0,
+    "interval": 15
+  },
+  "seconds": 60,
+  "fine": [
+    "{}",
+    "[]",
+    "null"
+  ],
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8082/api/devices",
+      "body": [
+        {
+          "id": 3,
+          "name": "Trailer",
+          "status": "online",
+          "disabled": false,
+          "model": null
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50:8082/api/positions",
+      "body": [
+        {
+          "id": 9,
+          "deviceId": 3,
+          "latitude": 55.69,
+          "longitude": 13.0,
+          "speed": 10,
+          "attributes": {
+            "batteryLevel": 80,
+            "motion": true
+          }
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "d3_home": false,
+    "d3_distance": 10,
+    "d3_speed": 19,
+    "d3_battery": 80
+  }
+}

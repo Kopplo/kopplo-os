@@ -1,0 +1,56 @@
+{
+  "id": "renault",
+  "type": "integration",
+  "name": "Renault and Dacia",
+  "version": "1.0.0",
+  "description": "Renault and Dacia cars with My Renault or My Dacia, in Europe: battery, range, charging, mileage, fuel and temperature; start charging and preheat.",
+  "category": "car",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration renault",
+  "api": 3,
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "accounts.eu1.gigya.com",
+      "api-wired-prod-1-euw1.wrd-aws.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "country",
+      "label": "Country",
+      "type": "text",
+      "suggest": "country",
+      "required": true
+    },
+    {
+      "key": "temperature",
+      "label": "Preheat to (°C)",
+      "type": "number",
+      "min": 16,
+      "max": 26,
+      "default": 21
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "traccar_server",
+  "type": "integration",
+  "name": "Traccar",
+  "version": "1.0.0",
+  "description": "Trackers in cars, boats, trailers and pets through your own Traccar server: whether they are at home, how far away, speed and battery.",
+  "category": "car",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration traccar_server",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Traccar server, with its port",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "home",
+      "label": "Home reaches (m)",
+      "type": "number",
+      "min": 50,
+      "max": 2000,
+      "default": 150
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

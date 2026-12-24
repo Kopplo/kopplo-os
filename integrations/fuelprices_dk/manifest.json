@@ -1,0 +1,42 @@
+{
+  "id": "fuelprices_dk",
+  "type": "integration",
+  "name": "Fuel prices in Denmark",
+  "version": "1.0.0",
+  "description": "Petrol and diesel prices at chosen petrol stations in Denmark, from fuelprices.dk.",
+  "category": "car",
+  "countries": [
+    "DK"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration fuelprices_dk",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "fuelprices.dk"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "stations",
+      "label": "Numbers of the stations, with commas between",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 900,
+      "max": 3600,
+      "default": 3600
+    }
+  ]
+}
