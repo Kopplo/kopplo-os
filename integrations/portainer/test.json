@@ -1,0 +1,75 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "key": "abc",
+    "allow_control": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/endpoints/1/docker/containers/bb11/start",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/endpoints/1/docker/containers/aa86/stop",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/endpoints/1/docker/containers/json",
+      "body": [
+        {
+          "Id": "aa86",
+          "Names": [
+            "/web"
+          ],
+          "Image": "nginx:latest",
+          "State": "running"
+        },
+        {
+          "Id": "bb11",
+          "Names": [
+            "/db"
+          ],
+          "Image": "postgres:17",
+          "State": "exited"
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/api/endpoints",
+      "body": [
+        {
+          "Id": 1,
+          "Status": 1,
+          "Name": "local"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "c_web": true,
+    "c_db": false,
+    "running": 1,
+    "stopped": 1
+  },
+  "changes": [
+    {
+      "set": "c_web",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/endpoints/1/docker/containers/aa86/stop"
+      }
+    },
+    {
+      "set": "c_db",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/endpoints/1/docker/containers/bb11/start"
+      }
+    }
+  ]
+}

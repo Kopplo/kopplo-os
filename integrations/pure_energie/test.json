@@ -1,0 +1,53 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/meter/now",
+      "body": {
+        "status": "ok",
+        "elec": {
+          "power": {
+            "now": {
+              "value": 338,
+              "unit": "W",
+              "time": 1634749148
+            },
+            "min": {
+              "value": -7345,
+              "unit": "W",
+              "time": 1631360893
+            },
+            "max": {
+              "value": 13725,
+              "unit": "W",
+              "time": 1633749513
+            }
+          },
+          "import": {
+            "now": {
+              "value": 17762055,
+              "unit": "Wh",
+              "time": 1634749148
+            }
+          },
+          "export": {
+            "now": {
+              "value": 21214589,
+              "unit": "Wh",
+              "time": 1634749148
+            }
+          }
+        },
+        "gas": {}
+      }
+    }
+  ],
+  "expect": {
+    "grid": 338,
+    "bought": 17762.055,
+    "sold": 21214.589
+  }
+}

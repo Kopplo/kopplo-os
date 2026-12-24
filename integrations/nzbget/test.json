@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "user": "nzbget",
+    "password": "pw"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/jsonrpc",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/jsonrpc/status",
+      "body": {
+        "version": "1.1",
+        "result": {
+          "DownloadRate": 5200000,
+          "RemainingSizeMB": 2500,
+          "DownloadedSizeMB": 10000,
+          "FreeDiskSpaceMB": 512000,
+          "PostJobCount": 1,
+          "ServerStandBy": false,
+          "DownloadPaused": false
+        }
+      }
+    }
+  ],
+  "expect": {
+    "speed": 5.2,
+    "left": 2.5,
+    "done": 10,
+    "free": 512,
+    "post": 1,
+    "paused": false,
+    "idle": false
+  },
+  "changes": [
+    {
+      "set": "paused",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/jsonrpc",
+        "body": {
+          "method": "pausedownload"
+        }
+      }
+    }
+  ]
+}

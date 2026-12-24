@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "key": "abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v2?apikey=abc&cmd=get_activity",
+      "body": {
+        "response": {
+          "result": "success",
+          "message": null,
+          "data": {
+            "stream_count": "1",
+            "stream_count_direct_play": 1,
+            "stream_count_direct_stream": 0,
+            "stream_count_transcode": 0,
+            "total_bandwidth": 8400,
+            "lan_bandwidth": 8400,
+            "wan_bandwidth": 0,
+            "sessions": [
+              {
+                "title": "Pilot",
+                "full_title": "Show - Pilot",
+                "friendly_name": "Kim"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "streams": 1,
+    "bandwidth": 8.4,
+    "wan": 0,
+    "playing": "Show - Pilot (Kim)"
+  }
+}

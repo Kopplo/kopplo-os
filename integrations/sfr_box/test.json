@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/1.0/?method=system.getInfo",
+      "body": "<rsp stat=\"ok\" version=\"1.0\"><system product_id=\"NB6VAC-FXC-r0\" net_mode=\"router\" net_infra=\"adsl\" uptime=\"2353575\" alimvoltage=\"12251\" temperature=\"27560\"/></rsp>"
+    },
+    {
+      "url": "http://192.168.1.50/api/1.0/?method=wan.getInfo",
+      "body": "<rsp stat=\"ok\" version=\"1.0\"><wan status=\"up\" mode=\"adsl/routed\"/></rsp>"
+    },
+    {
+      "url": "http://192.168.1.50/api/1.0/?method=dsl.getInfo",
+      "body": "<rsp stat=\"ok\" version=\"1.0\"><dsl linemode=\"ADSL2+\" crc=\"0\" status=\"up\" noise_down=\"5.8\" noise_up=\"6.0\" rate_down=\"5549\" rate_up=\"187\"/></rsp>"
+    },
+    {
+      "url": "http://192.168.1.50/api/1.0/?method=ftth.getInfo",
+      "body": "<rsp stat=\"ok\" version=\"1.0\"><ftth status=\"down\" wanfibre=\"out\"/></rsp>"
+    }
+  ],
+  "expect": {
+    "temperature": 27.56,
+    "voltage": 12.251,
+    "uptime": 27.2,
+    "online": true,
+    "down": 5.549,
+    "up": 0.187,
+    "noise_down": 5.8,
+    "faults": 0,
+    "fibre": false,
+    "infra": "adsl"
+  }
+}

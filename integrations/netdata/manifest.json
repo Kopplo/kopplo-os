@@ -1,0 +1,41 @@
+{
+  "id": "netdata",
+  "type": "integration",
+  "name": "Netdata",
+  "version": "1.0.0",
+  "description": "A computer watched by Netdata: processor, memory, load, disk, network and alarms.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration netdata",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:19999",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "disk",
+      "label": "Disk to show",
+      "type": "text",
+      "default": "_"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

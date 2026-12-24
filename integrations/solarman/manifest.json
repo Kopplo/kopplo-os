@@ -1,0 +1,33 @@
+{
+  "id": "solarman",
+  "type": "integration",
+  "name": "Solarman",
+  "version": "1.0.0",
+  "description": "Solarman meters and plugs with open data: the smart plug SP-2W-EU, the P1 reader P1-2W and the clamp meter.",
+  "category": "meter",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration solarman and solarmanpv/solarman-opendata",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the device",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

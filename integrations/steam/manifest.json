@@ -1,0 +1,40 @@
+{
+  "id": "steam",
+  "type": "integration",
+  "name": "Steam",
+  "version": "1.0.0",
+  "description": "Who is online on Steam and what they play.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration steam_online",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.steampowered.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "Web API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "players",
+      "label": "SteamID64 numbers, with commas between",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

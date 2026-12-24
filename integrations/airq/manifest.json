@@ -1,0 +1,39 @@
+{
+  "id": "airq",
+  "type": "integration",
+  "name": "air-Q",
+  "version": "1.0.0",
+  "description": "The air-Q air analyser: health and performance index, carbon dioxide, dust, vapours, temperature, humidity, noise and more.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration airq",
+  "api": 6,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the air-Q",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

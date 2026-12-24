@@ -1,0 +1,26 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "password": "password"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/data",
+      "body": {
+        "id": "x",
+        "content": "AAECAwQFBgcICQoLDA0ODzhwPtrC4sRPkqyJnmoGljEhil/uNFyU6QY36Qc2fc7nbMFy0/dOrroX7sLmtxlQldTLUdwOVzWz+8OPtItP8C1aAiEbcM9qG+AUwUF6PQIcikKqc5Cq5UNiDNqLQXcqnoxYp797yP3dB33Q9gT4xCD9doxWHiM24U2oTJOqqTLB5I4qT8WtYj28tgaSP+vIbCqjbYgnxof6u5TB47Z0O5W4ZZvN5gcSqXYihgcUGB65gNR/nKPZEveJcq92DW/YYyT5QCmt5sZ/4lEZs0Zvvo3CY0NC31owBP9Zvr4aNbjmEL4hcMQoPEvGcQL69w7wyIykxwebKeX7zJGZsR+8yzf2qDWbyiXOFT4axvq+OhuFCbl3CjV3KdzrP2O7Qh2lE2wQbZZhaTSEbp0ryq9btIY="
+      }
+    }
+  ],
+  "expect": {
+    "health": 94.8,
+    "performance": 87.1,
+    "co2": 612,
+    "temperature": 21.4,
+    "humidity": 45.2,
+    "pm2_5": 2,
+    "sound": 41.5,
+    "status": "OK"
+  }
+}

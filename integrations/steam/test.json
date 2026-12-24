@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "key": "ABC",
+    "players": "12345678901234567"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/",
+      "body": {
+        "response": {
+          "players": [
+            {
+              "steamid": "12345678901234567",
+              "personaname": "testaccount1",
+              "personastate": 1,
+              "gameextrainfo": "The Witcher: Enhanced Edition"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "p12345678901234567_state": "Online",
+    "p12345678901234567_game": "The Witcher: Enhanced Edition"
+  }
+}

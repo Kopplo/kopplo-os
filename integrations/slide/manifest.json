@@ -1,0 +1,38 @@
+{
+  "id": "slide",
+  "type": "integration",
+  "name": "Slide curtains",
+  "version": "1.0.0",
+  "description": "Slide curtain motors at home: position, open, close and stop.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration slide_local",
+  "api": 7,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Slide",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "password",
+      "label": "Device code, for older firmware",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

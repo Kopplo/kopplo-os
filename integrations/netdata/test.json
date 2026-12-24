@@ -1,0 +1,124 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v1/data?after=-60&points=1&group=average&format=json&chart=system.cpu",
+      "body": {
+        "labels": [
+          "time",
+          "user",
+          "system",
+          "iowait"
+        ],
+        "data": [
+          [
+            1700000000,
+            8.2,
+            3.1,
+            0.4
+          ]
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/data?after=-60&points=1&group=average&format=json&chart=system.ram",
+      "body": {
+        "labels": [
+          "time",
+          "free",
+          "used",
+          "cached",
+          "buffers"
+        ],
+        "data": [
+          [
+            1700000000,
+            1000,
+            3000,
+            3500,
+            500
+          ]
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/data?after=-60&points=1&group=average&format=json&chart=system.load",
+      "body": {
+        "labels": [
+          "time",
+          "load1",
+          "load5",
+          "load15"
+        ],
+        "data": [
+          [
+            1700000000,
+            0.5,
+            0.42,
+            0.3
+          ]
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/data?after=-60&points=1&group=average&format=json&chart=disk_space._",
+      "body": {
+        "labels": [
+          "time",
+          "avail",
+          "used",
+          "reserved_for_root"
+        ],
+        "data": [
+          [
+            1700000000,
+            60,
+            40,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/data?after=-60&points=1&group=average&format=json&chart=system.net",
+      "body": {
+        "labels": [
+          "time",
+          "received",
+          "sent"
+        ],
+        "data": [
+          [
+            1700000000,
+            2500,
+            -800
+          ]
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/alarms",
+      "body": {
+        "alarms": {
+          "a": {
+            "status": "WARNING"
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "cpu": 11.3,
+    "memory": 37.5,
+    "load": 0.42,
+    "disk": 40,
+    "disk_free": 60,
+    "received": 2.5,
+    "sent": 0.8,
+    "critical": 0,
+    "warnings": 1
+  }
+}

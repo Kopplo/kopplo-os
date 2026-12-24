@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v1/endpoints/statuses",
+      "body": [
+        {
+          "key": "core_web",
+          "name": "Web",
+          "group": "Core",
+          "results": [
+            {
+              "success": true,
+              "status": 200,
+              "duration": 12500000
+            }
+          ]
+        },
+        {
+          "key": "core_mail",
+          "name": "Mail",
+          "group": "Core",
+          "results": [
+            {
+              "success": false,
+              "status": 500,
+              "duration": 45000000
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "down": 1,
+    "count": 2,
+    "s_core_web": true,
+    "s_core_web_ms": 13,
+    "s_core_mail": false
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8080/rpc/Plug.SetStatus?config=%7B%22switch_status%22%3A%22off%22%7D",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8080/rpc/Sys.GetConfig",
+      "body": {
+        "hostname": "admin",
+        "type": "SP-2W-EU"
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8080/rpc/Plug.GetData",
+      "body": {
+        "voltage": 230,
+        "electric_current": 0.5,
+        "positive_active_energy": 1.73,
+        "reverse_active_energy": 0,
+        "power": 115
+      }
+    },
+    {
+      "url": "http://192.168.1.50:8080/rpc/Plug.GetStatus",
+      "body": {
+        "switch_status": "on"
+      }
+    }
+  ],
+  "expect": {
+    "power": 115,
+    "voltage": 230,
+    "current": 0.5,
+    "bought": 1.73,
+    "on": true
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/rpc/Plug.SetStatus?config=%7B%22switch_status%22%3A%22off%22%7D"
+      }
+    }
+  ]
+}

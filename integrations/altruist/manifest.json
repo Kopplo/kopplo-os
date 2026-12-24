@@ -1,0 +1,32 @@
+{
+  "id": "altruist",
+  "type": "integration",
+  "name": "Altruist sensor",
+  "version": "1.0.0",
+  "description": "The Altruist air sensor from Robonomics: dust, temperature, humidity, pressure, noise and carbon dioxide.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration altruist",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the sensor",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

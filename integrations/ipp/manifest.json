@@ -1,0 +1,52 @@
+{
+  "id": "ipp",
+  "type": "integration",
+  "name": "Printers",
+  "version": "1.0.0",
+  "description": "Printers on the home network, whatever maker: state, ink or toner, pages printed and what is wrong.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration ipp and ctalkington/python-ipp",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the printer",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "min": 1,
+      "max": 65535,
+      "default": 631
+    },
+    {
+      "key": "path",
+      "label": "Path",
+      "type": "select",
+      "options": [
+        "/ipp/print",
+        "/ipp/printer",
+        "/ipp/port1",
+        "/"
+      ],
+      "default": "/ipp/print"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

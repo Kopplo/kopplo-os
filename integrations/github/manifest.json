@@ -1,0 +1,38 @@
+{
+  "id": "github",
+  "type": "integration",
+  "name": "GitHub",
+  "version": "1.0.0",
+  "description": "A project on GitHub: newest version, stars, open issues and pull requests, forks and the newest change.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration github",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "api.github.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "repository",
+      "label": "Project, such as home-assistant/core",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "Token, if the project is private",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}

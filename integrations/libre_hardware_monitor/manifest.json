@@ -1,0 +1,35 @@
+{
+  "id": "libre_hardware_monitor",
+  "type": "integration",
+  "name": "Libre Hardware Monitor",
+  "version": "1.0.0",
+  "description": "A Windows computer with Libre Hardware Monitor or Open Hardware Monitor: temperatures, loads, power and fans.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration libre_hardware_monitor",
+  "api": 7,
+  "memory_kb": 1024,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:8085",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

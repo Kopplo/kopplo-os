@@ -1,0 +1,50 @@
+{
+  "settings": {
+    "repository": "octocat/Hello-World"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.github.com/repos/octocat/Hello-World/releases/latest",
+      "body": {
+        "tag_name": "v1.0.0"
+      }
+    },
+    {
+      "url": "https://api.github.com/repos/octocat/Hello-World/commits",
+      "body": [
+        {
+          "commit": {
+            "message": "Fix all the bugs\n\nMore"
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://api.github.com/repos/octocat/Hello-World",
+      "body": {
+        "full_name": "octocat/Hello-World",
+        "stargazers_count": 9,
+        "forks_count": 4,
+        "open_issues_count": 6,
+        "subscribers_count": 3
+      }
+    },
+    {
+      "url": "https://api.github.com/search/issues",
+      "body": {
+        "total_count": 2,
+        "items": []
+      }
+    }
+  ],
+  "expect": {
+    "version": "v1.0.0",
+    "commit": "Fix all the bugs",
+    "stars": 9,
+    "pulls": 2,
+    "issues": 4,
+    "forks": 4,
+    "watchers": 3
+  }
+}

@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-303 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+322 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -196,10 +196,13 @@
 | [IoTaWatt](../integrations/iotawatt/README.md) | At home | [IoTaWatt](https://www.home-assistant.io/integrations/iotawatt/) | not yet |
 | [Iskra](../integrations/iskra/README.md) | At home | [iskra](https://www.home-assistant.io/integrations/iskra/) | not yet |
 | [P1 meter reader](../integrations/p1_meter/README.md) | At home | [DSMR Smart Meter](https://www.home-assistant.io/integrations/dsmr/) | not yet |
+| [P1 Monitor](../integrations/p1_monitor/README.md) | At home | [P1 Monitor](https://www.home-assistant.io/integrations/p1_monitor/) | not yet |
 | [Powerfox (poweropti)](../integrations/powerfox/README.md) | Internet | [Powerfox Cloud](https://www.home-assistant.io/integrations/powerfox/) | not yet |
 | [Powerfox at home (poweropti)](../integrations/powerfox_local/README.md) | At home | [Powerfox Local](https://www.home-assistant.io/integrations/powerfox_local/) | not yet |
+| [Pure Energie](../integrations/pure_energie/README.md) | At home | [Pure Energie](https://www.home-assistant.io/integrations/pure_energie/) | not yet |
 | [Refoss](../integrations/refoss/README.md) | At home | [Refoss](https://www.home-assistant.io/integrations/refoss/) | not yet |
 | [Schneider iEM3000](../integrations/schneider_iem/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
+| [Solarman](../integrations/solarman/README.md) | At home | [Solarman](https://www.home-assistant.io/integrations/solarman/) | not yet |
 | [Tibber Pulse at home](../integrations/tibber_pulse/README.md) | At home | [ha-tibber-pulse-local](https://github.com/marq24/ha-tibber-pulse-local), from the community | not yet |
 | [Usage per day, month and year](../addons/usage_meter/README.md) | At home | [Utility Meter](https://www.home-assistant.io/integrations/utility_meter/) | not yet |
 | [Volkszähler](../integrations/volkszaehler/README.md) | At home | [Volkszaehler](https://www.home-assistant.io/integrations/volkszaehler/) | not yet |
@@ -219,6 +222,8 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [air-Q](../integrations/airq/README.md) | At home | [air-Q](https://www.home-assistant.io/integrations/airq/) | not yet |
+| [Altruist sensor](../integrations/altruist/README.md) | At home | [Altruist](https://www.home-assistant.io/integrations/altruist/) | not yet |
 | [Buienradar](../integrations/buienradar/README.md) | Internet | [Buienradar](https://www.home-assistant.io/integrations/buienradar/) | not yet |
 | [Ecowitt](../integrations/ecowitt/README.md) | At home | [Ecowitt](https://www.home-assistant.io/integrations/ecowitt/) | not yet |
 | [Meteorologisk institutt (Yr)](../integrations/met_no/README.md) | Internet | [Meteorologisk institutt (Met.no)](https://www.home-assistant.io/integrations/met/) | not yet |
@@ -270,6 +275,7 @@
 | [OpenGarage](../integrations/opengarage/README.md) | At home | [OpenGarage](https://www.home-assistant.io/integrations/opengarage/) | not yet |
 | [Saunum](../integrations/saunum/README.md) | At home | [Saunum](https://www.home-assistant.io/integrations/saunum/) | not yet |
 | [Shelly](../integrations/shelly/README.md) | At home | [Shelly](https://www.home-assistant.io/integrations/shelly/) | RGBW2 |
+| [Slide curtains](../integrations/slide/README.md) | At home | [Slide Local](https://www.home-assistant.io/integrations/slide_local/) | not yet |
 | [Somfy TaHoma](../integrations/somfy_tahoma/README.md) | At home | [Overkiz](https://www.home-assistant.io/integrations/overkiz/) | not yet |
 | [Sonoff in DIY mode](../integrations/sonoff_diy/README.md) | At home | [SonoffLAN](https://github.com/AlexxIT/SonoffLAN), from the community | not yet |
 | [SwitchBot](../integrations/switchbot_cloud/README.md) | Internet | [SwitchBot Cloud](https://www.home-assistant.io/integrations/switchbot_cloud/) | not yet |
@@ -339,6 +345,7 @@
 | [Snapcast](../integrations/snapcast/README.md) | At home | [Snapcast](https://www.home-assistant.io/integrations/snapcast/) | not yet |
 | [Sonos](../integrations/sonos/README.md) | At home | [Sonos](https://www.home-assistant.io/integrations/sonos/) | not yet |
 | [Sony Bravia TV](../integrations/braviatv/README.md) | At home | [Sony Bravia TV](https://www.home-assistant.io/integrations/braviatv/) | not yet |
+| [Steam](../integrations/steam/README.md) | Internet | [Steam](https://www.home-assistant.io/integrations/steam_online/) | not yet |
 | [Volumio](../integrations/volumio/README.md) | At home | [Volumio](https://www.home-assistant.io/integrations/volumio/) | not yet |
 | [WiiM and LinkPlay](../integrations/linkplay/README.md) | At home | [LinkPlay](https://www.home-assistant.io/integrations/linkplay/) | not yet |
 | [Yamaha MusicCast](../integrations/musiccast/README.md) | At home | [MusicCast](https://www.home-assistant.io/integrations/yamaha_musiccast/) | not yet |
@@ -350,23 +357,33 @@
 |---|---|---|---|
 | [AdGuard Home](../integrations/adguard/README.md) | At home | [AdGuard Home](https://www.home-assistant.io/integrations/adguard/) | not yet |
 | [APC UPS (apcupsd)](../integrations/apcupsd/README.md) | At home | [APC UPS Daemon](https://www.home-assistant.io/integrations/apcupsd/) | not yet |
+| [Gatus](../integrations/gatus/README.md) | At home and internet | [Gatus](https://www.home-assistant.io/integrations/gatus/) | not yet |
 | [Glances](../integrations/glances/README.md) | At home | [Glances](https://www.home-assistant.io/integrations/glances/) | not yet |
 | [Immich](../integrations/immich/README.md) | At home and internet | [Immich](https://www.home-assistant.io/integrations/immich/) | not yet |
 | [Jellyfin](../integrations/jellyfin/README.md) | At home and internet | [Jellyfin](https://www.home-assistant.io/integrations/jellyfin/) | not yet |
+| [Libre Hardware Monitor](../integrations/libre_hardware_monitor/README.md) | At home and internet | [Libre Hardware Monitor](https://www.home-assistant.io/integrations/libre_hardware_monitor/) | not yet |
+| [LibreNMS](../integrations/librenms/README.md) | At home and internet | [LibreNMS](https://www.home-assistant.io/integrations/librenms/) | not yet |
 | [Lidarr](../integrations/lidarr/README.md) | At home and internet | [Lidarr](https://www.home-assistant.io/integrations/lidarr/) | not yet |
 | [MikroTik](../integrations/mikrotik/README.md) | At home | [MikroTik](https://www.home-assistant.io/integrations/mikrotik/) | not yet |
+| [Netdata](../integrations/netdata/README.md) | At home and internet | [Netdata](https://www.home-assistant.io/integrations/netdata/) | not yet |
 | [Nextcloud](../integrations/nextcloud/README.md) | At home and internet | [Nextcloud](https://www.home-assistant.io/integrations/nextcloud/) | not yet |
 | [NextDNS](../integrations/nextdns/README.md) | Internet | [NextDNS](https://www.home-assistant.io/integrations/nextdns/) | not yet |
+| [NZBGet](../integrations/nzbget/README.md) | At home and internet | [NZBGet](https://www.home-assistant.io/integrations/nzbget/) | not yet |
 | [Paperless-ngx](../integrations/paperless_ngx/README.md) | At home and internet | [Paperless-ngx](https://www.home-assistant.io/integrations/paperless_ngx/) | not yet |
 | [Pi-hole](../integrations/pi_hole/README.md) | At home | [Pi-hole](https://www.home-assistant.io/integrations/pi_hole/) | not yet |
 | [Plex](../integrations/plex/README.md) | At home and internet | [Plex Media Server](https://www.home-assistant.io/integrations/plex/) | not yet |
+| [Portainer](../integrations/portainer/README.md) | At home and internet | [Portainer](https://www.home-assistant.io/integrations/portainer/) | not yet |
 | [Proxmox VE](../integrations/proxmoxve/README.md) | At home | [Proxmox VE](https://www.home-assistant.io/integrations/proxmoxve/) | not yet |
 | [qBittorrent](../integrations/qbittorrent/README.md) | At home and internet | [qBittorrent](https://www.home-assistant.io/integrations/qbittorrent/) | not yet |
 | [Radarr](../integrations/radarr/README.md) | At home and internet | [Radarr](https://www.home-assistant.io/integrations/radarr/) | not yet |
 | [SABnzbd](../integrations/sabnzbd/README.md) | At home and internet | [SABnzbd](https://www.home-assistant.io/integrations/sabnzbd/) | not yet |
+| [SFR Box](../integrations/sfr_box/README.md) | At home | [SFR Box](https://www.home-assistant.io/integrations/sfr_box/) | not yet |
+| [SMLIGHT SLZB](../integrations/smlight/README.md) | At home | [SMLIGHT SLZB](https://www.home-assistant.io/integrations/smlight/) | not yet |
 | [Sonarr](../integrations/sonarr/README.md) | At home and internet | [Sonarr](https://www.home-assistant.io/integrations/sonarr/) | not yet |
 | [Syncthing](../integrations/syncthing/README.md) | At home and internet | [Syncthing](https://www.home-assistant.io/integrations/syncthing/) | not yet |
 | [Synology NAS](../integrations/synology_dsm/README.md) | At home | [Synology DSM](https://www.home-assistant.io/integrations/synology_dsm/) | not yet |
+| [Tailscale](../integrations/tailscale/README.md) | Internet | [Tailscale](https://www.home-assistant.io/integrations/tailscale/) | not yet |
+| [Tautulli](../integrations/tautulli/README.md) | At home and internet | [Tautulli](https://www.home-assistant.io/integrations/tautulli/) | not yet |
 | [Transmission](../integrations/transmission/README.md) | At home and internet | [Transmission](https://www.home-assistant.io/integrations/transmission/) | not yet |
 | [UniFi Network](../integrations/unifi/README.md) | At home | [UniFi Network](https://www.home-assistant.io/integrations/unifi/) | not yet |
 | [UPS with NUT](../integrations/nut/README.md) | At home | [Network UPS Tools (NUT)](https://www.home-assistant.io/integrations/nut/) | not yet |
@@ -433,7 +450,9 @@
 | [Bluetooth sensors](../integrations/bluetooth/README.md) | At home | [BTHome](https://www.home-assistant.io/integrations/bthome/) | not yet |
 | [ESPHome](../integrations/esphome/README.md) | At home | [ESPHome](https://www.home-assistant.io/integrations/esphome/) | not yet |
 | [Fully Kiosk Browser](../integrations/fully_kiosk/README.md) | At home | [Fully Kiosk Browser](https://www.home-assistant.io/integrations/fully_kiosk/) | not yet |
+| [GitHub](../integrations/github/README.md) | Internet | [GitHub](https://www.home-assistant.io/integrations/github/) | not yet |
 | [KNX](../integrations/knx/README.md) | At home | [KNX](https://www.home-assistant.io/integrations/knx/) | not yet |
 | [LaMetric Time](../integrations/lametric/README.md) | At home | [LaMetric](https://www.home-assistant.io/integrations/lametric/) | not yet |
 | [MQTT](../integrations/mqtt/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
+| [Printers](../integrations/ipp/README.md) | At home | [Internet Printing Protocol (IPP)](https://www.home-assistant.io/integrations/ipp/) | not yet |
 | [Webhook](../integrations/webhook/README.md) | At home | [Webhook](https://www.home-assistant.io/integrations/webhook/) | not yet |

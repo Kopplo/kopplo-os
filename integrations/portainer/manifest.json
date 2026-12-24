@@ -1,0 +1,47 @@
+{
+  "id": "portainer",
+  "type": "integration",
+  "name": "Portainer",
+  "version": "1.0.0",
+  "description": "Containers in Portainer: which are running, starting and stopping them, and how many there are.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration portainer",
+  "api": 7,
+  "memory_kb": 512,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as https://192.168.1.50:9443",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "allow_control",
+      "label": "Allow starting and stopping containers",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

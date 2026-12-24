@@ -1,0 +1,34 @@
+{
+  "id": "tailscale",
+  "type": "integration",
+  "name": "Tailscale",
+  "version": "1.0.0",
+  "description": "The devices in your Tailscale network: whether each is connected, has an update waiting, and when its key ends.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration tailscale",
+  "api": 3,
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "api.tailscale.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API access token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

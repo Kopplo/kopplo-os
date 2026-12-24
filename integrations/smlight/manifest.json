@@ -1,0 +1,42 @@
+{
+  "id": "smlight",
+  "type": "integration",
+  "name": "SMLIGHT SLZB",
+  "version": "1.0.0",
+  "description": "SMLIGHT SLZB Zigbee adapters: temperatures, memory, how long the socket has been open, lamps, night mode and restarts.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration smlight",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the adapter",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "user",
+      "label": "User name, if one is set",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password, if one is set",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}
