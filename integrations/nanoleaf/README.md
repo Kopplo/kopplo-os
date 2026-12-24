@@ -1,7 +1,16 @@
 # Nanoleaf
 
 **In Home Assistant:** [Nanoleaf](https://www.home-assistant.io/integrations/nanoleaf/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can change:** Light (on and off), Brightness (0 to 100 %), Colour temperature (1200 to 6500 K), Effect (Northern Lights, Forest).
+
+**An idea:** Light up at sunset, or when a door opens.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

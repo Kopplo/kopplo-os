@@ -1,7 +1,18 @@
 # Alfen Eve
 
 **In Home Assistant:** [alfen_wallbox](https://github.com/leeyuentuen/alfen_wallbox), from the community  
+**Compared with:** version 3.0.0 (`02d35d5`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Voltage, phase 1 to 3 (V), Current, phase 1 to 3 (A), Charging power (W), Energy in total (kWh), Status.
+
+**You can change:** Highest current (0 to 32 A).
+
+**An idea:** Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

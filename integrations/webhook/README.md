@@ -1,7 +1,16 @@
 # Webhook
 
 **In Home Assistant:** [Webhook](https://www.home-assistant.io/integrations/webhook/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Air humidity, Temperature (°C), Door, Calls, Note, Battery (%).
+
+It only reads; nothing can be changed.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

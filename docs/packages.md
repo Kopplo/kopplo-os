@@ -39,7 +39,7 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
 ```
 
 - `type`: `integration`, `addon` or `script`. A script is a small program of the owner's own and is shown in the Lab.
-- `category`: `energy_price`, `weather`, `heating`, `ventilation`, `charging`, `solar_battery`, `meter`, `energy`, `light`, `home` (plugs, switches and bridges), `climate`, `notification` or `other`.
+- `category`: `heating`, `ventilation`, `climate`, `solar_battery`, `charging`, `car` (cars and fuel), `energy_price`, `meter`, `energy`, `weather`, `light`, `home` (plugs, sensors and bridges), `appliance`, `water`, `garden`, `security`, `media`, `network`, `calendar`, `travel`, `notification`, `helper` or `other`. The owner looks in these when adding.
 - `countries`: two letter codes when it only works in some countries. Empty means everywhere.
 - All texts are in English. `id` and `key` never change, because other packages and the owner's rules depend on them.
 - `discover`: how the hub recognises the device on the home network, by the mDNS service it announces: `_hue._tcp`, or `_http._tcp:shelly` when only the ones whose name begins so belong to you. The owner then sees it under "Found on your network". One setting needs `suggest` with `address`, or `addresses` for a list with commas. For devices that announce nothing there is `GET /shelly mac`: when the owner presses "Search the network", the hub asks every address for `/shelly`, and whoever answers with JSON that has `mac` in it is yours.
@@ -190,7 +190,16 @@ Everything that can be changed needs a line in `changes`, with what has to go to
 
 ## README.md
 
-`tools/new.py` makes it. The order is always the same, because the [list of integrations](integrations.md) and the website are made from it: the name, what it is called **In Home Assistant** with a link (or `no counterpart`), whether it was **Tried on a real device** (`not yet`, or the model), *Before you start*, and *Compared with Home Assistant*. Values, settings and permissions are filled in by the website. Run `python3 tools/docs.py` after a change.
+`tools/new.py` makes it. The order is always the same, because the [list of integrations](integrations.md) and the website are made from it: the name, what it is called **In Home Assistant** with a link (or `no counterpart`), which version yours was **Compared with**, whether it was **Tried on a real device** (`not yet`, or the model), *What you get*, *Before you start*, and *Compared with Home Assistant*. Say in the last one what Home Assistant has more and why it was left out. The owner reads this page on the hub before adding.
+
+*What you get* is written for you, from what the test shows:
+
+```sh
+VALUES=/tmp/values.txt ./build-tests/kopplo_tests package
+python3 tools/docs.py --values /tmp/values.txt
+```
+
+**Compared with** is `Home Assistant 2026.12.3`, or for a community integration its version and the commit, ``version 1.4.0 (`1a2b3c4`)``. Once a week `tools/upstream.py` looks for integrations that have changed since then, and keeps the list in an issue. When you have looked at the changes, `python3 tools/upstream.py --seen my_meter` notes the new version.
 
 ## Translations
 

@@ -39,6 +39,13 @@
 | [Systemair SAVE](../integrations/systemair_save/README.md) | At home | [systemair](https://github.com/AN3Orik/systemair), from the community | not yet |
 | [Östberg HERU](../integrations/ostberg_heru/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | HERU with IQC |
 
+## Air conditioning and indoor air
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Airthings](../integrations/airthings/README.md) | Internet | [Airthings](https://www.home-assistant.io/integrations/airthings/) | not yet |
+| [Sensibo](../integrations/sensibo/README.md) | Internet | [Sensibo](https://www.home-assistant.io/integrations/sensibo/) | not yet |
+
 ## Solar and batteries
 
 | Name | Reached | In Home Assistant | Tried on a real device |
@@ -106,6 +113,18 @@
 | [Webasto Unite and Vestel EVC04](../integrations/webasto_unite/README.md) | At home | no counterpart | not yet |
 | [Zaptec](../integrations/zaptec/README.md) | Internet | [zaptec](https://github.com/custom-components/zaptec), from the community | not yet |
 
+## Electricity prices
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Elpriset just nu](../integrations/elprisetjustnu/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | yes |
+| [Energi Data Service](../integrations/energi_data_service/README.md) | Internet | [energidataservice](https://github.com/MTrab/energidataservice), from the community | not yet |
+| [Energy-Charts](../integrations/energy_charts/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | yes |
+| [Hva koster strømmen](../integrations/hvakosterstrommen/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
+| [Nord Pool](../integrations/nordpool/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
+| [Spot-hinta.fi](../integrations/spot_hinta/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
+| [Tibber](../integrations/tibber/README.md) | Internet | [Tibber](https://www.home-assistant.io/integrations/tibber/) | not yet |
+
 ## Meters
 
 | Name | Reached | In Home Assistant | Tried on a real device |
@@ -123,32 +142,19 @@
 | [Schneider iEM3000](../integrations/schneider_iem/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
 | [YouLess](../integrations/youless/README.md) | At home | [YouLess](https://www.home-assistant.io/integrations/youless/) | not yet |
 
-## Electricity prices
+## Energy
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
-| [Elpriset just nu](../integrations/elprisetjustnu/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | yes |
-| [Energi Data Service](../integrations/energi_data_service/README.md) | Internet | [energidataservice](https://github.com/MTrab/energidataservice), from the community | not yet |
-| [Energy-Charts](../integrations/energy_charts/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | yes |
-| [Hva koster strømmen](../integrations/hvakosterstrommen/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
-| [Nord Pool](../integrations/nordpool/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
-| [Spot-hinta.fi](../integrations/spot_hinta/README.md) | Internet | [Nord Pool](https://www.home-assistant.io/integrations/nordpool/) | not yet |
-| [Tibber](../integrations/tibber/README.md) | Internet | [Tibber](https://www.home-assistant.io/integrations/tibber/) | not yet |
+| [Cheapest hours](../addons/cheapest_hours/README.md) | At home | no counterpart | yes |
 
-## Weather
+## Weather and air
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [Meteorologisk institutt (Yr)](../integrations/met_no/README.md) | Internet | [Meteorologisk institutt (Met.no)](https://www.home-assistant.io/integrations/met/) | not yet |
 | [Open-Meteo](../integrations/open_meteo/README.md) | Internet | [Open-Meteo](https://www.home-assistant.io/integrations/open_meteo/) | yes |
 | [SMHI](../integrations/smhi/README.md) | Internet | [SMHI](https://www.home-assistant.io/integrations/smhi/) | not yet |
-
-## Air conditioning and indoor air
-
-| Name | Reached | In Home Assistant | Tried on a real device |
-|---|---|---|---|
-| [Airthings](../integrations/airthings/README.md) | Internet | [Airthings](https://www.home-assistant.io/integrations/airthings/) | not yet |
-| [Sensibo](../integrations/sensibo/README.md) | Internet | [Sensibo](https://www.home-assistant.io/integrations/sensibo/) | not yet |
 
 ## Lights
 
@@ -173,12 +179,6 @@
 | [Tasmota](../integrations/tasmota/README.md) | At home | [Tasmota](https://www.home-assistant.io/integrations/tasmota/) | not yet |
 | [Telldus Live](../integrations/telldus_live/README.md) | Internet | [Telldus Live](https://www.home-assistant.io/integrations/tellduslive/) | not yet |
 | [TP-Link Kasa plugs](../integrations/tplink_kasa/README.md) | At home | [TP-Link Smart Home](https://www.home-assistant.io/integrations/tplink/) | not yet |
-
-## Energy
-
-| Name | Reached | In Home Assistant | Tried on a real device |
-|---|---|---|---|
-| [Cheapest hours](../addons/cheapest_hours/README.md) | At home | no counterpart | yes |
 
 ## Messages
 

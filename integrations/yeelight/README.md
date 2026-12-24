@@ -1,7 +1,16 @@
 # Yeelight
 
 **In Home Assistant:** [Yeelight](https://www.home-assistant.io/integrations/yeelight/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can change:** On (on and off), Brightness (1 to 100 %), Colour temperature (1700 to 6500 K).
+
+**An idea:** Light up at sunset, or when a door opens.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

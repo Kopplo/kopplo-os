@@ -1,7 +1,18 @@
 # Shelly
 
 **In Home Assistant:** [Shelly](https://www.home-assistant.io/integrations/shelly/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** RGBW2
+
+## What you get
+
+**You can read:** Power (W), Energy (kWh), Power, phase A (W), Power 1 to 2 (W), Energy 1 to 2 (kWh), Temperature (°C).
+
+**You can change:** Switch (on and off), Switch 1 to 2 (on and off).
+
+**An idea:** Turn things on by time, price or another value.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

@@ -3,6 +3,16 @@
 **In Home Assistant:** no counterpart  
 **Tried on a real device:** not yet
 
+## What you get
+
+**You can read:** Status, Current, phase 1 to 3 (A), Charging power (W).
+
+**You can change:** Highest current (0 to 32 A).
+
+**An idea:** Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
+
 ## Before you start
 
 Turn on Modbus TCP and *power management by an external system* in the charger's web page.

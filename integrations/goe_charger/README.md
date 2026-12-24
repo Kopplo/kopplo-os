@@ -1,7 +1,18 @@
 # go-e Charger
 
 **In Home Assistant:** [ha-goecharger-api2](https://github.com/marq24/ha-goecharger-api2), from the community  
+**Compared with:** version 2026.11.3 (`f62d723`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Charger status, Charging power (W), Energy this time (kWh), Energy in total (kWh), Charging current, phase 1 to 3 (A), Allowed to charge.
+
+**You can change:** Charging mode (Automatic, Stopped, Charge), Current limit (6 to 32 A).
+
+**An idea:** Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

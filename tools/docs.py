@@ -3,29 +3,109 @@
 
   docs.py                          writes docs/integrations.md from the manifests and READMEs
   docs.py --check                  only checks that every package is documented and the list is up to date
-  docs.py --site FOLDER [--values FILE]
-                                   the website, as plain files. Needs "pip install markdown". The file comes from
+  docs.py --values FILE            also writes "What you get" in the READMEs, or checks it. The file comes from
                                    VALUES=FILE ./build-tests/kopplo_tests package, and tells what each package shows
+  docs.py --site FOLDER [--values FILE]
+                                   the website, as plain files. Needs "pip install markdown"
 """
 import argparse, collections, html, json, pathlib, re, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "https://github.com/Kopplo/kopplo-os"
-CATEGORIES = {"heating": "Heat pumps and heating", "ventilation": "Ventilation", "solar_battery": "Solar and batteries", "charging": "Car chargers",
-              "meter": "Meters", "energy_price": "Electricity prices", "weather": "Weather", "climate": "Air conditioning and indoor air", "light": "Lights",
-              "home": "Plugs, sensors and bridges", "energy": "Energy", "notification": "Messages", "other": "Other"}
+CATEGORIES = {"heating": "Heat pumps and heating", "ventilation": "Ventilation", "climate": "Air conditioning and indoor air", "solar_battery": "Solar and batteries",
+              "charging": "Car chargers", "car": "Cars and fuel", "energy_price": "Electricity prices", "meter": "Meters", "energy": "Energy", "weather": "Weather and air",
+              "light": "Lights", "home": "Plugs, sensors and bridges", "appliance": "Appliances and printers", "water": "Water", "garden": "Garden and pool", "security": "Locks and alarms",
+              "media": "Music and TV", "network": "Network and computers", "calendar": "Calendars and lists", "travel": "Travel", "notification": "Messages", "helper": "Helpers", "other": "Other"}
 WAYS = {"home": "At home", "internet": "Internet", "both": "At home and internet"}
 DOCS = {"start": "Get started", "integrations": None, "packages": "Write a package", "architecture": "How it works inside", "ai": "AI access", "releases": "Releases", "roadmap": "What comes later"}
-FACTS = re.compile(r"^# (?P<title>.+)\n\n\*\*In Home Assistant:\*\* (?P<ha>.+?)  \n\*\*Tried on a real device:\*\* (?P<tried>.+)\n\n(?P<body>## Before you start\n.+\n## Compared with Home Assistant\n.+)", re.S)
+FACTS = re.compile(r"^# (?P<title>.+)\n\n\*\*In Home Assistant:\*\* (?P<ha>.+?)  \n(?:\*\*Compared with:\*\* (?P<than>.+?)  \n)?\*\*Tried on a real device:\*\* (?P<tried>[^\n]+)\n\n(?:## What you get\n\n(?P<get>.+?)\n\n)?(?P<body>## Before you start\n.+\n## Compared with Home Assistant\n.+)", re.S)
 
-def packages(wrong):
+# What the owner can do with it: the first that fits the category and a value that can be changed, or one that is read.
+IDEAS = [
+    ("charging", True, r"current|power|limit", "Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap."),
+    ("charging", True, r"", "Let an automation start charging when electricity is cheap, or when the sun gives more than the house needs."),
+    ("charging", False, r"", "See what the car takes beside the rest of the house, and get a message when it is full."),
+    ("heating", True, r"hot water|tap water", "Heat the water when electricity is cheapest, and lower the heating while you are away."),
+    ("heating", True, r"", "Lower the heating in the expensive hours, or while you are away."),
+    ("heating", False, r"", "Follow temperatures in the history, and get a message when something is not as it should be."),
+    ("ventilation", True, r"", "Air more when the humidity or the carbon dioxide rises, and less while you are away."),
+    ("ventilation", False, r"", "Follow the air and its temperatures in the history."),
+    ("climate", True, r"", "Cool with solar power, and turn it down when nobody is at home."),
+    ("climate", False, r"humidity|dioxide|co2|pm|°?temperature", "Start the ventilation when the air gets bad, or get a message about it."),
+    ("solar_battery", True, r"", "Charge the battery in the cheap hours and use it in the expensive ones."),
+    ("solar_battery", False, r"grid|battery", "Start the car charger or the water heater when the sun gives more than the house needs."),
+    ("solar_battery", False, r"", "Compare the days in the history, and start something when the sun shines."),
+    ("energy_price", False, r"", "Run the heat pump, the car charger or the dishwasher in the cheapest hours. The add-on *Cheapest hours* picks them."),
+    ("meter", False, r"power|current", "Keep the house below its main fuse, and use what the sun gives instead of selling it."),
+    ("meter", False, r"", "Follow the use day by day in the history."),
+    ("weather", False, r"wind|rain|warning|precipitation", "Roll in the awning when it blows, or leave out the watering when it rains."),
+    ("weather", False, r"", "Prepare the heating for the cold, or air when the air outside is good."),
+    ("light", True, r"", "Light up at sunset, or when a door opens."),
+    ("home", True, r"", "Turn things on by time, price or another value."),
+    ("car", False, r"battery|charge", "Charge until the car has what it needs, at the cheapest time."),
+    ("car", False, r"", "Get a message when the price is right, or when something is due."),
+    ("appliance", False, r"", "Get a message when the machine is ready."),
+    ("water", False, r"", "Get a message when water runs that should not."),
+    ("garden", True, r"", "Leave out the watering when rain is on its way, or send the mower home."),
+    ("security", False, r"", "Lower the heating and turn off the lights when the house is locked."),
+    ("media", True, r"", "Turn everything off with one automation at night."),
+    ("network", False, r"", "Get a message when something is down."),
+    ("calendar", False, r"", "Get a message the evening before."),
+    ("travel", False, r"", "See on the wall when it is time to leave."),
+]
+
+def shown(values):
+    """The values with their unit and what they can be set to. Names that differ only in a number are told once."""
+    out = collections.OrderedDict()
+    for v in values:
+        n = v["name"][:1].upper() + v["name"][1:]
+        what = None
+        if v["change"]:
+            what = {"switch": "on and off", "button": "press", "select": ", ".join(map(str, v.get("options", []))), "text": "a text"}.get(v["type"])
+            if what is None: what = f"{v['min']:g} to {v['max']:g} {v['unit']}".strip() if "min" in v and "max" in v else "yes"
+        numbers = [int(x) for x in re.findall(r"\b\d\b", n)]
+        x = out.setdefault((re.sub(r"\b\d\b", "#", n), what is not None), {"name": n, "unit": v["unit"], "what": what, "last": numbers})
+        if numbers and numbers[-1] > x["last"][-1]: x["last"] = numbers
+    for x in out.values():
+        first = re.findall(r"\b\d\b", x["name"])
+        if first and x["last"] and int(first[-1]) < x["last"][-1]:
+            at = x["name"].rindex(first[-1])
+            x["name"] = f"{x['name'][:at + 1]} to {x['last'][-1]}{x['name'][at + 1:]}"
+    return list(out.values())
+
+def what_you_get(p, values):
+    all, lines = shown(values), []
+    read, change = [x for x in all if x["what"] is None], [x for x in all if x["what"]]
+    if read:
+        many = [x["name"] + (f" ({x['unit']})" if x["unit"] else "") for x in read]
+        lines.append("**You can read:** " + ", ".join(many[:45]) + (f" and {len(many) - 45} more" if len(many) > 45 else "") + ".")
+    if change:
+        many = [x["name"] + (f" ({x['what']})" if len(x["what"]) < 120 else "") for x in change]
+        lines.append("**You can change:** " + ", ".join(many[:45]) + (f" and {len(many) - 45} more" if len(many) > 45 else "") + ".")
+    elif p["category"] != "notification": lines.append("It only reads; nothing can be changed.")
+    for c, changes, names, idea in IDEAS:
+        if c == p["category"] and any(re.search(names, x["name"], re.I) for x in (change if changes else read)):
+            lines.append("**An idea:** " + idea)
+            break
+    return "\n\n".join(lines + ["The list comes from a test with an example. Yours may show more or less, depending on the model."])
+
+def packages(wrong, values=None, write=False):
     out = []
     for kind in ("integrations", "addons"):
         for folder in sorted(p for p in (ROOT / kind).iterdir() if p.is_dir()):
             m = json.loads((folder / "manifest.json").read_text("utf-8"))
             readme = folder / "README.md"
-            f = FACTS.match(readme.read_text("utf-8")) if readme.is_file() else None
-            if not f:
+            text = readme.read_text("utf-8") if readme.is_file() else ""
+            f = FACTS.match(text)
+            if f and values is not None and m["id"] in values:
+                made = what_you_get(m, values[m["id"]])
+                if made != f["get"] and write:
+                    text = text.replace(f"## What you get\n\n{f['get']}\n\n", "", 1) if f["get"] else text
+                    text = text.replace("## Before you start\n", f"## What you get\n\n{made}\n\n## Before you start\n", 1)
+                    readme.write_text(text, "utf-8")
+                    f = FACTS.match(text)
+                elif made != f["get"]: wrong.append(f"{kind}/{folder.name}/README.md: \"What you get\" is out of date, run docs.py with --values")
+            if not f or not f["than"] and not f["ha"].startswith("no counterpart"):
                 wrong.append(f"{kind}/{folder.name}/README.md: is missing, or is not in the order that docs/packages.md describes")
                 continue
             rights = m.get("permissions", {})
@@ -125,22 +205,15 @@ def website(out, all, values):
         if rights.get("read"): may.append("read values of other packages")
         if rights.get("control"): may.append("change values of other packages")
         place = f"integrations/{p['id']}"
-        facts = [("Kind", e(CATEGORIES[p["category"]])), ("In Home Assistant", text(p["ha"], p["path"], up)[3:-4]), ("Tried on a real device", text(p["tried"], p["path"], up)[3:-4]),
+        facts = [("Kind", e(CATEGORIES[p["category"]])), ("In Home Assistant", text(p["ha"], p["path"], up)[3:-4]), *([("Compared with", text(p["than"], p["path"], up)[3:-4])] if p["than"] else []), ("Tried on a real device", text(p["tried"], p["path"], up)[3:-4]),
                  ("Reached", WAYS[p["way"]]), ("Countries", ", ".join(p.get("countries", [])) or "All"), ("May", e("; ".join(may)) or "nothing outside the hub"),
                  ("Memory", f"at most {p.get('memory_kb', 128)} KB of the hub's large memory"), ("Version", e(p["version"]))]
-        body = f"<h1>{e(p['title'])}</h1>\n<p class=\"lead\">{e(p['description'])}</p>\n" + '<table class="facts">' + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in facts) + "</table>" + text(p["body"], p["path"], up)
+        rows = [[e(x["name"]), e(x["unit"]), e(x["what"] or "–")] for x in shown(values.get(p["id"], []))]
+        idea = re.search(r"^\*\*An idea:\*\*.+$", p["get"] or "", re.M)
+        get = "<h2>What you get</h2>" + (text(idea[0], p["path"], up) if idea else "") + table(["Value", "Unit", "Can be changed"], rows) + "<p class=dim>From a test with an example. Yours may show more or less, depending on the model.</p>" if rows else ""
+        body = f"<h1>{e(p['title'])}</h1>\n<p class=\"lead\">{e(p['description'])}</p>\n" + '<table class="facts">' + "".join(f"<tr><th>{a}</th><td>{b}</td></tr>" for a, b in facts) + "</table>" + get + text(p["body"], p["path"], up)
         if p.get("settings"):
             body += "<h2>What you fill in</h2><ul>" + "".join(f"<li>{e(s['label'])}{'' if s.get('required') else ' <span class=dim>(can be left as it is)</span>'}</li>" for s in p["settings"]) + "</ul>"
-        rows = collections.OrderedDict()
-        for v in values.get(p["id"], []):
-            n = v["name"][:1].upper() + v["name"][1:]
-            what = "–"
-            if v["change"]:
-                what = {"switch": "on and off", "button": "press", "select": ", ".join(e(str(o)) for o in v.get("options", [])), "text": "a text"}.get(v["type"])
-                if what is None: what = f"{v['min']:g} to {v['max']:g} {e(v['unit'])}" if "min" in v and "max" in v else "yes"
-            rows.setdefault((n, v["type"]), [e(n), e(v["unit"]), what])
-        if rows:
-            body += "<h2>Values</h2><p>From the tests, with an example of a device. Yours can have more or fewer.</p>" + table(["Value", "Unit", "Can be changed"], rows.values())
         body += f'<h2>More</h2><ul><li><a href="{REPO}/tree/main/{p["path"]}">The code of this package</a></li><li><a href="{REPO}/issues/new/choose">Say how it works for you, or report a fault</a></li><li><a href="{REPO}/edit/main/{p["path"]}/README.md">Improve this page</a></li></ul>'
         page(out, place, f"{p['title']} and Kopplo OS", body, "integrations/", p["description"])
 
@@ -168,15 +241,16 @@ def main():
     a.add_argument("--values", metavar="FILE")
     a = a.parse_args()
     wrong = []
-    all = packages(wrong)
+    lines = pathlib.Path(a.values).read_text("utf-8").splitlines() if a.values else []
+    values = {k: v for l in lines for k, v in json.loads(l).items()}
+    all = packages(wrong, values, not a.check)
     made, file = catalog(all), ROOT / "docs/integrations.md"
     if a.check:
         if not file.is_file() or file.read_text("utf-8") != made: wrong.append("docs/integrations.md is out of date: run python3 tools/docs.py")
     else: file.write_text(made, "utf-8")
     if wrong: sys.exit("\n".join(wrong))
     if a.site:
-        lines = pathlib.Path(a.values).read_text("utf-8").splitlines() if a.values else []
-        website(pathlib.Path(a.site), all, {k: v for l in lines for k, v in json.loads(l).items()})
+        website(pathlib.Path(a.site), all, values)
     print(f"{len(all)} packages are documented")
 
 if __name__ == "__main__":

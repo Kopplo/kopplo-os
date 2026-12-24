@@ -1,7 +1,18 @@
 # Daikin (air heat pump)
 
 **In Home Assistant:** [Daikin AC](https://www.home-assistant.io/integrations/daikin/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Indoor temperature (°C), Outdoor temperature (°C), Compressor (Hz).
+
+**You can change:** On (on and off), Mode (Automatic, Heating, Cooling, Drying, Fan), Set temperature (10 to 32 °C), Fan (Automatic, Silent, 1, 2, 3, 4, 5).
+
+**An idea:** Lower the heating in the expensive hours, or while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

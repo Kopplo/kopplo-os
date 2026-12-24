@@ -1,7 +1,18 @@
 # Mitsubishi Ecodan (MELCloud)
 
 **In Home Assistant:** [MELCloud](https://www.home-assistant.io/integrations/melcloud/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** Ecodan air-to-water heat pump
+
+## What you get
+
+**You can read:** Works on, Outdoor temperature (°C), Supply line (°C), Return line (°C), Hot water (°C), Room 2 (°C).
+
+**You can change:** Heat pump on (on and off), Hot water, set to (40 to 60 °C), Heat water now (on and off), Heats by (Room temperature, Fixed supply temperature, Weather curve), Supply line, set to (25 to 60 °C), Room 2, set to (10 to 30 °C).
+
+**An idea:** Heat the water when electricity is cheapest, and lower the heating while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

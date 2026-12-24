@@ -1,7 +1,16 @@
 # KNX
 
 **In Home Assistant:** [KNX](https://www.home-assistant.io/integrations/knx/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Bedroom (°C), Boiler (W), Boiler energy (kWh), Doorbell, Terrace (lx).
+
+**You can change:** Kitchen (on and off), Hall (0 to 100 %), Bedroom target (5 to 35 °C), Living room (Open, Close).
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

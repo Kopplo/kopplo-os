@@ -1,0 +1,29 @@
+# Once a week: which Home Assistant integrations have changed since ours were compared with them? The list is kept in one issue.
+name: Follow Home Assistant
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: upstream
+jobs:
+  look:
+    if: github.repository == 'Kopplo/kopplo-os'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Changes in Home Assistant to look at
+        run: |
+          python3 tools/upstream.py > list.md
+          number=$(gh issue list --state open --author "app/github-actions" --json number,title --jq ".[] | select(.title == env.TITLE) | .number" | head -1)
+          if [ -s list.md ]; then
+            if [ -n "$number" ]; then gh issue edit "$number" --body-file list.md
+            else gh issue create --title "$TITLE" --body-file list.md; fi
+          elif [ -n "$number" ]; then gh issue close "$number" --comment "All integrations are up to date with Home Assistant."; fi

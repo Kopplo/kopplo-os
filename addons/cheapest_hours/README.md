@@ -3,6 +3,14 @@
 **In Home Assistant:** no counterpart  
 **Tried on a real device:** yes
 
+## What you get
+
+**You can read:** Cheapest period now, Cheapest period starts.
+
+It only reads; nothing can be changed.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
+
 ## Before you start
 
 First add an integration with electricity prices.

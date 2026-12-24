@@ -1,7 +1,18 @@
 # HeishaMon (Panasonic Aquarea)
 
 **In Home Assistant:** [heishamon-homeassistant](https://github.com/kamaradclimber/heishamon-homeassistant), from the community  
+**Compared with:** version 2.16.5 (`d7942d6`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Outdoor (°C), Return (°C), Supply line (°C), Supply line, wanted (°C), Hot water (°C), Zone 1 (°C), Compressor (Hz), Water flow (L/min), Running time (h), Starts, Defrosting, Fault, Power (W), Heat power (W).
+
+**You can change:** On (on and off), Mode (Heat, Cool, Automatic, Hot water, Heat and hot water, Cool and hot water, Automatic and hot water), Quiet mode (Off, Quiet, Quieter, Quietest), Hot water, wanted (40 to 65 °C), Make hot water now (on and off), Heating curve, shift (-5 to 5 K).
+
+**An idea:** Heat the water when electricity is cheapest, and lower the heating while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

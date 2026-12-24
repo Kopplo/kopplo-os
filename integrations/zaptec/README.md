@@ -1,7 +1,18 @@
 # Zaptec
 
 **In Home Assistant:** [zaptec](https://github.com/custom-components/zaptec), from the community  
+**Compared with:** version 0.8.8 (`d289c14`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Charger status, Charging power (W), Energy this time (kWh), Energy in total (kWh), Allowed current (A), Charging current, phase 1 to 3 (A), Voltage, phase 1 to 3 (V), Charger online.
+
+**You can change:** Charging allowed (on and off), Highest current (0 to 32 A), Lowest current (0 to 32 A).
+
+**An idea:** Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

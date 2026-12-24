@@ -1,7 +1,18 @@
 # OpenDTU (Hoymiles)
 
 **In Home Assistant:** [MQTT](https://www.home-assistant.io/integrations/mqtt/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Solar power (W), Solar energy today (kWh), Solar energy in total (kWh), In contact, Producing, Limit (%).
+
+It only reads; nothing can be changed.
+
+**An idea:** Compare the days in the history, and start something when the sun shines.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

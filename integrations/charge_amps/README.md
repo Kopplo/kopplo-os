@@ -1,7 +1,18 @@
 # Charge Amps
 
 **In Home Assistant:** [hass-chargeamps](https://github.com/kirei/hass-chargeamps), from the community  
+**Compared with:** version 2.5.0 (`6c549cf`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Status, Energy this time (kWh), Charging power (W).
+
+**You can change:** Mode (On, Off, Schedule), Highest current (6 to 32 A), Lock the cable (on and off).
+
+**An idea:** Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

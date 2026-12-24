@@ -1,7 +1,18 @@
 # P1 meter (DSMR)
 
 **In Home Assistant:** [DSMR Smart Meter](https://www.home-assistant.io/integrations/dsmr/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Energy from the grid, tariff 1 to 2 (kWh), Energy to the grid, tariff 1 to 2 (kWh), Power from the grid (kW), Power to the grid (kW), Voltage L1 (V), Voltage L2 (V), Voltage L3 (V), Current L1 (A), Current L2 (A), Current L3 (A), Power L1 (kW), Power to the grid L1 (kW), Power L2 (kW), Power L3 (kW), Gas (m³), Water (m³).
+
+It only reads; nothing can be changed.
+
+**An idea:** Keep the house below its main fuse, and use what the sun gives instead of selling it.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

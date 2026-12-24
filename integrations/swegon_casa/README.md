@@ -1,7 +1,18 @@
 # Swegon CASA
 
 **In Home Assistant:** [swegon_modbus](https://github.com/majorfrog/swegon_modbus), from the community  
+**Compared with:** version 0.0.4 (`1bd6508`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Change the filter, Alarm, Outdoor air (°C), Supply air (°C), Extract air (°C), Exhaust air (°C), Room (°C), CO2 (ppm), Humidity (%), Status, Supply fan (%), Extract fan (%).
+
+**You can change:** Mode (Stopped, Away, Home, Boost, Travelling), Travelling mode (on and off), Temperature (13 to 25 °C), Fireplace (on and off).
+
+**An idea:** Air more when the humidity or the carbon dioxide rises, and less while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

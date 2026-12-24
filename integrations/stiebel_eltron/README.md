@@ -1,7 +1,18 @@
 # Stiebel Eltron and Tecalor
 
 **In Home Assistant:** [STIEBEL ELTRON](https://www.home-assistant.io/integrations/stiebel_eltron/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Humidity (%), Outdoor (°C), Heating circuit (°C), Heating circuit, wanted (°C), Supply line (°C), Return (°C), Buffer tank (°C), Hot water (°C), Heat source (°C), Fault, Heat for heating today (kWh), Heat for heating in total (kWh), Heat for hot water in total (kWh), Electricity for heating today (kWh), Electricity for heating in total (kWh), Electricity for hot water in total (kWh).
+
+**You can change:** Mode (Emergency, Standby, Program, Comfort, Eco, Only hot water), Room temperature, comfort (5 to 30 °C), Room temperature, eco (5 to 30 °C), Hot water, comfort (10 to 60 °C), Hot water, eco (10 to 60 °C).
+
+**An idea:** Heat the water when electricity is cheapest, and lower the heating while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

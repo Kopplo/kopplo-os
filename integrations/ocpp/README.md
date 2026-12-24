@@ -1,7 +1,18 @@
 # OCPP charger
 
 **In Home Assistant:** [ocpp](https://github.com/lbbrhzn/ocpp), from the community  
+**Compared with:** version 0.11.2 (`a272e46`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** State, Energy (kWh), Power (W), Current L1 (A), Voltage L1 (V), Car battery (%).
+
+**You can change:** Charging (on and off), Current limit (6 to 32 A).
+
+**An idea:** Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

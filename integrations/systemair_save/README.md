@@ -1,7 +1,18 @@
 # Systemair SAVE
 
 **In Home Assistant:** [systemair](https://github.com/AN3Orik/systemair), from the community  
+**Compared with:** version 1.0.37 (`03b100d`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Outdoor air (°C), Supply air (°C), Extract air (°C), Set temperature (°C), Humidity in the extract air (%), Mode, Supply fan (%), Extract fan (%), Heat recovery (%), Days until the filter change (d), Alarm.
+
+It only reads; nothing can be changed.
+
+**An idea:** Follow the air and its temperatures in the history.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

@@ -1,7 +1,18 @@
 # Schneider iEM3000
 
 **In Home Assistant:** [Modbus](https://www.home-assistant.io/integrations/modbus/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Current, phase 1 to 3 (A), Voltage, phase 1 to 3 (V), Power, phase 1 to 3 (W), Power (W), Frequency (Hz), Energy bought (kWh), Energy sold (kWh).
+
+It only reads; nothing can be changed.
+
+**An idea:** Keep the house below its main fuse, and use what the sun gives instead of selling it.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

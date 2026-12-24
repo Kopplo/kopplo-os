@@ -1,7 +1,18 @@
 # Sensibo
 
 **In Home Assistant:** [Sensibo](https://www.home-assistant.io/integrations/sensibo/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Temperature (°C), Humidity (%), Fan.
+
+**You can change:** On (on and off), Set temperature (10 to 32 °C), Mode (Automatic, Heating, Cooling, Drying, Fan).
+
+**An idea:** Cool with solar power, and turn it down when nobody is at home.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

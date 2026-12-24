@@ -3,6 +3,16 @@
 **In Home Assistant:** no counterpart  
 **Tried on a real device:** not yet
 
+## What you get
+
+**You can read:** Status, Current, phase 1 to 3 (A), Temperature of the electronics (°C), Voltage, phase 1 to 3 (V), Charging power (W), Energy in total (kWh).
+
+**You can change:** Highest current (0 to 16 A).
+
+**An idea:** Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
+
 ## Before you start
 
 The Energy Control has RS485: connect it to an adapter for the network and give the charger a bus number with its switches; speed 19200, even parity. The Amperfied connect.home has a network socket and the number 255.

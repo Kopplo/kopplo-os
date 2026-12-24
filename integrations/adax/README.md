@@ -1,7 +1,18 @@
 # Adax heaters
 
 **In Home Assistant:** [Adax](https://www.home-assistant.io/integrations/adax/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Temperature (°C), Energy (kWh).
+
+**You can change:** Wanted temperature (5 to 35 °C), Heating (on and off).
+
+**An idea:** Lower the heating in the expensive hours, or while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

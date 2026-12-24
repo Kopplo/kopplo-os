@@ -1,7 +1,18 @@
 # CTC EcoZenith and EcoPart
 
 **In Home Assistant:** [ctc-ecozenith-hacs](https://github.com/mskorge/ctc-ecozenith-hacs), from the community  
+**Compared with:** version 0.2.3 (`8f0c573`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Outdoor (°C), Hot water (°C), Supply line (°C), Supply line, wanted (°C), Return (°C), Status, Out of the heat pump (°C), Into the heat pump (°C), Degree minutes, Electric heater (kW), Compressor (rps), Room (°C), Tank, lower (°C), Tank, upper (°C), Power (kW).
+
+**You can change:** Hot water (Economy, Normal, Comfort), Room temperature, wanted (10 to 30 °C).
+
+**An idea:** Heat the water when electricity is cheapest, and lower the heating while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

@@ -1,7 +1,18 @@
 # NIBE S series
 
 **In Home Assistant:** [Nibe Heat Pump](https://www.home-assistant.io/integrations/nibe_heatpump/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Outdoor temperature (BT1) (°C), Supply line (BT2) (°C), Return line (BT3) (°C), Calculated supply line (°C), Room (BT50) (°C), Hot water, top (BT7) (°C), Hot water, charging (BT6) (°C), Brine in (BT10) (°C), Brine out (BT11) (°C), Works on, Compressor speed (Hz), Power used (W), Additional heat (kW), Alarm number, Degree minutes.
+
+**You can change:** Heating, offset (-10 to 10), Heating curve (0 to 15), Room, set to (5 to 30 °C), Hot water demand (Small, Medium, Large, Smart control), Operating mode (Automatic, Manual, Additional heat only).
+
+**An idea:** Heat the water when electricity is cheapest, and lower the heating while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

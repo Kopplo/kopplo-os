@@ -18,6 +18,7 @@ write("test.json", {"now": 1798027200, "settings": {}, "answers": [], "expect": 
 write("README.md", f"""# {name}
 
 **In Home Assistant:** [Name](https://www.home-assistant.io/integrations/name/)  
+**Compared with:** Home Assistant 2026.12  
 **Tried on a real device:** not yet
 
 ## Before you start

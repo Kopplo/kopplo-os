@@ -1,7 +1,14 @@
 # Telegram
 
 **In Home Assistant:** [Telegram bot](https://www.home-assistant.io/integrations/telegram_bot/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can change:** Send a message (a text).
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

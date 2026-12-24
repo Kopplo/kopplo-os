@@ -1,7 +1,18 @@
 # Garo Wallbox
 
 **In Home Assistant:** [garo_wallbox](https://github.com/sockless-coding/garo_wallbox), from the community  
+**Compared with:** version 2026.9.0 (`8a978d2`)  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Status, Charging power (W), Charging current (A), Energy this time (kWh), Energy in total (kWh), Temperature (°C).
+
+**You can change:** Mode (On, Off, Timetable), Highest current (6 to 16 A).
+
+**An idea:** Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 

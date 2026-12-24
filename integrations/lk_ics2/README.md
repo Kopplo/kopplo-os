@@ -3,6 +3,16 @@
 **In Home Assistant:** no counterpart  
 **Tried on a real device:** ICS.2 with eleven rooms
 
+## What you get
+
+**You can read:** Average room temperature (°C), Rooms that are being heated, Temperature (°C), Heating.
+
+**You can change:** Set to (5 to 35 °C).
+
+**An idea:** Lower the heating in the expensive hours, or while you are away.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
+
 ## Before you start
 
 1. Connect the ICS.2 unit to the home network and give it a fixed address.

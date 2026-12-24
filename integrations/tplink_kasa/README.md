@@ -1,7 +1,18 @@
 # TP-Link Kasa plugs
 
 **In Home Assistant:** [TP-Link Smart Home](https://www.home-assistant.io/integrations/tplink/)  
+**Compared with:** Home Assistant 2026.12.3  
 **Tried on a real device:** not yet
+
+## What you get
+
+**You can read:** Power (W), Energy (kWh), Voltage (V), Current (A), Wi-Fi signal (dBm).
+
+**You can change:** On (on and off).
+
+**An idea:** Turn things on by time, price or another value.
+
+The list comes from a test with an example. Yours may show more or less, depending on the model.
 
 ## Before you start
 
