@@ -1,0 +1,45 @@
+{
+  "id": "saunum",
+  "type": "integration",
+  "name": "Saunum",
+  "version": "1.0.0",
+  "description": "Saunum sauna climate units: session, temperature, fan, lamp, door and alarms.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration saunum and mettolen/pysaunum",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the sauna",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Modbus number of the device",
+      "type": "number",
+      "min": 0,
+      "max": 255,
+      "default": 1
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    },
+    {
+      "key": "allow_start",
+      "label": "Allow the hub to start the sauna",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

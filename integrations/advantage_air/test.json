@@ -1,0 +1,259 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:2025/setThings",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setLights",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22zones%22%3A%7B%22z02%22%3A%7B%22setTemp%22%3A21%7D%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22zones%22%3A%7B%22z01%22%3A%7B%22setTemp%22%3A21%7D%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22zones%22%3A%7B%22z02%22%3A%7B%22state%22%3A%22open%22%7D%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22zones%22%3A%7B%22z01%22%3A%7B%22state%22%3A%22close%22%7D%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22freshAirStatus%22%3A%22on%22%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22setTemp%22%3A22%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22fan%22%3A%22low%22%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22mode%22%3A%22cool%22%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22state%22%3A%22off%22%7D%7D%7D",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:2025/getSystemData",
+      "body": {
+        "aircons": {
+          "ac1": {
+            "info": {
+              "aaAutoFanModeEnabled": false,
+              "climateControlModeEnabled": false,
+              "climateControlModeIsRunning": false,
+              "countDownToOff": 10,
+              "countDownToOn": 0,
+              "fan": "high",
+              "filterCleanStatus": 0,
+              "freshAirStatus": "off",
+              "mode": "vent",
+              "myAutoModeEnabled": false,
+              "myAutoModeIsRunning": false,
+              "myZone": 1,
+              "name": "myzone",
+              "setTemp": 24,
+              "state": "on"
+            },
+            "zones": {
+              "z01": {
+                "error": 0,
+                "maxDamper": 100,
+                "measuredTemp": 25,
+                "minDamper": 0,
+                "motion": 20,
+                "motionConfig": 2,
+                "name": "Zone open with Sensor",
+                "number": 1,
+                "rssi": 40,
+                "setTemp": 24,
+                "state": "open",
+                "type": 1,
+                "value": 100
+              },
+              "z02": {
+                "error": 0,
+                "maxDamper": 100,
+                "measuredTemp": 25,
+                "minDamper": 0,
+                "motion": 21,
+                "motionConfig": 2,
+                "name": "Zone closed with Sensor",
+                "number": 2,
+                "rssi": 10,
+                "setTemp": 24,
+                "state": "close",
+                "type": 1,
+                "value": 0
+              }
+            }
+          }
+        },
+        "myLights": {
+          "lights": {
+            "101": {
+              "id": "101",
+              "name": "Light B",
+              "value": 50,
+              "state": "on"
+            }
+          }
+        },
+        "myThings": {
+          "things": {
+            "200": {
+              "buttonType": "upDown",
+              "id": "200",
+              "name": "Blind 1",
+              "value": 100
+            }
+          }
+        },
+        "system": {
+          "name": "testname"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50:2025/set",
+      "body": {
+        "ack": true
+      }
+    }
+  ],
+  "expect": {
+    "ac1_on": true,
+    "ac1_mode": "Fan only",
+    "ac1_fan": "High",
+    "ac1_target": 24,
+    "ac1_z01_open": true,
+    "ac1_z01_temperature": 25,
+    "light_101": true,
+    "light_101_level": 50,
+    "thing_200": true
+  },
+  "changes": [
+    {
+      "set": "ac1_on",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22state%22%3A%22off%22%7D%7D%7D"
+      }
+    },
+    {
+      "set": "ac1_mode",
+      "to": "Cool",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22mode%22%3A%22cool%22%7D%7D%7D"
+      }
+    },
+    {
+      "set": "ac1_fan",
+      "to": "Low",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22fan%22%3A%22low%22%7D%7D%7D"
+      }
+    },
+    {
+      "set": "ac1_target",
+      "to": 22,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22setTemp%22%3A22%7D%7D%7D"
+      }
+    },
+    {
+      "set": "ac1_fresh",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22info%22%3A%7B%22freshAirStatus%22%3A%22on%22%7D%7D%7D"
+      }
+    },
+    {
+      "set": "ac1_z01_open",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22zones%22%3A%7B%22z01%22%3A%7B%22state%22%3A%22close%22%7D%7D%7D%7D"
+      }
+    },
+    {
+      "set": "ac1_z02_open",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22zones%22%3A%7B%22z02%22%3A%7B%22state%22%3A%22open%22%7D%7D%7D%7D"
+      }
+    },
+    {
+      "set": "ac1_z01_target",
+      "to": 21,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22zones%22%3A%7B%22z01%22%3A%7B%22setTemp%22%3A21%7D%7D%7D%7D"
+      }
+    },
+    {
+      "set": "ac1_z02_target",
+      "to": 21,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setAircon?json=%7B%22ac1%22%3A%7B%22zones%22%3A%7B%22z02%22%3A%7B%22setTemp%22%3A21%7D%7D%7D%7D"
+      }
+    },
+    {
+      "set": "light_101",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setLights"
+      }
+    },
+    {
+      "set": "light_101_level",
+      "to": 80,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setLights"
+      }
+    },
+    {
+      "set": "thing_200",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:2025/setThings"
+      }
+    }
+  ]
+}

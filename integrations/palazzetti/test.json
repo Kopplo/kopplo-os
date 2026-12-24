@@ -1,0 +1,112 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "allow_start": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=SET%20RFAN%201",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=SET%20SETP%2022",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=SET%20POWR%204",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=CMD%20OFF",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=GET%20STDT",
+      "body": {
+        "INFO": {},
+        "SUCCESS": true,
+        "DATA": {
+          "STOVETYPE": 1,
+          "FAN2TYPE": 2,
+          "MAINTPROBE": 0,
+          "UICONFIG": 0,
+          "SPLMIN": 12,
+          "SPLMAX": 30,
+          "PSENSTYPE": 0
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=GET%20ALLS",
+      "body": {
+        "INFO": {},
+        "SUCCESS": true,
+        "DATA": {
+          "STATUS": 6,
+          "LSTATUS": 6,
+          "SETP": 21,
+          "PWR": 2,
+          "T1": 19.4,
+          "F2L": 3,
+          "PQT": 53
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=",
+      "body": {
+        "SUCCESS": true,
+        "DATA": {}
+      }
+    }
+  ],
+  "expect": {
+    "status": "Burning",
+    "problem": false,
+    "on": true,
+    "power": 2,
+    "target": 21,
+    "temperature": 19.4,
+    "fan": 3,
+    "pellets": 53
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=CMD%20OFF"
+      }
+    },
+    {
+      "set": "power",
+      "to": 4,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=SET%20POWR%204"
+      }
+    },
+    {
+      "set": "target",
+      "to": 22,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=SET%20SETP%2022"
+      }
+    },
+    {
+      "set": "fan",
+      "to": 1,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cgi-bin/sendmsg.lua?cmd=SET%20RFAN%201"
+      }
+    }
+  ]
+}

@@ -618,6 +618,8 @@ static void test_every_package() {
           if (data.compare(0, want.size(), want) != 0 || !f.links.count(id)) continue;
           auto h = f.links[id].tell;
           if (!say.empty()) h(id, LinkEvent::Data, type, say);
+          // "closes": true: the device ends the connection after each answer.
+          if ((t["closes"] | false) && f.links.erase(id)) h(id, LinkEvent::Closed, 0, "closed");
           break;
         }
         for (JsonArray a : t["esphome"][std::to_string(type)].as<JsonArray>())

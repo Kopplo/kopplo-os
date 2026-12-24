@@ -1,0 +1,53 @@
+{
+  "id": "huum",
+  "type": "integration",
+  "name": "Huum",
+  "version": "1.0.0",
+  "description": "Huum saunas: temperature, wanted temperature, door, lamp and heating.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration huum and frwickst/pyhuum",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "sauna.huum.eu"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    },
+    {
+      "key": "start_at",
+      "label": "Temperature at the start (°C)",
+      "type": "number",
+      "min": 40,
+      "max": 110,
+      "default": 80
+    },
+    {
+      "key": "allow_start",
+      "label": "Allow the hub to start the sauna",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

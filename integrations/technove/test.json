@@ -1,0 +1,95 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/station/control/partage",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/station/control/stop",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/station/set/automatic",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/station/get/info",
+      "body": {
+        "voltageIn": 238,
+        "voltageOut": 238,
+        "maxStationCurrent": 32,
+        "maxCurrent": 24,
+        "current": 23.75,
+        "network_ssid": "Connecting...",
+        "id": "AA:AA:AA:AA:AA:BB",
+        "auto_charge": false,
+        "highChargePeriodActive": false,
+        "normalPeriodActive": false,
+        "maxChargePourcentage": 0.9,
+        "isBatteryProtected": false,
+        "inSharingMode": false,
+        "energySession": 12.34,
+        "energyTotal": 1234,
+        "version": "1.82",
+        "rssi": -82,
+        "name": "TechnoVE Station",
+        "lastCharge": "1701072080,0,17.39\n",
+        "time": 1701000000,
+        "isUpToDate": true,
+        "isSessionActive": true,
+        "conflictInSharingConfig": false,
+        "isStaticIp": false,
+        "status": 67
+      }
+    }
+  ],
+  "expect": {
+    "status": "Charging",
+    "power": 5652.5,
+    "session": 12.34,
+    "energy": 1234,
+    "limit": 24,
+    "auto": false,
+    "charge": true
+  },
+  "changes": [
+    {
+      "set": "auto",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/station/set/automatic",
+        "body": {
+          "activated": true
+        }
+      }
+    },
+    {
+      "set": "charge",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/station/control/stop"
+      }
+    },
+    {
+      "set": "limit",
+      "to": 20,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/station/control/partage",
+        "body": {
+          "stationNumber": 1,
+          "current": 20
+        }
+      }
+    }
+  ]
+}

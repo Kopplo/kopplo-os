@@ -1,0 +1,108 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "allow_start": true
+  },
+  "seconds": 60,
+  "registers": {
+    "0": [
+      1
+    ],
+    "2": [
+      120,
+      10,
+      80,
+      2,
+      1
+    ],
+    "100": [
+      64,
+      0,
+      36000,
+      3,
+      0
+    ],
+    "200": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "expect": {
+    "session": true,
+    "target": 80,
+    "duration": 120,
+    "fan_duration": 10,
+    "fan": "Medium",
+    "light": true,
+    "temperature": 64,
+    "hours": 36000,
+    "heaters": 3,
+    "door": false,
+    "alarm_door": false,
+    "alarm_sensor": false,
+    "alarm_cutoff": false,
+    "alarm_inside": false,
+    "alarm_short": false,
+    "alarm_open": false
+  },
+  "changes": [
+    {
+      "set": "session",
+      "to": false,
+      "writes": {
+        "0": [
+          0
+        ]
+      }
+    },
+    {
+      "set": "target",
+      "to": 79,
+      "writes": {
+        "4": [
+          79
+        ]
+      }
+    },
+    {
+      "set": "duration",
+      "to": 110,
+      "writes": {
+        "2": [
+          110
+        ]
+      }
+    },
+    {
+      "set": "fan_duration",
+      "to": 9,
+      "writes": {
+        "3": [
+          9
+        ]
+      }
+    },
+    {
+      "set": "fan",
+      "to": "High",
+      "writes": {
+        "5": [
+          3
+        ]
+      }
+    },
+    {
+      "set": "light",
+      "to": false,
+      "writes": {
+        "6": [
+          0
+        ]
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-293 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+303 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -32,6 +32,7 @@
 | [NIBE S series](../integrations/nibe_s_series/README.md) | At home | [Nibe Heat Pump](https://www.home-assistant.io/integrations/nibe_heatpump/) | not yet |
 | [Nobø Energy Control](../integrations/nobo_hub/README.md) | At home | [Nobø Ecohub](https://www.home-assistant.io/integrations/nobo_hub/) | not yet |
 | [Ouman EH-800](../integrations/ouman_eh_800/README.md) | At home | [Ouman EH-800](https://www.home-assistant.io/integrations/ouman_eh_800/) | not yet |
+| [Palazzetti stoves](../integrations/palazzetti/README.md) | At home | [Palazzetti](https://www.home-assistant.io/integrations/palazzetti/) | not yet |
 | [Roth Touchline](../integrations/roth_touchline/README.md) | At home | [Roth Touchline](https://www.home-assistant.io/integrations/touchline/) | not yet |
 | [Stiebel Eltron and Tecalor](../integrations/stiebel_eltron/README.md) | At home | [STIEBEL ELTRON](https://www.home-assistant.io/integrations/stiebel_eltron/) | not yet |
 | [tado](../integrations/tado/README.md) | Internet | [Tado](https://www.home-assistant.io/integrations/tado/) | not yet |
@@ -42,12 +43,15 @@
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [Airzone](../integrations/airzone/README.md) | At home | [Airzone](https://www.home-assistant.io/integrations/airzone/) | not yet |
+| [Danfoss Air](../integrations/danfoss_air/README.md) | At home | [Danfoss Air](https://www.home-assistant.io/integrations/danfoss_air/) | not yet |
 | [Dantherm and Pluggit](../integrations/dantherm/README.md) | At home | [dantherm](https://github.com/Tvalley71/dantherm), from the community | not yet |
 | [Duco](../integrations/duco/README.md) | At home | [Duco](https://www.home-assistant.io/integrations/duco/) | not yet |
 | [Flexit Nordic](../integrations/flexit/README.md) | At home | [Flexit Nordic (BACnet)](https://www.home-assistant.io/integrations/flexit_bacnet/) | not yet |
 | [Gree and brands made by Gree](../integrations/gree/README.md) | At home | [Gree Climate](https://www.home-assistant.io/integrations/gree/) | not yet |
+| [Helty Flow](../integrations/helty/README.md) | At home | [Helty Flow](https://www.home-assistant.io/integrations/helty/) | not yet |
 | [Komfovent](../integrations/komfovent/README.md) | At home | [hass-komfovent](https://github.com/lnagel/hass-komfovent), from the community | not yet |
 | [Nilan](../integrations/nilan/README.md) | At home | [nilan](https://github.com/veista/nilan), from the community | not yet |
+| [Renson Endura Delta](../integrations/renson/README.md) | At home | [Renson](https://www.home-assistant.io/integrations/renson/) | not yet |
 | [Swegon CASA](../integrations/swegon_casa/README.md) | At home | [swegon_modbus](https://github.com/majorfrog/swegon_modbus), from the community | not yet |
 | [Systemair SAVE](../integrations/systemair_save/README.md) | At home | [systemair](https://github.com/AN3Orik/systemair), from the community | not yet |
 | [Östberg HERU](../integrations/ostberg_heru/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | HERU with IQC |
@@ -56,10 +60,12 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [Advantage Air](../integrations/advantage_air/README.md) | At home | [Advantage Air](https://www.home-assistant.io/integrations/advantage_air/) | not yet |
 | [AirGradient](../integrations/airgradient/README.md) | At home | [AirGradient](https://www.home-assistant.io/integrations/airgradient/) | not yet |
 | [Airthings](../integrations/airthings/README.md) | Internet | [Airthings](https://www.home-assistant.io/integrations/airthings/) | not yet |
 | [Awair](../integrations/awair/README.md) | At home | [Awair](https://www.home-assistant.io/integrations/awair/) | not yet |
 | [Comfort and dew point](../addons/comfort/README.md) | At home | [Mold Indicator](https://www.home-assistant.io/integrations/mold_indicator/) | not yet |
+| [CoolMasterNet](../integrations/coolmaster/README.md) | At home | [CoolMasterNet](https://www.home-assistant.io/integrations/coolmaster/) | not yet |
 | [Humidity control](../addons/humidity_control/README.md) | At home | [Generic hygrostat](https://www.home-assistant.io/integrations/generic_hygrostat/) | not yet |
 | [Sensibo](../integrations/sensibo/README.md) | Internet | [Sensibo](https://www.home-assistant.io/integrations/sensibo/) | not yet |
 | [Thermostat](../addons/thermostat/README.md) | At home | [Generic Thermostat](https://www.home-assistant.io/integrations/generic_thermostat/) | not yet |
@@ -132,6 +138,7 @@
 | [Schneider EVlink Pro](../integrations/schneider_evlink/README.md) | At home | no counterpart | not yet |
 | [SolaX charger](../integrations/solax_charger/README.md) | At home | [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus), from the community | not yet |
 | [Sungrow charger](../integrations/sungrow_charger/README.md) | At home | no counterpart | not yet |
+| [TechnoVE](../integrations/technove/README.md) | At home | [TechnoVE](https://www.home-assistant.io/integrations/technove/) | not yet |
 | [Tesla Wall Connector](../integrations/tesla_wall_connector/README.md) | At home | [Tesla Wall Connector](https://www.home-assistant.io/integrations/tesla_wall_connector/) | not yet |
 | [V2C Trydan](../integrations/v2c_trydan/README.md) | At home | [V2C](https://www.home-assistant.io/integrations/v2c/) | not yet |
 | [Victron EV Charging Station](../integrations/victron_evcs/README.md) | At home | [hass-victron](https://github.com/sfstar/hass-victron), from the community | not yet |
@@ -254,11 +261,14 @@
 | [FRITZ!Box smart home](../integrations/fritzbox/README.md) | At home | [FRITZ!SmartHome](https://www.home-assistant.io/integrations/fritzbox/) | not yet |
 | [Home Assistant](../integrations/home_assistant/README.md) | At home | no counterpart | not yet |
 | [Hunter Douglas PowerView](../integrations/powerview/README.md) | At home | [Hunter Douglas PowerView](https://www.home-assistant.io/integrations/hunterdouglas_powerview/) | not yet |
+| [Huum](../integrations/huum/README.md) | Internet | [Huum](https://www.home-assistant.io/integrations/huum/) | not yet |
 | [IKEA DIRIGERA](../integrations/ikea_dirigera/README.md) | At home | [dirigera_platform](https://github.com/sanjoyg/dirigera_platform), from the community | not yet |
+| [Modern Forms fans](../integrations/modern_forms/README.md) | At home | [Modern Forms](https://www.home-assistant.io/integrations/modern_forms/) | not yet |
 | [myStrom Switch](../integrations/mystrom/README.md) | At home | [myStrom](https://www.home-assistant.io/integrations/mystrom/) | not yet |
 | [NETIO](../integrations/netio/README.md) | At home | [Netio](https://www.home-assistant.io/integrations/netio/) | not yet |
 | [Niko Home Control I](../integrations/niko_home_control/README.md) | At home | [Niko Home Control](https://www.home-assistant.io/integrations/niko_home_control/) | not yet |
 | [OpenGarage](../integrations/opengarage/README.md) | At home | [OpenGarage](https://www.home-assistant.io/integrations/opengarage/) | not yet |
+| [Saunum](../integrations/saunum/README.md) | At home | [Saunum](https://www.home-assistant.io/integrations/saunum/) | not yet |
 | [Shelly](../integrations/shelly/README.md) | At home | [Shelly](https://www.home-assistant.io/integrations/shelly/) | RGBW2 |
 | [Somfy TaHoma](../integrations/somfy_tahoma/README.md) | At home | [Overkiz](https://www.home-assistant.io/integrations/overkiz/) | not yet |
 | [Sonoff in DIY mode](../integrations/sonoff_diy/README.md) | At home | [SonoffLAN](https://github.com/AlexxIT/SonoffLAN), from the community | not yet |

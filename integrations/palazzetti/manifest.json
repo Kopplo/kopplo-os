@@ -1,0 +1,38 @@
+{
+  "id": "palazzetti",
+  "type": "integration",
+  "name": "Palazzetti stoves",
+  "version": "1.0.0",
+  "description": "Palazzetti pellet stoves with a Connection Box: on, temperature, power, fan, status, pellets and flue temperature.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration palazzetti and dotvav/py-palazzetti-api",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Connection Box",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    },
+    {
+      "key": "allow_start",
+      "label": "Allow the hub to light the stove",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

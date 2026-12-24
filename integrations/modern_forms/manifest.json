@@ -1,0 +1,32 @@
+{
+  "id": "modern_forms",
+  "type": "integration",
+  "name": "Modern Forms fans",
+  "version": "1.0.0",
+  "description": "Modern Forms and WAC ceiling fans with Wi-Fi: fan, speed, direction, light, brightness, breeze and away mode.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration modern_forms and wonderslug/aiomodernforms",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the fan",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

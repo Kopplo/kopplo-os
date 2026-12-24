@@ -1,0 +1,45 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "interval": 60
+  },
+  "seconds": 40,
+  "closes": true,
+  "talk": {
+    "VMGI?": "VMGI,214,65,458,620,0,0,0,0,0,0,0",
+    "VMGH?": "VMGO,2,10,0,0,1200,0,5000,0",
+    "VMWH": "OK"
+  },
+  "expect": {
+    "mode": "Medium",
+    "inside": 21.4,
+    "outside": 6.5,
+    "humidity": 45.8,
+    "co2": 620,
+    "filter": 1200,
+    "lamps": true,
+    "light": 50
+  },
+  "changes": [
+    {
+      "set": "mode",
+      "to": "Night",
+      "text": "VMWH0000006"
+    },
+    {
+      "set": "lamps",
+      "to": false,
+      "text": "VMWH0100000"
+    },
+    {
+      "set": "light",
+      "to": 75,
+      "text": "VMWH06075000"
+    },
+    {
+      "set": "filter_new",
+      "to": true,
+      "text": "VMWH0417744"
+    }
+  ]
+}

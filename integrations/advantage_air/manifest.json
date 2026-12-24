@@ -1,0 +1,32 @@
+{
+  "id": "advantage_air",
+  "type": "integration",
+  "name": "Advantage Air",
+  "version": "1.0.0",
+  "description": "Advantage Air systems (MyAir, e-zone, MyPlace): air conditioning, zones, lamps, blinds and sensors.",
+  "category": "climate",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration advantage_air and Bre77/advantage_air",
+  "api": 3,
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the wall tablet",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

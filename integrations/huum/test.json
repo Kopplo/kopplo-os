@@ -1,0 +1,78 @@
+{
+  "settings": {
+    "user": "a@example.org",
+    "password": "pw",
+    "allow_start": true,
+    "start_at": 80
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://sauna.huum.eu/action/home/start",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://sauna.huum.eu/action/home/stop",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://sauna.huum.eu/action/home/status",
+      "body": {
+        "statusCode": 231,
+        "door": true,
+        "temperature": "62",
+        "targetTemperature": 85,
+        "saunaName": "Sauna",
+        "config": 3,
+        "light": 0,
+        "saunaConfig": {
+          "minTemp": 40,
+          "maxTemp": 110
+        }
+      }
+    },
+    {
+      "url": "https://sauna.huum.eu/action/home/light",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "status": "Heating",
+    "temperature": 62,
+    "door": false,
+    "on": true,
+    "target": 85,
+    "light": false
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://sauna.huum.eu/action/home/stop"
+      }
+    },
+    {
+      "set": "target",
+      "to": 90,
+      "sends": {
+        "method": "POST",
+        "url": "https://sauna.huum.eu/action/home/start",
+        "body": {
+          "targetTemperature": 90
+        }
+      }
+    },
+    {
+      "set": "light",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://sauna.huum.eu/action/home/light"
+      }
+    }
+  ]
+}

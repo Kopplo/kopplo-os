@@ -1,0 +1,159 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/JSON/Vars/Ventilation%20timer?index0=0&index1=0&index2=0",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/JSON/Vars/Bypass%20activation%20temperature?index0=0&index1=0&index2=0",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/JSON/Vars/Breeze%20enable?index0=0&index1=0&index2=0",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/JSON/Vars/Manual%20level?index0=0&index1=0&index2=0",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/JSON/ModifiedItems",
+      "body": {
+        "ModifiedItems": [
+          {
+            "Name": "Current ventilation level",
+            "Index": 0,
+            "Value": "Manual Level1"
+          },
+          {
+            "Name": "CO2",
+            "Index": 0,
+            "Value": "512.4"
+          },
+          {
+            "Name": "IAQ",
+            "Index": 0,
+            "Value": "300"
+          },
+          {
+            "Name": "RH11",
+            "Index": 0,
+            "Value": "48.2"
+          },
+          {
+            "Name": "T11",
+            "Index": 0,
+            "Value": "21.4"
+          },
+          {
+            "Name": "T21",
+            "Index": 0,
+            "Value": "4.1"
+          },
+          {
+            "Name": "Current ETA airflow",
+            "Index": 0,
+            "Value": "120"
+          },
+          {
+            "Name": "Current SUP airflow",
+            "Index": 0,
+            "Value": "118"
+          },
+          {
+            "Name": "Filter remaining time",
+            "Index": 0,
+            "Value": "84"
+          },
+          {
+            "Name": "Frost protection active",
+            "Index": 0,
+            "Value": "0"
+          },
+          {
+            "Name": "Manual level",
+            "Index": 0,
+            "Value": "Off"
+          },
+          {
+            "Name": "Breeze enable",
+            "Index": 0,
+            "Value": "1"
+          },
+          {
+            "Name": "Bypass activation temperature",
+            "Index": 0,
+            "Value": "22"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "level": "Level 1",
+    "co2": 512.4,
+    "humidity": 48.2,
+    "extract": 21.4,
+    "outside": 4.1,
+    "flow_out": 120,
+    "filter": 84,
+    "manual": "Automatic",
+    "breeze": true,
+    "bypass": 22,
+    "frost": false
+  },
+  "changes": [
+    {
+      "set": "manual",
+      "to": "Level 3",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/JSON/Vars/Manual%20level?index0=0&index1=0&index2=0",
+        "body": {
+          "Value": "Level3"
+        }
+      }
+    },
+    {
+      "set": "breeze",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/JSON/Vars/Breeze%20enable?index0=0&index1=0&index2=0",
+        "body": {
+          "Value": "0"
+        }
+      }
+    },
+    {
+      "set": "bypass",
+      "to": 24,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/JSON/Vars/Bypass%20activation%20temperature?index0=0&index1=0&index2=0",
+        "body": {
+          "Value": "24"
+        }
+      }
+    },
+    {
+      "set": "boost",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/JSON/Vars/Ventilation%20timer?index0=0&index1=0&index2=0",
+        "body": {
+          "Value": "30 min Level4"
+        }
+      }
+    }
+  ]
+}

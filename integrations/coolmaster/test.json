@@ -1,0 +1,64 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "interval": 30,
+    "port": 10102
+  },
+  "seconds": 40,
+  "stream": ">",
+  "talk": {
+    "ls2": "L1.100 ON 21.0C 23,5C Low Cool OK - 1\r\nL1.101 OFF 25.0C 24.0C Auto Heat OK # 0\r\nOK\r\n>",
+    "": "OK\r\n>"
+  },
+  "expect": {
+    "l1_100_on": true,
+    "l1_100_target": 21,
+    "l1_100_temperature": 23.5,
+    "l1_100_fan": "Low",
+    "l1_100_mode": "Cool",
+    "l1_101_on": false,
+    "l1_101_filter": true
+  },
+  "changes": [
+    {
+      "set": "l1_100_on",
+      "to": false,
+      "text": "off L1.100\n"
+    },
+    {
+      "set": "l1_100_target",
+      "to": 22,
+      "text": "temp L1.100 22.0\n"
+    },
+    {
+      "set": "l1_100_fan",
+      "to": "High",
+      "text": "fspeed L1.100 h\n"
+    },
+    {
+      "set": "l1_100_mode",
+      "to": "Heat",
+      "text": "heat L1.100\n"
+    },
+    {
+      "set": "l1_101_on",
+      "to": true,
+      "text": "on L1.101\n"
+    },
+    {
+      "set": "l1_101_target",
+      "to": 20,
+      "text": "temp L1.101 20.0\n"
+    },
+    {
+      "set": "l1_101_fan",
+      "to": "Low",
+      "text": "fspeed L1.101 l\n"
+    },
+    {
+      "set": "l1_101_mode",
+      "to": "Cool",
+      "text": "cool L1.101\n"
+    }
+  ]
+}
