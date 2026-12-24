@@ -6,9 +6,9 @@
 
 ## What you get
 
-**You can read:** Energy (kWh), Temperature (°C), Battery (%), Valve (%), Button, Light (lx), Humidity (%).
+**You can read:** Light (lx), Button, Battery (%), Temperature (°C), Valve (%), Energy (kWh), Humidity (%).
 
-**You can change:** Light (on and off), Brightness (1 to 100 %), Colour of white (2000 to 6500 K), Locked (on and off), Position (0 to 100 %), Stop (press), Wanted temperature (5 to 35 °C), Mode (off, auto, heat, cool), Child lock (on and off), Any light on (on and off), Scene (Evening).
+**You can change:** Light (on and off), Brightness (1 to 100 %), Colour of white (2000 to 6500 K), Position (0 to 100 %), Stop (press), Locked (on and off), Wanted temperature (5 to 35 °C), Mode (off, auto, heat, cool), Child lock (on and off), Any light on (on and off), Scene (Evening).
 
 **An idea:** Turn things on by time, price or another value.
 

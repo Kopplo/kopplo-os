@@ -805,5 +805,9 @@
 
 
 
+/* Kopplo OS: always the same, so that values come in the same order after every restart. A package that is kept busy
+** by odd names is stopped by its limit of time, so a random one is not needed for that. */
+#define luai_makeseed(L)	0x4b4f5031u
+
 #endif
 

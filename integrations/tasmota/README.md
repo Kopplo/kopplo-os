@@ -6,7 +6,7 @@
 
 ## What you get
 
-**You can read:** Temperature DS18B20 (°C), Power (W), Voltage (V), Energy today (kWh), Energy in total (kWh).
+**You can read:** Power (W), Voltage (V), Energy today (kWh), Energy in total (kWh), Temperature DS18B20 (°C).
 
 **You can change:** Switch (on and off).
 

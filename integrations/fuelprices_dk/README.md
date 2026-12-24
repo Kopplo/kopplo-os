@@ -6,7 +6,7 @@
 
 ## What you get
 
-**You can read:** Blyfri95 (DKK/L), Diesel (DKK/L), Blyfri98 (DKK/L).
+**You can read:** Blyfri95 (DKK/L), Blyfri98 (DKK/L), Diesel (DKK/L).
 
 It only reads; nothing can be changed.
 

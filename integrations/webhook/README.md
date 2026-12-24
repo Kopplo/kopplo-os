@@ -6,7 +6,7 @@
 
 ## What you get
 
-**You can read:** Air humidity, Temperature (°C), Door, Calls, Note, Battery (%).
+**You can read:** Door, Temperature (°C), Air humidity, Calls, Note, Battery (%).
 
 It only reads; nothing can be changed.
 

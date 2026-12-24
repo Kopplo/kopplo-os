@@ -6,7 +6,7 @@
 
 ## What you get
 
-**You can read:** Nozzle 1 (°C), Nozzle 1, wanted (°C), Bed (°C), Bed, wanted (°C), Status, Printing, Progress (%), Time left (min), File.
+**You can read:** Bed (°C), Bed, wanted (°C), Nozzle 1 (°C), Nozzle 1, wanted (°C), Status, Printing, Progress (%), Time left (min), File.
 
 **You can change:** Pause (press), Continue (press), Stop the print (press).
 

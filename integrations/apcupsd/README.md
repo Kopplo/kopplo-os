@@ -6,7 +6,7 @@
 
 ## What you get
 
-**You can read:** Status, Mains power, Battery (%), Time left (min), Voltage in (V), Times on battery, Load (%).
+**You can read:** Status, Mains power, Load (%), Time left (min), Battery (%), Voltage in (V), Times on battery.
 
 It only reads; nothing can be changed.
 

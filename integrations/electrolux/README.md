@@ -6,9 +6,9 @@
 
 ## What you get
 
-**You can read:** In contact, State, Temperature (°C), Filter, Clean air, Alerts, Phase, Door, Remote control, Time left (min), Worked in total (h), Number of programs, Water hardness, PM2.5 (µg/m³), State, freezer, Door, freezer, State, fridge, Door, fridge.
+**You can read:** In contact, State, Temperature (°C), Filter, Clean air, Alerts, Phase, Door, Remote control, Time left (min), Worked in total (h), Number of programs, Water hardness, PM2.5 (µg/m³), State, fridge, Door, fridge, State, freezer, Door, freezer.
 
-**You can change:** Mode (Cool, Eco, Fanonly, Off), Fan (Auto, High, Low, Middle), Set temperature (15.56 to 32.22 °C), Sleep mode (on and off), On (on and off), Child lock (on and off), Sound when done (No sound, Short sound), Fan speed (1 to 3), Lights on it (on and off), Holiday mode (on and off), Energy saving (on and off), Set temperature, freezer (-24 to -16 °C), Fast cooling, freezer (on and off), Set temperature, fridge (1 to 8 °C), Fast cooling, fridge (on and off).
+**You can change:** Mode (Cool, Eco, Fanonly, Off), Fan (Auto, High, Low, Middle), Set temperature (15.56 to 32.22 °C), Sleep mode (on and off), On (on and off), Child lock (on and off), Sound when done (No sound, Short sound), Fan speed (1 to 3), Lights on it (on and off), Holiday mode (on and off), Energy saving (on and off), Set temperature, fridge (1 to 8 °C), Fast cooling, fridge (on and off), Set temperature, freezer (-24 to -16 °C), Fast cooling, freezer (on and off).
 
 **An idea:** Get a message when the machine is ready.
 
