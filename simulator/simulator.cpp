@@ -49,6 +49,8 @@ struct Pc : Platform {
     d["timeout"] = r.timeout_ms / 1000.0; d["max_body"] = r.max_body;
     d["headers"].to<JsonObject>();
     for (auto &h : r.headers) d["headers"][h.first] = h.second;
+    d["keep"].to<JsonArray>();
+    for (auto &h : r.keep) d["keep"].add(h.first);
     send(d);
   }
   std::string x25519(const std::string &secret, const std::string &other) override { return openssl_x25519(secret, other); }
@@ -185,6 +187,7 @@ int main(int argc, char **argv) {
       if (d["kind"] == "http") {
         HttpResponse r;
         r.status = d["status"]; r.error = d["error"] | ""; r.body = from_b64(d["body"] | "");
+        for (JsonPair h : d["headers"].as<JsonObject>()) r.headers[h.key().c_str()] = h.value().as<const char *>();
         auto it = pc.open.find(id);
         if (it != pc.open.end()) { auto done = std::move(it->second); pc.open.erase(it); done(std::move(r)); }
         return;

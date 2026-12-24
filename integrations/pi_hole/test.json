@@ -1,0 +1,73 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "password": "secret"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/dns/blocking",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/auth",
+      "method": "POST",
+      "body": {
+        "session": {
+          "valid": true,
+          "totp": false,
+          "sid": "abc123=",
+          "csrf": "x",
+          "validity": 1800
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/stats/summary",
+      "body": {
+        "queries": {
+          "total": 7497,
+          "blocked": 3465,
+          "percent_blocked": 46.2184,
+          "unique_domains": 445,
+          "forwarded": 3000,
+          "cached": 1032
+        },
+        "clients": {
+          "active": 10,
+          "total": 22
+        },
+        "gravity": {
+          "domains_being_blocked": 104756
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/dns/blocking",
+      "body": {
+        "blocking": "enabled",
+        "timer": null
+      }
+    }
+  ],
+  "expect": {
+    "queries": 7497,
+    "share": 46.2,
+    "clients": 10,
+    "blocking": true
+  },
+  "changes": [
+    {
+      "set": "blocking",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/dns/blocking",
+        "body": {
+          "blocking": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "key": "u1-abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.uptimerobot.com/v2/getMonitors",
+      "method": "POST",
+      "body": {
+        "stat": "ok",
+        "pagination": {
+          "offset": 0,
+          "limit": 50,
+          "total": 2
+        },
+        "monitors": [
+          {
+            "id": 777749809,
+            "friendly_name": "Our site",
+            "url": "https://example.com",
+            "type": 1,
+            "status": 2
+          },
+          {
+            "id": 777712827,
+            "friendly_name": "Home",
+            "url": "home.example.com",
+            "type": 3,
+            "status": 9
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "m777749809_up": true,
+    "m777712827_status": "Down"
+  }
+}

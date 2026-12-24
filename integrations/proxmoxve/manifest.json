@@ -1,0 +1,44 @@
+{
+  "id": "proxmoxve",
+  "type": "integration",
+  "name": "Proxmox VE",
+  "version": "1.0.0",
+  "description": "Proxmox VE: load of the servers, and whether each virtual machine and container runs. They can be started and shut down.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration proxmoxve",
+  "api": 6,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the server",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token ID, such as hub@pve!kopplo",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Token secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

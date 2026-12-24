@@ -1,0 +1,45 @@
+{
+  "id": "prusalink",
+  "type": "integration",
+  "name": "PrusaLink",
+  "version": "1.0.0",
+  "description": "Prusa 3D printers with PrusaLink (MK4, MINI, XL, CORE One and others): temperatures, progress, time left, and pause, resume and stop.",
+  "category": "appliance",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration prusalink",
+  "api": 7,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the printer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text",
+      "default": "maker",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "unifi",
+  "type": "integration",
+  "name": "UniFi Network",
+  "version": "1.0.0",
+  "description": "UniFi network from Ubiquiti: which access points and switches are in contact, and how many are connected.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration unifi",
+  "api": 6,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the UniFi console",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

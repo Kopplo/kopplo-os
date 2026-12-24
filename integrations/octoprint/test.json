@@ -1,0 +1,96 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "key": "k"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/job",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/printer",
+      "body": {
+        "temperature": {
+          "tool0": {
+            "actual": 214.8,
+            "target": 220.0,
+            "offset": 0
+          },
+          "bed": {
+            "actual": 50.2,
+            "target": 70.0,
+            "offset": 5
+          }
+        },
+        "state": {
+          "text": "Printing"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/job",
+      "body": {
+        "job": {
+          "file": {
+            "name": "box.gcode",
+            "display": "box.gcode"
+          }
+        },
+        "progress": {
+          "completion": 22.28,
+          "printTimeLeft": 3000
+        },
+        "state": "Printing"
+      }
+    }
+  ],
+  "expect": {
+    "tool0": 214.8,
+    "bed_target": 70,
+    "progress": 22.3,
+    "left": 50,
+    "printing": true
+  },
+  "changes": [
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/job",
+        "body": {
+          "command": "pause",
+          "action": "pause"
+        }
+      }
+    },
+    {
+      "set": "resume",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/job",
+        "body": {
+          "action": "resume"
+        }
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/job",
+        "body": {
+          "command": "cancel"
+        }
+      }
+    }
+  ]
+}

@@ -26,14 +26,14 @@ def fetch(r):
                                  data=base64.b64decode(r["body"]) or None)
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=r["timeout"]) as a:
-            status, body = a.status, a.read(r["max_body"] + 1)
+            status, body, head = a.status, a.read(r["max_body"] + 1), a.headers
     except urllib.error.HTTPError as e:
-        status, body = e.code, e.read(r["max_body"] + 1)
+        status, body, head = e.code, e.read(r["max_body"] + 1), e.headers
     except Exception as e:
         return {"status": 0, "body": "", "error": str(e)}
     if len(body) > r["max_body"]:
         return {"status": 0, "body": "", "error": "the answer is too large"}
-    return {"status": status, "body": base64.b64encode(body).decode(), "error": ""}
+    return {"status": status, "body": base64.b64encode(body).decode(), "error": "", "headers": {k: "\n".join(head.get_all(k)) for k in r["keep"] if head.get(k)}}
 
 def png(width, height, rgb565):
     """The picture as a PNG file, made with nothing but Python."""

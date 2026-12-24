@@ -29,7 +29,7 @@ local function request(r, done)
   for k, v in pairs(r.headers or {}) do headers[k] = v end
   if r.json then headers["Content-Type"] = "application/json" end
   kopplo.http({url = r.url, method = r.method or (r.json or r.body) and "POST" or "GET", headers = headers, body = r.json and kopplo.json_encode(r.json) or r.body,
-    timeout = r.timeout or 10, max_body = r.max_body or 65536, own_certificate = r.own_certificate}, function(res)
+    timeout = r.timeout or 10, max_body = r.max_body or 65536, own_certificate = r.own_certificate, keep = r.keep}, function(res)
     local d = res.status >= 200 and res.status < 300 and (kopplo.json_decode(res.body)) or nil
     done(type(d) == "table" and d or nil, res)
   end)
@@ -55,7 +55,7 @@ local function poll(p)
   function ask(quiet)
     if busy then return end
     if not quiet and wait > 0 then wait = wait - 1 return end
-    local r = p.request and p.request() or {url = p.url, headers = p.headers, own_certificate = p.own_certificate, max_body = p.max_body}
+    local r = p.request and p.request() or {url = p.url, headers = p.headers, own_certificate = p.own_certificate, max_body = p.max_body, keep = p.keep}
     if r.skip then return end
     busy = true
     wait = line.rest()

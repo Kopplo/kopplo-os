@@ -1,0 +1,64 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "key": "k",
+    "interval": 20
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://192.168.1.50/proxy/network/integration/v1/sites/abc/devices",
+      "body": {
+        "offset": 0,
+        "limit": 100,
+        "count": 1,
+        "totalCount": 1,
+        "data": [
+          {
+            "id": "1",
+            "name": "Hall",
+            "model": "U6 Lite",
+            "macAddress": "94:2a:6f:26:c6:ca",
+            "ipAddress": "192.168.1.55",
+            "state": "ONLINE"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://192.168.1.50/proxy/network/integration/v1/sites/abc/clients",
+      "body": {
+        "offset": 0,
+        "limit": 1,
+        "count": 1,
+        "totalCount": 14,
+        "data": [
+          {
+            "type": "WIRELESS",
+            "name": "phone"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://192.168.1.50/proxy/network/integration/v1/sites",
+      "body": {
+        "offset": 0,
+        "limit": 25,
+        "count": 1,
+        "totalCount": 1,
+        "data": [
+          {
+            "id": "abc",
+            "internalReference": "default",
+            "name": "Default"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "n94_2a_6f_26_c6_ca": true,
+    "wireless": 14
+  }
+}

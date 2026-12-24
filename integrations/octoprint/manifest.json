@@ -1,0 +1,41 @@
+{
+  "id": "octoprint",
+  "type": "integration",
+  "name": "OctoPrint",
+  "version": "1.0.0",
+  "description": "3D printers with OctoPrint: temperatures, progress, time left, and pause, resume and stop.",
+  "category": "appliance",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration octoprint",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_octoprint._tcp"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of OctoPrint",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

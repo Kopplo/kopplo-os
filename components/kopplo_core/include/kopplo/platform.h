@@ -16,11 +16,13 @@ struct HttpRequest {
   uint32_t timeout_ms{15000};
   size_t max_body{65536};   // the platform must stop reading above this and report an error
   bool own_certificate{false};      // a device at home that has made its own: nobody can vouch for it
+  std::map<std::string, std::string> keep;   // names of answer headers that are wanted, in small letters
   bool urgent{false};       // somebody waits for it: before the routine readings
 };
 struct HttpResponse {
   int status{0};            // 0 = no answer, see error
   std::string body, error;
+  std::map<std::string, std::string> headers;      // those of HttpRequest::keep that came
 };
 using HttpDone = std::function<void(HttpResponse)>;
 

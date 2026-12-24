@@ -1,0 +1,36 @@
+{
+  "id": "pi_hole",
+  "type": "integration",
+  "name": "Pi-hole",
+  "version": "1.0.0",
+  "description": "Pi-hole version 6 or later: DNS questions, how many were blocked, clients, and blocking on or off.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration pi_hole",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Pi-hole",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password, or app password",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

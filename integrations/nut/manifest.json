@@ -1,0 +1,50 @@
+{
+  "id": "nut",
+  "type": "integration",
+  "name": "UPS with NUT",
+  "version": "1.0.0",
+  "description": "Uninterruptible power supplies through a NUT server (Network UPS Tools), also in Synology and QNAP: status, battery, load and time left.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nut",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the NUT server",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "min": 1,
+      "max": 65535,
+      "default": 3493
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

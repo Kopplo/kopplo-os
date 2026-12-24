@@ -1,0 +1,41 @@
+{
+  "id": "adguard",
+  "type": "integration",
+  "name": "AdGuard Home",
+  "version": "1.0.0",
+  "description": "AdGuard Home: DNS questions, how many were blocked, and protection, filtering and safe browsing on or off.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration adguard",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of AdGuard Home",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

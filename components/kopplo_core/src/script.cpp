@@ -487,8 +487,8 @@ uint32_t Script::next_due_ms() const {
 }
 
 // ---------------------------------------------------------------- network
-// kopplo.http({url=, method=, headers=, body=, timeout=, max_body=}, function(res) end)
-// res.status (0 = no answer), res.body, res.error
+// kopplo.http({url=, method=, headers=, body=, timeout=, max_body=, keep={"set-cookie"}}, function(res) end)
+// res.status (0 = no answer), res.body, res.error, and res.headers with those of `keep`
 int Script::l_http_(lua_State *L) {
   auto *s = self_(L);
   luaL_checktype(L, 1, LUA_TTABLE);
@@ -517,6 +517,9 @@ int Script::l_http_(lua_State *L) {
     if (n > 32768) return luaL_error(L, "the body is too long");
     r.body.assign(p, n);
   }
+  if (lua_getfield(L, 1, "keep") == LUA_TTABLE)
+    for (int i = 1; i <= 4 && lua_rawgeti(L, -1, i) == LUA_TSTRING; i++, lua_pop(L, 1)) r.keep[lua_tostring(L, -1)];
+  lua_settop(L, 2);
   lua_getfield(L, 1, "own_certificate");
   r.own_certificate = lua_toboolean(L, -1);
   if (r.own_certificate && lane_of(r.url).find_first_not_of("0123456789.:") != std::string::npos) return luaL_error(L, "own_certificate is only for devices at home");
@@ -569,6 +572,11 @@ void Script::on_http(int ref, const HttpResponse &res, const Wish &wish) {
     lua_pushlstring(L, a->res->body.data(), a->res->body.size());
     lua_setfield(L, -2, "body");
     if (!a->res->error.empty()) { lua_pushstring(L, a->res->error.c_str()); lua_setfield(L, -2, "error"); }
+    if (!a->res->headers.empty()) {
+      lua_newtable(L);
+      for (auto &h : a->res->headers) { lua_pushlstring(L, h.second.data(), h.second.size()); lua_setfield(L, -2, h.first.c_str()); }
+      lua_setfield(L, -2, "headers");
+    }
     lua_call(L, 1, 0);
     return 0;
   });

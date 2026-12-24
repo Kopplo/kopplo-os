@@ -1,0 +1,17 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "talk": {
+    "LIST UPS\n": "BEGIN LIST UPS\nUPS ups \"Rack\"\nEND LIST UPS\n",
+    "LIST VAR ups\n": "BEGIN LIST VAR ups\nVAR ups battery.charge \"100\"\nVAR ups battery.runtime \"2700\"\nVAR ups device.model \"Example 850\"\nVAR ups input.voltage \"231.0\"\nVAR ups ups.load \"14\"\nVAR ups ups.status \"OL CHRG\"\nEND LIST VAR ups\n"
+  },
+  "expect": {
+    "ups_battery": 100,
+    "ups_left": 45,
+    "ups_status": "Online, Battery charging",
+    "ups_mains": true,
+    "ups_load": 14
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "address": "192.168.1.50:3001",
+    "key": "uk1_abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:3001/metrics",
+      "body": "# HELP monitor_status Monitor Status\n# TYPE monitor_status gauge\nmonitor_cert_days_remaining{monitor_id=\"1\",monitor_name=\"Our site\",monitor_type=\"http\",monitor_url=\"https://example.com\",monitor_hostname=\"null\",monitor_port=\"null\"} 61\nmonitor_response_time{monitor_id=\"1\",monitor_name=\"Our site\",monitor_type=\"http\",monitor_url=\"https://example.com\",monitor_hostname=\"null\",monitor_port=\"null\"} 87\nmonitor_status{monitor_id=\"1\",monitor_name=\"Our site\",monitor_type=\"http\",monitor_url=\"https://example.com\",monitor_hostname=\"null\",monitor_port=\"null\"} 1\nmonitor_status{monitor_id=\"2\",monitor_name=\"Router\",monitor_type=\"ping\",monitor_url=\"https://\",monitor_hostname=\"192.168.1.1\",monitor_port=\"null\"} 0\n"
+    }
+  ],
+  "expect": {
+    "n1_up": true,
+    "n1_time": 87,
+    "n1_certificate": 61,
+    "n2_status": "Down"
+  }
+}

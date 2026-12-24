@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-128 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+143 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -179,6 +179,31 @@
 | [Tasmota](../integrations/tasmota/README.md) | At home | [Tasmota](https://www.home-assistant.io/integrations/tasmota/) | not yet |
 | [Telldus Live](../integrations/telldus_live/README.md) | Internet | [Telldus Live](https://www.home-assistant.io/integrations/tellduslive/) | not yet |
 | [TP-Link Kasa plugs](../integrations/tplink_kasa/README.md) | At home | [TP-Link Smart Home](https://www.home-assistant.io/integrations/tplink/) | not yet |
+
+## Appliances and printers
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [OctoPrint](../integrations/octoprint/README.md) | At home | [OctoPrint](https://www.home-assistant.io/integrations/octoprint/) | not yet |
+| [PrusaLink](../integrations/prusalink/README.md) | At home | [PrusaLink](https://www.home-assistant.io/integrations/prusalink/) | not yet |
+
+## Network and computers
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [AdGuard Home](../integrations/adguard/README.md) | At home | [AdGuard Home](https://www.home-assistant.io/integrations/adguard/) | not yet |
+| [APC UPS (apcupsd)](../integrations/apcupsd/README.md) | At home | [APC UPS Daemon](https://www.home-assistant.io/integrations/apcupsd/) | not yet |
+| [Glances](../integrations/glances/README.md) | At home | [Glances](https://www.home-assistant.io/integrations/glances/) | not yet |
+| [MikroTik](../integrations/mikrotik/README.md) | At home | [MikroTik](https://www.home-assistant.io/integrations/mikrotik/) | not yet |
+| [NextDNS](../integrations/nextdns/README.md) | Internet | [NextDNS](https://www.home-assistant.io/integrations/nextdns/) | not yet |
+| [Pi-hole](../integrations/pi_hole/README.md) | At home | [Pi-hole](https://www.home-assistant.io/integrations/pi_hole/) | not yet |
+| [Proxmox VE](../integrations/proxmoxve/README.md) | At home | [Proxmox VE](https://www.home-assistant.io/integrations/proxmoxve/) | not yet |
+| [Synology NAS](../integrations/synology_dsm/README.md) | At home | [Synology DSM](https://www.home-assistant.io/integrations/synology_dsm/) | not yet |
+| [UniFi Network](../integrations/unifi/README.md) | At home | [UniFi Network](https://www.home-assistant.io/integrations/unifi/) | not yet |
+| [UPS with NUT](../integrations/nut/README.md) | At home | [Network UPS Tools (NUT)](https://www.home-assistant.io/integrations/nut/) | not yet |
+| [Uptime Kuma](../integrations/uptime_kuma/README.md) | At home | [Uptime Kuma](https://www.home-assistant.io/integrations/uptime_kuma/) | not yet |
+| [UptimeRobot](../integrations/uptimerobot/README.md) | Internet | [UptimeRobot](https://www.home-assistant.io/integrations/uptimerobot/) | not yet |
+| [Wake on LAN](../integrations/wake_on_lan/README.md) | At home | [Wake on LAN](https://www.home-assistant.io/integrations/wake_on_lan/) | not yet |
 
 ## Messages
 

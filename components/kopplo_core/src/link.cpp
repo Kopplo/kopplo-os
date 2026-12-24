@@ -115,6 +115,7 @@ void Links::start_(Link &l) {
     l.state = State::Listening;
     return;
   }
+  if (int on = 1; l.req.udp) setsockopt(l.fd, SOL_SOCKET, SO_BROADCAST, &on, sizeof(on));      // waking a computer is said to the whole network
   l.state = State::Connecting;
   if (::connect(l.fd, (sockaddr *) &a, sizeof(a)) != 0 && errno != EINPROGRESS) end_(l, "no connection");
 }

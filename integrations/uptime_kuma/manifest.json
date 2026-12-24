@@ -1,0 +1,38 @@
+{
+  "id": "uptime_kuma",
+  "type": "integration",
+  "name": "Uptime Kuma",
+  "version": "1.0.0",
+  "description": "Uptime Kuma: whether each website, server or service you watch is up, its answer time and the days left of its certificate.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration uptime_kuma",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of Uptime Kuma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "settings": {
+    "address": "192.168.1.50:3000",
+    "user": "me",
+    "password": "secret"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:3000/control/querylog/config/update",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/filtering/config",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/parental/enable",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/safebrowsing/enable",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/protection",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/status",
+      "body": {
+        "version": "v0.107.65",
+        "protection_enabled": true,
+        "running": true,
+        "dns_port": 53
+      }
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/stats",
+      "body": {
+        "num_dns_queries": 20000,
+        "num_blocked_filtering": 2500,
+        "num_replaced_safebrowsing": 3,
+        "num_replaced_safesearch": 0,
+        "num_replaced_parental": 1,
+        "avg_processing_time": 0.0123
+      }
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/safebrowsing/status",
+      "body": {
+        "enabled": false
+      }
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/parental/status",
+      "body": {
+        "enabled": false
+      }
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/filtering/status",
+      "body": {
+        "enabled": true,
+        "interval": 24,
+        "filters": []
+      }
+    },
+    {
+      "url": "http://192.168.1.50:3000/control/querylog/config",
+      "body": {
+        "enabled": true,
+        "interval": 7776000000,
+        "anonymize_client_ip": false,
+        "ignored": []
+      }
+    }
+  ],
+  "expect": {
+    "queries": 20000,
+    "blocked": 2500,
+    "share": 12.5,
+    "protection": true,
+    "filtering": true,
+    "speed": 12.3
+  },
+  "changes": [
+    {
+      "set": "protection",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:3000/control/protection",
+        "body": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "set": "safe_browsing",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:3000/control/safebrowsing/enable"
+      }
+    },
+    {
+      "set": "parental_control",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:3000/control/parental/enable"
+      }
+    },
+    {
+      "set": "filtering",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:3000/control/filtering/config",
+        "body": {
+          "enabled": false,
+          "interval": 24
+        }
+      }
+    },
+    {
+      "set": "query_log",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:3000/control/querylog/config/update",
+        "body": {
+          "enabled": false
+        }
+      }
+    }
+  ]
+}

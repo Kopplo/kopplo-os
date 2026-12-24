@@ -1,0 +1,78 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "user": "hub",
+    "password": "secret"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:5000/webapi/entry.cgi?api=SYNO.Core.System.Util",
+      "body": {
+        "data": {
+          "cpu": {
+            "user_load": 5,
+            "system_load": 3,
+            "other_load": 2
+          },
+          "memory": {
+            "real_usage": "24"
+          },
+          "network": [
+            {
+              "device": "total",
+              "rx": 12000,
+              "tx": 4000
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "url": "http://192.168.1.50:5000/webapi/entry.cgi?api=SYNO.Storage",
+      "body": {
+        "data": {
+          "volumes": [
+            {
+              "id": "volume_1",
+              "status": "normal",
+              "size": {
+                "total": "8000000000000",
+                "used": "2000000000000"
+              }
+            }
+          ],
+          "disks": [
+            {
+              "id": "sata1",
+              "name": "Drive 1",
+              "temp": 34,
+              "status": "normal"
+            }
+          ]
+        },
+        "success": true
+      }
+    },
+    {
+      "url": "http://192.168.1.50:5000/webapi/entry.cgi",
+      "method": "POST",
+      "body": {
+        "data": {
+          "sid": "abc"
+        },
+        "success": true
+      }
+    }
+  ],
+  "expect": {
+    "cpu": 10,
+    "memory": 24,
+    "received": 12,
+    "volume_1_used": 25,
+    "volume_1_free": 6,
+    "sata1_temperature": 34,
+    "sata1_well": true
+  }
+}

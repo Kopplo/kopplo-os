@@ -1,0 +1,39 @@
+{
+  "id": "nextdns",
+  "type": "integration",
+  "name": "NextDNS",
+  "version": "1.0.0",
+  "description": "NextDNS: DNS questions, how many were blocked, and the most used switches of your profile.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nextdns",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.nextdns.io"
+    ]
+  },
+  "settings": [
+    {
+      "key": "profile",
+      "label": "ID of the profile",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 120,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

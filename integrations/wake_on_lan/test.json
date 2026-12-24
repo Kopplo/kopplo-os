@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "devices": "Office computer = AA:BB:CC:DD:EE:FF",
+    "address": "192.168.1.1"
+  },
+  "seconds": 60,
+  "hex": true,
+  "talk": {
+    "00": "00"
+  },
+  "expect": {
+    "aabbccddeeff": true
+  },
+  "changes": [
+    {
+      "set": "aabbccddeeff",
+      "to": true,
+      "text": "ffffffffffffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeffaabbccddeeff"
+    }
+  ]
+}

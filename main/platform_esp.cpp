@@ -42,6 +42,17 @@ constexpr int HTTP_TASKS = 3, MODBUS_TASKS = 3;
 void waiting_task(TaskFunction_t fn, const char *name, uint32_t stack, void *arg) {
   if (xTaskCreateWithCaps(fn, name, stack, arg, 4, nullptr, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) != pdPASS) ESP_LOGE(name, "no memory for the task");
 }
+// Keeps the headers that the package asked for. Two of the same name, such as cookies, come as two lines.
+esp_err_t http_header(esp_http_client_event_t *e) {
+  if (e->event_id != HTTP_EVENT_ON_HEADER) return ESP_OK;
+  auto *x = static_cast<std::pair<const HttpRequest *, HttpResponse *> *>(e->user_data);
+  std::string name = e->header_key;
+  for (char &c : name) c = (char) tolower((unsigned char) c);
+  if (!x->first->keep.count(name)) return ESP_OK;
+  std::string &v = x->second->headers[name];
+  if (v.size() + strlen(e->header_value) < 4096) v += (v.empty() ? "" : "\n") + std::string(e->header_value);
+  return ESP_OK;
+}
 void http_task(void *arg) {
   auto &lanes = *static_cast<Lanes<std::unique_ptr<Job>> *>(arg);
   for (;;) {
@@ -55,6 +66,8 @@ void http_task(void *arg) {
     cfg.url = job->req.url.c_str();
     cfg.timeout_ms = (int) job->req.timeout_ms;
     if (job->req.own_certificate) cfg.skip_cert_common_name_check = true; else cfg.crt_bundle_attach = esp_crt_bundle_attach;
+    std::pair<const HttpRequest *, HttpResponse *> wanted{&job->req, &res};
+    if (!job->req.keep.empty()) { cfg.event_handler = http_header; cfg.user_data = &wanted; }
     cfg.disable_auto_redirect = true;                  // the core only checked this address
     cfg.buffer_size = 2048;
     cfg.buffer_size_tx = 2048;

@@ -1,0 +1,80 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}",
+    "[]",
+    "null"
+  ],
+  "answers": [
+    {
+      "url": "http://192.168.1.50:61208/api/4/quicklook",
+      "body": {
+        "cpu": 12.5,
+        "mem": 43.1,
+        "swap": 0.2,
+        "cpu_name": "Example"
+      }
+    },
+    {
+      "url": "http://192.168.1.50:61208/api/4/mem",
+      "body": {
+        "total": 8589934592,
+        "used": 3758096384,
+        "free": 4831838208,
+        "percent": 43.1
+      }
+    },
+    {
+      "url": "http://192.168.1.50:61208/api/4/load",
+      "body": {
+        "min1": 0.2,
+        "min5": 0.3,
+        "min15": 0.25,
+        "cpucore": 4
+      }
+    },
+    {
+      "url": "http://192.168.1.50:61208/api/4/processcount",
+      "body": {
+        "total": 210,
+        "running": 1,
+        "sleeping": 150,
+        "thread": 600
+      }
+    },
+    {
+      "url": "http://192.168.1.50:61208/api/4/fs",
+      "body": [
+        {
+          "device_name": "/dev/sda1",
+          "mnt_point": "/",
+          "size": 256060514304,
+          "used": 100000000000,
+          "free": 146028888064,
+          "percent": 40.6
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50:61208/api/4/sensors",
+      "body": [
+        {
+          "label": "Package id 0",
+          "value": 52,
+          "unit": "C",
+          "type": "temperature_core"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "cpu": 12.5,
+    "memory_used": 3.5,
+    "disk_root": 40.6,
+    "disk_root_free": 136,
+    "t_package_id_0": 52
+  }
+}

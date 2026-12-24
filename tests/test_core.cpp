@@ -585,6 +585,7 @@ static void test_every_package() {
           if (r.url.compare(0, url.size(), url) != 0 || r.method != std::string(a["method"] | "GET")) continue;
           x.status = a["status"] | 200;
           if (a["body"].is<const char *>()) x.body = a["body"].as<const char *>(); else serializeJson(a["body"], x.body);
+          for (JsonPair h : a["headers"].as<JsonObject>()) if (r.keep.count(h.key().c_str())) x.headers[h.key().c_str()] = h.value().as<const char *>();
           return x;
         }
         wrong("unexpected request: " + r.method + " " + r.url);
@@ -606,6 +607,15 @@ static void test_every_package() {
         if (!t["knx"].isNull()) return knx.ask(f, id, data);
         if (id == visitor.link) return visitor.hear(f, t["visitor"], data, told);
         if (!t["mqtt"].isNull()) return broker(f, id, t["mqtt"], data, told);
+        // "talk": {"LIST": "OK\n"}: what is answered to a text that begins like this; with "hex": true both are bytes in hex.
+        const bool hex = t["hex"] | false;
+        for (JsonPair a : t["talk"].as<JsonObject>()) {
+          const std::string want = hex ? from_hex(a.key().c_str()) : a.key().c_str(), say = hex ? from_hex(a.value().as<const char *>()) : a.value().as<const char *>();
+          if (data.compare(0, want.size(), want) != 0 || !f.links.count(id)) continue;
+          auto h = f.links[id].tell;
+          if (!say.empty()) h(id, LinkEvent::Data, type, say);
+          break;
+        }
         for (JsonArray a : t["esphome"][std::to_string(type)].as<JsonArray>())
           if (f.links.count(id)) { auto h = f.links[id].tell; h(id, LinkEvent::Data, a[0].as<int>(), from_hex(a[1].as<const char *>())); }
       };
@@ -745,6 +755,12 @@ static void test_every_package() {
           for (auto &m : told) found |= m.first == want[0].as<int>() && m.second == from_hex(want[1].as<const char *>());
           if (!found) wrong("setting " + key + " did not tell the device what it should");
         }
+        if (const char *want = x["text"]) {                           // with "hex": true, bytes in hex
+          bool found = false;
+          std::string seen, w = t["hex"] | false ? from_hex(want) : want;
+          for (auto &m : told) { found |= m.second.find(w) != std::string::npos; seen += " " + m.second; }
+          if (!found) wrong("setting " + key + " did not say what it should, but:" + seen);
+        }
         if (JsonObjectConst want = x["says"]) {                      // JSON over a connection of its own
           bool found = false;
           std::string seen;
@@ -790,7 +806,7 @@ static void test_every_package() {
         return p.script && p.script->status().empty() ? std::string() : "still says " + (p.script ? p.script->status() : p.error);
       };
       const char *const troubles[] = {"no answer", "error 500", "a web page", "{}", "[]", "error 401", "null"};
-      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull() && t["esphome"].isNull() && t["mqtt"].isNull() && t["stream"].isNull() && t["knx"].isNull() && t["visitor"].isNull();
+      const bool alone = t["answers"].isNull() && t["registers"].isNull() && t["input_registers"].isNull() && t["esphome"].isNull() && t["mqtt"].isNull() && t["stream"].isNull() && t["talk"].isNull() && t["knx"].isNull() && t["visitor"].isNull();
       for (int kind = 1; !alone && kind <= (t["answers"].isNull() ? 3 : 7); kind++) {
         const std::string name = std::string(" after ") + troubles[kind - 1];
         bool fine = false;

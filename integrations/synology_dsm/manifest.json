@@ -1,0 +1,58 @@
+{
+  "id": "synology_dsm",
+  "type": "integration",
+  "name": "Synology NAS",
+  "version": "1.0.0",
+  "description": "Synology DiskStation: processor, memory, network, volumes and the temperature of the disks.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration synology_dsm",
+  "api": 6,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the NAS",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "min": 1,
+      "max": 65535,
+      "default": 5000
+    },
+    {
+      "key": "https",
+      "label": "Use https (usually port 5001)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

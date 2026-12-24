@@ -1,0 +1,66 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "user": "hub",
+    "password": "p",
+    "interval": 10
+  },
+  "seconds": 60,
+  "fine": [
+    "{}",
+    "[]",
+    "null"
+  ],
+  "answers": [
+    {
+      "url": "http://192.168.1.50/rest/system/resource",
+      "body": {
+        "cpu-load": "7",
+        "total-memory": "1000000",
+        "free-memory": "400000",
+        "uptime": "1w2d12h",
+        "version": "7.20"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/rest/system/health",
+      "body": [
+        {
+          ".id": "*1",
+          "name": "cpu-temperature",
+          "type": "C",
+          "value": "47"
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/rest/interface",
+      "body": [
+        {
+          "name": "ether1",
+          "type": "ether",
+          "running": "true",
+          "disabled": "false",
+          "rx-byte": "1000000",
+          "tx-byte": "500000"
+        },
+        {
+          "name": "bridge",
+          "type": "bridge",
+          "running": "true",
+          "disabled": "false",
+          "rx-byte": "1",
+          "tx-byte": "1"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "cpu": 7,
+    "memory": 60,
+    "uptime": 9.5,
+    "h_cpu_temperature": 47,
+    "p_ether1": true,
+    "p_ether1_in": 0
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "settings": {
+    "profile": "abc123",
+    "key": "k"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.nextdns.io/profiles/abc123/parentalControl",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
+      "url": "https://api.nextdns.io/profiles/abc123/security",
+      "method": "PATCH",
+      "body": {}
+    },
+    {
+      "url": "https://api.nextdns.io/profiles/abc123/analytics/status",
+      "body": {
+        "data": [
+          {
+            "status": "default",
+            "queries": 8000
+          },
+          {
+            "status": "blocked",
+            "queries": 1500
+          },
+          {
+            "status": "allowed",
+            "queries": 500
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.nextdns.io/profiles/abc123/security",
+      "body": {
+        "data": {
+          "threatIntelligenceFeeds": true,
+          "aiThreatDetection": true,
+          "googleSafeBrowsing": false,
+          "cryptojacking": true,
+          "nrd": false,
+          "tlds": []
+        }
+      }
+    },
+    {
+      "url": "https://api.nextdns.io/profiles/abc123/parentalControl",
+      "body": {
+        "data": {
+          "safeSearch": false,
+          "youtubeRestrictedMode": false,
+          "blockBypass": false,
+          "services": []
+        }
+      }
+    }
+  ],
+  "expect": {
+    "queries": 10000,
+    "share": 15,
+    "threats": true,
+    "safe_search": false
+  },
+  "changes": [
+    {
+      "set": "threats",
+      "to": false,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.nextdns.io/profiles/abc123/security",
+        "body": {
+          "threatIntelligenceFeeds": false
+        }
+      }
+    },
+    {
+      "set": "ai_threats",
+      "to": false,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.nextdns.io/profiles/abc123/security",
+        "body": {
+          "aiThreatDetection": false
+        }
+      }
+    },
+    {
+      "set": "safe_browsing",
+      "to": true,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.nextdns.io/profiles/abc123/security",
+        "body": {
+          "googleSafeBrowsing": true
+        }
+      }
+    },
+    {
+      "set": "cryptojacking",
+      "to": false,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.nextdns.io/profiles/abc123/security",
+        "body": {
+          "cryptojacking": false
+        }
+      }
+    },
+    {
+      "set": "new_domains",
+      "to": true,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.nextdns.io/profiles/abc123/security",
+        "body": {
+          "nrd": true
+        }
+      }
+    },
+    {
+      "set": "safe_search",
+      "to": true,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.nextdns.io/profiles/abc123/parentalControl",
+        "body": {
+          "safeSearch": true
+        }
+      }
+    },
+    {
+      "set": "youtube",
+      "to": true,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.nextdns.io/profiles/abc123/parentalControl",
+        "body": {
+          "youtubeRestrictedMode": true
+        }
+      }
+    },
+    {
+      "set": "bypass",
+      "to": true,
+      "sends": {
+        "method": "PATCH",
+        "url": "https://api.nextdns.io/profiles/abc123/parentalControl",
+        "body": {
+          "blockBypass": true
+        }
+      }
+    }
+  ]
+}

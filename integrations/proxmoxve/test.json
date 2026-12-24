@@ -1,0 +1,81 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "hub@pve!kopplo",
+    "secret": "s"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://192.168.1.50:8006/api2/json/nodes/pve/lxc/101/status/start",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8006/api2/json/nodes/pve/qemu/100/status/shutdown",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8006/api2/json/cluster/resources",
+      "body": {
+        "data": [
+          {
+            "type": "node",
+            "node": "pve",
+            "id": "node/pve",
+            "status": "online",
+            "cpu": 0.0512,
+            "mem": 8000000000,
+            "maxmem": 16000000000,
+            "disk": 20,
+            "maxdisk": 100
+          },
+          {
+            "type": "qemu",
+            "vmid": 100,
+            "name": "files",
+            "node": "pve",
+            "id": "qemu/100",
+            "status": "running",
+            "cpu": 0.01,
+            "mem": 1,
+            "maxmem": 4
+          },
+          {
+            "type": "lxc",
+            "vmid": 101,
+            "name": "dns",
+            "node": "pve",
+            "id": "lxc/101",
+            "status": "stopped"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "node_pve_cpu": 5.1,
+    "node_pve_memory": 50,
+    "vm100_running": true,
+    "vm101_running": false
+  },
+  "changes": [
+    {
+      "set": "vm100_running",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8006/api2/json/nodes/pve/qemu/100/status/shutdown"
+      }
+    },
+    {
+      "set": "vm101_running",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8006/api2/json/nodes/pve/lxc/101/status/start"
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "user": "maker",
+    "password": "secret"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v1/job/129",
+      "method": "DELETE",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/job/129/resume",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/job/129/pause",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/status",
+      "body": {
+        "printer": {
+          "state": "PRINTING",
+          "temp_nozzle": 214.9,
+          "target_nozzle": 215,
+          "temp_bed": 59.9,
+          "target_bed": 60,
+          "axis_z": 12.2,
+          "flow": 100,
+          "speed": 100,
+          "fan_hotend": 3200,
+          "fan_print": 5400
+        },
+        "job": {
+          "id": 129,
+          "progress": 37,
+          "time_remaining": 7200,
+          "time_printing": 4000
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": "Printing",
+    "nozzle": 214.9,
+    "progress": 37,
+    "left": 120
+  },
+  "changes": [
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/v1/job/129/pause"
+      }
+    },
+    {
+      "set": "resume",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/v1/job/129/resume"
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "DELETE",
+        "url": "http://192.168.1.50/api/v1/job/129"
+      }
+    }
+  ]
+}

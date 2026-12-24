@@ -1,0 +1,50 @@
+{
+  "id": "mikrotik",
+  "type": "integration",
+  "name": "MikroTik",
+  "version": "1.0.0",
+  "description": "MikroTik routers with RouterOS 7: load, uptime, temperature, traffic of each port and who is connected by Wi-Fi.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration mikrotik",
+  "api": 6,
+  "memory_kb": 160,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the router",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "https",
+      "label": "Use https",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}
