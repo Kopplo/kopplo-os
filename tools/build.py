@@ -37,8 +37,11 @@ subprocess.run([sys.executable, "-m", "esptool", "--chip", target, "merge_bin", 
 MOST_FAST_KB = 230
 if int(re.search(r"^CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=(\d+)", (build / "sdkconfig").read_text("utf-8"), re.M)[1]) > 64:
     sys.exit("CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL must be small, otherwise a large home fills the fast memory")
-sizes = json.loads(subprocess.run([sys.executable, "-m", "esp_idf_size", "--format", "json2", str(build / "kopplo-os.map")], check=True, stdout=subprocess.PIPE).stdout)
-fast = next(x["used"] for x in sizes["layout"] if x["name"] == "DIRAM") // 1024
+def sizes(form):                                       # newer versions of the tool say "json2", older ones "json"
+    r = subprocess.run([sys.executable, "-m", "esp_idf_size", "--format", form, str(build / "kopplo-os.map")], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    return json.loads(r.stdout) if r.returncode == 0 else None
+new = sizes("json2")
+fast = (next(x["used"] for x in new["layout"] if x["name"] == "DIRAM") if new else sizes("json")["used_diram"]) // 1024
 print(f"Fast memory taken from the start: {fast} KB of at most {MOST_FAST_KB}")
 if fast > MOST_FAST_KB: sys.exit("This version takes too much of the fast memory")
 print("Done:", dist / f"{name}.bin")
