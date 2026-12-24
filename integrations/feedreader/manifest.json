@@ -1,0 +1,40 @@
+{
+  "id": "feedreader",
+  "type": "integration",
+  "name": "Feed reader",
+  "version": "1.0.0",
+  "description": "News from any page with a feed (RSS or Atom): the newest title and its link, so that an automation can tell you about it.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration feedreader",
+  "memory_kb": 1024,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as https://www.example.com/rss.xml",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "word",
+      "label": "Only titles with this word",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}

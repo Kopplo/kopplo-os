@@ -1,0 +1,51 @@
+{
+  "id": "tomorrowio",
+  "type": "integration",
+  "name": "Tomorrow.io",
+  "version": "1.0.0",
+  "description": "The weather now from Tomorrow.io: temperature, wind, rain, clouds and sight.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration tomorrowio",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.tomorrow.io"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "Tomorrow.io key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}

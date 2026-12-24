@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "unit": "mmol/L"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v1/entries/sgv.json?count=2",
+      "body": [
+        {
+          "sgv": 169,
+          "direction": "FortyFiveUp",
+          "date": 1699999700000,
+          "type": "sgv"
+        },
+        {
+          "sgv": 160,
+          "direction": "Flat",
+          "date": 1699999400000
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "sugar": 9.4,
+    "change": 0.5,
+    "way": "Rising slightly",
+    "time": 1699999700
+  }
+}

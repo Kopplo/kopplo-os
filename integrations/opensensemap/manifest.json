@@ -1,0 +1,33 @@
+{
+  "id": "opensensemap",
+  "type": "integration",
+  "name": "openSenseMap",
+  "version": "1.0.0",
+  "description": "A measuring station at openSenseMap, your own or a neighbour's: temperature, humidity, particles, light and whatever else it measures.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration opensensemap",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.opensensemap.org"
+    ]
+  },
+  "settings": [
+    {
+      "key": "station",
+      "label": "Station number, from the address of its page",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

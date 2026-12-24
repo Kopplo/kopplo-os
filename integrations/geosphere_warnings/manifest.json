@@ -1,0 +1,47 @@
+{
+  "id": "geosphere_warnings",
+  "type": "integration",
+  "name": "GeoSphere Austria warnings",
+  "version": "1.0.0",
+  "description": "Weather warnings for a place in Austria from GeoSphere Austria: the level and kind now, and what is coming.",
+  "category": "weather",
+  "countries": [
+    "AT"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration geosphere_austria_warnings",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "warnungen.zamg.at"
+    ]
+  },
+  "settings": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

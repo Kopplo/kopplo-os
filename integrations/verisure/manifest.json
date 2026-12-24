@@ -1,0 +1,58 @@
+{
+  "id": "verisure",
+  "type": "integration",
+  "name": "Verisure",
+  "version": "1.0.0",
+  "description": "The alarm, doors, windows, locks, smart plugs and climate detectors of Verisure.",
+  "category": "security",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration verisure and persandstrom/python-verisure",
+  "api": 7,
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "automation01.verisure.com",
+      "automation02.verisure.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "code",
+      "label": "Code for the alarm and locks, needed for control",
+      "type": "secret"
+    },
+    {
+      "key": "allow_disarm",
+      "label": "Let the hub switch off the alarm",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "allow_unlock",
+      "label": "Let the hub unlock doors",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 120
+    }
+  ]
+}

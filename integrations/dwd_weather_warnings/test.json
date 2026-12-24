@@ -1,0 +1,46 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "cell": "809162000"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://maps.dwd.de/geoserver/dwd/ows",
+      "body": {
+        "timeStamp": "2023-11-14T22:00:00Z",
+        "numberReturned": 2,
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "ONSET": "2023-11-14T19:00:00Z",
+              "EXPIRES": "2023-11-15T09:00:00Z",
+              "EVENT": "FROST",
+              "HEADLINE": "Amtliche WARNUNG vor FROST",
+              "SEVERITY": "Minor"
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "ONSET": "2023-11-15T10:00:00Z",
+              "EXPIRES": null,
+              "EVENT": "STURM",
+              "HEADLINE": "Amtliche WARNUNG vor STURM",
+              "SEVERITY": "Moderate"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "now_level": 1,
+    "now_event": "FROST",
+    "now_ends": 1700038800,
+    "next_level": 2,
+    "next_kind": "Marked weather",
+    "next_from": 1700042400
+  }
+}

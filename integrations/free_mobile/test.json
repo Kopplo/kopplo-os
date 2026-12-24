@@ -1,0 +1,27 @@
+{
+  "settings": {
+    "user": "1",
+    "key": "k"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://smsapi.free-mobile.fr/sendmsg?user=1&pass=k&msg=Wash%20is%20done",
+      "method": "GET",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "Wash is done",
+      "sends": {
+        "method": "GET",
+        "url": "https://smsapi.free-mobile.fr/sendmsg?user=1&pass=k&msg=Wash%20is%20done"
+      }
+    }
+  ]
+}

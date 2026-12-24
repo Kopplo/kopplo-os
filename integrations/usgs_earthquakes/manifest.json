@@ -1,0 +1,62 @@
+{
+  "id": "usgs_earthquakes",
+  "type": "integration",
+  "name": "Earthquakes",
+  "version": "1.0.0",
+  "description": "Earthquakes near your home, from the United States Geological Survey: the newest, its strength, distance, depth and time, and how many in the last week.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration usgs_earthquakes_feed",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "earthquake.usgs.gov"
+    ]
+  },
+  "settings": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "radius",
+      "label": "Within (km)",
+      "type": "number",
+      "min": 10,
+      "max": 5000,
+      "default": 500
+    },
+    {
+      "key": "magnitude",
+      "label": "From this strength",
+      "type": "number",
+      "min": 0,
+      "max": 9,
+      "default": 3,
+      "step": 0.1
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

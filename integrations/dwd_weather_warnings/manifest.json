@@ -1,0 +1,35 @@
+{
+  "id": "dwd_weather_warnings",
+  "type": "integration",
+  "name": "DWD weather warnings",
+  "version": "1.0.0",
+  "description": "Weather warnings of the German weather service DWD for a town or district: level, what kind, and until when, for now and for what is coming.",
+  "category": "weather",
+  "countries": [
+    "DE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration dwd_weather_warnings",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "maps.dwd.de"
+    ]
+  },
+  "settings": [
+    {
+      "key": "cell",
+      "label": "Warning cell, such as 809162000",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

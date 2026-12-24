@@ -1,0 +1,50 @@
+{
+  "id": "nightscout",
+  "type": "integration",
+  "name": "Nightscout",
+  "version": "1.0.0",
+  "description": "Blood sugar from your own Nightscout page: the value now, where it is heading, and how old the reading is.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nightscout",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as https://example.herokuapp.com",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Access token, if the page asks for one",
+      "type": "secret"
+    },
+    {
+      "key": "unit",
+      "label": "Unit",
+      "type": "select",
+      "options": [
+        "mmol/L",
+        "mg/dL"
+      ],
+      "default": "mmol/L"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

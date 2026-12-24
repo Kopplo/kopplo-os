@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "token": "t",
+    "who": "Only you"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v1/statuses",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v1/accounts/verify_credentials",
+      "body": {
+        "id": "1",
+        "username": "a",
+        "followers_count": 821,
+        "following_count": 178,
+        "statuses_count": 33120
+      }
+    }
+  ],
+  "expect": {
+    "followers": 821,
+    "following": 178,
+    "posts": 33120
+  },
+  "changes": [
+    {
+      "set": "post",
+      "to": "Hello",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/v1/statuses",
+        "body": {
+          "status": "Hello",
+          "visibility": "direct"
+        }
+      }
+    }
+  ]
+}

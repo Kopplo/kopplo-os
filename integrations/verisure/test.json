@@ -1,0 +1,307 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "user": "a@example.com",
+    "password": "p",
+    "code": "1234",
+    "allow_disarm": true,
+    "allow_unlock": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://automation01.verisure.com/auth/login",
+      "method": "POST",
+      "headers": {
+        "set-cookie": "vid=abc; Path=/; Secure\nvs-refresh=r1; Path=/"
+      },
+      "body": {
+        "cookies": []
+      }
+    },
+    {
+      "url": "https://automation01.verisure.com/graphql",
+      "method": "POST",
+      "body": [
+        {
+          "data": {
+            "account": {
+              "installations": [
+                {
+                  "giid": "999",
+                  "alias": "Home"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "asks": "fetchAllInstallations"
+    },
+    {
+      "url": "https://automation01.verisure.com/graphql",
+      "method": "POST",
+      "body": [
+        {
+          "data": {
+            "installation": {
+              "armState": {
+                "statusType": "ARMED_HOME",
+                "name": "Anna",
+                "changedVia": "CODE"
+              }
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "broadband": {
+                "isBroadbandConnected": true
+              }
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "climates": [
+                {
+                  "device": {
+                    "deviceLabel": "3AAA BBBB",
+                    "area": "Hall",
+                    "gui": {
+                      "label": "SMOKE2"
+                    }
+                  },
+                  "humidityEnabled": false,
+                  "humidityValue": null,
+                  "temperatureValue": 20.5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "doorWindows": [
+                {
+                  "device": {
+                    "deviceLabel": "3DDD EEEE"
+                  },
+                  "area": "Back door",
+                  "state": "CLOSE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "smartLocks": [
+                {
+                  "lockStatus": "LOCKED",
+                  "doorState": "CLOSED",
+                  "device": {
+                    "deviceLabel": "3LLL 1111",
+                    "area": "Front door"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "smartplugs": [
+                {
+                  "device": {
+                    "deviceLabel": "3PPP 2222",
+                    "area": "Lamp"
+                  },
+                  "currentState": "ON"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://automation01.verisure.com/auth/token",
+      "headers": {
+        "set-cookie": "vid=abd; Path=/"
+      },
+      "body": {}
+    },
+    {
+      "url": "https://automation02.verisure.com/auth/login",
+      "method": "POST",
+      "headers": {
+        "set-cookie": "vid=abc; Path=/; Secure\nvs-refresh=r1; Path=/"
+      },
+      "body": {
+        "cookies": []
+      }
+    },
+    {
+      "url": "https://automation02.verisure.com/graphql",
+      "method": "POST",
+      "body": [
+        {
+          "data": {
+            "account": {
+              "installations": [
+                {
+                  "giid": "999",
+                  "alias": "Home"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "asks": "fetchAllInstallations"
+    },
+    {
+      "url": "https://automation02.verisure.com/graphql",
+      "method": "POST",
+      "body": [
+        {
+          "data": {
+            "installation": {
+              "armState": {
+                "statusType": "ARMED_HOME",
+                "name": "Anna",
+                "changedVia": "CODE"
+              }
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "broadband": {
+                "isBroadbandConnected": true
+              }
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "climates": [
+                {
+                  "device": {
+                    "deviceLabel": "3AAA BBBB",
+                    "area": "Hall",
+                    "gui": {
+                      "label": "SMOKE2"
+                    }
+                  },
+                  "humidityEnabled": false,
+                  "humidityValue": null,
+                  "temperatureValue": 20.5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "doorWindows": [
+                {
+                  "device": {
+                    "deviceLabel": "3DDD EEEE"
+                  },
+                  "area": "Back door",
+                  "state": "CLOSE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "smartLocks": [
+                {
+                  "lockStatus": "LOCKED",
+                  "doorState": "CLOSED",
+                  "device": {
+                    "deviceLabel": "3LLL 1111",
+                    "area": "Front door"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "data": {
+            "installation": {
+              "smartplugs": [
+                {
+                  "device": {
+                    "deviceLabel": "3PPP 2222",
+                    "area": "Lamp"
+                  },
+                  "currentState": "ON"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://automation02.verisure.com/auth/token",
+      "headers": {
+        "set-cookie": "vid=abd; Path=/"
+      },
+      "body": {}
+    }
+  ],
+  "expect": {
+    "alarm": "Home",
+    "changed_by": "Anna",
+    "online": true,
+    "c_3aaa_bbbb_t": 20.5,
+    "d_3ddd_eeee": false,
+    "l_3lll_1111": true,
+    "p_3ppp_2222": true
+  },
+  "changes": [
+    {
+      "set": "alarm",
+      "to": "Off",
+      "sends": {
+        "method": "POST",
+        "url": "https://automation01.verisure.com/graphql",
+        "text": "armStateDisarm"
+      }
+    },
+    {
+      "set": "l_3lll_1111",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://automation01.verisure.com/graphql",
+        "text": "DoorUnlock"
+      }
+    },
+    {
+      "set": "p_3ppp_2222",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://automation01.verisure.com/graphql",
+        "text": "SmartPlugSetState"
+      }
+    }
+  ]
+}

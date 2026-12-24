@@ -1,0 +1,50 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "county": "Stockholms län",
+    "latitude": 59.33,
+    "longitude": 18.07
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://brottsplatskartan.se/api/events",
+      "body": {
+        "links": {},
+        "data": [
+          {
+            "id": 1,
+            "pubdate_iso8601": "2023-11-14T20:00:00+0100",
+            "title_type": "Inbrott",
+            "title_location": "Solna",
+            "headline": "Inbrott i Solna",
+            "description": "x"
+          },
+          {
+            "id": 1,
+            "pubdate_iso8601": "2023-11-14T21:00:00+0100",
+            "title_type": "Trafikolycka",
+            "title_location": "Täby",
+            "headline": "Trafikolycka i Täby",
+            "description": "x"
+          },
+          {
+            "id": 1,
+            "pubdate_iso8601": "2023-11-10T21:00:00+0100",
+            "title_type": "Brand",
+            "title_location": "Nacka",
+            "headline": "Brand i Nacka",
+            "description": "x"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "day": 2,
+    "thefts": 1,
+    "newest": "Trafikolycka",
+    "where": "Täby",
+    "time": 1699992000
+  }
+}

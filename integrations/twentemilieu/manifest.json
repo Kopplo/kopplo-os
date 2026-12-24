@@ -1,0 +1,46 @@
+{
+  "id": "twentemilieu",
+  "type": "integration",
+  "name": "Twente Milieu",
+  "version": "1.0.0",
+  "description": "When the waste is collected in Twente in the Netherlands: the next day for each bin, and days left.",
+  "category": "calendar",
+  "countries": [
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration twentemilieu",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "twentemilieuapi.ximmio.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "postcode",
+      "label": "Post code",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "number",
+      "label": "House number",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "letter",
+      "label": "House letter",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 3600,
+      "max": 86400,
+      "default": 21600
+    }
+  ]
+}

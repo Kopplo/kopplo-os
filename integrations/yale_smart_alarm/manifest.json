@@ -1,0 +1,65 @@
+{
+  "id": "yale_smart_alarm",
+  "type": "integration",
+  "name": "Yale Smart Living",
+  "version": "1.0.0",
+  "description": "Yale's smart alarm: the alarm, doors and windows, locks, temperatures, and faults such as a power cut.",
+  "category": "security",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration yale_smart_alarm and domwillcode/yale-smart-alarm-client",
+  "api": 3,
+  "memory_kb": 768,
+  "permissions": {
+    "hosts": [
+      "mob.yalehomesystem.co.uk"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "area",
+      "label": "Area of the alarm",
+      "type": "number",
+      "min": 1,
+      "max": 8,
+      "default": 1
+    },
+    {
+      "key": "code",
+      "label": "Code for the locks, needed to unlock",
+      "type": "secret"
+    },
+    {
+      "key": "allow_disarm",
+      "label": "Let the hub switch off the alarm",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "allow_unlock",
+      "label": "Let the hub unlock doors",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

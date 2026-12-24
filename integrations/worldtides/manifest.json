@@ -1,0 +1,51 @@
+{
+  "id": "worldtides",
+  "type": "integration",
+  "name": "World Tides",
+  "version": "1.0.0",
+  "description": "High and low tide near your home: when the next ones come, and how high.",
+  "category": "water",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration worldtidesinfo",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "www.worldtides.info"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "WorldTides key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 3600,
+      "max": 86400,
+      "default": 21600
+    }
+  ]
+}

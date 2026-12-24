@@ -1,0 +1,30 @@
+{
+  "settings": {
+    "key": "k",
+    "event": "kopplo"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://maker.ifttt.com/trigger/kopplo/with/key/k",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "Wash is done",
+      "sends": {
+        "method": "POST",
+        "url": "https://maker.ifttt.com/trigger/kopplo/with/key/k",
+        "body": {
+          "value1": "Wash is done"
+        }
+      }
+    }
+  ]
+}

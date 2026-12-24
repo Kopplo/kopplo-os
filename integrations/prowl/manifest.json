@@ -1,0 +1,31 @@
+{
+  "id": "prowl",
+  "type": "integration",
+  "name": "Prowl",
+  "version": "1.0.0",
+  "description": "Sends a notification to your iPhone with Prowl.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration prowl",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.prowlapp.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "Prowl key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Home"
+    }
+  ]
+}

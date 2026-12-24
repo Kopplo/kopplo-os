@@ -1,0 +1,31 @@
+{
+  "id": "evil_genius_labs",
+  "type": "integration",
+  "name": "Evil Genius Labs",
+  "version": "1.0.0",
+  "description": "Lights with software from Evil Genius Labs, such as the Fibonacci boards: on and off, brightness and pattern.",
+  "category": "light",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration evil_genius_labs",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the light",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

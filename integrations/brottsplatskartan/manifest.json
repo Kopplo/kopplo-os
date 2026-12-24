@@ -1,0 +1,77 @@
+{
+  "id": "brottsplatskartan",
+  "type": "integration",
+  "name": "Brottsplatskartan",
+  "version": "1.0.0",
+  "description": "What the Swedish police have reported near your home or in your county: the newest event, and how many in the last day.",
+  "category": "security",
+  "countries": [
+    "SE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration brottsplatskartan",
+  "memory_kb": 1024,
+  "permissions": {
+    "hosts": [
+      "brottsplatskartan.se"
+    ]
+  },
+  "settings": [
+    {
+      "key": "county",
+      "label": "Which events",
+      "type": "select",
+      "options": [
+        "Near the place below",
+        "Blekinge län",
+        "Dalarnas län",
+        "Gotlands län",
+        "Gävleborgs län",
+        "Hallands län",
+        "Jämtlands län",
+        "Jönköpings län",
+        "Kalmar län",
+        "Kronobergs län",
+        "Norrbottens län",
+        "Skåne län",
+        "Stockholms län",
+        "Södermanlands län",
+        "Uppsala län",
+        "Värmlands län",
+        "Västerbottens län",
+        "Västernorrlands län",
+        "Västmanlands län",
+        "Västra Götalands län",
+        "Örebro län",
+        "Östergötlands län"
+      ],
+      "default": "Near the place below"
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 600,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}

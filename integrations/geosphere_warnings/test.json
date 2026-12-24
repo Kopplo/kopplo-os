@@ -1,0 +1,71 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "latitude": 48.14,
+    "longitude": 16.47
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://warnungen.zamg.at/wsapp/api/getWarningsForCoords",
+      "body": {
+        "type": "Feature",
+        "geometry": {
+          "type": "MultiPolygon",
+          "coordinates": []
+        },
+        "properties": {
+          "location": {
+            "type": "Municipal",
+            "properties": {
+              "gemeindenr": 30740,
+              "name": "Schwechat"
+            }
+          },
+          "warnings": [
+            {
+              "type": "Warning",
+              "properties": {
+                "warnid": 6,
+                "warntypid": 6,
+                "text": "x",
+                "warnstufeid": 1,
+                "rawinfo": {
+                  "wtype": 6,
+                  "wlevel": 1,
+                  "start": "1699990000",
+                  "end": "1700050000"
+                }
+              }
+            },
+            {
+              "type": "Warning",
+              "properties": {
+                "warnid": 1,
+                "warntypid": 1,
+                "text": "x",
+                "warnstufeid": 2,
+                "rawinfo": {
+                  "wtype": 1,
+                  "wlevel": 2,
+                  "start": "1700060000",
+                  "end": "1700090000"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "town": "Schwechat",
+    "warning": true,
+    "now_count": 1,
+    "now_level": "Yellow",
+    "now_kind": "Heat",
+    "next_level": "Orange",
+    "next_kind": "Wind",
+    "next_ends": 1700090000
+  }
+}

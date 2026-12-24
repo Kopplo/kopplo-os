@@ -1,0 +1,39 @@
+{
+  "id": "join",
+  "type": "integration",
+  "name": "Join",
+  "version": "1.0.0",
+  "description": "Sends a notification to your Android phone or computer with Join by joaoapps.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration joaoapps_join",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "joinjoaomgcd.appspot.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "Join key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "device",
+      "label": "Device number, or a group such as group.all",
+      "type": "text",
+      "required": true,
+      "default": "group.all"
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Home"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "launch_library",
+  "type": "integration",
+  "name": "Launch Library",
+  "version": "1.0.0",
+  "description": "The next rocket launch in the world: which rocket, from where, when and how sure it is.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration launch_library",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "ll.thespacedevs.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 900,
+      "max": 86400,
+      "default": 3600
+    }
+  ]
+}

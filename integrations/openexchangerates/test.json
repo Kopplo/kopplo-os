@@ -1,0 +1,25 @@
+{
+  "settings": {
+    "key": "k",
+    "base": "SEK",
+    "currencies": "EUR, USD"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://openexchangerates.org/api/latest.json?app_id=k&symbols=SEK,EUR,USD",
+      "body": {
+        "base": "USD",
+        "rates": {
+          "SEK": 10.5,
+          "EUR": 0.92,
+          "USD": 1
+        }
+      }
+    }
+  ],
+  "expect": {
+    "eur": 11.413,
+    "usd": 10.5
+  }
+}

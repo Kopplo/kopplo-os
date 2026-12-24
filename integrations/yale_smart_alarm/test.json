@@ -1,0 +1,245 @@
+{
+  "settings": {
+    "user": "a@example.com",
+    "password": "p",
+    "area": 1,
+    "code": "123456",
+    "allow_disarm": true,
+    "allow_unlock": true
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://mob.yalehomesystem.co.uk/yapi/api/panel/device_control/",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://mob.yalehomesystem.co.uk/yapi/api/minigw/unlock/",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://mob.yalehomesystem.co.uk/yapi/api/panel/mode/",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://mob.yalehomesystem.co.uk/yapi/o/token/",
+      "method": "POST",
+      "body": {
+        "access_token": "t",
+        "expires_in": 3600
+      }
+    },
+    {
+      "url": "https://mob.yalehomesystem.co.uk/yapi/yapi/api/panel/cycle/",
+      "body": {
+        "code": "000",
+        "data": {
+          "model": [
+            {
+              "area": "1",
+              "mode": "disarm"
+            }
+          ],
+          "device_status": [
+            {
+              "area": "1",
+              "no": "1",
+              "address": "1111",
+              "type": "device_type.door_lock",
+              "name": "Device1",
+              "status1": "device_status.lock",
+              "minigw_lock_status": "35",
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "2",
+              "address": "2222",
+              "type": "device_type.door_lock",
+              "name": "Device2",
+              "status1": "device_status.unlock",
+              "minigw_lock_status": null,
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "3",
+              "address": "3333",
+              "type": "device_type.door_lock",
+              "name": "Device3",
+              "status1": "device_status.lock",
+              "minigw_lock_status": null,
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "4",
+              "address": "RF4",
+              "type": "device_type.door_contact",
+              "name": "Device4",
+              "status1": "device_status.dc_close,device_status.low_battery",
+              "minigw_lock_status": "",
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "5",
+              "address": "RF5",
+              "type": "device_type.door_contact",
+              "name": "Device5",
+              "status1": "device_status.dc_open",
+              "minigw_lock_status": "",
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "6",
+              "address": "RF6",
+              "type": "device_type.door_contact",
+              "name": "Device6",
+              "status1": "unknwon",
+              "minigw_lock_status": "",
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "7",
+              "address": "7777",
+              "type": "device_type.door_lock",
+              "name": "Device7",
+              "status1": "device_status.lock",
+              "minigw_lock_status": "36",
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "8",
+              "address": "8888",
+              "type": "device_type.door_lock",
+              "name": "Device8",
+              "status1": "device_status.unlock",
+              "minigw_lock_status": "4",
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "9",
+              "address": "9999",
+              "type": "device_type.door_lock",
+              "name": "Device9",
+              "status1": "device_status.error",
+              "minigw_lock_status": "10",
+              "status_temp": null
+            },
+            {
+              "area": "1",
+              "no": "8",
+              "address": "3456",
+              "type": "device_type.temperature_sensor",
+              "name": "Smoke alarm",
+              "status1": "",
+              "minigw_lock_status": "",
+              "status_temp": 21
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://mob.yalehomesystem.co.uk/yapi/yapi/api/panel/status/",
+      "body": {
+        "code": "000",
+        "data": {
+          "acfail": "main.normal",
+          "battery": "main.normal",
+          "tamper": "main.normal",
+          "jam": "main.normal",
+          "rssi": "1",
+          "gsm_rssi": "0",
+          "imei": "",
+          "imsi": ""
+        }
+      }
+    }
+  ],
+  "expect": {
+    "alarm": "Off",
+    "d_1111": true,
+    "d_2222": false,
+    "d_7777": false,
+    "d_7777_door": false,
+    "d_rf4": false,
+    "d_rf4_low": true,
+    "d_rf5": true,
+    "d_3456": 21,
+    "acfail": false
+  },
+  "changes": [
+    {
+      "set": "alarm",
+      "to": "Away",
+      "sends": {
+        "method": "POST",
+        "url": "https://mob.yalehomesystem.co.uk/yapi/api/panel/mode/",
+        "body": "area=1&mode=arm"
+      }
+    },
+    {
+      "set": "d_1111",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://mob.yalehomesystem.co.uk/yapi/api/minigw/unlock/",
+        "text": "pincode=123456"
+      }
+    },
+    {
+      "set": "d_2222",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://mob.yalehomesystem.co.uk/yapi/api/panel/device_control/",
+        "text": "request_value=1"
+      }
+    },
+    {
+      "set": "d_3333",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://mob.yalehomesystem.co.uk/yapi/api/panel/device_control/",
+        "text": "request_value=1"
+      }
+    },
+    {
+      "set": "d_7777",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://mob.yalehomesystem.co.uk/yapi/api/panel/device_control/",
+        "text": "request_value=1"
+      }
+    },
+    {
+      "set": "d_8888",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://mob.yalehomesystem.co.uk/yapi/api/panel/device_control/",
+        "text": "request_value=1"
+      }
+    },
+    {
+      "set": "d_9999",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://mob.yalehomesystem.co.uk/yapi/api/panel/device_control/",
+        "text": "request_value=1"
+      }
+    }
+  ]
+}

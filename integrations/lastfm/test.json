@@ -1,0 +1,63 @@
+{
+  "settings": {
+    "user": "anna",
+    "key": "k"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://ws.audioscrobbler.com/2.0/?format=json&limit=1&api_key=k&user=anna&method=user.getrecenttracks",
+      "body": {
+        "recenttracks": {
+          "track": [
+            {
+              "artist": {
+                "#text": "Robyn"
+              },
+              "name": "Honey",
+              "@attr": {
+                "nowplaying": "true"
+              }
+            },
+            {
+              "artist": {
+                "#text": "Kent"
+              },
+              "name": "Sverige"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://ws.audioscrobbler.com/2.0/?format=json&limit=1&api_key=k&user=anna&method=user.getinfo",
+      "body": {
+        "user": {
+          "playcount": "12345"
+        }
+      }
+    },
+    {
+      "url": "https://ws.audioscrobbler.com/2.0/?format=json&limit=1&api_key=k&user=anna&method=user.gettoptracks",
+      "body": {
+        "toptracks": {
+          "track": [
+            {
+              "name": "Dancing",
+              "artist": {
+                "name": "Robyn"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "playing": true,
+    "now": "Robyn - Honey",
+    "last": "Kent - Sverige",
+    "count": 12345,
+    "top": "Robyn - Dancing"
+  }
+}

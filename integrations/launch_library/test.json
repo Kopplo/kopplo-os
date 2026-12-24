@@ -1,0 +1,42 @@
+{
+  "now": 1700000000,
+  "settings": {},
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://ll.thespacedevs.com/2.3.0/launches/upcoming/",
+      "body": {
+        "count": 300,
+        "results": [
+          {
+            "name": "Falcon 9 | Starlink",
+            "net": "2023-11-15T00:13:20Z",
+            "probability": 90,
+            "status": {
+              "name": "Go for Launch"
+            },
+            "mission": {
+              "name": "Starlink"
+            },
+            "launch_service_provider": {
+              "name": "SpaceX"
+            },
+            "pad": {
+              "location": {
+                "name": "Cape Canaveral"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "name": "Falcon 9 | Starlink",
+    "time": 1700007200,
+    "hours": 1.9,
+    "status": "Go for Launch",
+    "chance": 90,
+    "place": "Cape Canaveral"
+  }
+}

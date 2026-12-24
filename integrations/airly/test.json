@@ -1,0 +1,54 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "key": "abc",
+    "latitude": 50.06,
+    "longitude": 19.94
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://airapi.airly.eu/v2/measurements/point",
+      "body": {
+        "current": {
+          "indexes": [
+            {
+              "name": "AIRLY_CAQI",
+              "value": 7.29,
+              "level": "VERY_LOW",
+              "description": "Great air here today!",
+              "advice": "Catch your breath!"
+            }
+          ],
+          "values": [
+            {
+              "name": "PM1",
+              "value": 2.83
+            },
+            {
+              "name": "PM25",
+              "value": 4.37
+            },
+            {
+              "name": "HUMIDITY",
+              "value": 68.35
+            },
+            {
+              "name": "TEMPERATURE",
+              "value": 14.37
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "pm1": 2.83,
+    "pm25": 4.37,
+    "humidity": 68.35,
+    "temperature": 14.37,
+    "index": 7.29,
+    "level": "Very low",
+    "advice": "Catch your breath!"
+  }
+}

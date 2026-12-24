@@ -1,0 +1,41 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "key": "k",
+    "latitude": 59.33,
+    "longitude": 18.07
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://www.worldtides.info/api/v3",
+      "body": {
+        "status": 200,
+        "extremes": [
+          {
+            "dt": 1699990000,
+            "height": -0.5,
+            "type": "Low"
+          },
+          {
+            "dt": 1700010000,
+            "height": 0.812,
+            "type": "High"
+          },
+          {
+            "dt": 1700032000,
+            "height": -0.44,
+            "type": "Low"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "high_time": 1700010000,
+    "high_height": 0.81,
+    "low_time": 1700032000,
+    "low_height": -0.44,
+    "way": "Rising"
+  }
+}

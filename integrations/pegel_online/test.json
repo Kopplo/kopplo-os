@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "station": "DRESDEN"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations/DRESDEN.json",
+      "body": {
+        "uuid": "7027",
+        "shortname": "DRESDEN",
+        "water": {
+          "shortname": "ELBE",
+          "longname": "ELBE"
+        },
+        "timeseries": [
+          {
+            "shortname": "W",
+            "unit": "cm",
+            "currentMeasurement": {
+              "timestamp": "2023-11-14T22:00:00+01:00",
+              "value": 62,
+              "trend": -1,
+              "stateMnwMhw": "normal"
+            }
+          },
+          {
+            "shortname": "Q",
+            "unit": "m³/s",
+            "currentMeasurement": {
+              "timestamp": "2023-11-14T22:00:00+01:00",
+              "value": 88.4
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "river": "ELBE",
+    "level": 62,
+    "trend": "Falling",
+    "state": "Normal",
+    "flow": 88.4,
+    "measured": 1699995600
+  }
+}

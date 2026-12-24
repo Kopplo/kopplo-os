@@ -1,0 +1,40 @@
+{
+  "id": "nina",
+  "type": "integration",
+  "name": "NINA",
+  "version": "1.0.0",
+  "description": "Official warnings for a district in Germany from the NINA app of the civil protection office: storms, floods, fires and other dangers.",
+  "category": "weather",
+  "countries": [
+    "DE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nina",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "warnung.bund.de"
+    ]
+  },
+  "settings": [
+    {
+      "key": "region",
+      "label": "Regional key of the district, twelve digits",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ignore",
+      "label": "Leave out warnings with this word in the title",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

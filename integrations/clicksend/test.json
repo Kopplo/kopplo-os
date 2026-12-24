@@ -1,0 +1,37 @@
+{
+  "settings": {
+    "user": "u",
+    "key": "k",
+    "to": "+46701234567"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://rest.clicksend.com/v3/sms/send",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "Wash is done",
+      "sends": {
+        "method": "POST",
+        "url": "https://rest.clicksend.com/v3/sms/send",
+        "body": {
+          "messages": [
+            {
+              "source": "kopplo",
+              "to": "+46701234567",
+              "body": "Wash is done"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

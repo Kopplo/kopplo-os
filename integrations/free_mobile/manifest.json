@@ -1,0 +1,33 @@
+{
+  "id": "free_mobile",
+  "type": "integration",
+  "name": "Free Mobile",
+  "version": "1.0.0",
+  "description": "Sends an SMS to your own phone, free of charge, when you are a customer of Free Mobile in France.",
+  "category": "notification",
+  "countries": [
+    "FR"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration free_mobile",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "smsapi.free-mobile.fr"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "Customer number",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "Key for messages",
+      "type": "secret",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "country": "sweden",
+    "region": "Stockholms län"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-sweden",
+      "body": "<?xml version=\"1.0\"?><feed xmlns=\"http://www.w3.org/2005/Atom\"><entry><title>Yellow Wind Warning for Stockholms län</title><cap:areaDesc>Stockholms län</cap:areaDesc><cap:event>Yellow Wind Warning</cap:event><cap:severity>Moderate</cap:severity><cap:onset>2023-11-14T20:00:00+00:00</cap:onset><cap:expires>2023-11-15T20:00:00+00:00</cap:expires><cap:message_type>Alert</cap:message_type></entry><entry><title>Orange Snow Warning for Stockholms län</title><cap:areaDesc>Stockholms län</cap:areaDesc><cap:event>Orange Snow Warning</cap:event><cap:severity>Severe</cap:severity><cap:onset>2023-11-14T20:00:00+00:00</cap:onset><cap:expires>2023-11-15T10:00:00+00:00</cap:expires><cap:message_type>Alert</cap:message_type></entry><entry><title>Red Wind Warning for Skåne län</title><cap:areaDesc>Skåne län</cap:areaDesc><cap:event>Red Wind Warning</cap:event><cap:severity>Extreme</cap:severity><cap:onset>2023-11-14T20:00:00+00:00</cap:onset><cap:expires>2023-11-15T10:00:00+00:00</cap:expires><cap:message_type>Alert</cap:message_type></entry></feed>"
+    }
+  ],
+  "expect": {
+    "warning": true,
+    "count": 2,
+    "event": "Orange Snow Warning",
+    "severity": "Severe",
+    "ends": 1700042400
+  }
+}

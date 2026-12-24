@@ -1,0 +1,49 @@
+{
+  "settings": {
+    "station": "https://opensensemap.org/explore/5c21ff8f919bf8001adf2488"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.opensensemap.org/boxes/5c21ff8f919bf8001adf2488",
+      "body": {
+        "_id": "5c21ff8f919bf8001adf2488",
+        "name": "Test",
+        "sensors": [
+          {
+            "_id": "aa1",
+            "title": "PM2.5",
+            "unit": "µg/m³",
+            "lastMeasurement": {
+              "value": "5.42",
+              "createdAt": "2023-11-14T22:00:00.000Z"
+            }
+          },
+          {
+            "_id": "aa2",
+            "title": "Luftdruck",
+            "unit": "Pa",
+            "lastMeasurement": {
+              "value": "101325",
+              "createdAt": "2023-11-14T22:01:00.000Z"
+            }
+          },
+          {
+            "_id": "aa3",
+            "title": "Humidity",
+            "unit": "%",
+            "lastMeasurement": {
+              "value": "61"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "s_aa1": 5.42,
+    "s_aa2": 1013.25,
+    "s_aa3": 61,
+    "measured": 1699999260
+  }
+}

@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-322 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+351 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -86,6 +86,7 @@
 | [Forecast.Solar](../integrations/forecast_solar/README.md) | Internet | [Forecast.Solar](https://www.home-assistant.io/integrations/forecast_solar/) | not yet |
 | [FoxESS](../integrations/foxess/README.md) | At home | [foxess_modbus](https://github.com/nathanmarlor/foxess_modbus), from the community | not yet |
 | [Fronius](../integrations/fronius/README.md) | At home | [Fronius](https://www.home-assistant.io/integrations/fronius/) | not yet |
+| [Goal Zero Yeti](../integrations/goalzero/README.md) | At home | [Goal Zero Yeti](https://www.home-assistant.io/integrations/goalzero/) | not yet |
 | [GoodWe](../integrations/goodwe/README.md) | At home | [GoodWe Inverter](https://www.home-assistant.io/integrations/goodwe/) | not yet |
 | [Growatt](../integrations/growatt/README.md) | At home | [Growatt](https://www.home-assistant.io/integrations/growatt_server/) | not yet |
 | [Huawei SUN2000 and LUNA2000](../integrations/huawei_solar/README.md) | At home | [huawei_solar](https://github.com/wlcrs/huawei_solar), from the community | SUN2000 with LUNA2000 and SDongle |
@@ -223,13 +224,20 @@
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [air-Q](../integrations/airq/README.md) | At home | [air-Q](https://www.home-assistant.io/integrations/airq/) | not yet |
+| [Airly](../integrations/airly/README.md) | Internet | [Airly](https://www.home-assistant.io/integrations/airly/) | not yet |
 | [Altruist sensor](../integrations/altruist/README.md) | At home | [Altruist](https://www.home-assistant.io/integrations/altruist/) | not yet |
 | [Buienradar](../integrations/buienradar/README.md) | Internet | [Buienradar](https://www.home-assistant.io/integrations/buienradar/) | not yet |
+| [DWD weather warnings](../integrations/dwd_weather_warnings/README.md) | Internet | [Deutscher Wetterdienst (DWD) Weather Warnings](https://www.home-assistant.io/integrations/dwd_weather_warnings/) | not yet |
+| [Earthquakes](../integrations/usgs_earthquakes/README.md) | Internet | [U.S. Geological Survey Earthquake Hazards (USGS)](https://www.home-assistant.io/integrations/usgs_earthquakes_feed/) | not yet |
 | [Ecowitt](../integrations/ecowitt/README.md) | At home | [Ecowitt](https://www.home-assistant.io/integrations/ecowitt/) | not yet |
+| [GeoSphere Austria warnings](../integrations/geosphere_warnings/README.md) | Internet | [GeoSphere Austria Warnings](https://www.home-assistant.io/integrations/geosphere_austria_warnings/) | not yet |
+| [MeteoAlarm](../integrations/meteoalarm/README.md) | Internet | [MeteoAlarm](https://www.home-assistant.io/integrations/meteoalarm/) | not yet |
 | [Meteorologisk institutt (Yr)](../integrations/met_no/README.md) | Internet | [Meteorologisk institutt (Met.no)](https://www.home-assistant.io/integrations/met/) | not yet |
 | [Netatmo weather station](../integrations/netatmo/README.md) | Internet | [Netatmo](https://www.home-assistant.io/integrations/netatmo/) | not yet |
 | [Nettigo Air Monitor and Airrohr](../integrations/nam/README.md) | At home | [Nettigo Air Monitor](https://www.home-assistant.io/integrations/nam/) | not yet |
+| [NINA](../integrations/nina/README.md) | Internet | [NINA](https://www.home-assistant.io/integrations/nina/) | not yet |
 | [Open-Meteo](../integrations/open_meteo/README.md) | Internet | [Open-Meteo](https://www.home-assistant.io/integrations/open_meteo/) | yes |
+| [openSenseMap](../integrations/opensensemap/README.md) | Internet | [openSenseMap](https://www.home-assistant.io/integrations/opensensemap/) | not yet |
 | [OpenUV](../integrations/openuv/README.md) | Internet | [OpenUV](https://www.home-assistant.io/integrations/openuv/) | not yet |
 | [OpenWeather](../integrations/openweathermap/README.md) | Internet | [OpenWeatherMap](https://www.home-assistant.io/integrations/openweathermap/) | not yet |
 | [PurpleAir](../integrations/purpleair/README.md) | At home | [PurpleAir](https://www.home-assistant.io/integrations/purpleair/) | not yet |
@@ -237,6 +245,7 @@
 | [Sensor.Community](../integrations/luftdaten/README.md) | Internet | [Sensor.Community](https://www.home-assistant.io/integrations/luftdaten/) | not yet |
 | [SMHI](../integrations/smhi/README.md) | Internet | [SMHI](https://www.home-assistant.io/integrations/smhi/) | not yet |
 | [Sun and moon](../addons/sun_and_moon/README.md) | At home | [Sun](https://www.home-assistant.io/integrations/sun/), [Moon](https://www.home-assistant.io/integrations/moon/), [Season](https://www.home-assistant.io/integrations/season/) | not yet |
+| [Tomorrow.io](../integrations/tomorrowio/README.md) | Internet | [Tomorrow.io](https://www.home-assistant.io/integrations/tomorrowio/) | not yet |
 | [Trafikverket weather stations](../integrations/trafikverket_weather/README.md) | Internet | [Trafikverket Weather Station](https://www.home-assistant.io/integrations/trafikverket_weatherstation/) | not yet |
 | [Weather warnings, Norway](../integrations/met_alerts/README.md) | Internet | [Meteorologisk institutt (Met.no)](https://www.home-assistant.io/integrations/met/) | not yet |
 | [Weather warnings, USA](../integrations/nws_alerts/README.md) | Internet | [National Weather Service (NWS)](https://www.home-assistant.io/integrations/nws/) | not yet |
@@ -248,6 +257,7 @@
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [Elgato Key Light](../integrations/elgato/README.md) | At home | [Elgato Light](https://www.home-assistant.io/integrations/elgato/) | not yet |
+| [Evil Genius Labs](../integrations/evil_genius_labs/README.md) | At home | [Evil Genius Labs](https://www.home-assistant.io/integrations/evil_genius_labs/) | not yet |
 | [LIFX](../integrations/lifx/README.md) | At home | [LIFX](https://www.home-assistant.io/integrations/lifx/) | not yet |
 | [Nanoleaf](../integrations/nanoleaf/README.md) | At home | [Nanoleaf](https://www.home-assistant.io/integrations/nanoleaf/) | not yet |
 | [Philips Hue](../integrations/hue/README.md) | At home | [Philips Hue](https://www.home-assistant.io/integrations/hue/) | not yet |
@@ -301,7 +311,9 @@
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [AI on the edge (meter camera)](../integrations/ai_on_the_edge/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
+| [PEGELONLINE](../integrations/pegel_online/README.md) | Internet | [PEGELONLINE](https://www.home-assistant.io/integrations/pegel_online/) | not yet |
 | [Watergate Sonic](../integrations/watergate/README.md) | At home | [Watergate](https://www.home-assistant.io/integrations/watergate/) | not yet |
+| [World Tides](../integrations/worldtides/README.md) | Internet | [World Tides](https://www.home-assistant.io/integrations/worldtidesinfo/) | not yet |
 
 ## Garden and pool
 
@@ -319,8 +331,11 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [Brottsplatskartan](../integrations/brottsplatskartan/README.md) | Internet | [Brottsplatskartan](https://www.home-assistant.io/integrations/brottsplatskartan/) | not yet |
 | [Nuki](../integrations/nuki/README.md) | At home | [Nuki Bridge](https://www.home-assistant.io/integrations/nuki/) | not yet |
 | [tedee](../integrations/tedee/README.md) | At home | [Tedee](https://www.home-assistant.io/integrations/tedee/) | not yet |
+| [Verisure](../integrations/verisure/README.md) | Internet | [Verisure](https://www.home-assistant.io/integrations/verisure/) | not yet |
+| [Yale Smart Living](../integrations/yale_smart_alarm/README.md) | Internet | [Yale Smart Living](https://www.home-assistant.io/integrations/yale_smart_alarm/) | not yet |
 
 ## Music and TV
 
@@ -336,6 +351,7 @@
 | [Internet radios with Frontier Silicon](../integrations/frontier_silicon/README.md) | At home | [Frontier Silicon](https://www.home-assistant.io/integrations/frontier_silicon/) | not yet |
 | [KEF speakers](../integrations/kef/README.md) | At home | [KEF](https://www.home-assistant.io/integrations/kef/) | not yet |
 | [Kodi](../integrations/kodi/README.md) | At home | [Kodi](https://www.home-assistant.io/integrations/kodi/) | not yet |
+| [Last.fm](../integrations/lastfm/README.md) | Internet | [Last.fm](https://www.home-assistant.io/integrations/lastfm/) | not yet |
 | [Lyrion Music Server (Squeezebox)](../integrations/squeezebox/README.md) | At home | [Squeezebox (Lyrion Music Server)](https://www.home-assistant.io/integrations/squeezebox/) | not yet |
 | [Music Player Daemon (MPD)](../integrations/mpd/README.md) | At home | [Music Player Daemon (MPD)](https://www.home-assistant.io/integrations/mpd/) | not yet |
 | [Onkyo, Pioneer and Integra receivers](../integrations/onkyo/README.md) | At home | [Onkyo](https://www.home-assistant.io/integrations/onkyo/) | not yet |
@@ -398,12 +414,14 @@
 | [Calendar and waste collection](../integrations/calendar/README.md) | Internet | [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) | not yet |
 | [Public holidays](../integrations/holiday/README.md) | Internet | [Holiday](https://www.home-assistant.io/integrations/holiday/) | not yet |
 | [Todoist](../integrations/todoist/README.md) | Internet | [Todoist](https://www.home-assistant.io/integrations/todoist/) | not yet |
+| [Twente Milieu](../integrations/twentemilieu/README.md) | Internet | [Twente Milieu](https://www.home-assistant.io/integrations/twentemilieu/) | not yet |
 | [Workday and holidays](../integrations/workday/README.md) | Internet | [Workday](https://www.home-assistant.io/integrations/workday/) | not yet |
 
 ## Travel
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [CityBikes](../integrations/citybikes/README.md) | Internet | [CityBikes](https://www.home-assistant.io/integrations/citybikes/) | not yet |
 | [Digitransit (Finland, HSL)](../integrations/digitransit/README.md) | Internet | no counterpart | not yet |
 | [Entur (Norway)](../integrations/entur/README.md) | Internet | [Entur](https://www.home-assistant.io/integrations/entur_public_transport/) | not yet |
 | [London Underground](../integrations/london_underground/README.md) | Internet | [London Underground](https://www.home-assistant.io/integrations/london_underground/) | not yet |
@@ -420,12 +438,19 @@
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [46elks SMS](../integrations/elks46/README.md) | Internet | no counterpart | not yet |
+| [ClickSend](../integrations/clicksend/README.md) | Internet | [ClickSend SMS](https://www.home-assistant.io/integrations/clicksend/) | not yet |
 | [Discord](../integrations/discord/README.md) | Internet | [Discord](https://www.home-assistant.io/integrations/discord/) | not yet |
+| [Free Mobile](../integrations/free_mobile/README.md) | Internet | [Free Mobile](https://www.home-assistant.io/integrations/free_mobile/) | not yet |
 | [Gotify](../integrations/gotify/README.md) | At home and internet | no counterpart | not yet |
+| [IFTTT](../integrations/ifttt/README.md) | Internet | [IFTTT](https://www.home-assistant.io/integrations/ifttt/) | not yet |
+| [Join](../integrations/join/README.md) | Internet | [Joaoapps Join](https://www.home-assistant.io/integrations/joaoapps_join/) | not yet |
+| [Mastodon](../integrations/mastodon/README.md) | At home and internet | [Mastodon](https://www.home-assistant.io/integrations/mastodon/) | not yet |
 | [Matrix](../integrations/matrix/README.md) | At home and internet | [Matrix](https://www.home-assistant.io/integrations/matrix/) | not yet |
 | [ntfy](../integrations/ntfy/README.md) | Internet | [ntfy](https://www.home-assistant.io/integrations/ntfy/) | not yet |
+| [Prowl](../integrations/prowl/README.md) | Internet | [Prowl](https://www.home-assistant.io/integrations/prowl/) | not yet |
 | [Pushbullet](../integrations/pushbullet/README.md) | Internet | [Pushbullet](https://www.home-assistant.io/integrations/pushbullet/) | not yet |
 | [Pushover](../integrations/pushover/README.md) | Internet | [Pushover](https://www.home-assistant.io/integrations/pushover/) | not yet |
+| [Pushsafer](../integrations/pushsafer/README.md) | Internet | [Pushsafer](https://www.home-assistant.io/integrations/pushsafer/) | not yet |
 | [Signal](../integrations/signal/README.md) | At home and internet | [Signal Messenger](https://www.home-assistant.io/integrations/signal_messenger/) | not yet |
 | [Slack](../integrations/slack/README.md) | Internet | [Slack](https://www.home-assistant.io/integrations/slack/) | not yet |
 | [Telegram](../integrations/telegram/README.md) | Internet | [Telegram bot](https://www.home-assistant.io/integrations/telegram_bot/) | not yet |
@@ -449,10 +474,14 @@
 |---|---|---|---|
 | [Bluetooth sensors](../integrations/bluetooth/README.md) | At home | [BTHome](https://www.home-assistant.io/integrations/bthome/) | not yet |
 | [ESPHome](../integrations/esphome/README.md) | At home | [ESPHome](https://www.home-assistant.io/integrations/esphome/) | not yet |
+| [Feed reader](../integrations/feedreader/README.md) | At home and internet | [Feedreader](https://www.home-assistant.io/integrations/feedreader/) | not yet |
 | [Fully Kiosk Browser](../integrations/fully_kiosk/README.md) | At home | [Fully Kiosk Browser](https://www.home-assistant.io/integrations/fully_kiosk/) | not yet |
 | [GitHub](../integrations/github/README.md) | Internet | [GitHub](https://www.home-assistant.io/integrations/github/) | not yet |
 | [KNX](../integrations/knx/README.md) | At home | [KNX](https://www.home-assistant.io/integrations/knx/) | not yet |
 | [LaMetric Time](../integrations/lametric/README.md) | At home | [LaMetric](https://www.home-assistant.io/integrations/lametric/) | not yet |
+| [Launch Library](../integrations/launch_library/README.md) | Internet | [Launch Library](https://www.home-assistant.io/integrations/launch_library/) | not yet |
 | [MQTT](../integrations/mqtt/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
+| [Nightscout](../integrations/nightscout/README.md) | At home and internet | [Nightscout](https://www.home-assistant.io/integrations/nightscout/) | not yet |
+| [Open Exchange Rates](../integrations/openexchangerates/README.md) | Internet | [Open Exchange Rates](https://www.home-assistant.io/integrations/openexchangerates/) | not yet |
 | [Printers](../integrations/ipp/README.md) | At home | [Internet Printing Protocol (IPP)](https://www.home-assistant.io/integrations/ipp/) | not yet |
 | [Webhook](../integrations/webhook/README.md) | At home | [Webhook](https://www.home-assistant.io/integrations/webhook/) | not yet |

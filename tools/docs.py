@@ -23,6 +23,12 @@ FACTS = re.compile(r"^# (?P<title>[^\n]+)\n.*?^\*\*In Home Assistant:\*\* (?P<ha
 HAND = ("Prerequisites", "Good to know", "Differences from Home Assistant")
 
 # What the owner can do with it: the first that fits the category and a value that can be changed, or one that is read.
+# What an example of the category would not say well.
+OWN_IDEA = {
+    "brottsplatskartan": "Get a message when there has been a burglary near your home.", "nightscout": "Show the value on the hub's screen in the kitchen, or get a message when readings stop coming.",
+    "launch_library": "Get a message an hour before a launch.", "feedreader": "Get a message when something new is written about what interests you.", "openexchangerates": "Follow a currency in the history, and get a message when it is cheap.",
+    "twentemilieu": "Get a message the evening before the bin is collected.", "worldtides": "Get a message when it is time to go to the beach or to look after the boat.", "pegel_online": "Get a message when the river rises above a level you choose.",
+}
 IDEAS = [
     ("charging", True, r"current|power|limit", "Let an automation set the charging current from the solar surplus, or charge only when electricity is cheap."),
     ("charging", True, r"", "Let an automation start charging when electricity is cheap, or when the sun gives more than the house needs."),
@@ -138,7 +144,8 @@ EXAMPLES = [
 def examples(p, values):
     if p["type"] == "addon": return None
     all, out, used = shown(values), [], set()
-    for c, changes, names, idea in IDEAS:
+    if p["id"] in OWN_IDEA: out.append(OWN_IDEA[p["id"]])
+    for c, changes, names, idea in IDEAS if not out else ():
         if c == p["category"] and any(re.search(names, x["name"], re.I) for x in all if (x["what"] is not None) == changes):
             out.append(idea)
             break

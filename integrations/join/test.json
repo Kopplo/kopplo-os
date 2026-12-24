@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "key": "k",
+    "device": "group.all",
+    "title": "Home"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://joinjoaomgcd.appspot.com/_ah/api/messaging/v1/sendPush?apikey=k&deviceId=group.all&title=Home&text=Wash%20is%20done",
+      "method": "GET",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "Wash is done",
+      "sends": {
+        "method": "GET",
+        "url": "https://joinjoaomgcd.appspot.com/_ah/api/messaging/v1/sendPush?apikey=k&deviceId=group.all&title=Home&text=Wash%20is%20done"
+      }
+    }
+  ]
+}

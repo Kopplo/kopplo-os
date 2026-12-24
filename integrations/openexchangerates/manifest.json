@@ -1,0 +1,47 @@
+{
+  "id": "openexchangerates",
+  "type": "integration",
+  "name": "Open Exchange Rates",
+  "version": "1.0.0",
+  "description": "What a currency costs in others, from Open Exchange Rates.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration openexchangerates",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "openexchangerates.org"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "App ID",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "base",
+      "label": "Your currency",
+      "type": "text",
+      "required": true,
+      "default": "SEK"
+    },
+    {
+      "key": "currencies",
+      "label": "Currencies to show, with commas between",
+      "type": "text",
+      "required": true,
+      "default": "EUR, USD, NOK, DKK"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 3600,
+      "max": 86400,
+      "default": 3600
+    }
+  ]
+}

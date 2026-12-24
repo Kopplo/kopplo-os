@@ -1,0 +1,52 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "postcode": "7545 kn",
+    "number": "100"
+  },
+  "seconds": 10,
+  "answers": [
+    {
+      "url": "https://twentemilieuapi.ximmio.com/api/FetchAdress",
+      "method": "POST",
+      "body": {
+        "status": true,
+        "dataList": [
+          {
+            "UniqueId": "12345"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://twentemilieuapi.ximmio.com/api/GetCalendar",
+      "method": "POST",
+      "body": {
+        "status": true,
+        "dataList": [
+          {
+            "pickupType": 0,
+            "pickupDates": [
+              "2023-11-20T00:00:00"
+            ]
+          },
+          {
+            "pickupType": 2,
+            "pickupDates": [
+              "2023-11-15T00:00:00",
+              "2023-12-13T00:00:00"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "rest": 6,
+    "paper": 1,
+    "paper_date": "2023-11-15",
+    "next": "Paper",
+    "next_days": 1,
+    "tomorrow": true
+  }
+}

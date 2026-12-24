@@ -1,0 +1,84 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "latitude": 59.33,
+    "longitude": 18.07,
+    "stations": 2
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.citybik.es/v2/networks/near-bikes",
+      "body": {
+        "network": {
+          "stations": [
+            {
+              "id": "a",
+              "name": "Far",
+              "latitude": 59.4,
+              "longitude": 18.07,
+              "timestamp": "2023-11-14T22:00:00Z",
+              "free_bikes": 1,
+              "empty_slots": 1,
+              "extra": {
+                "ebikes": 2
+              }
+            },
+            {
+              "id": "b",
+              "name": "Close",
+              "latitude": 59.331,
+              "longitude": 18.07,
+              "timestamp": "2023-11-14T22:00:00Z",
+              "free_bikes": 4,
+              "empty_slots": 6,
+              "extra": {
+                "ebikes": 2
+              }
+            },
+            {
+              "id": "c",
+              "name": "Next",
+              "latitude": 59.34,
+              "longitude": 18.07,
+              "timestamp": "2023-11-14T22:00:00Z",
+              "free_bikes": 3,
+              "empty_slots": 2,
+              "extra": {
+                "ebikes": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://api.citybik.es/v2/networks",
+      "body": {
+        "networks": [
+          {
+            "id": "far",
+            "location": {
+              "latitude": 48.1,
+              "longitude": 11.5
+            }
+          },
+          {
+            "id": "near-bikes",
+            "location": {
+              "latitude": 59.3,
+              "longitude": 18.0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "p1_bikes": 4,
+    "p1_slots": 6,
+    "p1_away": 111,
+    "p2_bikes": 3,
+    "bikes": 7
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "pegel_online",
+  "type": "integration",
+  "name": "PEGELONLINE",
+  "version": "1.0.0",
+  "description": "Water in Germany's large rivers and on its coast: level, flow, speed and temperature at a measuring station.",
+  "category": "water",
+  "countries": [
+    "DE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration pegel_online",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "www.pegelonline.wsv.de"
+    ]
+  },
+  "settings": [
+    {
+      "key": "station",
+      "label": "Station, such as DRESDEN",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

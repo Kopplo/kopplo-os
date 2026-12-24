@@ -1,0 +1,45 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "key": "abc",
+    "latitude": 59.33,
+    "longitude": 18.07
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.tomorrow.io/v4/weather/realtime",
+      "body": {
+        "data": {
+          "time": "2023-11-14T22:13:00Z",
+          "values": {
+            "temperature": 4.4,
+            "temperatureApparent": 1.2,
+            "humidity": 81,
+            "windSpeed": 3.5,
+            "windGust": 7,
+            "windDirection": 210,
+            "rainIntensity": 0.2,
+            "snowIntensity": 0,
+            "precipitationProbability": 15,
+            "cloudCover": 100,
+            "visibility": 16,
+            "uvIndex": 0,
+            "pressureSurfaceLevel": 1002.1,
+            "dewPoint": 1.1
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "temperature": 4.4,
+    "feels": 1.2,
+    "humidity": 81,
+    "wind": 3.5,
+    "gust": 7,
+    "rain": 0.2,
+    "clouds": 100,
+    "pressure": 1002.1
+  }
+}

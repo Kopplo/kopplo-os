@@ -1,0 +1,52 @@
+{
+  "id": "mastodon",
+  "type": "integration",
+  "name": "Mastodon",
+  "version": "1.0.0",
+  "description": "Followers and posts of your Mastodon account, and a post when something happens at home.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration mastodon",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as https://mastodon.social",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Access token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "who",
+      "label": "Who may see posts",
+      "type": "select",
+      "options": [
+        "Only you",
+        "Followers",
+        "Everyone"
+      ],
+      "default": "Only you"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 1800
+    }
+  ]
+}

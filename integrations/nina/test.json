@@ -1,0 +1,78 @@
+{
+  "now": 1700000000,
+  "settings": {
+    "region": "091620000000",
+    "ignore": "Corona"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://warnung.bund.de/api31/dashboard/091620000000.json",
+      "body": [
+        {
+          "id": "Sturm",
+          "payload": {
+            "id": "Sturm",
+            "type": "ALERT",
+            "data": {
+              "headline": "Sturm",
+              "provider": "MOWAS",
+              "severity": "Severe",
+              "msgType": "Alert",
+              "valid": true
+            }
+          },
+          "i18nTitle": {
+            "de": "Sturm"
+          },
+          "sent": "2023-11-14T20:00:00+01:00",
+          "expiresDate": "2023-11-16T20:00:00+01:00"
+        },
+        {
+          "id": "Corona-Verordnung",
+          "payload": {
+            "id": "Corona-Verordnung",
+            "type": "ALERT",
+            "data": {
+              "headline": "Corona-Verordnung",
+              "provider": "MOWAS",
+              "severity": "Extreme",
+              "msgType": "Alert",
+              "valid": true
+            }
+          },
+          "i18nTitle": {
+            "de": "Corona-Verordnung"
+          },
+          "sent": "2023-11-14T20:00:00+01:00"
+        },
+        {
+          "id": "Alt",
+          "payload": {
+            "id": "Alt",
+            "type": "ALERT",
+            "data": {
+              "headline": "Alt",
+              "provider": "MOWAS",
+              "severity": "Extreme",
+              "msgType": "Alert",
+              "valid": true
+            }
+          },
+          "i18nTitle": {
+            "de": "Alt"
+          },
+          "sent": "2023-11-10T20:00:00+01:00",
+          "expiresDate": "2023-11-11T20:00:00+01:00"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "warning": true,
+    "count": 1,
+    "severity": "Severe",
+    "headline": "Sturm",
+    "sender": "MOWAS"
+  }
+}

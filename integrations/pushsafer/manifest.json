@@ -1,0 +1,37 @@
+{
+  "id": "pushsafer",
+  "type": "integration",
+  "name": "Pushsafer",
+  "version": "1.0.0",
+  "description": "Sends a notification to phones and browsers with Pushsafer.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration pushsafer",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "www.pushsafer.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "Pushsafer key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "device",
+      "label": "Device or group, or leave empty for all",
+      "type": "text"
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Home"
+    }
+  ]
+}

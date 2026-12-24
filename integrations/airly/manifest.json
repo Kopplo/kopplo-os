@@ -1,0 +1,51 @@
+{
+  "id": "airly",
+  "type": "integration",
+  "name": "Airly",
+  "version": "1.0.0",
+  "description": "Air quality near your home from Airly's sensors: small particles, gases, temperature, humidity and pressure.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration airly",
+  "memory_kb": 1024,
+  "permissions": {
+    "hosts": [
+      "airapi.airly.eu"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "Airly key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 600,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}

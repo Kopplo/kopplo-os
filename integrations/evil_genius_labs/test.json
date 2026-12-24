@@ -1,0 +1,98 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/pattern",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/brightness",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/power",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/all",
+      "body": [
+        {
+          "name": "name",
+          "label": "Name",
+          "type": "Label",
+          "value": "Fibonacci"
+        },
+        {
+          "name": "power",
+          "type": "Boolean",
+          "value": 1
+        },
+        {
+          "name": "brightness",
+          "type": "Number",
+          "value": 128,
+          "min": 1,
+          "max": 255
+        },
+        {
+          "name": "pattern",
+          "type": "Select",
+          "value": 1,
+          "options": [
+            "Pride",
+            "Fire",
+            "Water"
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "Speed",
+          "type": "Number",
+          "value": 30,
+          "min": 1,
+          "max": 255
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "power": true,
+    "brightness": 50,
+    "pattern": "Fire"
+  },
+  "changes": [
+    {
+      "set": "power",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/power",
+        "text": "value=0"
+      }
+    },
+    {
+      "set": "brightness",
+      "to": 100,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/brightness",
+        "text": "value=255"
+      }
+    },
+    {
+      "set": "pattern",
+      "to": "Water",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/pattern",
+        "text": "value=2"
+      }
+    }
+  ]
+}

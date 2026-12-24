@@ -1,0 +1,32 @@
+{
+  "id": "ifttt",
+  "type": "integration",
+  "name": "IFTTT",
+  "version": "1.0.0",
+  "description": "Starts an applet at IFTTT when something happens at home, with a text of your choice.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration ifttt",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "maker.ifttt.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "Key from the Webhooks service",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "event",
+      "label": "Event name",
+      "type": "text",
+      "required": true,
+      "default": "kopplo"
+    }
+  ]
+}

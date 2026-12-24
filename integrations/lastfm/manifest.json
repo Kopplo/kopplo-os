@@ -1,0 +1,39 @@
+{
+  "id": "lastfm",
+  "type": "integration",
+  "name": "Last.fm",
+  "version": "1.0.0",
+  "description": "What you listen to at Last.fm: the song now, the last one, the favourite and how many in all.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration lastfm",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "ws.audioscrobbler.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "Last.fm name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "Last.fm API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

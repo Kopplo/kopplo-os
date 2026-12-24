@@ -1,0 +1,79 @@
+{
+  "id": "meteoalarm",
+  "type": "integration",
+  "name": "MeteoAlarm",
+  "version": "1.0.0",
+  "description": "Weather warnings for a region in Europe from the national weather services, collected by MeteoAlarm: what kind, how serious and until when.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration meteoalarm",
+  "memory_kb": 1024,
+  "permissions": {
+    "hosts": [
+      "feeds.meteoalarm.org"
+    ]
+  },
+  "settings": [
+    {
+      "key": "country",
+      "label": "Country",
+      "type": "select",
+      "options": [
+        "austria",
+        "belgium",
+        "bosnia-herzegovina",
+        "bulgaria",
+        "croatia",
+        "cyprus",
+        "czechia",
+        "denmark",
+        "estonia",
+        "finland",
+        "france",
+        "germany",
+        "greece",
+        "hungary",
+        "iceland",
+        "ireland",
+        "israel",
+        "italy",
+        "latvia",
+        "lithuania",
+        "luxembourg",
+        "malta",
+        "moldova",
+        "montenegro",
+        "netherlands",
+        "norway",
+        "poland",
+        "portugal",
+        "republic-of-north-macedonia",
+        "romania",
+        "serbia",
+        "slovakia",
+        "slovenia",
+        "spain",
+        "sweden",
+        "switzerland",
+        "ukraine",
+        "united-kingdom"
+      ],
+      "default": "sweden"
+    },
+    {
+      "key": "region",
+      "label": "Region, as MeteoAlarm writes it",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

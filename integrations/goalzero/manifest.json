@@ -1,0 +1,32 @@
+{
+  "id": "goalzero",
+  "type": "integration",
+  "name": "Goal Zero Yeti",
+  "version": "1.0.0",
+  "description": "Portable power stations from Goal Zero with Wi-Fi: charge, power in and out, time left, and the outlets.",
+  "category": "solar_battery",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration goalzero",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Yeti",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}
