@@ -1,0 +1,51 @@
+{
+  "id": "openweathermap",
+  "type": "integration",
+  "name": "OpenWeather",
+  "version": "1.0.0",
+  "description": "OpenWeather: the weather now and the quality of the air, anywhere in the world.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration openweathermap",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.openweathermap.org"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 120,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

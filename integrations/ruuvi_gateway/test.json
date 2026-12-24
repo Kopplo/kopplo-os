@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "token": "t"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/history",
+      "body": {
+        "data": {
+          "coordinates": "",
+          "timestamp": "1798027200",
+          "gw_mac": "CD:92:45:CA:12:E3",
+          "tags": {
+            "C5:32:C2:14:26:D4": {
+              "rssi": -55,
+              "timestamp": "1798027190",
+              "data": "0201061BFF99040512FC5394C37C0004FFFC040CAC364200CDCBB8334C884F"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "c532c21426d4_temperature": 24.3,
+    "c532c21426d4_humidity": 53.5,
+    "c532c21426d4_pressure": 1000.4,
+    "c532c21426d4_battery": 2977
+  }
+}

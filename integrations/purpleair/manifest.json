@@ -1,0 +1,31 @@
+{
+  "id": "purpleair",
+  "type": "integration",
+  "name": "PurpleAir",
+  "version": "1.0.0",
+  "description": "PurpleAir sensors on your own network: particles, air quality index, temperature, humidity and air pressure.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration purpleair",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the sensor",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/config",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/measures/current",
+      "body": {
+        "wifi": -52,
+        "serialno": "84fce612f5b8",
+        "rco2": 778,
+        "pm01": 22,
+        "pm02": 34,
+        "pm10": 41,
+        "pm003Count": 270,
+        "tvocIndex": 99,
+        "tvocRaw": 31792,
+        "noxIndex": 1,
+        "noxRaw": 16931,
+        "atmp": 27.96,
+        "rhum": 48,
+        "atmpCompensated": 22.17,
+        "rhumCompensated": 47,
+        "bootCount": 28,
+        "ledMode": "co2",
+        "firmware": "3.1.1",
+        "model": "I-9PSL"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/config",
+      "body": {
+        "country": "DE",
+        "pmStandard": "ugm3",
+        "ledBarMode": "co2",
+        "abcDays": 8,
+        "tvocLearningOffset": 12,
+        "noxLearningOffset": 12,
+        "mqttBrokerUrl": "",
+        "temperatureUnit": "c",
+        "configurationControl": "both",
+        "postDataToAirGradient": true,
+        "ledBarBrightness": 100,
+        "displayBrightness": 0,
+        "offlineMode": false,
+        "model": "I-9PSL-DE"
+      }
+    }
+  ],
+  "expect": {
+    "co2": 778,
+    "pm25": 34,
+    "temperature": 22.17,
+    "humidity": 47,
+    "led": 100,
+    "mode": "co2"
+  },
+  "changes": [
+    {
+      "set": "display",
+      "to": 50,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/config",
+        "body": {
+          "displayBrightness": 50
+        }
+      }
+    },
+    {
+      "set": "led",
+      "to": 20,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/config",
+        "body": {
+          "ledBarBrightness": 20
+        }
+      }
+    },
+    {
+      "set": "mode",
+      "to": "pm",
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/config",
+        "body": {
+          "ledBarMode": "pm"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "netatmo",
+  "type": "integration",
+  "name": "Netatmo weather station",
+  "version": "1.0.0",
+  "description": "Netatmo weather stations and indoor air monitors: temperature, humidity, carbon dioxide, noise, rain and wind.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration netatmo",
+  "api": 3,
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.netatmo.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "id",
+      "label": "Client ID",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Client secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "refresh",
+      "label": "Refresh token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 180,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

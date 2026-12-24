@@ -1,0 +1,45 @@
+{
+  "id": "nam",
+  "type": "integration",
+  "name": "Nettigo Air Monitor and Airrohr",
+  "version": "1.0.0",
+  "description": "Air sensors built from the Nettigo or Sensor.Community (Airrohr) kits, on your own network: particles, temperature, humidity, air pressure and carbon dioxide.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nam",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_http._tcp:nam-"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the sensor",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 150
+    }
+  ]
+}

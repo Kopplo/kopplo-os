@@ -1,0 +1,48 @@
+{
+  "id": "buienradar",
+  "type": "integration",
+  "name": "Buienradar",
+  "version": "1.0.0",
+  "description": "The weather now at the nearest Dutch weather station, from Buienradar: temperature, wind, rain, sun and visibility.",
+  "category": "weather",
+  "countries": [
+    "NL",
+    "BE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration buienradar",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "data.buienradar.nl"
+    ]
+  },
+  "settings": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

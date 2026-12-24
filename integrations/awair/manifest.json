@@ -1,0 +1,31 @@
+{
+  "id": "awair",
+  "type": "integration",
+  "name": "Awair",
+  "version": "1.0.0",
+  "description": "Awair Element, Omni, Mint, Glow C and 2nd Edition: score, carbon dioxide, VOC, particles, temperature and humidity, directly from the sensor.",
+  "category": "climate",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration awair",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Awair",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "latitude": 60.39,
+    "longitude": 5.32
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.met.no/weatherapi/metalerts/2.0/current.json?lat=60.390&lon=5.320",
+      "body": {
+        "type": "FeatureCollection",
+        "lang": "en",
+        "features": [
+          {
+            "properties": {
+              "event": "gale",
+              "eventAwarenessName": "Gale",
+              "riskMatrixColor": "Yellow",
+              "area": "Coast"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "warning": true,
+    "level": "Yellow",
+    "what": "Gale"
+  }
+}

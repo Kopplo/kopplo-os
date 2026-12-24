@@ -1,0 +1,63 @@
+{
+  "settings": {
+    "key": "k",
+    "latitude": 59.33,
+    "longitude": 18.07
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.openweathermap.org/data/2.5/weather?lat=59.3300&lon=18.0700",
+      "body": {
+        "weather": [
+          {
+            "id": 804,
+            "main": "Clouds",
+            "description": "overcast clouds"
+          }
+        ],
+        "main": {
+          "temp": 2.4,
+          "feels_like": -1.1,
+          "pressure": 1009,
+          "humidity": 86
+        },
+        "visibility": 10000,
+        "wind": {
+          "speed": 3.6,
+          "deg": 240,
+          "gust": 7.1
+        },
+        "clouds": {
+          "all": 100
+        },
+        "dt": 1798027200
+      }
+    },
+    {
+      "url": "https://api.openweathermap.org/data/2.5/air_pollution",
+      "body": {
+        "list": [
+          {
+            "main": {
+              "aqi": 2
+            },
+            "components": {
+              "no2": 10.1,
+              "o3": 61.2,
+              "pm2_5": 4.2,
+              "pm10": 7.7
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "temperature": 2.4,
+    "condition": "Overcast clouds",
+    "rain": 0,
+    "air": "Fair",
+    "pm25": 4.2
+  }
+}

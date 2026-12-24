@@ -1,0 +1,47 @@
+{
+  "id": "nws_alerts",
+  "type": "integration",
+  "name": "Weather warnings, USA",
+  "version": "1.0.0",
+  "description": "Warnings from the National Weather Service for where you live: storm, flood, heat, snow and more.",
+  "category": "weather",
+  "countries": [
+    "US"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nws",
+  "memory_kb": 384,
+  "permissions": {
+    "hosts": [
+      "api.weather.gov"
+    ]
+  },
+  "settings": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 120,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

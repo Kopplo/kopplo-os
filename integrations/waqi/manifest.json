@@ -1,0 +1,56 @@
+{
+  "id": "waqi",
+  "type": "integration",
+  "name": "World Air Quality Index",
+  "version": "1.0.0",
+  "description": "The quality of the air outside, from the official measuring station nearest to you, in more than 100 countries.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration waqi",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.waqi.info"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "station",
+      "label": "Another station, such as @4584",
+      "type": "text"
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}

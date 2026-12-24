@@ -1,0 +1,42 @@
+{
+  "id": "ruuvi_gateway",
+  "type": "integration",
+  "name": "Ruuvi Gateway",
+  "version": "1.0.0",
+  "description": "RuuviTag sensors through a Ruuvi Gateway: temperature, humidity, air pressure and battery, also where the hub's own Bluetooth does not reach.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration ruuvi_gateway",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_http._tcp:ruuvigateway"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the gateway",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "token",
+      "label": "Bearer token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/get_livedata_info",
+      "body": {
+        "common_list": [
+          {
+            "id": "0x02",
+            "val": "8.4",
+            "unit": "C"
+          },
+          {
+            "id": "0x07",
+            "val": "81%"
+          },
+          {
+            "id": "3",
+            "val": "47.1",
+            "unit": "F"
+          },
+          {
+            "id": "0x03",
+            "val": "5.3",
+            "unit": "C"
+          },
+          {
+            "id": "0x0B",
+            "val": "9.0 km/h"
+          },
+          {
+            "id": "0x0C",
+            "val": "14.4 km/h"
+          },
+          {
+            "id": "0x15",
+            "val": "45.3 W/m2"
+          },
+          {
+            "id": "0x17",
+            "val": "1"
+          },
+          {
+            "id": "0x0A",
+            "val": "199"
+          }
+        ],
+        "rain": [
+          {
+            "id": "0x0E",
+            "val": "0.0 mm/Hr"
+          },
+          {
+            "id": "0x10",
+            "val": "3.2 mm"
+          }
+        ],
+        "wh25": [
+          {
+            "intemp": "21.6",
+            "unit": "C",
+            "inhumi": "50%",
+            "abs": "1010.2 hPa",
+            "rel": "1012.3 hPa"
+          }
+        ],
+        "lightning": [
+          {
+            "distance": "12 km",
+            "timestamp": "12/20/2026 10:00:00",
+            "count": "2",
+            "battery": "5"
+          }
+        ],
+        "ch_aisle": [
+          {
+            "channel": "1",
+            "name": "Cellar",
+            "battery": "0",
+            "temp": "14.3",
+            "unit": "C",
+            "humidity": "63%"
+          }
+        ],
+        "ch_soil": [
+          {
+            "channel": "1",
+            "name": "",
+            "battery": "5",
+            "humidity": "34%"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "temperature": 8.4,
+    "feels_like": 8.4,
+    "wind": 2.5,
+    "rain_today": 3.2,
+    "pressure": 1012.3,
+    "aisle_c1_temperature": 14.3,
+    "soil_c1_humidity": 34
+  }
+}

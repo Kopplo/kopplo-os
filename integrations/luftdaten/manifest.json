@@ -1,0 +1,34 @@
+{
+  "id": "luftdaten",
+  "type": "integration",
+  "name": "Sensor.Community",
+  "version": "1.0.0",
+  "description": "Any air sensor on the map of Sensor.Community: particles, temperature, humidity, air pressure and noise.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration luftdaten",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "data.sensor.community"
+    ]
+  },
+  "settings": [
+    {
+      "key": "sensors",
+      "label": "Numbers of the sensors, with commas between",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

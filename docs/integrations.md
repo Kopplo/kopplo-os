@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-143 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+158 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -43,7 +43,9 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [AirGradient](../integrations/airgradient/README.md) | At home | [AirGradient](https://www.home-assistant.io/integrations/airgradient/) | not yet |
 | [Airthings](../integrations/airthings/README.md) | Internet | [Airthings](https://www.home-assistant.io/integrations/airthings/) | not yet |
+| [Awair](../integrations/awair/README.md) | At home | [Awair](https://www.home-assistant.io/integrations/awair/) | not yet |
 | [Sensibo](../integrations/sensibo/README.md) | Internet | [Sensibo](https://www.home-assistant.io/integrations/sensibo/) | not yet |
 
 ## Solar and batteries
@@ -152,9 +154,22 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [Buienradar](../integrations/buienradar/README.md) | Internet | [Buienradar](https://www.home-assistant.io/integrations/buienradar/) | not yet |
+| [Ecowitt](../integrations/ecowitt/README.md) | At home | [Ecowitt](https://www.home-assistant.io/integrations/ecowitt/) | not yet |
 | [Meteorologisk institutt (Yr)](../integrations/met_no/README.md) | Internet | [Meteorologisk institutt (Met.no)](https://www.home-assistant.io/integrations/met/) | not yet |
+| [Netatmo weather station](../integrations/netatmo/README.md) | Internet | [Netatmo](https://www.home-assistant.io/integrations/netatmo/) | not yet |
+| [Nettigo Air Monitor and Airrohr](../integrations/nam/README.md) | At home | [Nettigo Air Monitor](https://www.home-assistant.io/integrations/nam/) | not yet |
 | [Open-Meteo](../integrations/open_meteo/README.md) | Internet | [Open-Meteo](https://www.home-assistant.io/integrations/open_meteo/) | yes |
+| [OpenUV](../integrations/openuv/README.md) | Internet | [OpenUV](https://www.home-assistant.io/integrations/openuv/) | not yet |
+| [OpenWeather](../integrations/openweathermap/README.md) | Internet | [OpenWeatherMap](https://www.home-assistant.io/integrations/openweathermap/) | not yet |
+| [PurpleAir](../integrations/purpleair/README.md) | At home | [PurpleAir](https://www.home-assistant.io/integrations/purpleair/) | not yet |
+| [Ruuvi Gateway](../integrations/ruuvi_gateway/README.md) | At home | [Ruuvi Gateway](https://www.home-assistant.io/integrations/ruuvi_gateway/) | not yet |
+| [Sensor.Community](../integrations/luftdaten/README.md) | Internet | [Sensor.Community](https://www.home-assistant.io/integrations/luftdaten/) | not yet |
 | [SMHI](../integrations/smhi/README.md) | Internet | [SMHI](https://www.home-assistant.io/integrations/smhi/) | not yet |
+| [Weather warnings, Norway](../integrations/met_alerts/README.md) | Internet | [Meteorologisk institutt (Met.no)](https://www.home-assistant.io/integrations/met/) | not yet |
+| [Weather warnings, USA](../integrations/nws_alerts/README.md) | Internet | [National Weather Service (NWS)](https://www.home-assistant.io/integrations/nws/) | not yet |
+| [WeatherFlow Tempest](../integrations/weatherflow_cloud/README.md) | Internet | [WeatherflowCloud](https://www.home-assistant.io/integrations/weatherflow_cloud/) | not yet |
+| [World Air Quality Index](../integrations/waqi/README.md) | Internet | [World Air Quality Index (WAQI)](https://www.home-assistant.io/integrations/waqi/) | not yet |
 
 ## Lights
 

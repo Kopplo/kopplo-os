@@ -1,0 +1,65 @@
+{
+  "id": "openuv",
+  "type": "integration",
+  "name": "OpenUV",
+  "version": "1.0.0",
+  "description": "The strength of the sun: UV index now and today's highest, the ozone layer, and how long your skin can take it.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration openuv",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.openuv.io"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    },
+    {
+      "key": "skin",
+      "label": "Skin type",
+      "type": "select",
+      "options": [
+        "1 very fair",
+        "2 fair",
+        "3 medium",
+        "4 olive",
+        "5 brown",
+        "6 dark"
+      ],
+      "default": "2 fair"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 1800,
+      "max": 3600,
+      "default": 3600
+    }
+  ]
+}

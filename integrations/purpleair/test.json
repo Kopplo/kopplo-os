@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/json",
+      "body": {
+        "SensorId": "84:f3:eb:00:00:01",
+        "Geo": "PurpleAir-0001",
+        "place": "outside",
+        "version": "7.02",
+        "current_temp_f": 68,
+        "current_humidity": 44,
+        "current_dewpoint_f": 45,
+        "pressure": 1010.2,
+        "pm1_0_atm": 3.0,
+        "pm2_5_atm": 5.0,
+        "pm10_0_atm": 6.0,
+        "pm2.5_aqi": 21,
+        "pm1_0_atm_b": 3.4,
+        "pm2_5_atm_b": 5.4,
+        "pm10_0_atm_b": 6.4,
+        "pm2.5_aqi_b": 23,
+        "rssi": -60
+      }
+    }
+  ],
+  "expect": {
+    "pm25": 5.2,
+    "index": 22,
+    "temperature": 20,
+    "pressure": 1010.2
+  }
+}

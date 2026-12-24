@@ -1,0 +1,46 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/data.json",
+      "body": {
+        "software_version": "NAMF-2020-36",
+        "age": "17",
+        "sensordatavalues": [
+          {
+            "value_type": "SDS_P1",
+            "value": "18.65"
+          },
+          {
+            "value_type": "SDS_P2",
+            "value": "11.03"
+          },
+          {
+            "value_type": "BME280_temperature",
+            "value": "7.56"
+          },
+          {
+            "value_type": "BME280_humidity",
+            "value": "45.69"
+          },
+          {
+            "value_type": "BME280_pressure",
+            "value": "101101.17"
+          },
+          {
+            "value_type": "signal",
+            "value": "-72"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "sds_p1": 18.65,
+    "bme280_pressure": 1011.01,
+    "signal": -72
+  }
+}

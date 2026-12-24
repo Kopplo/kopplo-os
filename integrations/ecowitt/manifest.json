@@ -1,0 +1,32 @@
+{
+  "id": "ecowitt",
+  "type": "integration",
+  "name": "Ecowitt",
+  "version": "1.0.0",
+  "description": "Weather stations with an Ecowitt gateway or display (GW1100, GW2000, GW3000, HP2560 and others), also Froggit and Waldbeck: weather, soil moisture, rain, lightning and extra sensors.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration ecowitt",
+  "api": 3,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the gateway",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 16,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

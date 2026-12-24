@@ -1,0 +1,39 @@
+{
+  "id": "weatherflow_cloud",
+  "type": "integration",
+  "name": "WeatherFlow Tempest",
+  "version": "1.0.0",
+  "description": "Tempest weather stations from WeatherFlow: temperature, wind, rain, lightning, sun and air pressure.",
+  "category": "weather",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration weatherflow_cloud",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "swd.weatherflow.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "station",
+      "label": "Number of the station",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}
