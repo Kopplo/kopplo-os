@@ -14,7 +14,7 @@ device of each, and the test program runs the integration against it.
 
 It needs the test program: cmake -B build-tests tests && cmake --build build-tests
 """
-import argparse, concurrent.futures, json, os, pathlib, re, struct, subprocess, sys, tempfile, urllib.request
+import argparse, concurrent.futures, json, os, pathlib, random, re, struct, subprocess, sys, tempfile, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LIST = json.loads((ROOT / "tests/recorded.json").read_text())
@@ -28,7 +28,13 @@ def text(cache, source, id, file):
     kept = cache / LIST["version"] / path
     if not kept.exists():
         url = f"https://raw.githubusercontent.com/home-assistant/core/{LIST['version']}/tests/components/{path}"
-        with urllib.request.urlopen(url, timeout=30) as r: data = r.read()
+        for wait in (3, 10, 30, 60, None):              # GitHub says "too many requests" now and then
+            try:
+                with urllib.request.urlopen(url, timeout=30) as r: data = r.read()
+                break
+            except OSError as e:                        # also HTTPError
+                if wait is None or getattr(e, "code", 500) in (403, 404): raise
+                time.sleep(wait + random.random() * wait)
         kept.parent.mkdir(parents=True, exist_ok=True)
         kept.write_bytes(data)
     return kept.read_text()
@@ -112,7 +118,7 @@ def main():
     if not chosen and not modbus: sys.exit("nothing chosen")
     cache = pathlib.Path(o.cache)
     wanted = {(d["id"], w if isinstance(w, str) else w["file"]) for d in chosen for w in d["answers"].values() if isinstance(w, str) or "file" in w}
-    with concurrent.futures.ThreadPoolExecutor(8) as pool: got = dict(zip(wanted, pool.map(lambda w: text(cache, o.source, *w), wanted)))
+    with concurrent.futures.ThreadPoolExecutor(4) as pool: got = dict(zip(wanted, pool.map(lambda w: text(cache, o.source, *w), wanted)))
     with tempfile.TemporaryDirectory() as temporary:
         folder = pathlib.Path(o.make or temporary)
         folder.mkdir(parents=True, exist_ok=True)
