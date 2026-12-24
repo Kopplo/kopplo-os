@@ -21,11 +21,11 @@ write("README.md", f"""# {name}
 **Compared with:** Home Assistant 2026.12  
 **Tried on a real device:** not yet
 
-## Before you start
+## Prerequisites
 
 What the owner has to turn on in the device, or where to find the address or the key.
 
-## Compared with Home Assistant
+## Differences from Home Assistant
 
 What is the same, what is left out and why.
 """)

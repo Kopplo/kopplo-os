@@ -1,21 +1,62 @@
 # Pushbullet
 
+Sends a notification to your phones and computers with Pushbullet.
+
 **In Home Assistant:** [Pushbullet](https://www.home-assistant.io/integrations/pushbullet/)  
 **Compared with:** Home Assistant 2026.12.3  
-**Tried on a real device:** not yet
+**Tried on a real device:** not yet  
+**Category:** Messages  
+**Reached:** Internet, only sends
 
-## What you get
-
-**You can change:** Send with Pushbullet (a text).
-
-The list comes from a test with an example. Yours may show more or less, depending on the model.
-
-## Before you start
+## Prerequisites
 
 Make an **Access Token** at pushbullet.com under Settings, Account.
 
 In an automation, choose the action *Change something*, then the text to send, and write the message.
 
-## Compared with Home Assistant
+## Configuration
+
+1. On the hub's page or its screen, open **Integrations** and press **Add integration**.
+2. Search for **Pushbullet** and press **Add**.
+3. Fill in what is asked for below and save.
+
+### Settings
+
+- **Access token**: Kept on the hub only, and never shown again.
+- **Title**: `Kopplo OS` from the start.
+
+Everything can be changed later, without adding it again. For one more, press **Add another** on its card.
+
+## Supported functionality
+
+What you get depends on the model and on what you have set up. This comes from a test with an example.
+
+### Texts
+
+- **Send with Pushbullet**
+
+## Data updates
+
+Nothing is read. A message is sent when an automation asks for it.
+
+## Differences from Home Assistant
 
 Home Assistant can also send to one device or person, send files, and show the last notification. This sends to all your own devices.
+
+## Troubleshooting
+
+### The service does not answer
+
+Check in a browser that the service works. After several failures the hub waits longer between its tries, so it may take some minutes to come back.
+
+### The login is refused
+
+Type *Access token* again in the settings. A space at the end or a key that has run out is the usual reason.
+
+### Find a fault
+
+Open **Settings, Log, Find a fault** and choose this one. For half an hour the hub writes down what is asked and answered, without passwords. The log can be saved as a file and sent with a report.
+
+## Removing
+
+Open **Integrations**, choose **Pushbullet** and press **Remove**. Its values disappear from the home page; automations that use them stop until you choose others. Nothing is changed in the device or the account.

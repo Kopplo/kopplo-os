@@ -1,23 +1,83 @@
 # Nobø Energy Control
 
+Glen Dimplex and Nobø heaters through the Nobø Ecohub: comfort and eco temperature for each zone, and home, away, eco and comfort.
+
 **In Home Assistant:** [Nobø Ecohub](https://www.home-assistant.io/integrations/nobo_hub/)  
 **Compared with:** Home Assistant 2026.12.3  
-**Tried on a real device:** not yet
+**Tried on a real device:** not yet  
+**Category:** Heat pumps and heating  
+**Reached:** At home, read now and then
 
-## What you get
+## Supported devices
 
-**You can read:** Temperature (°C).
+Glen Dimplex and Nobø heaters through the Nobø Ecohub.
 
-**You can change:** Comfort temperature (7 to 30 °C), Eco temperature (7 to 30 °C), The whole home (Schedule, Comfort, Eco, Away), Mode (Schedule, Comfort, Eco, Away).
-
-**An idea:** Lower the heating in the expensive hours, or while you are away.
-
-The list comes from a test with an example. Yours may show more or less, depending on the model.
-
-## Before you start
+## Prerequisites
 
 The Nobø Ecohub (or Ecohub Pro) needs a network cable. The serial number is on the back of the hub, 12 digits.
 
-## Compared with Home Assistant
+## Configuration
+
+1. On the hub's page or its screen, open **Integrations** and press **Add integration**.
+2. Search for **Nobø Energy Control** and press **Add**.
+3. Fill in what is asked for below and save.
+
+### Settings
+
+- **Address of the hub**: The IP address, such as `192.168.1.50`, or the name on the home network. Let the router always give the device the same address.
+- **Serial number, all 12 digits**
+
+Everything can be changed later, without adding it again. For one more, press **Add another** on its card.
+
+## Supported functionality
+
+What you get depends on the model and on what you have set up. This comes from a test with an example.
+
+### Sensors
+
+- **Temperature** (°C)
+
+### Numbers
+
+- **Comfort temperature**: 7 to 30 °C
+- **Eco temperature**: 7 to 30 °C
+
+### Selects
+
+- **The whole home**: Schedule, Comfort, Eco, Away
+- **Mode**: Schedule, Comfort, Eco, Away
+
+## Examples
+
+Lower the heating in the expensive hours, or while you are away.
+
+You make these under **Automations** on the hub's page, or ask your AI to make them.
+
+### Save in the expensive hours
+
+- **When** the electricity price is among the most expensive hours
+- **Then** lower *Comfort temperature* a little
+- **Afterwards** set it back
+
+## Data updates
+
+The hub asks the device for new values at a pace that suits it. What you change is sent at once, and the values are read again right after. When the device does not answer, the hub asks less and less often until it does, and shows the values as unavailable instead of old ones.
+
+## Differences from Home Assistant
 
 The same connection at home as in Home Assistant's *Nobø Ecohub* integration, with zones, temperatures and overrides. The weekly programs are chosen in the Nobø app.
+
+## Troubleshooting
+
+### The device does not answer
+
+1. Check that it is on, and on the same network as the hub. A guest network is often kept apart.
+2. Compare the address with the one in your router.
+
+### Find a fault
+
+Open **Settings, Log, Find a fault** and choose this one. For half an hour the hub writes down what is asked and answered, without passwords. The log can be saved as a file and sent with a report.
+
+## Removing
+
+Open **Integrations**, choose **Nobø Energy Control** and press **Remove**. Its values disappear from the home page; automations that use them stop until you choose others. Nothing is changed in the device or the account.

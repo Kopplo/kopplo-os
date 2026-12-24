@@ -207,9 +207,14 @@ Everything that can be changed needs a line in `changes`, with what has to go to
 
 ## README.md
 
-`tools/new.py` makes it. The order is always the same, because the [list of integrations](integrations.md) and the website are made from it: the name, what it is called **In Home Assistant** with a link (or `no counterpart`), which version yours was **Compared with**, whether it was **Tried on a real device** (`not yet`, or the model), *What you get*, *Before you start*, and *Compared with Home Assistant*. Say in the last one what Home Assistant has more and why it was left out. The owner reads this page on the hub before adding.
+The page has the same parts as the pages of Home Assistant's own integrations, always in the same order, and `tools/docs.py` writes most of it. You write only:
 
-*What you get* is written for you, from what the test shows:
+- the name, what it is called **In Home Assistant** with a link (or `no counterpart`), which version yours was **Compared with**, and whether it was **Tried on a real device** (`not yet`, or the model),
+- *Prerequisites*: what the owner has to turn on in the device, and where to find the address or the key,
+- *Good to know*, when there is something: limits, safety, what differs between models,
+- *Differences from Home Assistant*: what is the same, what Home Assistant has more, and why it was left out.
+
+The rest is made from the manifest, the code and the test: *Supported devices* (what stands before the colon in the description), *Configuration* with every setting, *Supported functionality* with every value, *Examples* of automations, *Data updates*, *Troubleshooting* and *Removing*. Change those in the manifest or in the tool, never in the README. The owner reads the parts that help to choose on the hub before adding, and the whole page on the website.
 
 ```sh
 VALUES=/tmp/values.txt ./build-tests/kopplo_tests package

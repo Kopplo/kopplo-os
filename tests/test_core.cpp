@@ -747,6 +747,7 @@ static void test_every_package() {
         for (const Entity *e : list) {
           JsonObject x = v[id].add<JsonObject>();
           x["name"] = e->name; x["unit"] = e->unit; x["type"] = e->type; x["change"] = e->writable;
+          if (!e->device_class.empty()) x["class"] = e->device_class;
           if (e->type == "number" && e->has_range) { x["min"] = e->min; x["max"] = e->max; }
           if (!e->series.empty()) x["periods"] = true;
           if (!e->device.empty()) x["device"] = e->device;

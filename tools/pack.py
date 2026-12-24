@@ -73,10 +73,15 @@ def entry(m, words):
         if m.get(k): e[k] = m[k]
     return e | ({"translations": texts} if texts else {})
 
+LEFT_OUT = {"Configuration", "Examples", "Data updates", "Troubleshooting", "Removing"}
+
 def about(folder):
-    """What the hub shows about a package before it is added: its README without the name."""
+    """What the hub shows about a package before it is added: the parts of its README that help to choose. The rest is on the website."""
     f = pathlib.Path(folder) / "README.md"
-    return f.read_text("utf-8").split("\n", 1)[1].strip() + "\n" if f.is_file() else ""
+    if not f.is_file(): return ""
+    top, *parts = re.split(r"^## ", f.read_text("utf-8"), flags=re.M)
+    facts = top[top.index("**In Home Assistant:**"):] if "**In Home Assistant:**" in top else ""
+    return facts + "".join("## " + re.sub(r"^### (.+)$", r"**\1**", x, flags=re.M) for x in parts if x.split("\n")[0] not in LEFT_OUT).strip() + "\n"
 
 def bundle(done):
     """The packages for the firmware: "index" lists them, and what belongs to a category is read only when somebody opens it."""

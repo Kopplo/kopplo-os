@@ -3,7 +3,7 @@
 You don't have to write code to help. In order of how much it helps right now:
 
 1. **Say how an integration works on your device.** Most of the [integrations](docs/integrations.md) are tested only against simulated devices. [Tell us](https://github.com/Kopplo/kopplo-os/issues/new/choose) the model and what was right or wrong, also when everything worked.
-2. **Improve a page.** Every integration has a README with what to do before you start. If something was missing when you set it up, add it.
+2. **Improve a page.** Every integration has a README. If something was missing when you set it up, add it under *Prerequisites* or *Good to know*; the other parts are written by a tool.
 3. **Translate.** The [hub's page](web/lang/README.md) and [each package](docs/packages.md#translations) need one file per language.
 4. **Write an integration**, by yourself or with your own AI. See below.
 5. **Improve the core.** Open an issue first when it is more than a fix, so that no work is wasted.
