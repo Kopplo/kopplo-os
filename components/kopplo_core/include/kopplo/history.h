@@ -76,6 +76,9 @@ class History {
   bool json(const std::vector<std::string> &ids, const std::string &span, int back, std::string &out, std::string &err);
   struct Line { bool meter{false}, yes_no{false}; std::vector<int64_t> at; std::vector<float> mean, min, max; int64_t end{0}; int step{0}; };   // step 0: days, which are not all as long
   bool line(const std::string &id, const std::string &span, int back, Line &out);
+  // The hours (level 1) or days (level 2) that begin in [from, to) and of which something is known.
+  struct Cell { int64_t at; float mean, used; };       // used: only for a meter, mean: only for the others
+  std::vector<Cell> cells(const std::string &id, int level, int64_t from, int64_t to);
   static bool wanted(const Entity &e);                 // whether a value is something to draw
 
   // The values on the History page and the number of the color each one has: the same on the web page

@@ -6,7 +6,8 @@ The core knows no device, brand or country. Everything else is a package that yo
 
 - **Integrations** talk to a device or a service, such as a weather forecast.
 - **Add-ons** use the values from your integrations, such as "when is electricity cheapest today?".
-- **Automations** do things by themselves: *when* it gets dark, *only if* somebody is home, *then* turn on the light, and *afterwards* turn it off again. No code.
+- **Automations** do things by themselves: *when* it gets dark, *only if* somebody is home, *then* turn on the light, and *afterwards* turn it off again. No code. Ten of them are ready-made, such as charging in the cheapest hours or with spare sun.
+- **Energy** shows where your energy comes from and what it costs, now and for each day, month and year. The hub finds the values itself.
 - **The Lab** is for what automations cannot say: small Lua programs, written on the hub's page by you or by your own AI.
 
 ![The home page](docs/images/home.png)
@@ -18,6 +19,8 @@ The M5Stack Tab5 has the same pages with the same buttons on its own screen, wit
 ![An automation, the Lab and the use of resources, on a phone](docs/images/automations.png)
 
 ![History](docs/images/history.png)
+
+![Energy: what flows now, and what a day used and cost](docs/images/energy.png)
 
 > **Early version.** The core, the web page and the first packages work. Several integrations were written from the manufacturers' descriptions and not yet tried on a real device; [the list](docs/integrations.md) says which.
 
@@ -53,7 +56,7 @@ The M5Stack Tab5 has the same pages with the same buttons on its own screen, wit
 | Network and home servers | Pi-hole, AdGuard, UniFi, Synology, Proxmox, Plex, Jellyfin, Sonarr, Nextcloud |
 | Almost everything else | ESPHome, MQTT with Zigbee2MQTT, KNX, SunSpec, Webhook, and Home Assistant itself |
 | Messages | ntfy, Telegram, Pushover, Discord, Slack, Matrix, Signal, SMS |
-| Helpers | Thermostat, use per day and month, cost of energy, cheapest hours, power peaks, sun and moon |
+| Helpers | Thermostat, use per day and month, cost of energy, cheapest hours, spare sun, power peaks, sun and moon |
 
 Two devices of the same kind? Press **Add another** on the integration's card. They follow the ones in Home Assistant: the same names, units and limits. Many can also be controlled, by you, by automations and by an AI you allow it. Most have only been tested against simulated devices, so watch the first change you make, and [tell us how it went](https://github.com/Kopplo/kopplo-os/issues/new/choose).
 

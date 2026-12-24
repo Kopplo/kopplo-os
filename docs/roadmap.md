@@ -63,7 +63,7 @@ The Tab5 also has [an RS485 port of its own](https://docs.m5stack.com/en/core/Ta
 
 - Let the owner's AI try a reading on a real device before it writes an integration, only when the owner has allowed it.
 - Encrypted Bluetooth sensors (BTHome with a key), OCPP 2.0.1.
-- A page for energy, as in Home Assistant.
+- The current of a car charger that follows the sun step by step. The add-on *Spare sun* turns a charger on and off.
 - More integrations. Looked at and put off, with the reason:
 
 | Device or service | Why not, and what works instead |

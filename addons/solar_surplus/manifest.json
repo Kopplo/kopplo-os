@@ -1,0 +1,22 @@
+{
+  "id": "solar_surplus",
+  "type": "addon",
+  "name": "Spare sun",
+  "version": "1.0.0",
+  "description": "Shows when your panels make more than the home uses, long enough to start something with it: a water heater, a car, a pool pump.",
+  "category": "energy",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": { "read": ["*"] },
+  "settings": [
+    { "key": "grid", "label": "Power from the grid", "type": "entity", "class": "power", "required": true },
+    { "key": "grid_plus", "label": "Plus means", "type": "select", "options": ["Buying", "Selling"], "default": "Buying" },
+    { "key": "need", "label": "What the device needs, in W", "type": "number", "min": 50, "max": 22000, "default": 2000 },
+    { "key": "lasts", "label": "Start and stop when it has been so for so many minutes", "type": "number", "min": 0, "max": 60, "default": 5 },
+    { "key": "shortest", "label": "Shortest time on, in minutes", "type": "number", "min": 0, "max": 240, "default": 15 },
+    { "key": "battery", "label": "Power of a home battery, if you have one", "type": "entity", "class": "power" },
+    { "key": "battery_plus", "label": "For the battery plus means", "type": "select", "options": ["Discharging", "Charging"], "default": "Discharging" },
+    { "key": "level", "label": "Level of the battery", "type": "entity", "class": "battery" },
+    { "key": "level_from", "label": "The battery comes first up to this level, in %", "type": "number", "min": 0, "max": 100, "default": 80 }
+  ]
+}

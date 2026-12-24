@@ -1,6 +1,6 @@
 # Cheapest hours
 
-Shows when the cheapest period of the day is, from any price integration.
+Shows when the cheapest hours of the day or the night are, from any price integration, for a car, a water heater or a pool pump.
 
 **In Home Assistant:** no counterpart  
 **Tried on a real device:** yes  
@@ -9,7 +9,7 @@ Shows when the cheapest period of the day is, from any price integration.
 
 ## Prerequisites
 
-First add an integration with electricity prices.
+First add an integration with electricity prices. The quickest way to this add-on is **Automations**, **New automation**, **In the cheapest hours**: the hub then adds it by itself.
 
 ## Configuration
 
@@ -20,7 +20,10 @@ First add an integration with electricity prices.
 ### Settings
 
 - **Price to follow**: A value of another integration, chosen from a list.
-- **Length in hours**: From 1 to 12, 3 from the start.
+- **Length in hours**: From 1 to 20, 3 from the start.
+- **Not before this hour of the day (0 to 23)**: From 0 to 23, 0 from the start.
+- **Ready at this hour (0 to 23). The same as above means any time of the day**: From 0 to 23, 0 from the start.
+- **The hours may be apart from each other**: Off from the start.
 
 Everything can be changed later, without adding it again.
 
@@ -40,7 +43,9 @@ The values are worked out on the hub, as soon as something they depend on change
 
 ## Differences from Home Assistant
 
-In Home Assistant this is made with a template, a blueprint or a community integration. The add-on shows when the cheapest period of the length you choose begins and whether it is now, and an automation can start on it.
+In Home Assistant this is made with a template, a blueprint or a community integration. The add-on shows whether one of the cheapest hours is now and when the next begins, and an automation can start on it.
+
+The hours are chosen between *Not before* and *Ready at*. With 18 and 7 they are chosen in the night, over midnight. With the same hour twice any time of the day will do. The cheapest hours are in one piece, unless you allow them to be apart from each other. When the prices for tomorrow come late, what has run already counts, so nothing runs longer than you asked for.
 
 ## Troubleshooting
 

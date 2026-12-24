@@ -32,6 +32,10 @@ Several automations and programs may control the same value, and the last one wi
 
 An ESP32-P4 has two kinds: a small, fast one inside the chip and a large one beside it. Wi-Fi and the screen can only use the fast one, and when it is full the network falls silent. So the rule is: **everything goes to the large memory, unless hardware demands otherwise.** Only requests of up to 32 bytes may use the fast one. Settings, Resources shows both. A package never takes from the fast one: its limit, `memory_kb`, is a part of the large one.
 
+## Energy
+
+`energy.cpp` keeps nothing but the owner's choice of values. Until there is one, it looks for the keys that all integrations share: `solar_power`, `grid_power`, `bought_total`, `sold_total`, `battery_power` and so on, see [Write a package](packages.md). In its answers plus on the grid means buying and plus on the battery means discharging, whatever the device says. The days and months are those of the calendar, made from the history. The cost is that of each hour with the price of that hour, for the five weeks that hours are kept, and before that of each day with its mean price.
+
 ## History
 
 Every ten seconds the core looks at all numbers and switches, at most 250. It keeps the mean, the least and the most of every five minutes for two days, of every hour for five weeks and of every day for about a year. An hour is made from its five minutes and a day from its hours. That takes about 22 KB of the external RAM for each value. For energy, gas and water it keeps what was used, also when the meter begins again from zero.

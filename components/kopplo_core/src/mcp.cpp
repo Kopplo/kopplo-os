@@ -24,6 +24,8 @@ static const Tool TOOLS[] = {
     {"get_history", "What values were: for each value the mean, least and most in each step, or for meters what was used. 'at' has the time each began, in seconds since 1970, or only the first when 'step' says how many seconds each lasts. Day gives five minutes, week and month hours, year days.",
      R"({"type":"object","properties":{"ids":{"type":"array","items":{"type":"string"},"description":"At most 24"},"span":{"type":"string","enum":["day","week","month","year"]},"back":{"type":"integer","description":"1 = the period before, and so on"}},"required":["ids","span"]})", false},
     {"list_packages", "Installed integrations and add-ons: state, problems, settings (never passwords), permissions and use of memory and processor.", R"({"type":"object","properties":{}})", false},
+    {"get_energy", "The energy of the home: which values are the sun, the grid, the battery and the price, what flows now in W, and for each hour, day or month what was made, bought, sold, used and paid in kWh and money. 'back' 1 is the day, week, month or year before.",
+     R"({"type":"object","properties":{"span":{"type":"string","enum":["day","week","month","year"]},"back":{"type":"integer","minimum":0}}})", false},
     {"get_faults", "Warnings and errors, kept over a restart: [first time, last time, level, package, text, how many times]. And for each package how many requests to its devices were answered and how many failed in the last 24 hours, with the latest reason. Start here when something does not work.", R"({"type":"object","properties":{}})", false},
     {"get_log", "The latest messages from the packages and the hub, oldest first.", R"({"type":"object","properties":{"package":{"type":"string"}}})", false},
     {"package_guide", "How to write a package: the manifest, the Lua functions and the rules. Read it before proposing one.", R"({"type":"object","properties":{}})", false},
@@ -189,6 +191,12 @@ McpResponse Mcp::handle(const McpRequest &r) {
         }
       }
       say = text(d);
+    } else if (tool == "get_energy") {
+      std::string used;
+      ok = core_.energy.use_json(a["span"] | "day", a["back"] | 0, used, err);
+      say = core_.energy.json();
+      say.pop_back();
+      say = ok ? say + ",\"use\":" + used + "}" : err;
     } else if (tool == "get_history") {
       std::vector<std::string> ids;
       for (JsonVariantConst v : a["ids"].as<JsonArrayConst>()) ids.push_back(v | "");

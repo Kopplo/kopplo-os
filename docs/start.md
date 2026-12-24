@@ -21,6 +21,8 @@ This erases what was on the board. Later versions come over the network: the hub
 2. Choose your Wi-Fi from the list. The setup network closes, the phone goes back to your Wi-Fi and the page continues at the hub's new address, or http://kopplo.local.
 3. Choose a password and say where you live. The place gives the sunrise, the weather and which integrations are offered first.
 4. Open **Integrations**. What the hub has found at home is at the top; add it with two taps. **Add** shows all [integrations](integrations.md).
+5. Open **History**, **Energy** when you have an inverter, a meter or a price. The hub finds the values itself; **Set up** corrects it, and is where you add the fee and tax for each kWh.
+6. Open **Automations**, **New automation**, and take a ready-made one: in the cheapest hours, with spare sun, lights in the evening. Choose the devices and save. This part is on the web page only.
 
 ## Good to know
 

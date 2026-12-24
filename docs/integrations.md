@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-356 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+356 integrations and 17 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -222,6 +222,7 @@
 | [Electricity Maps](../integrations/electricity_maps/README.md) | Internet | [Electricity Maps](https://www.home-assistant.io/integrations/co2signal/) | not yet |
 | [Energy from power](../addons/energy_from_power/README.md) | At home | [Integral](https://www.home-assistant.io/integrations/integration/) | not yet |
 | [Power peaks of the month](../addons/power_peaks/README.md) | At home | no counterpart | not yet |
+| [Spare sun](../addons/solar_surplus/README.md) | At home | no counterpart | not yet |
 
 ## Weather and air
 

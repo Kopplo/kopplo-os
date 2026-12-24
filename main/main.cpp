@@ -59,21 +59,22 @@ static void core_task(void *) {
   ESP_LOGI("kopplo", "Kopplo OS %s is running, %u KB free", esp_app_get_description()->version, (unsigned) (esp_get_free_heap_size() / 1024));
 
   esp_task_wdt_add(nullptr);
-  int64_t told = -3600000000LL;
   for (;;) {
     esp_task_wdt_reset();
+    static int64_t longest = 0;
+    const int64_t turn = esp_timer_get_time();
     uint32_t wait = core.loop();
+    longest = std::max(longest, esp_timer_get_time() - turn);
     wait = std::min(wait, network_check());
     tailscale_check();
-    if (esp_timer_get_time() - told > 3600000000LL) {  // once an hour, to see over days whether memory leaks away
-      told = esp_timer_get_time();
-      ESP_LOGI("kopplo", "free memory: %u KB fast (least %u), %u KB large", (unsigned) (heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
-               (unsigned) (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), (unsigned) (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
-    }
     if (static int64_t looked = 0; esp_timer_get_time() - looked > 60000000) {
       looked = esp_timer_get_time();
       const unsigned fast = heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024, piece = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024;
-      ESP_LOGI("kopplo", "fast memory: %u KB free, %u KB in one piece", fast, piece);
+      // A line each minute, for a computer that listens for days: does anything grow, and how busy is it?
+      const std::vector<int> busy = board_busy();
+      ESP_LOGI("kopplo", "minute %u: fast memory %u KB free (least %u), %u KB in one piece; large %u KB; processor %d %d %%; longest turn %u ms", (unsigned) (looked / 60000000), fast,
+               (unsigned) (heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024), piece, (unsigned) (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024), busy[0], busy.back(), (unsigned) (longest / 1000));
+      longest = 0;
       if (fast < 40) core.log('W', "hub", "Little fast memory left: " + std::to_string(fast) + " KB, " + std::to_string(piece) + " KB in one piece");
       if (!restart_at && network_online() && network_stuck()) {
         core.log('E', "hub", "The Wi-Fi chip does not answer, so the hub restarts");

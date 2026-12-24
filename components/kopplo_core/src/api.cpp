@@ -472,6 +472,16 @@ ApiResponse Api::handle(const ApiRequest &r) {
     for (JsonVariantConst v : in["chosen"].as<JsonArrayConst>()) c.emplace_back(v[0] | "", v[1] | 0);
     return result(core_.history.choose(c, err), err);
   }
+  if (path == "/api/energy" && m == "GET") {            // what is what, and what flows now; with ?day&back=0 what was used and what it cost
+    if (query.empty()) { out.body = core_.energy.json(); return out; }
+    const size_t b = query.find("&back=");
+    if (!core_.energy.use_json(query.substr(0, query.find('&')), b == std::string::npos ? 0 : atoi(query.c_str() + b + 6), out.body, err)) return fail(400, err);
+    return out;
+  }
+  if (path == "/api/energy" && m == "PUT") {
+    if (deserializeJson(in, r.body) || !in.is<JsonObject>()) return fail(400, "Bad request");
+    return result(core_.energy.choose(in.as<JsonObjectConst>(), err), err);
+  }
   if (path == "/api/card" && m == "GET") { out.body = core_.history.card_json(); return out; }
   if (path == "/api/card" && m == "POST") {
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");

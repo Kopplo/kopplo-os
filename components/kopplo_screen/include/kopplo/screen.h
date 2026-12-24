@@ -6,6 +6,7 @@
 // waits for it: questions go out with Core::post() and the answer is laid in `next_`.
 #pragma once
 #include <atomic>
+#include <cmath>
 #include <functional>
 #include <map>
 #include <memory>
@@ -59,12 +60,23 @@ struct ScreenFact {                                    // something on the setti
   int part{-1};                                        // percent, drawn as a bar
 };
 struct ScreenCurves {                                  // one chart on the history page: the values that share a unit
-  struct Line { std::string name; int color; std::vector<float> v; float lo, hi, sum; };
+  struct Line { std::string name; int color; std::vector<float> v; float lo, hi, sum; bool below{false}; };
   std::string unit;
-  bool meter{false}, yes_no{false};
+  bool meter{false}, yes_no{false}, stacked{false};    // stacked: the lines on each other, those "below" under zero
   std::vector<int64_t> at;
   int64_t end{0};
   std::vector<Line> lines;
+};
+struct ScreenEnergy {                                  // the energy page
+  Energy::Now now{NAN, NAN, NAN, NAN, NAN};
+  bool solar{false}, grid{false}, battery{false};      // what there is
+  struct Part { std::string name; float value; };
+  std::vector<Part> powers;                            // what the largest devices use now
+  struct Used {                                        // of the chosen time
+    std::shared_ptr<const std::vector<ScreenCurves>> curves;
+    std::vector<std::pair<std::string, std::string>> facts, parts;
+  };
+  std::shared_ptr<const Used> used;
 };
 using Texts = std::map<std::string, std::string>;
 struct ScreenData {                                    // one look at the hub, never changed once it is made
@@ -85,6 +97,7 @@ struct ScreenData {                                    // one look at the hub, n
   std::vector<ScreenFact> facts;
   std::string shape;                                   // decides which facts and buttons there are
   std::shared_ptr<const std::vector<ScreenCurves>> curves;
+  std::shared_ptr<const ScreenEnergy> energy;
 };
 
 class ScreenBoard {
@@ -234,6 +247,10 @@ class Screen {
   void menu_(lv_obj_t *parent, const lv_font_t *font);
   void list_();
   void history_();
+  void history_tabs_();
+  void energy_page_();
+  void draw_flow_(lv_event_t *e);
+  void energy_on_the_core_(ScreenData &d, const std::string &span, int back);
   void curves_(lv_obj_t *parent, std::shared_ptr<const std::vector<ScreenCurves>> all, size_t which);
   std::vector<lv_obj_t *> columns_(int most);
   void card_of_(lv_obj_t *parent, const ScreenItem &i);
@@ -286,6 +303,9 @@ class Screen {
   ScreenSettings settings_;
   int back_{0};                                        // history: so many days, weeks, months or years ago
   bool lab_{false};                                    // automations: the owner's scripts instead
+  bool energy_{false};                                 // history: where the energy goes instead of chosen values
+  lv_obj_t *flow_{nullptr};
+  std::string flow_seen_;
   Glide glide_;
   lv_indev_t *finger_{nullptr};
   uint32_t felt_at_{0}, still_at_{0}, made_for_{0};
@@ -313,6 +333,9 @@ class Screen {
   std::string texts_language_, curves_of_;
   int64_t curves_at_{0};
   std::shared_ptr<const std::vector<ScreenCurves>> curves_now_;
+  std::string energy_of_;
+  int64_t energy_at_{0};
+  std::shared_ptr<const ScreenEnergy::Used> energy_now_;
 };
 
 }  // namespace kopplo

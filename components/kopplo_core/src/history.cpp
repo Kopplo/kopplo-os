@@ -428,6 +428,21 @@ bool History::line(const std::string &id, const std::string &span, int back, Lin
   return true;
 }
 
+std::vector<History::Cell> History::cells(const std::string &id, int level, int64_t from, int64_t to) {
+  std::vector<Cell> out;
+  auto it = series_.find(id);
+  const int64_t now = core_.platform().now();
+  if (it == series_.end() || now <= 0 || level < 1 || level >= LEVELS) return out;
+  if (!at_[0]) begin_(now);
+  const int32_t oldest = at_[level] - KEEP[level] + 1, newest = std::min(at_[level], slot_of(level, to - 1));
+  for (int32_t i = std::max(oldest, slot_of(level, from)); i <= newest; i++) {
+    float v[3];
+    if (start_of(level, i) < from || !read_(it->second, level, i, v)) continue;
+    out.push_back({start_of(level, i), it->second.meter ? NAN : v[0], it->second.meter ? v[1] : NAN});
+  }
+  return out;
+}
+
 static void add_number(std::string &s, float v) {
   char b[24];
   if (std::isfinite(v)) snprintf(b, sizeof(b), std::fabs(v) >= 10000 ? "%.0f" : "%.4g", (double) v);

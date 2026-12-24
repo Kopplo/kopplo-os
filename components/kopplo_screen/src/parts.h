@@ -12,6 +12,7 @@ namespace kopplo {
 // The colours of the web page's dark side.
 static constexpr uint32_t BG = 0x111417, CARD = 0x1C2126, TEXT = 0xE8EAED, DIM = 0x9AA5B1, LINE = 0x2D343B, MAIN = 0x3BC9DB, ON_MAIN = 0x06232A,
                           BAD = 0xFF8787, OK = 0x69DB7C, WARN = 0xFFC078;
+static constexpr uint32_t COLORS[] = {0x338CED, 0xE76624, 0x00A888, 0xD28E05, 0xE24D8B, 0x0AAC23, 0x9887EF, 0xEB6263};     // of curves, as on the web page
 static constexpr int GAP = 20, PAD = 24, HEADER = 92, MENU = 88;
 inline uint32_t color_of(char look) { return look == 'd' ? DIM : look == 'o' ? OK : look == 'w' ? WARN : look == 'b' ? BAD : TEXT; }
 

@@ -2,14 +2,17 @@
   "id": "cheapest_hours",
   "type": "addon",
   "name": "Cheapest hours",
-  "version": "1.0.0",
-  "description": "Shows when the cheapest period of the day is, from any price integration.",
+  "version": "1.1.0",
+  "description": "Shows when the cheapest hours of the day or the night are, from any price integration, for a car, a water heater or a pool pump.",
   "category": "energy",
   "license": "Apache-2.0",
   "memory_kb": 192,
   "permissions": { "read": ["*"] },
   "settings": [
     { "key": "price", "label": "Price to follow", "type": "entity", "class": "monetary", "required": true },
-    { "key": "hours", "label": "Length in hours", "type": "number", "min": 1, "max": 12, "default": 3 }
+    { "key": "hours", "label": "Length in hours", "type": "number", "min": 1, "max": 20, "default": 3 },
+    { "key": "from", "label": "Not before this hour of the day (0 to 23)", "type": "number", "min": 0, "max": 23, "default": 0 },
+    { "key": "ready", "label": "Ready at this hour (0 to 23). The same as above means any time of the day", "type": "number", "min": 0, "max": 23, "default": 0 },
+    { "key": "apart", "label": "The hours may be apart from each other", "type": "bool", "default": false }
   ]
 }

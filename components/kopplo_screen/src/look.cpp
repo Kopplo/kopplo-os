@@ -392,12 +392,18 @@ std::shared_ptr<const ScreenData> Screen::look_(const std::string &package) {
     d->curves = curves_on_the_core_(package.substr(9, slash - 9), slash == std::string::npos ? 0 : atoi(package.c_str() + slash + 1));
     seen += "|" + std::to_string(curves_at_) + "|" + std::to_string((uintptr_t) d->curves.get());
   }
+  const bool energy = package.compare(0, 8, "/energy/") == 0;
+  if (energy) {
+    size_t slash = package.find('/', 8);
+    energy_on_the_core_(*d, package.substr(8, slash - 8), slash == std::string::npos ? 0 : atoi(package.c_str() + slash + 1));
+    seen += "|" + std::to_string((uintptr_t) d->energy->used.get());
+  }
   if (d->curves || settings) seen_rev_ = core_.entities().rev();
   if (core_.entities().rev() == seen_rev_ && core_.shape() == seen_shape_ && seen == seen_) return nullptr;
   seen_rev_ = core_.entities().rev();
   seen_shape_ = core_.shape();
   seen_ = seen;
-  if (settings || d->curves) return d;
+  if (settings || d->curves || energy) return d;
   if (package[0] == '/') {
     items_on_the_core_(*d, package);
     if (package == "/integration") for (const Finder::Match &m : core_.finder.matches()) {

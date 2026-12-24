@@ -10,6 +10,7 @@ kopplo::Platform &esp_platform();
 bool storage_mount(std::string &err);
 void card_start(kopplo::Core &core);                    // history on the storage and the memory card; after the network
 std::string board_load();                              // JSON members: processor, memory, storage
+std::vector<int> board_busy();                         // the same since the last time, for the log
 
 // All on the core's thread.
 void network_start(bool setup_network);                // joins the saved Wi-Fi and/or opens "Kopplo setup"

@@ -325,13 +325,14 @@ bool storage_mount(std::string &err) {
   return e == ESP_OK;
 }
 
-// Percent of each processor core since the last time somebody asked, at least two seconds ago.
-std::string board_load() {
-  static int64_t asked;
-  static configRUN_TIME_COUNTER_TYPE idle[portNUM_PROCESSORS];
-  static int load[portNUM_PROCESSORS];
-  int64_t now = esp_timer_get_time(), dt = now - asked;
-  if (dt > 2000000) {
+// Percent of each processor core since the last time somebody asked.
+struct Busy {
+  int64_t asked{0};
+  configRUN_TIME_COUNTER_TYPE idle[portNUM_PROCESSORS]{};
+  int load[portNUM_PROCESSORS]{};
+  void look(int64_t at_least) {
+    const int64_t now = esp_timer_get_time(), dt = now - asked;
+    if (dt <= at_least) return;
     for (int i = 0; i < portNUM_PROCESSORS; i++) {
       auto v = ulTaskGetIdleRunTimeCounterForCore(i);
       if (asked) load[i] = std::min(100, std::max(0, (int) (100 - (int64_t) (configRUN_TIME_COUNTER_TYPE) (v - idle[i]) * 100 / dt)));
@@ -339,10 +340,19 @@ std::string board_load() {
     }
     asked = now;
   }
+};
+std::vector<int> board_busy() {
+  static Busy busy;
+  busy.look(0);
+  return {busy.load, busy.load + portNUM_PROCESSORS};
+}
+std::string board_load() {
+  static Busy busy;
+  busy.look(2000000);
   size_t total = 0, used = 0;
   esp_littlefs_info("storage", &total, &used);
   std::string s = "\"processor\":[";
-  for (int i = 0; i < portNUM_PROCESSORS; i++) s += (i ? "," : "") + std::to_string(load[i]);
+  for (int i = 0; i < portNUM_PROCESSORS; i++) s += (i ? "," : "") + std::to_string(busy.load[i]);
   auto add = [&s](const char *name, size_t v) { s += std::string(",\"") + name + "\":" + std::to_string(v); };
   s += "]";
   add("memory_total", heap_caps_get_total_size(MALLOC_CAP_SPIRAM));

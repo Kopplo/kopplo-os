@@ -1,0 +1,6 @@
+{
+  "now": 1798027200,
+  "settings": { "grid": "other.grid", "need": 1500, "lasts": 0, "battery": "other.battery", "level": "other.level", "level_from": 50 },
+  "others": { "other.grid": { "value": -600 }, "other.battery": { "value": -1000 }, "other.level": { "value": 70 } },
+  "expect": { "active": true, "spare": 1600 }
+}

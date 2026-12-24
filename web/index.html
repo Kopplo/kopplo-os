@@ -59,6 +59,9 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th{font-size:13px;colo
 @media(max-width:640px){nav{top:auto;bottom:0;position:fixed;left:0;right:0;padding:6px 4px max(6px,env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);gap:0}
 nav b{display:none}nav button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;font-size:11px;padding:4px 0;letter-spacing:-.01em}main{padding-bottom:96px}.narrow{margin:2vh auto}
 dialog,dialog.big{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}}
+.flow{max-width:400px;margin-inline:auto}.flow svg{display:block;width:100%}.flow .node{fill:var(--card);stroke-width:2}.flow .sign{fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.flow text{text-anchor:middle;fill:var(--text)}.flow .num{font-size:13px;font-weight:600}.flow .small{font-size:12px;fill:var(--dim)}.flow .way{stroke-width:2;opacity:.6}.flow .off{stroke-dasharray:3 4}.flow .arrow{fill:none;stroke-width:2;stroke-linecap:round}
+.flow .dot{display:none}@media(prefers-reduced-motion:no-preference){.flow .dot{display:block;animation:flow 2s linear infinite}.flow .arrow{display:none}}@keyframes flow{from{offset-distance:0}to{offset-distance:100%}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.fact b{font-size:22px;display:block;line-height:1.3}.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.keys .key{margin-right:6px}
 </style>
 <nav id="nav" hidden><b>Kopplo OS</b><button data-p="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button data-p="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 15l4-5 3 3 6-7"/></svg><span>History</span></button><button data-p="integration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg><span>Integrations</span></button><button data-p="automation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.6 6H14a4 4 0 0 1 4 4v5.4M15 13l3 2.6 3-2.6"/></svg><span>Automations</span></button><button data-p="addon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM4 14h7v7H4zM14 14h7v7h-7zM17.5 3v8M13.5 7h8"/></svg><span>Add-ons</span></button><button data-p="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Settings</span></button></nav>
 <main id="main"></main><div id="lost" role="status" hidden></div><dialog id="dlg"></dialog><input type="file" id="file" accept=".kpkg" hidden><input type="file" id="restore" accept=".json" hidden>
@@ -361,11 +364,15 @@ function homeCards() {
     Object.assign(g, {key: floor ? p.id + '@' + room : p.id + key, name: floor ? room || p.title || p.name : name, over: floor ? room && (p.title || p.name) : room, off: false});
     g.off = hidden.includes(g.key);
   }
-  return all.sort((a, b) => at(names, a.d.room) - at(names, b.d.room)).sort((a, b) => at(order, a.key) - at(order, b.key));
+  all.sort((a, b) => at(names, a.d.room) - at(names, b.d.room)).sort((a, b) => at(order, a.key) - at(order, b.key));
+  // Where the energy goes comes first, until the owner puts it somewhere else.
+  if (hasEnergy()) all.splice(order.includes('energy') ? all.filter(g => at(order, g.key) < order.indexOf('energy')).length : 0, 0, {key: 'energy', name: t('Energy'), over: false, off: hidden.includes('energy'), energy: true});
+  return all;
 }
 async function home() {
+  watching = () => page === 'home' ? watchFlow() : watching = null;
   const seen = new Set(), all = homeCards(), shown = all.filter(g => !g.off);
-  const cards = await Promise.all(shown.map(({d, list}) => { const first = !seen.has(d.p); seen.add(d.p); return list.length > 1 ? thermostatCard(list, first) : deviceCard(d, first); }));
+  const cards = await Promise.all(shown.map(({d, list, energy}) => { if (energy) return energyCard(); const first = !seen.has(d.p); seen.add(d.p); return list.length > 1 ? thermostatCard(list, first) : deviceCard(d, first); }));
   return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, hub.name || t('Home')), all.length > 1 && h('button', {onclick: arrange}, t('Arrange'))),
     hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'),
     all.length ? h('div', {className: 'grid home'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => { find = ''; picker('integration'); }}, '+ ' + t('Add integration')))];
@@ -505,11 +512,16 @@ async function inside(c) {
   const get = parts[c.category] ||= fetch(`/packages/${c.category}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(d => Object.fromEntries(d.packages.map(p => [p.id, p])));
   try { return (await get)[c.id] || {}; } catch (e) { delete parts[c.category]; return {}; }
 }
+async function packageFile(c) {
+  const file = c.file ? '' : (await inside(c)).content;
+  if (file) return file;
+  const r = await fetch(CATALOG + (c.file || c.id + '.kpkg')).catch(() => ({}));
+  if (!r.ok) throw Error(t('Could not download it'));
+  return r.text();
+}
 async function add(c) {
   try {
-    let file = c.file ? '' : (await inside(c)).content;
-    if (!file) { const r = await fetch(CATALOG + (c.file || c.id + '.kpkg')).catch(() => ({})); if (!r.ok) throw Error(t('Could not download it')); file = await r.text(); }
-    await install(file);
+    await install(await packageFile(c));
   } catch (e) { alertBox(e.message); }
 }
 // The little Markdown that our READMEs use: headings, lists, bold, code and links. Text only, never HTML.
@@ -658,6 +670,81 @@ function automationCard(a) {
 }
 
 const writable = () => entities.filter(e => e.writable);
+// Ready-made ones: choose the devices, and the hub makes the automations and the add-on they need. All of it can be changed afterwards.
+const isSwitch = e => e.writable && isBool(e), isTarget = e => e.writable && isNumber(e) && e.class === 'temperature', isMessage = e => e.writable && e.type === 'text';
+const whose = id => { const e = entity(id), d = devices().find(d => d.values.includes(e)); return !e ? '' : !d ? e.name : d.values.filter(isSwitch).length > 1 && short(e) !== d.name ? d.name + ' ' + short(e) : d.name; };
+const turn = (entity, value) => ({type: 'set', entity, value}), waitFor = m => ({type: 'wait', seconds: m * 60});
+const what = (label, fits = isSwitch) => ({key: 'what', label, fits});
+function recipes() {
+  const s = energy?.setup || {}, setpoint = entities.find(isTarget)?.value, warm = typeof setpoint === 'number' ? setpoint : 21, is = c => e => !e.writable && isNumber(e) && e.class === c, send = {key: 'to', label: t('Send it with'), fits: isMessage};
+  const hour = (key, label, value) => ({key, label, value, hour: true}), time = (key, label, value) => ({key, label, value, time: true}), num = (key, label, value, unit, min, max) => ({key, label, value, unit, min, max});
+  return [
+    {icon: '⚡', name: t('In the cheapest hours'), text: t('Charge the car, heat the water or run the pump when electricity costs least'), addon: 'cheapest_hours',
+      fields: [what(t('What to turn on')), {key: 'price', label: t('Price to follow'), fits: e => e.class === 'monetary' && /\/kWh$/.test(e.unit || ''), value: s.price}, num('hours', t('For how many hours'), 4, 'h', 1, 20), hour('from', t('Not before'), 18), hour('ready', t('Ready by'), 7), {key: 'apart', label: t('The hours may be apart from each other'), tick: true, value: true}],
+      hint: t('The same time twice means any time of the day.'), settings: v => ({price: v.price, hours: v.hours, from: v.from, ready: v.ready, apart: v.apart}),
+      make: (v, id) => [{name: t('{0} in the cheapest hours', whose(v.what)), when: [{type: 'value', entity: id + '.active', op: 'is', value: true}], then: [turn(v.what, true)], after: [turn(v.what, false)]}]},
+    {icon: '☀️', name: t('With spare sun'), text: t('Turn something on while your panels make more than the home uses'), addon: 'solar_surplus',
+      fields: [what(t('What to turn on')), num('need', t('It uses about'), 2000, 'W', 50, 22000), {key: 'grid', label: t('Power from the grid'), fits: is('power'), value: s.grid}, ...(s.battery && s.level ? [num('level', t('The battery comes first, up to'), 80, '%', 0, 100)] : [])],
+      settings: v => ({grid: v.grid, grid_plus: v.grid === s.grid && s.grid_turned ? 'Selling' : 'Buying', need: v.need, ...(v.level != null && {battery: s.battery, battery_plus: s.battery_turned ? 'Charging' : 'Discharging', level: s.level, level_from: v.level})}),
+      make: (v, id) => [{name: t('{0} with spare sun', whose(v.what)), when: [{type: 'value', entity: id + '.active', op: 'is', value: true}], then: [turn(v.what, true)], after: [turn(v.what, false)]}]},
+    {icon: '🌙', name: t('Lights in the evening'), text: t('On when the sun sets, off at a time you choose'), fields: [what(t('Which light')), time('off', t('Off at'), 1380)],
+      make: v => [{name: t('{0} on when the sun sets', whose(v.what)), when: [{type: 'sun', op: 'set', offset: 0}], then: [turn(v.what, true)]}, {name: t('{0} off for the night', whose(v.what)), when: [{type: 'time', at: v.off}], then: [turn(v.what, false)]}]},
+    {icon: '🛏️', name: t('Cooler at night'), text: t('Lower the heating while you sleep'), fields: [what(t('Which heating'), isTarget), time('from', t('From'), 1350), num('low', t('Temperature at night'), warm - 2, '°'), time('to', t('Until'), 360), num('high', t('Temperature in the day'), warm, '°')],
+      make: v => [{name: t('{0} cooler at night', whose(v.what)), when: [{type: 'time', at: v.from}], then: [turn(v.what, v.low)]}, {name: t('{0} warm again in the morning', whose(v.what)), when: [{type: 'time', at: v.to}], then: [turn(v.what, v.high)]}]},
+    {icon: '🪟', name: t('No heating while a window is open'), text: t('Lowers it after two minutes, and puts it back when the window is closed'), fields: [{key: 'window', label: t('Which window or door'), fits: e => !e.writable && isBool(e) && (!e.class || /window|door|opening/.test(e.class))}, what(t('Which heating'), isTarget), num('low', t('Temperature meanwhile'), 10, '°'), num('high', t('Temperature afterwards'), warm, '°')],
+      make: v => [{name: t('{0} waits for the window', whose(v.what)), when: [{type: 'value', entity: v.window, op: 'is', value: true, for: 120}], then: [turn(v.what, v.low)], after: [turn(v.what, v.high)]}]},
+    {icon: '💨', name: t('Fan when it is humid'), text: t('For a bathroom or a laundry room'), fields: [{key: 'air', label: t('Which humidity'), fits: is('humidity')}, num('limit', t('On above'), 65, '%', 1, 100), what(t('Which fan')), num('more', t('Go on for'), 10, t('min'), 1, 240)],
+      make: v => [{name: t('{0} when it is humid', whose(v.what)), when: [{type: 'value', entity: v.air, op: 'above', value: v.limit, for: 60}], then: [turn(v.what, true)], after: [waitFor(v.more), turn(v.what, false)]}]},
+    {icon: '🚶', name: t('Light when somebody comes'), text: t('With a motion sensor, off again after a while'), fields: [{key: 'motion', label: t('Which motion sensor'), fits: e => !e.writable && isBool(e) && /motion|occupancy|presence/.test((e.class || '') + e.id)}, what(t('Which light')), num('more', t('Off after'), 5, t('min'), 1, 240), ...(hub.latitude != null ? [{key: 'dark', label: t('Only when the sun is down'), tick: true, value: true}] : [])],
+      make: v => [{name: t('{0} when somebody comes', whose(v.what)), when: [{type: 'value', entity: v.motion, op: 'is', value: true}], if: v.dark ? [{type: 'sun', op: 'down', offset: 0}] : [], then: [turn(v.what, true)], after: [waitFor(v.more), turn(v.what, false)]}]},
+    {icon: '🛑', name: t('Spare the main fuse'), text: t('Turn something off while the home uses much, such as the car'), fields: [{key: 'power', label: t('Power of the home or from the grid'), fits: is('power'), value: s.grid}, num('limit', t('Off above'), entity(s.grid)?.unit === 'kW' ? 14 : 14000, entity(s.grid)?.unit || 'W', 0), what(t('What to turn off')), num('more', t('On again after'), 15, t('min'), 1, 240)],
+      make: v => [{name: t('{0} waits while the home uses much', whose(v.what)), when: [{type: 'value', entity: v.power, op: 'above', value: v.limit, for: 30}], if: [{type: 'value', entity: v.what, op: 'is', value: true}], then: [turn(v.what, false)], after: [waitFor(v.more), turn(v.what, true)]}]},
+    {icon: '🧺', name: t('Tell me when the machine is done'), text: t('With the power of a washing machine, dryer or dishwasher'), fields: [{key: 'power', label: t('Power of the machine'), fits: is('power')}, num('limit', t('Done when it uses less than'), 5, 'W', 0), num('for', t('For at least'), 3, t('min'), 1, 60), send],
+      make: v => [{name: t('{0} is done', whose(v.power)), when: [{type: 'value', entity: v.power, op: 'below', value: v.limit, for: v.for * 60}], then: [turn(v.to, t('{0} is done', whose(v.power)))]}]},
+    {icon: '🔔', name: t('Tell me when a value is too high or too low'), text: t('A freezer, a cellar, a battery, a pressure'), fields: [{key: 'value', label: t('Value'), fits: e => !e.writable && isNumber(e) && e.class !== 'timestamp'}, {key: 'op', label: t('When it'), options: [['above', t('is above')], ['below', t('is below')]], value: 'above'}, num('limit', t('Limit'), 0, ''), num('for', t('For at least'), 5, t('min'), 1, 1440), send],
+      make: v => [{name: t('{0}: {1}', whose(v.value), short(entity(v.value))), when: [{type: 'value', entity: v.value, op: v.op, value: v.limit, for: v.for * 60}], then: [turn(v.to, t(v.op === 'above' ? '{0}: {1} is above {2}' : '{0}: {1} is below {2}', whose(v.value), short(entity(v.value)), v.limit + ' ' + (entity(v.value).unit || '')))]}]}];
+}
+const possible = r => r.fields.every(f => !f.fits || entities.some(f.fits));
+function recipeForm(r) {
+  const v = Object.fromEntries(r.fields.map(f => { const fit = f.fits && entities.filter(f.fits); return [f.key, fit ? (fit.some(e => e.id === f.value) ? f.value : fit.length === 1 ? fit[0].id : '') : f.value]; }));
+  const field = f => {
+    if (f.tick) return h('label', {className: 'tick'}, h('span', {}, f.label), h('input', {type: 'checkbox', checked: v[f.key], onchange: ev => v[f.key] = ev.target.checked}));
+    const now = h('span', {className: 'dim'}), tell = () => { const e = f.fits && entity(v[f.key]); now.textContent = e && e.value != null && e.value !== '' ? t('Now: {0}', show(e)[0]) : ''; };
+    const input = f.fits ? entitySelect(v[f.key], f.fits, id => { v[f.key] = id; tell(); }) : f.options ? select(f.label, v[f.key], f.options, x => v[f.key] = x) : f.hour ? select(f.label, v[f.key], [...Array(24).keys()].map(i => [i, new Date(2026, 0, 1, i).toLocaleTimeString(region(), {hour: '2-digit', minute: '2-digit'})]), x => v[f.key] = x)
+      : f.time ? h('input', {type: 'time', required: true, value: clock(v[f.key]), oninput: ev => v[f.key] = minutes(ev.target.value)}) : h('span', {className: 'unit'}, h('input', {type: 'number', step: 'any', required: true, value: v[f.key], min: f.min, max: f.max, oninput: ev => v[f.key] = +ev.target.value}), f.unit);
+    tell();
+    return h('label', {}, f.label, input, now);
+  };
+  dialog(h('div', {className: 'row'}, h('h2', {}, r.name), closeX()), h('div', {className: 'dim'}, r.text), form([r.fields.map(field), r.hint && h('div', {className: 'dim', style: 'margin-top:8px'}, r.hint), r.addon && h('div', {className: 'dim', style: 'margin-top:12px'}, t('The hub adds a small add-on for this. It can read values, but change nothing.'))], t('Save'), async () => {
+    let id = '', made = '';
+    const done = [];
+    try {
+      if (r.addon) {
+        const want = r.settings(v), mine = packages.filter(p => baseOf(p.id) === r.addon && p.state !== 'off');
+        const same = mine.find(p => Object.entries(want).every(([k, x]) => p.settings.find(s => s.key === k)?.value === x));
+        if (same) id = same.id;
+        else {
+          await loadCatalog();
+          const c = (catalog || []).find(c => c.id === r.addon);
+          if (!c) throw Error(t('Could not download it'));
+          id = [r.addon, ...[2, 3, 4, 5, 6, 7, 8, 9].map(n => r.addon + '-' + n)].find(x => !packages.some(p => p.id === x));
+          if (!id) throw Error(t('There are nine of these already.'));
+          await api('POST', '/packages?as=' + id, await packageFile(c));
+          made = id;
+          await api('PUT', `/packages/${id}/settings`, want);
+          // Its values are there once it has started.
+          for (let i = 0; i < 20 && !(await api('GET', '/entities')).some(e => e.id === id + '.active'); i++) await new Promise(r => setTimeout(r, 300));
+        }
+      }
+      for (const a of r.make(v, id)) done.push((await api('PUT', '/automations', {on: true, if: [], after: [], ...a})).id);
+    } catch (e) {                                        // all or nothing
+      for (const x of done.filter(Boolean)) await api('DELETE', '/automations/' + x).catch(() => 0);
+      if (made) await api('DELETE', '/packages/' + made).catch(() => 0);
+      throw e;
+    }
+    close(); tab = 'auto'; await refresh();
+  }, true));
+}
 // Ways to begin. Each fills in what the hub can guess, and everything can be changed.
 function starters() {
   const sw = writable().find(e => isBool(e)), on = v => [{type: 'set', entity: sw?.id || '', value: v}];
@@ -672,7 +759,13 @@ function starters() {
 function newAutomation() {
   if (!writable().length) return dialog(h('h2', {}, t('Nothing to control yet')), h('div', {}, t('An automation needs something it can change, such as a switch. Add an integration that can control its device first.')),
     h('div', {className: 'actions'}, h('button', {className: 'main', onclick: () => { close(); go('integration'); }}, t('Integrations')), h('button', {onclick: close}, t('Close'))));
-  dialog(h('div', {className: 'row'}, h('h2', {}, t('New automation')), closeX()), h('div', {className: 'list'}, starters().map(([i, a, b, x]) => h('button', {type: 'button', className: 'item', onclick: () => editAutomation({on: true, if: [], after: [], ...x})}, h('span', {className: 'icon'}, i), h('span', {className: 'grow'}, h('b', {}, a), h('span', {className: 'dim'}, b)), '›'))));
+  dialog(h('div', {className: 'row'}, h('h2', {}, t('New automation')), closeX()), newChoices());
+}
+function newChoices() {
+  const all = recipes(), can = all.filter(possible), not = all.filter(r => !possible(r));
+  return h('div', {}, can.length > 0 && [h('h3', {style: 'margin-bottom:8px'}, t('Ready-made')), h('div', {className: 'list'}, can.map(r => h('button', {type: 'button', className: 'item', onclick: () => recipeForm(r)}, h('span', {className: 'icon'}, r.icon), h('span', {className: 'grow'}, h('b', {}, r.name), h('span', {className: 'dim'}, r.text)), '›')))],
+    not.length > 0 && h('div', {className: 'dim', style: 'margin:8px 0 0'}, t('With more devices also: {0}.', not.map(r => r.name).join(', '))),
+    h('h3', {style: 'margin:18px 0 8px'}, t('Your own')), h('div', {className: 'list'}, starters().map(([i, a, b, x]) => h('button', {type: 'button', className: 'item', onclick: () => editAutomation({on: true, if: [], after: [], ...x})}, h('span', {className: 'icon'}, i), h('span', {className: 'grow'}, h('b', {}, a), h('span', {className: 'dim'}, b)), '›'))));
 }
 const closeX = () => h('button', {type: 'button', onclick: close, 'aria-label': t('Close')}, '✕');
 const select = (label, value, options, onchange) => h('select', {'aria-label': label, onchange: ev => onchange(options[ev.target.selectedIndex][0])}, options.map(([v, text]) => h('option', {selected: v === value}, text)));
@@ -948,6 +1041,7 @@ async function backup() {
   try {
     const list = await Promise.all(packages.map(async p => ({id: p.id, on: p.state !== 'off', settings: Object.fromEntries(p.settings.filter(s => s.value != null).map(s => [s.key, s.value])), secrets: p.settings.some(s => s.type === 'secret' && s.set), looks: await api('GET', '/looks/' + p.id), file: (await api('GET', `/packages/${p.id}/file`)).file})));
     const home = Object.fromEntries(['name', 'place', 'latitude', 'longitude', 'country', 'time_zone', 'language', 'screen', 'cards'].filter(k => hub[k] != null).map(k => [k, hub[k]]));
+    if (energy?.chosen) home.energy = energy.setup;
     const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify({kopplo_backup: 1, made: new Date().toISOString(), version: hub.version || '', home, packages: list})], {type: 'application/json'})), download: `kopplo-backup-${new Date().toISOString().slice(0, 10)}.json`});
     a.click();
     dialog(h('h2', {}, t('The backup is in your downloads')), h('div', {}, t('It holds your home, the integrations and add-ons and their settings. Passwords, the Wi-Fi and keys are not in it.')), h('button', {className: 'main', onclick: close}, t('Done')));
@@ -960,7 +1054,7 @@ $('restore').onchange = async ev => {
   if (b.kopplo_backup !== 1) return alertBox(t('This is not a Kopplo backup.'));
   const ask = [];
   confirmBox(t('Restore this backup?'), h('div', {}, t('From {0}. It adds or replaces these and keeps everything else:', new Date(b.made).toLocaleString(region())), h('ul', {}, b.packages.map(p => h('li', {}, p.id))), h('div', {className: 'warn'}, t('Only use a backup you have made yourself.'))), t('Restore'), async () => {
-    { const {cards, ...rest} = b.home; await api('PUT', '/hub', rest); }
+    { const {cards, energy, ...rest} = b.home; await api('PUT', '/hub', rest); }
     for (const p of b.packages) {
       await api('POST', `/packages?own=1&as=${p.id}`, p.file);
       await api('PUT', `/packages/${p.id}/settings`, p.settings);
@@ -968,6 +1062,7 @@ $('restore').onchange = async ev => {
       if (!p.on) await api('POST', `/packages/${p.id}/disable`);
       if (p.secrets) ask.push(p.id);
     }
+    if (b.home.energy) await api('PUT', '/energy', b.home.energy);
     if (b.home.cards) await api('PUT', '/home', b.home.cards);
   }, async () => { await refresh(); if (ask.length) alertBox(t('Done. Type the passwords again for: {0}', packages.filter(p => ask.includes(p.id)).map(p => p.name).join(', '))); });
 };
@@ -1028,7 +1123,7 @@ const drawable = e => !e.writable && !e.periods && e.class !== 'timestamp' && (n
 const owner = id => packages.find(p => id.startsWith(p.id + '.'));
 const number = n => n.toLocaleString([], {maximumFractionDigits: Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 10 ? 1 : 2});
 const svg = (name, at, ...inside) => { const x = document.createElementNS('http://www.w3.org/2000/svg', name); for (const [k, v] of Object.entries(at)) x.setAttribute(k, v); x.append(...inside); return x; };
-const HISTORY = {span: 'day', back: 0};                  // hub.history: [id, color] of the chosen values; the color stays with the value
+const HISTORY = {view: 'values', span: 'day', back: 0};                  // hub.history: [id, color] of the chosen values; the color stays with the value
 
 // Round numbers for the axis.
 function ticks(lo, hi, n) {
@@ -1160,13 +1255,163 @@ function saveTable(series) {
   const text = [[q(t('Time')), ...series.map(s => q((owner(s.id)?.name || '') + ' ' + s.e.name + (s.e.unit ? ' (' + s.e.unit + ')' : '')))].join(','), ...times.map(a => [new Date(a * 1000).toISOString(), ...maps.map(m => m.get(a) ?? '')].join(','))].join('\n');
   h('a', {href: URL.createObjectURL(new Blob(['\ufeff' + text], {type: 'text/csv'})), download: `kopplo-history-${new Date(times[0] * 1000).toISOString().slice(0, 10)}.csv`}).click();
 }
+// ---- The energy of the home: what flows now, and what each day used and cost.
+let energy = null;                                       // {setup, powers, money} from the hub
+const watts = v => v == null || isNaN(v) ? '–' : Math.abs(v) >= 1000 ? (v / 1000).toLocaleString([], {maximumFractionDigits: Math.abs(v) >= 10000 ? 0 : 1}) + ' kW' : Math.round(v) + ' W';
+const watt = id => { const e = id && entity(id); return e && typeof e.value === 'number' ? e.value * (e.unit === 'kW' ? 1000 : 1) : null; };
+const ofPart = id => { const d = devices().find(d => d.values.some(e => e.id === id)), e = entity(id), several = d && d.values.filter(x => x.class === 'energy' && !x.writable).length > 1; return !d ? id : several && e.short !== d.name && !/^energy( in total)?$/i.test(short(e)) ? d.name + ' · ' + short(e) : d.name; };
+const hasEnergy = () => energy && (energy.setup.grid && entity(energy.setup.grid) || energy.setup.solar.some(entity));
+function flowNow() {
+  const s = energy.setup, some = s.solar.map(watt).filter(v => v != null), turn = (v, t) => v == null ? null : t ? -v : v;
+  const n = {solar: some.length ? some.reduce((a, b) => a + b, 0) : null, grid: turn(watt(s.grid), s.grid_turned), battery: turn(watt(s.battery), s.battery_turned), level: s.level ? entity(s.level)?.value : null, home: null};
+  if (!(s.solar.length && n.solar == null || n.grid == null || s.battery && n.battery == null)) n.home = Math.max(0, (n.solar || 0) + n.grid + (n.battery || 0));
+  n.parts = s.parts.map((id, i) => ({id, power: watt(energy.powers?.[i])})).filter(p => p.power != null).sort((a, b) => b.power - a.power);
+  return n;
+}
+const SIGNS = {solar: ['M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19'], grid: ['M8 3h8M9 3L6 21M15 3l3 18M5 9h14M7.5 9l8.7 6M16.5 9l-8.7 6'], home: ['M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'], battery: ['M7 5h10v16H7zM10 5V2.5h4V5M12.5 9l-2.5 4h4l-2.5 4'], part: ['M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4']};
+// The house in the middle and everything around it. Dots run the way the energy goes; without movement an arrow tells it.
+function flowPicture() {
+  const n = flowNow(), s = energy.setup, W = 340, X = 170, parts = n.parts.slice(0, 2), sun = s.solar.length > 0, battery = !!s.battery, Y = sun ? 158 : 58, H = Y + (battery ? 156 : 66), g = [];
+  const line = (x1, y1, x2, y2, v, color) => {             // v above zero: from the first point to the second
+    const on = v != null && Math.abs(v) >= 10, [a, b, c, d] = v < 0 ? [x2, y2, x1, y1] : [x1, y1, x2, y2], path = `M${a} ${b}L${c} ${d}`;
+    g.push(svg('path', {d: path, class: 'way' + (on ? '' : ' off'), stroke: on ? `var(--c${color})` : 'var(--line)'}));
+    if (!on) return;
+    const mx = (a + c) / 2, my = (b + d) / 2, turn = Math.atan2(d - b, c - a) * 180 / Math.PI;
+    g.push(svg('path', {class: 'arrow', d: 'M-4 -5L4 0L-4 5', transform: `translate(${mx} ${my}) rotate(${turn})`, stroke: `var(--c${color})`}));
+    const dot = svg('circle', {class: 'dot', r: 4, fill: `var(--c${color})`}); dot.style.offsetPath = `path("${path}")`; dot.style.animationDuration = Math.max(1, 4.5 - Math.log10(Math.abs(v))) + 's'; g.push(dot);
+  };
+  const node = (x, y, sign, name, value, color, more, r = 34) => g.push(svg('circle', {cx: x, cy: y, r, class: 'node', stroke: color == null ? 'var(--dim)' : `var(--c${color})`}), svg('path', {class: 'sign', d: SIGNS[sign][0], transform: `translate(${x - 9} ${y - (more ? 30 : 25)}) scale(.75)`}),
+    svg('text', {x, y: y + (more ? 5 : 11), class: 'num'}, value), more ? svg('text', {x, y: y + 20, class: 'small'}, more) : '', svg('text', {x, y: y + r + 15, class: 'small'}, name));
+  if (sun) line(X, 58, X, Y - 38, n.solar, 3);
+  if (s.grid) line(76, Y, X - 38, Y, n.grid, 0);
+  if (battery) line(X, Y + 78, X, Y + 38, n.battery, 2);
+  const at = parts.length > 1 ? [Y - 50, Y + 50] : [Y];
+  parts.forEach((p, i) => line(X + 36, Y + (parts.length > 1 ? (i ? 12 : -12) : 0), 268, at[i] + (parts.length > 1 ? (i ? -10 : 10) : 0), p.power, 6));
+  if (sun) node(X, 38, 'solar', '', watts(n.solar), 3);
+  if (s.grid) node(38, Y, 'grid', n.grid < -9 ? t('Selling') : n.grid > 9 ? t('Buying') : t('Grid'), watts(Math.abs(n.grid ?? NaN)), 0);
+  if (battery) node(X, Y + 116, 'battery', '', watts(Math.abs(n.battery ?? NaN)), 2, typeof n.level === 'number' ? Math.round(n.level) + ' %' : '');
+  parts.forEach((p, i) => { const name = ofPart(p.id); node(302, at[i], 'part', name.length > 13 ? name.slice(0, 12) + '…' : name, watts(p.power), 6, '', 30); });
+  node(X, Y, 'home', '', watts(n.home), null);
+  const say = [sun && t('Solar') + ' ' + watts(n.solar), s.grid && (n.grid < 0 ? t('Selling') : t('Buying')) + ' ' + watts(Math.abs(n.grid)), battery && (n.battery < 0 ? t('Battery charges with') : t('Battery gives')) + ' ' + watts(Math.abs(n.battery)), t('Home uses') + ' ' + watts(n.home)].filter(Boolean).join(', ');
+  return h('div', {className: 'flow', 'data-flow': '1'}, svg('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': say}, ...g));
+}
+// Drawn again when a value has changed, so that the dots do not jump each time.
+function watchFlow() {
+  const old = document.querySelector('[data-flow]');
+  if (!old || !energy) return;
+  const key = JSON.stringify(flowNow());
+  if (old.dataset.flow !== '1' && old.dataset.flow !== key) { const x = flowPicture(); x.dataset.flow = key; old.replaceWith(x); } else old.dataset.flow = key;
+}
+const kwh = v => v == null ? '–' : number(v) + ' kWh', cash = v => v == null ? '–' : v.toLocaleString([], {minimumFractionDigits: Math.abs(v) < 100 ? 2 : 0, maximumFractionDigits: Math.abs(v) < 100 ? 2 : 0}) + ' ' + energy.money;
+function energyCard() {
+  return h('div', {className: 'card'}, h('div', {className: 'row'}, h('h2', {}, t('Energy')), h('button', {className: 'link', onclick: () => { HISTORY.view = 'energy'; go('history'); }}, t('Show more') + ' ›')), flowPicture());
+}
+// Where the energy came from above the line, and where what was left went below it.
+function split(u) {
+  const z = v => v || 0;
+  return u.at.map((_, i) => {
+    if (u.home[i] == null) return null;
+    const away = z(u.sold[i]) + z(u.charged[i]);
+    let sun = z(u.made[i]) - away, battery = z(u.discharged[i]), grid = z(u.bought[i]);
+    if (sun < 0) { const g = Math.min(grid, -sun); grid -= g; battery = Math.max(0, battery + sun + g); sun = 0; }     // charged from the grid
+    return {sun, battery, grid, charged: z(u.charged[i]), sold: z(u.sold[i])};
+  });
+}
+const FLOWS = [['grid', 'From the grid', 0], ['battery', 'From the battery', 2], ['sun', 'From the sun', 3], ['charged', 'To the battery', 5], ['sold', 'Sold', 4]];
+// Columns on each other. rows: for each time {key: number} or null; what is in "below" goes under the line.
+function columns(u, rows, kinds, unit, below = []) {
+  const box = h('div', {className: 'plot', tabIndex: 0, role: 'img', 'aria-label': kinds.map(k => t(k[1])).join(', ')}), tip = h('div', {className: 'tip', hidden: true}), n = rows.length, end = i => i + 1 < n ? u.at[i + 1] : u.end;
+  const sum = (r, low) => r ? kinds.reduce((a, [k]) => a + (below.includes(k) === low ? Math.max(0, r[k] || 0) : 0), 0) : 0, high = Math.max(...rows.map(r => sum(r, false))), deep = Math.max(...rows.map(r => sum(r, true)));
+  if (!rows.some(Boolean) || !(high + deep > 0)) return h('div', {className: 'dim', style: 'padding:24px 0'}, t('Nothing was recorded in this time.'));
+  let W = 0, L, now = -1;
+  const x = i => L + (u.at[i] - u.at[0]) / (u.end - u.at[0]) * (W - L);
+  const draw = () => {
+    W = box.clientWidth; if (!W) return;
+    const H = W < 500 ? 200 : 240, T = 10, B = 24, g = [], ys = ticks(-deep, high, 4), lo = ys[0], hi = ys[ys.length - 1], y = v => T + (hi - v) / (hi - lo) * (H - T - B), text = ys.map(v => Math.abs(v).toLocaleString([], {maximumFractionDigits: 6}));
+    L = Math.max(...text.map(w => w.length)) * 7 + 10;
+    ys.forEach((v, i) => g.push(svg('line', {class: 'grid0', x1: L, x2: W, y1: y(v), y2: y(v)}), svg('text', {x: L - 8, y: y(v) + 4, 'text-anchor': 'end'}, text[i])));
+    const half = u.end - u.at[0] > 1.5 * 86400 ? (u.end - u.at[0]) / n / 2 : 0;
+    for (const [s, w] of marks(u.at[0] - 1, u.end, (W - L) / 58)) g.push(svg('text', {x: Math.min(Math.max(L + (s + half - u.at[0]) / (u.end - u.at[0]) * (W - L), L + 16), W - 16), y: H - 6, 'text-anchor': 'middle'}, w));
+    rows.forEach((r, i) => {
+      if (!r) return;
+      const room = (i + 1 < n ? x(i + 1) : W) - x(i), w = Math.min(24, Math.max(1, room - 2)), X = x(i) + (room - w) / 2;
+      for (const low of [false, true]) {
+        let base = y(0); const list = kinds.filter(([k]) => below.includes(k) === low && r[k] > 0);
+        list.forEach(([k, , c], j) => {
+          const tall = Math.abs(y(r[k]) - y(0)), gap = j && tall > 3 ? 1.5 : 0, last = j === list.length - 1, d = low ? 1 : -1, r0 = last ? Math.min(4, w / 2, tall - gap) : 0, a = base + d * gap, b = tall - gap;
+          g.push(svg('path', {d: `M${X} ${a}v${d * (b - r0)}q0 ${d * r0} ${r0} ${d * r0}h${w - 2 * r0}q${r0} 0 ${r0} ${-d * r0}v${-d * (b - r0)}z`, fill: `var(--c${c})`, opacity: now >= 0 && now !== i ? .45 : 1}));
+          base += d * tall;
+        });
+      }
+    });
+    if (deep > 0) g.push(svg('line', {class: 'cross', x1: L, x2: W, y1: y(0), y2: y(0)}));
+    box.replaceChildren(svg('svg', {height: H, viewBox: `0 0 ${W} ${H}`}, ...g), tip);
+  };
+  const point = i => {
+    if (i !== now) { now = i; draw(); }
+    tip.hidden = i < 0; if (i < 0) return;
+    const r = rows[i], X = x(i);
+    tip.replaceChildren(h('div', {className: 'dim'}, whenText(u.at[i], end(i))), ...(r ? kinds.filter(([k]) => r[k] > 0).map(([k, name, c]) => h('div', {}, h('i', {className: 'key', style: `background:var(--c${c})`}), h('b', {}, number(r[k]) + ' ' + unit), t(name))) : [t('Nothing was recorded in this time.')]));
+    const left = X > W / 2; tip.style.left = left ? '' : X + 28 + 'px'; tip.style.right = left ? W - X + 8 + 'px' : '';
+  };
+  const find = ev => { const s = u.at[0] + (ev.clientX - box.getBoundingClientRect().left - L) / (W - L) * (u.end - u.at[0]); let i = 0; while (i < n - 1 && end(i) <= s) i++; point(i); };
+  box.onpointermove = find; box.onpointerdown = find; box.onpointerleave = () => point(-1); box.onblur = () => point(-1);
+  box.onkeydown = ev => { const d = {ArrowLeft: -1, ArrowRight: 1}[ev.key]; if (d) { ev.preventDefault(); point(Math.min(n - 1, Math.max(0, now < 0 ? n - 1 : now + d))); } };
+  new ResizeObserver(() => box.clientWidth !== W && draw()).observe(box);
+  return box;
+}
+async function energyPage() {
+  const S = HISTORY, u = energy.setup, box = kids => h('div', {className: 'card', 'data-c': '', style: 'margin-bottom:12px'}, kids);
+  const any = u.made.length || u.bought.length;
+  const set = h('button', {onclick: energySetup}, t('Set up'));
+  if (!any && !hasEnergy()) return [set, box([h('div', {}, t('Here you see where your energy comes from and what it costs. It needs an integration that knows the sun, the grid or the meter of your home, such as an inverter or a meter reader.')), h('button', {className: 'main', onclick: () => go('integration')}, t('Integrations'))])];
+  const d = any ? await api('GET', `/energy?${S.span}&back=${S.back}`) : null;
+  if (!d) return [set, box([h('h2', {}, t('Now')), flowPicture()])];
+  const rows = split(d), sum = k => rows.reduce((a, r) => a + (r ? r[k] : 0), 0), T = d.total, own = T.home > 0 ? 100 * (1 - sum('grid') / T.home) : null;
+  const tile = (name, value, more) => h('div', {className: 'fact'}, h('div', {className: 'dim'}, name), h('b', {}, value), more && h('div', {className: 'dim'}, more));
+  const kinds = FLOWS.filter(([k]) => sum(k) > 0), days = d.home.filter(v => v != null).length;
+  const line = (color, name, v, money) => h('tr', {}, h('td', {}, color != null && h('i', {className: 'key bar', style: `background:var(--c${color})`}), name), h('td', {}, kwh(v)), T.paid != null && h('td', {}, money == null ? '' : cash(money)));
+  const parts = u.parts.map((id, i) => ({id, v: d.parts[i].filter(v => v != null).reduce((a, b) => a + b, 0)})).filter(p => p.v > 0).sort((a, b) => b.v - a.v), most = Math.max(T.home || 0, ...parts.map(p => p.v));
+  const label = [d.at[0], d.end - 1].map(x => new Date(x * 1000)), say = S.span === 'day' ? label[0].toLocaleDateString(region(), {weekday: 'short', day: 'numeric', month: 'short'}) : S.span === 'year' ? label[0].getFullYear() : S.span === 'month' ? label[0].toLocaleDateString(region(), {month: 'long', year: 'numeric'}) : label.map(x => x.toLocaleDateString(region(), {day: 'numeric', month: 'short'})).join(' – ');
+  const net = T.paid == null ? null : T.paid - (T.earned || 0);
+  return [set, hasEnergy() && h('div', {className: 'card', style: 'margin-bottom:12px'}, h('h2', {}, t('Now')), flowPicture()), whenBar(String(say)),
+    box([h('div', {className: 'facts'}, tile(t('Home used'), kwh(T.home), S.span !== 'day' && days > 1 && T.home != null && S.span !== 'year' ? t('{0} a day', kwh(T.home / days)) : ''), net != null && tile(net < 0 ? t('Earned') : t('Cost'), cash(Math.abs(net)), T.earned ? t('{0} paid, {1} for what was sold', cash(T.paid), cash(T.earned)) : ''), T.made != null && tile(t('Made by the sun'), kwh(T.made)), own != null && (T.made != null || T.discharged != null) && tile(t('Self-sufficient'), percent(Math.max(0, Math.min(100, own))))),
+      columns(d, rows, FLOWS, 'kWh', ['charged', 'sold']), h('div', {className: 'keys'}, kinds.map(([, name, c]) => h('span', {}, h('i', {className: 'key bar', style: `background:var(--c${c})`}), t(name))))]),
+    T.paid > 0 && box([h('h2', {}, t('Cost of what was bought')), columns(d, d.paid.map(v => v == null ? null : {paid: v}), [['paid', 'Paid', 0]], energy.money)]),
+    parts.length > 0 && box([h('h2', {}, t('What used it')), h('div', {}, parts.map(p => h('div', {className: 'gauge', style: 'margin-top:10px'}, h('div', {}, h('span', {}, ofPart(p.id)), h('b', {}, kwh(p.v))), h('div', {className: 'track'}, h('i', {style: `background:var(--c6);width:${Math.max(.5, 100 * p.v / most)}%`})))),
+      T.home > parts.reduce((a, p) => a + p.v, 0) && h('div', {className: 'gauge', style: 'margin-top:10px'}, h('div', {}, h('span', {}, t('Everything else')), h('b', {}, kwh(T.home - parts.reduce((a, p) => a + p.v, 0)))), h('div', {className: 'track'}, h('i', {style: `background:var(--dim);width:${Math.max(.5, 100 * (1 - parts.reduce((a, p) => a + p.v, 0) / most))}%`}))))]),
+    box([h('table', {className: 'sums'}, h('tbody', {}, T.made != null && line(3, t('Made by the sun'), T.made), T.discharged != null && line(2, t('From the battery'), T.discharged), T.charged != null && line(5, t('To the battery'), T.charged), T.bought != null && line(0, t('Bought'), T.bought, T.paid), T.sold != null && line(4, t('Sold'), T.sold, T.earned == null ? null : -T.earned), line(null, t('Home used'), T.home, net))), !u.price && h('div', {className: 'dim'}, t('Add an integration with electricity prices to see what it costs.'))])];
+}
+// The hub finds the values itself. Here the owner corrects it.
+function energySetup() {
+  const s = JSON.parse(JSON.stringify(energy.setup)), box = h('div', {}), kwhs = e => e.unit === 'kWh' && !e.writable || e.unit === 'Wh' || e.unit === 'MWh', power = e => !e.writable && (e.unit === 'W' || e.unit === 'kW'), price = e => /\/kWh$/.test(e.unit || '');
+  const list = (name, key, fits, most) => h('div', {style: 'margin-top:14px'}, h('div', {className: 'dim'}, name), s[key].map((id, i) => h('div', {className: 'pair'}, entitySelect(id, fits, v => s[key][i] = v), h('button', {type: 'button', className: 'x', style: 'flex:none', 'aria-label': t('Remove'), onclick: () => { s[key].splice(i, 1); draw(); }}, '✕'))),
+    s[key].length < most && h('div', {className: 'adders'}, h('button', {type: 'button', onclick: () => { s[key].push(''); draw(); }}, '+ ' + t('Add'))));
+  const one = (name, key, fits, turned, say) => { const pick = entitySelect(s[key], fits, v => { s[key] = v; draw(); }); pick.required = false; pick.options[0].text = t('None'); return h('div', {style: 'margin-top:14px'}, h('label', {}, name, pick), turned && s[key] && h('label', {className: 'tick', style: 'margin:0'}, h('span', {}, say, h('span', {className: 'dim'}, ' ' + t('Now: {0}', watts(watt(s[key]))))), h('input', {type: 'checkbox', checked: s[turned], onchange: ev => s[turned] = ev.target.checked}))); };
+  const draw = () => box.replaceChildren(
+    h('section', {}, h('h3', {}, t('Solar')), list(t('Meters of what the sun made'), 'made', kwhs, 4), list(t('Power now'), 'solar', power, 4)),
+    h('section', {}, h('h3', {}, t('Grid')), list(t('Meters of what was bought'), 'bought', kwhs, 4), list(t('Meters of what was sold'), 'sold', kwhs, 4), one(t('Power now'), 'grid', power, 'grid_turned', t('Plus means selling.'))),
+    h('section', {}, h('h3', {}, t('Battery')), list(t('Meters of what went in'), 'charged', kwhs, 4), list(t('Meters of what came out'), 'discharged', kwhs, 4), one(t('Power now'), 'battery', power, 'battery_turned', t('Plus means charging.')), one(t('Level'), 'level', e => e.unit === '%' && !e.writable)),
+    h('section', {}, h('h3', {}, t('Price')), one(t('Price for what you buy'), 'price', price), h('label', {}, t('Added to each kWh: transfer, tax'), h('span', {className: 'unit'}, h('input', {type: 'number', step: 'any', value: s.fee, oninput: ev => s.fee = +ev.target.value}), (entity(s.price)?.unit || ''))), one(t('Price for what you sell, when it is another'), 'sell', price)),
+    h('section', {}, h('h3', {}, t('Single devices')), list(t('Meters, such as the one of the car or the heat pump'), 'parts', kwhs, 8)));
+  draw();
+  const save = async x => { await api('PUT', '/energy', x); close(); await refresh(); };
+  dialog(h('div', {className: 'row'}, h('h2', {}, t('Energy')), closeX()), h('div', {className: 'dim'}, energy.chosen ? t('These are the values you chose.') : t('The hub found these values itself. Correct what is wrong.')),
+    form([box], t('Save'), () => { for (const k of ['made', 'bought', 'sold', 'charged', 'discharged', 'solar', 'parts']) s[k] = s[k].filter(Boolean); return save(s); }, true), energy.chosen && h('button', {className: 'link', onclick: () => save({}).catch(e => alertBox(e.message))}, t('Let the hub find them again')));
+}
+const whenBar = label => { const S = HISTORY, set = (span, back) => { S.span = span; S.back = back; for (const c of document.querySelectorAll('[data-c]')) c.classList.add('stale'); refresh(); };
+  return h('div', {className: 'filters'}, spanTabs(S.span, k => set(k, 0)), h('div', {className: 'when'}, h('button', {'aria-label': t('Earlier'), onclick: () => set(S.span, S.back + 1)}, '‹'), h('span', {className: 'dim'}, label), h('button', {'aria-label': t('Later'), disabled: !S.back, onclick: () => set(S.span, S.back - 1)}, '›'))); };
 async function historyPage() {
+  watching = () => { if (page !== 'history') watching = null; else { watchFlow(); if (!HISTORY.back && Date.now() - full > 60000 && !document.querySelector('.plot:hover,.plot:focus')) return refresh(); } };
+  const pick = (k, text) => h('button', {role: 'tab', 'aria-selected': String(HISTORY.view === k), onclick: () => { HISTORY.view = k; HISTORY.back = 0; refresh(); }}, text), now = HISTORY.view, [button, ...rest] = now === 'energy' ? await energyPage() : await valuesPage();
+  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, t('History')), button), h('div', {className: 'tabs', role: 'tablist'}, pick('values', t('Values')), pick('energy', t('Energy'))), ...rest];
+}
+async function valuesPage() {
   const S = HISTORY, some = entities.filter(drawable);
-  const chosen = hub.history.filter(c => entity(c[0])), [charts, series] = await curves(chosen, S.span, S.back), set = (span, back) => { S.span = span; S.back = back; for (const c of document.querySelectorAll('[data-c]')) c.classList.add('stale'); refresh(); };
+  const chosen = hub.history.filter(c => entity(c[0])), [charts, series] = await curves(chosen, S.span, S.back);
   const first = series[0], label = !first ? '' : S.span === 'day' && !S.back ? t('Last 24 hours') : [first.at[0], first.end - 1].map(x => new Date(x * 1000).toLocaleDateString(region(), S.span === 'year' ? {month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'})).join(' – ');
-  watching = () => { if (page !== 'history') watching = null; else if (!S.back && Date.now() - full > 60000 && !document.querySelector('.plot:hover,.plot:focus')) return refresh(); };
-  return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, t('History')), some.length > 0 && h('button', {className: 'main', onclick: chooseValues}, t('Choose values'))),
-    chosen.length > 0 && h('div', {className: 'filters'}, spanTabs(S.span, k => set(k, 0)), h('div', {className: 'when'}, h('button', {'aria-label': t('Earlier'), onclick: () => set(S.span, S.back + 1)}, '‹'), h('span', {className: 'dim'}, label), h('button', {'aria-label': t('Later'), disabled: !S.back, onclick: () => set(S.span, S.back - 1)}, '›'))),
+  return [some.length > 0 && h('button', {className: 'main', onclick: chooseValues}, t('Choose values')),
+    chosen.length > 0 && whenBar(label),
     charts.length ? h('div', {}, charts.map(c => { c.className = 'card'; c.dataset.c = ''; c.style.marginBottom = '12px'; return c; })) : h('div', {className: 'card'}, h('div', {}, some.length ? t('Choose the values you want to see as curves.') : t('Here you see how your values change over time. Add an integration first.'))),
     charts.length > 0 && h('button', {onclick: () => saveTable(series)}, t('Save as a table'))];
 }
@@ -1222,7 +1467,7 @@ function settings() {
 let drawing = 0, rev = 0, shape = -1, full = 0, watching = null;
 async function load() {
   ({rev, shape} = await api('GET', '/live?4294967295'));
-  [hub, packages, entities] = [await api('GET', '/hub'), await api('GET', '/packages'), await api('GET', '/entities')];
+  [hub, packages, entities, energy] = [await api('GET', '/hub'), await api('GET', '/packages'), await api('GET', '/entities'), await api('GET', '/energy').catch(() => null)];
   if (hub.ready) language(hub.language);
 }
 async function refresh() {

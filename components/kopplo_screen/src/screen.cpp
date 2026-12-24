@@ -198,7 +198,7 @@ void Screen::state_to_(State s) {
     charts_.clear();
     drawn_.clear();
     menu_buttons_.clear();
-    body_ = header_time_ = header_state_ = nullptr;
+    body_ = header_time_ = header_state_ = flow_ = nullptr;
   } else {
     if (lv_screen_active() == clock_) {
       lv_screen_load(lv_obj_create(nullptr));
@@ -213,7 +213,7 @@ void Screen::state_to_(State s) {
 std::string Screen::wanted_() const {
   switch (page_) {
     case Page::Settings: return "/settings";
-    case Page::History: return "/history/" + span_ + "/" + std::to_string(back_);
+    case Page::History: return (energy_ ? "/energy/" : "/history/") + span_ + "/" + std::to_string(back_);
     case Page::Integrations: return "/integration";
     case Page::Automations: return "/automation";
     case Page::Addons: return "/addon";
@@ -259,6 +259,7 @@ std::string Screen::structure_() const {
   std::string s = std::to_string((int) page_) + package_ + d.page + (d.setup ? "S" + d.setup_name + d.address : "") + (d.safe_mode ? "!" : "") + std::to_string(d.proposals) + d.name + (d.new_versions ? "N" : "") + std::to_string(d.searched);
   if (page_ == Page::Settings) return s + d.shape;
   if (page_ == Page::Automations) s += lab_ ? "L" : "A";
+  if (d.energy) s += "\n" + std::to_string((uintptr_t) d.energy->used.get()) + (d.energy->solar ? "s" : "") + (d.energy->grid ? "g" : "") + (d.energy->battery ? "b" : "");
   if (d.curves) s += "\n" + std::to_string((uintptr_t) d.curves.get());
   for (const ScreenFound &f : d.found) s += "\n" + f.id + f.devices + (f.installed ? "1" : "");
   for (const ScreenItem &i : d.items) s += "\n" + i.id + "\t" + i.name + "\t" + i.state + "\t" + i.text + "\t" + i.note + "\t" + i.small + "\t" + i.update + (i.on ? '1' : '0');
@@ -277,7 +278,7 @@ void Screen::draw_() {
   drawn_ = structure_();
   shown_.clear();
   charts_.clear();
-  body_ = header_time_ = header_state_ = nullptr;
+  body_ = header_time_ = header_state_ = flow_ = nullptr;
   menu_buttons_.clear();
   lv_obj_clean(page);
   lv_obj_clean(lv_layer_top());
@@ -296,7 +297,7 @@ void Screen::draw_() {
   lv_obj_set_style_pad_gap(body_, GAP, 0);
   if (data_->page != wanted_()) {}                     // the answer is on its way
   else if (page_ == Page::Settings) settings_page_();
-  else if (page_ == Page::History) history_();
+  else if (page_ == Page::History) { if (energy_) energy_page_(); else history_(); }
   else if (page_ == Page::Home || page_ == Page::Package) home_(); else list_();
   lv_obj_update_layout(body_);
   if (scrolled) lv_obj_scroll_to_y(body_, scrolled, LV_ANIM_OFF);
@@ -742,30 +743,40 @@ void Screen::chart_(lv_obj_t *parent, const ScreenChart &c) {
 }
 
 // ---------------------------------------------------------------- history: what the values were
-static constexpr uint32_t COLORS[] = {0x338CED, 0xE76624, 0x00A888, 0xD28E05, 0xE24D8B, 0x0AAC23, 0x9887EF, 0xEB6263};     // as on the web page
 static constexpr int PLOT = 250, STATE = 44, LEFT = 92;
 
-void Screen::history_() {
+// Values or energy, the length of time, and which one.
+void Screen::history_tabs_() {
   lv_obj_set_flex_flow(body_, LV_FLEX_FLOW_COLUMN);
   lv_obj_t *r = box_(body_, LV_FLEX_FLOW_ROW);
   to_the_left(r);
+  button_(r, t_("Values"), [this] { energy_ = false; back_ = 0; go_(Page::History); }, !energy_);
+  button_(r, t_("Energy"), [this] { energy_ = true; back_ = 0; go_(Page::History); }, energy_);
+  lv_obj_set_flex_grow(box_(r, LV_FLEX_FLOW_ROW), 1);
+  if (!wide_()) { r = box_(body_, LV_FLEX_FLOW_ROW); to_the_left(r); }
   for (auto &x : spans_()) {
     std::string to = x.first;
     button_(r, x.second, [this, to] { span_ = to; back_ = 0; go_(Page::History); }, span_ == to);
   }
-  std::string when = t_("Last 24 hours");
-  if (data_->curves && !data_->curves->empty() && (back_ || span_ != "day")) {
+  const auto curves = energy_ ? data_->energy && data_->energy->used ? data_->energy->used->curves : nullptr : data_->curves;
+  std::string when = energy_ ? "" : t_("Last 24 hours");
+  if (curves && !curves->empty() && (energy_ || back_ || span_ != "day")) {
     auto day = [this](int64_t t) { time_t x = (time_t) t; tm l; localtime_r(&x, &l); return std::to_string(l.tm_mday) + "/" + std::to_string(l.tm_mon + 1) + (span_ == "year" ? " " + std::to_string(l.tm_year + 1900) : ""); };
-    const ScreenCurves &c = data_->curves->front();
-    when = day(c.at[0]) + " – " + day(c.end - 1);
+    const ScreenCurves &c = curves->front();
+    when = day(c.at[0]);
+    if (day(c.end - 1) != when) when += " – " + day(c.end - 1);
   }
-  if (!wide_()) r = box_(body_, LV_FLEX_FLOW_ROW);
+  r = box_(body_, LV_FLEX_FLOW_ROW);
   button_(r, "‹", [this] { if (back_ < 400) back_++; go_(Page::History); });
   text_(r, when, small_, DIM);
   lv_obj_t *later = button_(r, "›", [this] { if (back_) back_--; go_(Page::History); });
   if (!back_) lv_obj_add_state(later, LV_STATE_DISABLED);
   lv_obj_set_flex_grow(box_(r, LV_FLEX_FLOW_ROW), 1);  // the rest to the right
-  button_(r, t_("Choose values"), [this] { choose_values_(); }, true);
+  if (!energy_) button_(r, t_("Choose values"), [this] { choose_values_(); }, true);
+}
+
+void Screen::history_() {
+  history_tabs_();
   if (!data_->curves || data_->curves->empty()) {
     lv_obj_t *c = box_(body_, LV_FLEX_FLOW_COLUMN);
     card_look(c);
@@ -822,6 +833,7 @@ void Screen::curves_(lv_obj_t *parent, std::shared_ptr<const std::vector<ScreenC
   on_(o, LV_EVENT_PRESS_LOST, leave);
   on_(o, LV_EVENT_DRAW_MAIN, [this, all, which](lv_event_t *e) { draw_curves_(e, (*all)[which], (int) (intptr_t) lv_obj_get_user_data((lv_obj_t *) lv_event_get_target(e))); });
   for (const ScreenCurves::Line &x : c.lines) {
+    if (c.stacked && !(x.sum > 0)) continue;
     lv_obj_t *r = box_(b, LV_FLEX_FLOW_ROW), *key = lv_obj_create(r);
     lv_obj_remove_style_all(key);
     lv_obj_set_size(key, 22, c.meter || c.yes_no ? 18 : 6);
@@ -908,6 +920,11 @@ void Screen::draw_curves_(lv_event_t *e, const ScreenCurves &c, int at) {
   } else {
     double lo = c.meter ? 0 : 1e30, hi = c.meter ? 0 : -1e30;
     for (const ScreenCurves::Line &l : c.lines) for (float v : l.v) if (!std::isnan(v)) { lo = std::min<double>(lo, v); hi = std::max<double>(hi, v); }
+    if (c.stacked) for (int i = 0; i < n; i++) {
+      double up = 0, down = 0;
+      for (const ScreenCurves::Line &l : c.lines) if (l.v[i] > 0) (l.below ? down : up) += l.v[i];
+      hi = std::max(hi, up); lo = std::min(lo, -down);
+    }
     if (lo > hi) { write(t_("Nothing was recorded in this time."), a.x1, a.y1 + height / 2 - 16, width, LV_TEXT_ALIGN_LEFT); return; }
     if (hi - lo < 1e-6) { double pad = std::fabs(hi) * .05; if (!pad) pad = 1; hi += pad; if (!c.meter) lo -= pad; }
     double raw = (hi - lo) / 4, p = std::pow(10, std::floor(std::log10(raw))), step = p * (raw <= p ? 1 : raw <= 2 * p ? 2 : raw <= 5 * p ? 5 : 10);
@@ -917,10 +934,27 @@ void Screen::draw_curves_(lv_event_t *e, const ScreenCurves &c, int at) {
     for (double v = lo; v < hi + step / 2; v += step) {
       box(a.x1 + left, y(v), a.x2, y(v), LINE);
       char b[24];
-      snprintf(b, sizeof(b), "%.5g", std::fabs(v) < step / 1000 ? 0 : v);
+      snprintf(b, sizeof(b), "%.5g", std::fabs(v) < step / 1000 ? 0 : c.stacked ? std::fabs(v) : v);
       write(b, a.x1, y(v) - 15, left - 14, LV_TEXT_ALIGN_RIGHT);
     }
     int count = (int) c.lines.size();
+    if (c.stacked) {
+      for (int i = 0; i < n; i++) {
+        const int32_t x1 = x(c.at[i]), room = x(end(i)) - x1, w = std::min<int32_t>(36, std::max<int32_t>(2, room - 4)), from = x1 + (room - w) / 2;
+        double up = 0, down = 0;
+        for (const ScreenCurves::Line &l : c.lines) {
+          if (!(l.v[i] > 0)) continue;
+          double &base = l.below ? down : up;
+          const double top = base + (l.below ? -l.v[i] : l.v[i]);
+          int32_t y1 = std::min(y(top), y(base)), y2 = std::max(y(top), y(base)) - 1;
+          if (y2 - y1 > 4 && base != 0) (l.below ? y1 : y2) += l.below ? 2 : -2;      // a small space between them
+          if (y2 >= y1) box(from, y1, from + w - 1, y2, COLORS[l.color & 7], at < 0 || at == i ? LV_OPA_COVER : LV_OPA_50);
+          base = top;
+        }
+      }
+      box(a.x1 + left, y(0), a.x2, y(0), DIM);
+      return;
+    }
     for (int k = 0; k < count; k++) {
       const ScreenCurves::Line &l = c.lines[k];
       uint32_t color = COLORS[l.color & 7];
@@ -964,6 +998,14 @@ void Screen::refresh_() {
     show_(s.label, f.text);
     if (s.look != f.look) { s.look = f.look; lv_obj_set_style_text_color(s.label, lv_color_hex(color_of(f.look)), 0); }
     if (s.control && lv_bar_get_value(s.control) != f.part) lv_bar_set_value(s.control, f.part, LV_ANIM_OFF);
+  }
+  if (flow_ && data_->energy) {
+    const Energy::Now &n = data_->energy->now;
+    char b[120];
+    snprintf(b, sizeof(b), "%.0f %.0f %.0f %.0f %.0f", n.solar, n.grid, n.battery, n.level, n.home);
+    std::string s = b;
+    for (auto &p : data_->energy->powers) s += p.name + std::to_string((int) p.value);
+    if (s != flow_seen_) { flow_seen_ = s; lv_obj_invalidate(flow_); }
   }
   for (const ScreenCard &c : data_->cards) {
     for (const ScreenValue &v : c.values) {

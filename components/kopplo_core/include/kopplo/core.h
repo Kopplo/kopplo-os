@@ -14,6 +14,7 @@
 #include "kopplo/catalog.h"
 #include "kopplo/finder.h"
 #include "kopplo/entity.h"
+#include "kopplo/energy.h"
 #include "kopplo/history.h"
 #include "kopplo/journal.h"
 #include "kopplo/package.h"
@@ -58,7 +59,7 @@ class Core {
   static constexpr size_t MEMORY_RESERVE = 4 * 1024 * 1024;   // never given to packages
   static constexpr size_t MAX_PACKAGES = 40;
 
-  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), journal(platform, root + "/faults.json"), catalog(*this), finder(*this), ble(platform), firmware(*this), updates(*this, root), platform_(platform), root_(std::move(root)) {
+  Core(Platform &platform, std::string root) : automations(*this, root), history(*this, root), energy(*this, root), journal(platform, root + "/faults.json"), catalog(*this), finder(*this), ble(platform), firmware(*this), updates(*this, root), platform_(platform), root_(std::move(root)) {
     ble.on_advert = [this](Advert a) {
       auto heard = std::make_shared<Advert>(std::move(a));
       post([this, heard] {
@@ -71,6 +72,7 @@ class Core {
   }
   Automations automations;
   History history;
+  Energy energy;
   Journal journal;
   Catalog catalog;
   Finder finder;

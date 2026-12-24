@@ -4,12 +4,15 @@
 // memory of the packages and how much work a day is.
 struct House {
   int64_t t = 0, midnight = 0;
-  double room = 20, outside = 0, solar = 0, load = 0, grid = 0, soc = 40, car = 0, car_wants = 0;      // W, percent, kWh
+  double room = 20, outside = 0, solar = 0, load = 0, grid = 0, battery = 0, soc = 40, car = 0, car_wants = 0;      // W, percent, kWh
   double bought = 700, sold = 500, made = 12000, heat = 90, charged = 1200, cost = 0, car_cost = 0, car_kwh = 0;       // kWh and kronor
   bool heater = false, lamp = false, plugged = false, may_charge = false, reachable = true;
   int amps = 32, mode = 2;
   double coldest = 99, warmest = -99, least_price_kwh = 0, missed = 0;
   std::map<std::string, int> asked, told;
+  double put_in = 0, taken = 0; int today = -1;          // the battery, since midnight
+  struct Day { double in{0}, out{0}, made{0}, bought{0}, sold{0}, home{0}, cost{0}; };
+  std::map<int, Day> days;                             // by the day of the year, what the energy page should say
 
   static double price(int64_t at) {                    // the same every day in shape: cheapest at night, dearest in the evening
     time_t x = at; tm l; localtime_r(&x, &l);
@@ -27,13 +30,19 @@ struct House {
     car = plugged && may_charge && car_wants > 0 ? amps * 230 * 3 / 1000.0 : 0;
     const double heating = heater ? 3000 : 0;
     load = 350 + (h > 17 && h < 20 ? 1800 : 0) + (lamp ? 40 : 0) + heating + car * 1000;
-    double left = solar - load, battery = 0;
+    double left = solar - load;
+    battery = 0;
     if (left > 0 && soc < 100) battery = std::min(left, 5000.0); else if (left < 0 && soc > 5 && mode == 2) battery = std::max(left, -5000.0);
     soc = std::min(100.0, soc + battery / 3600 / 100);  // 10 kWh
     grid = std::round(left - battery);                 // plus: sold
     const double kwh = 1 / 3600.0 / 1000;
     made += solar * kwh; heat += heating * kwh; charged += car / 3600; car_wants -= car / 3600;
     if (grid > 0) sold += grid * kwh; else { bought -= grid * kwh; cost -= grid * kwh * price(now); }
+    Day &d = days[l.tm_yday];
+    if (l.tm_yday != today) { today = l.tm_yday; put_in = taken = 0; }
+    if (battery > 0) { put_in += battery * kwh; d.in += battery * kwh; } else { taken -= battery * kwh; d.out -= battery * kwh; }
+    d.made += solar * kwh; d.home += load * kwh;
+    if (grid > 0) d.sold += grid * kwh; else { d.bought -= grid * kwh; d.cost -= grid * kwh * price(now); }
     if (car) { car_kwh += car / 3600; car_cost += car / 3600 * price(now); }
     room += (heating / 1000 + 0.25 - 0.13 * (room - outside)) / 3600 / 1.5;
     coldest = std::min(coldest, room); warmest = std::max(warmest, room);
@@ -99,7 +108,7 @@ struct House {
     auto wide = [&](int a, double n) { const int32_t i = (int32_t) std::lround(n); v[a] = (uint16_t) (i >> 16); v[a + 1] = (uint16_t) i; };
     wide(32064, solar); wide(32080, solar); wide(32106, made * 100); v[32087] = 400; v[32085] = 5000; v[32089] = 512;
     v[37100] = 1; wide(37113, grid); wide(37119, sold * 100); wide(37121, bought * 100); v[37118] = 5000;
-    v[37760] = (uint16_t) std::lround(soc * 10); v[37762] = 2; wide(37765, 0);
+    v[37760] = (uint16_t) std::lround(soc * 10); v[37762] = 2; wide(37765, (int32_t) std::lround(battery)); wide(37784, put_in * 100); wide(37786, taken * 100);
     v[47086] = mode; wide(47075, 5000); wide(47077, 5000); v[47081] = 1000; v[47082] = 50;
     for (int i = 0; i < r.count; i++) { const uint16_t w = v.count(r.start + i) ? v[r.start + i] : 0; x.data += (char) (w >> 8); x.data += (char) w; }
     return x;
@@ -131,6 +140,14 @@ static void test_whole_home() {
   const std::string room = "shelly.s040506_temperature100", heater = "shelly.s010203_switch0", lamp = "shelly.s040506_switch0";
   add("addons/thermostat", {{"sensor", text(room.c_str())}, {"output", text(heater.c_str())}});
   add("addons/cheapest_hours", {{"price", text("elprisetjustnu.price")}, {"hours", Value::number(4)}});
+  // The same add-on more than once, with other hours to keep to.
+  auto again = [&](const char *dir, const std::string &id, std::map<std::string, Value> settings) { if (!c->install(pack_dir(f, dir), false, err, id) || !c->set_settings(id, settings, err)) { failures++; printf("  FAILED %s: %s\n", id.c_str(), err.c_str()); } };
+  struct Hours { int from, ready, hours; bool apart; };
+  const std::map<std::string, Hours> hours{{"cheapest_hours-2", {18, 7, 4, false}}, {"cheapest_hours-3", {18, 7, 5, true}}, {"cheapest_hours-4", {9, 16, 3, true}}, {"cheapest_hours-5", {6, 6, 2, false}}};
+  for (auto &x : hours) again("addons/cheapest_hours", x.first, {{"price", text("elprisetjustnu.price")}, {"hours", Value::number(x.second.hours)}, {"from", Value::number(x.second.from)}, {"ready", Value::number(x.second.ready)}, {"apart", Value::boolean(x.second.apart)}});
+  add("addons/solar_surplus", {{"grid", text("huawei_solar.grid_power")}, {"need", Value::number(1500)}, {"battery", text("huawei_solar.battery_power")}, {"battery_plus", text("Charging")}, {"level", text("huawei_solar.battery_level")}, {"level_from", Value::number(60)}});
+  std::map<std::string, std::map<int, int>> ran;         // minutes, by the day of the year on which the time to choose in ends
+  double sunny = 0, sun_minutes = 0;
   add("addons/energy_from_power", {{"source", text("huawei_solar.solar_power")}});
   add("addons/energy_cost", {{"source", text("huawei_solar.bought_total")}, {"price", text("elprisetjustnu.price")}});
   add("addons/usage_meter", {{"source", text("huawei_solar.sold_total")}});
@@ -174,7 +191,7 @@ static void test_whole_home() {
   c->install(pack(f, body_of(R"({"id":"lab_loop","name":"Loop","version":"1.0.0"})", "kopplo.every(5, function() while true do end end)"), false), true, err);
   c->install(pack(f, body_of(R"({"id":"lab_fat","name":"Fat","version":"1.0.0"})", "local t = {} kopplo.every(5, function() for i = 1, 1e6 do t[#t + 1] = 'text ' .. i end end)"), false), true, err);
   const char *rules[] = {
-    R"({"name":"Car at the cheapest hours","when":[{"type":"value","entity":"cheapest_hours.active","op":"is","value":true}],"then":[{"type":"set","entity":"easee.charging","value":true}],"after":[{"type":"set","entity":"easee.charging","value":false}]})",
+    R"({"name":"Car at the cheapest hours","when":[{"type":"value","entity":"cheapest_hours-3.active","op":"is","value":true}],"then":[{"type":"set","entity":"easee.charging","value":true}],"after":[{"type":"set","entity":"easee.charging","value":false}]})",
     R"({"name":"Hall in the evening","when":[{"type":"sun","op":"set","offset":-15}],"then":[{"type":"set","entity":"shelly.s040506_switch0","value":true}]})",
     R"({"name":"Hall at night","when":[{"type":"time","at":1380}],"if":[{"type":"value","entity":"shelly.s040506_switch0","op":"is","value":true}],"then":[{"type":"set","entity":"shelly.s040506_switch0","value":false}]})",
     R"({"name":"Cooler at night","when":[{"type":"time","at":1350}],"then":[{"type":"set","entity":"thermostat.target","value":18.5}]})",
@@ -182,7 +199,16 @@ static void test_whole_home() {
     R"({"name":"Keep the battery when it is cheap","when":[{"type":"value","entity":"elprisetjustnu.price","op":"below","value":0.6,"for":600}],"then":[{"type":"set","entity":"huawei_solar.battery_mode","value":"Time of use"}],"after":[{"type":"set","entity":"huawei_solar.battery_mode","value":"Maximise self-consumption"}]})"};
   for (const char *r : rules) { JsonDocument j; deserializeJson(j, r); std::string id; if (!c->automations.save(id, j.as<JsonObjectConst>(), "", err)) { failures++; printf("  FAILED automation: %s\n", err.c_str()); } }
   CHECK(c->set_value("thermostat.target", Value::number(20.5), "test", err) && c->set_value("thermostat.on", Value::boolean(true), "test", err));
-  auto pass = [&](int seconds) { for (int i = 0; i < seconds; i++) { h.step(f.epoch); f.skew += 1000; f.epoch++; c->loop(); c->loop(); } };
+  auto pass = [&](int seconds) { for (int i = 0; i < seconds; i++) { h.step(f.epoch); f.skew += 1000; f.epoch++; c->loop(); c->loop(); if (i % 60) continue;
+    c->history.work();
+    time_t t = f.epoch; tm l; localtime_r(&t, &l);
+    for (auto &x : hours) if (Value v = val(*c, (x.first + ".active").c_str()); v.available() && v.num) {
+      const Hours &w = x.second;
+      ran[x.first][l.tm_yday + (w.from >= w.ready && l.tm_hour >= w.from)]++;
+      if (w.from < w.ready ? l.tm_hour < w.from || l.tm_hour >= w.ready : w.from > w.ready && l.tm_hour < w.from && l.tm_hour >= w.ready) { failures++; printf("  FAILED %s is on at %d:%02d\n", x.first.c_str(), l.tm_hour, l.tm_min); }
+    }
+    if (Value v = val(*c, "solar_surplus.active"); v.available() && v.num) { sun_minutes++; sunny += h.solar - h.load > 1300; }
+  } };
   pass(6 * 3600);
   CHECK(c->packages().at("lab_loop").error == "ran for too long" && c->packages().at("lab_fat").error == "not enough memory");
   CHECK(c->uninstall("lab_loop", err) && c->uninstall("lab_fat", err));
@@ -208,7 +234,42 @@ static void test_whole_home() {
   near("solar energy", num("energy_from_power.energy"), h.made - 12000, (h.made - made0) * 0.12 + 1);      // three hours were not seen
   near("bought", num("huawei_solar.bought_total"), h.bought, 0.5);
   near("what it cost", num("energy_cost.total"), h.cost, h.cost * 0.06 + 1); (void) cost0;
+  for (auto &x : hours) {
+    const std::map<int, int> &m = ran[x.first];
+    CHECK((int) m.size() >= days - 1);
+    int n = 0;
+    for (auto &day : m) if (++n > 1 && n < (int) m.size() && days > 3) near((x.first + " in minutes").c_str(), day.second, x.second.hours * 60, day.first < 88 ? 65 : 3);       // the night with one hour less
+  }
+  if (days > 3) CHECK(sun_minutes > 60 && sunny > sun_minutes * 0.8);
+  if (getenv("USAGE")) printf("  the sun was spare for %.0f minutes, rightly %.0f\n", sun_minutes, sunny);
   near("days in the report", num("lab_report.days"), days, 1);
+  // The energy page: it finds what is what, and its days are those of the house.
+  {
+    const Energy::Setup &s = c->energy.setup();
+    CHECK(!c->energy.chosen() && s.made == std::vector<std::string>{"huawei_solar.energy_total"} && s.bought[0] == "huawei_solar.bought_total" && s.sold[0] == "huawei_solar.sold_total" && s.grid == "huawei_solar.grid_power" && s.battery_turned && s.level == "huawei_solar.battery_level" && s.price == "elprisetjustnu.price");
+    CHECK(c->energy.money() == "SEK");
+    CHECK(std::count(s.parts.begin(), s.parts.end(), "easee.total_energy") + std::count(s.parts.begin(), s.parts.end(), "easee-1.total_energy") <= 1); CHECK(s.parts.size() == 3 && c->energy.power_of("shelly.s040506_switch0_energy") == "shelly.s040506_switch0_power" && c->energy.power_of("easee.total_energy") == "easee.power");
+    near("home now", c->energy.now().home, h.load, 1500); near("battery now", c->energy.now().battery, -h.battery, 1500);     // read up to a minute ago
+    time_t x = f.epoch; tm t; localtime_r(&x, &t);
+    for (int back = 0; back < std::min(days, 20); back++) {
+      Energy::Use u; const House::Day &d = h.days[t.tm_yday - back];
+      CHECK(c->energy.use("day", back, u, err) && u.at.size() >= 23 && u.at.size() <= 25);
+      const double away = back >= days - 1 ? 3 : 0.7;             // the day with the break, and the one with the power cut
+      near("made that day", Energy::total(u.made), d.made, away); near("bought that day", Energy::total(u.bought), d.bought, away); near("sold that day", Energy::total(u.sold), d.sold, away);
+      near("charged that day", Energy::total(u.charged), d.in, away + .5); near("from the battery that day", Energy::total(u.discharged), d.out, away + .5); near("used that day", Energy::total(u.home), d.home, away + 1.5);
+      near("paid that day", Energy::total(u.paid), d.cost, away + .5);
+    }
+    Energy::Use u; double bought = 0, cost = 0;
+    for (auto &d : h.days) { bought += d.second.bought; cost += d.second.cost; }
+    CHECK(c->energy.use("year", 0, u, err) && u.at.size() == 12); near("bought this year", Energy::total(u.bought), bought, 2.5); near("paid this year", Energy::total(u.paid), cost, 5);
+    CHECK(c->energy.use("week", 0, u, err) && u.at.size() == 7 && c->energy.use("month", 0, u, err) && u.at.size() >= 28);
+    CHECK(!c->energy.use("decade", 0, u, err));
+    std::string out; JsonDocument j; CHECK(c->energy.use_json("day", 1, out, err) && !deserializeJson(j, out) && j["home"].size() == j["at"].size() && j["total"]["bought"].is<double>()); CHECK(!deserializeJson(j, c->energy.json()) && j["now"]["solar"].is<double>());
+    j.clear(); j["price"] = "elprisetjustnu.price"; j["bought"].add("huawei_solar.solar_power"); CHECK(!c->energy.choose(j.as<JsonObjectConst>(), err)); CHECK_HAS(err, "not a meter");
+    j["bought"][0] = "huawei_solar.bought_total"; j["fee"] = 1; j["parts"].add("shelly.s010203_switch0_energy"); CHECK(c->energy.choose(j.as<JsonObjectConst>(), err) && c->energy.chosen());
+    CHECK(c->energy.use("day", 1, u, err) && u.parts.size() == 1 && Energy::total(u.parts[0]) > 5 && std::isnan(Energy::total(u.made))); near("with a fee", Energy::total(u.paid), h.days[t.tm_yday - 1].cost + h.days[t.tm_yday - 1].bought, 1.5);
+    j.clear(); j.to<JsonObject>(); CHECK(c->energy.choose(j.as<JsonObjectConst>(), err) && !c->energy.chosen() && !c->energy.setup().made.empty());
+  }
   CHECK(h.coldest > 17 && h.warmest < 23);             // warmest: the network went while the heater was on
   CHECK(h.missed <= 0.01);                             // the car was full each morning
   CHECK(h.car_cost / h.car_kwh < 0.8);                 // and paid less than the mean price
@@ -219,6 +280,14 @@ static void test_whole_home() {
     if (!p.second.script || p.second.script->usage().errors) { failures++; printf("  FAILED the home: %s has errors\n", p.first.c_str()); }
   }
   for (auto &a : c->automations.all()) CHECK(a.second.on && (days < 3 || a.second.last_run));
+  // What the web page would get, for looking at it with the numbers of a home: tools/look.py
+  if (const char *to = getenv("DUMP")) {
+    if (system(("rm -rf " + std::string(to) + "/hub && cp -r " + d.p + " " + to + "/hub").c_str())) {}      // for the hub's own screen in the simulator
+    Api api(*c, d.p); api.start();
+    std::vector<std::string> paths{"hub", "packages", "entities", "automations", "energy", "live?4294967295", "resources", "history?day&back=0&ids=huawei_solar.grid_power"};
+    for (const char *span : {"day", "week", "month", "year"}) for (int b = 0; b < 3; b++) paths.push_back(std::string("energy?") + span + "&back=" + std::to_string(b));
+    for (auto &p : paths) { ApiRequest q; q.method = "GET"; q.path = "/api/" + p; q.on_screen = true; std::string file = std::string(to) + "/" + p + ".json"; if (FILE *o = fopen(file.c_str(), "w")) { fputs(api.handle(q).body.c_str(), o); fclose(o); } }
+  }
   int questions = 0; for (auto &x : h.asked) questions += x.second;
   printf("  %d days in a home: %d packages use %d KB, %d KB at most in the first three; a day takes %.1f s on this computer and %d questions to devices\n", days, (int) c->packages().size(), (int) (last / 1024), (int) (first / 1024), took, questions / days);
   printf("  room %.1f to %.1f degrees, the car %.0f kWh for %.2f kr/kWh, heater %d, lamp %d, battery %d, car %d times\n", h.coldest, h.warmest, h.car_kwh, h.car_cost / h.car_kwh, h.told["heater"], h.told["lamp"], h.told["mode"], h.told["car"]);
