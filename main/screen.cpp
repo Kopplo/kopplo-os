@@ -249,7 +249,10 @@ bool Tab5Screen::start() {
   if (!find_touch_()) { ESP_LOGE(TAG, "no touch chip answers, so there is no telling which screen this is"); return false; }
   const Panel *p = &ILI9881C;
   uint8_t version = 0;
-  if (!goodix_) p = ask_(0x0000, &version, 1) && version == 1 ? &ST7121 : &ST7123;
+  if (!goodix_) {
+    for (int i = 0; i < 20 && !(ask_(0x0000, &version, 1) && version); i++) vTaskDelay(pdMS_TO_TICKS(50));      // 0: not quite awake yet
+    p = version == 1 ? &ST7121 : &ST7123;
+  }
   if (!picture_(*p)) return false;
   ppa_client_config_t pc = {};
   pc.oper_type = PPA_OPERATION_SRM;
