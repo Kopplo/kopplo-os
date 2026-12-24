@@ -1,0 +1,47 @@
+{
+  "id": "qbittorrent",
+  "type": "integration",
+  "name": "qBittorrent",
+  "version": "1.0.0",
+  "description": "The download program qBittorrent: speed down and up, how many are active, free space and slow mode.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration qbittorrent",
+  "api": 7,
+  "memory_kb": 512,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:8080",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

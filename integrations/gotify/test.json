@@ -1,0 +1,34 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50:8070/",
+    "token": "A1",
+    "title": "Home",
+    "priority": 5
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8070/message",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8070/message",
+        "body": {
+          "title": "Home",
+          "message": "The washing is done",
+          "priority": 5
+        }
+      }
+    }
+  ]
+}

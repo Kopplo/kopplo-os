@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "key": "abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/status/sessions",
+      "body": {
+        "MediaContainer": {
+          "size": 1,
+          "Metadata": [
+            {
+              "title": "Pilot",
+              "grandparentTitle": "The Show",
+              "type": "episode",
+              "User": {
+                "id": "1",
+                "title": "Ada"
+              },
+              "Session": {
+                "id": "x",
+                "bandwidth": 8000,
+                "location": "lan"
+              },
+              "TranscodeSession": {
+                "key": "k"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "watching": 1,
+    "transcoding": 1,
+    "bandwidth": 8,
+    "what": "Ada: The Show, Pilot"
+  }
+}

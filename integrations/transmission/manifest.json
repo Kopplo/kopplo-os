@@ -1,0 +1,45 @@
+{
+  "id": "transmission",
+  "type": "integration",
+  "name": "Transmission",
+  "version": "1.0.0",
+  "description": "The download program Transmission: speed down and up, how many are active or paused, slow mode, and starting and stopping all.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration transmission",
+  "api": 7,
+  "memory_kb": 128,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:9091",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name, if one is set",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password, if one is set",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

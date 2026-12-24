@@ -1,0 +1,43 @@
+{
+  "id": "twilio_sms",
+  "type": "integration",
+  "name": "Twilio SMS",
+  "version": "1.0.0",
+  "description": "Sends a text message (SMS) to any phone with Twilio. Each message costs money.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration twilio_sms",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.twilio.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "id",
+      "label": "Account SID",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Auth token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "from",
+      "label": "Number or name that sends",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "to",
+      "label": "Number that gets it, such as +46701234567",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "sabnzbd",
+  "type": "integration",
+  "name": "SABnzbd",
+  "version": "1.0.0",
+  "description": "The download program SABnzbd: speed, what is left, state, free space, and pausing it.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration sabnzbd",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:8080",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

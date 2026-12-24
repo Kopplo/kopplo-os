@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "url": "https://hooks.slack.com/services/T00/B00/XXX"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://hooks.slack.com/services/T00/B00/XXX",
+      "method": "POST",
+      "body": "ok"
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/T00/B00/XXX",
+        "body": {
+          "text": "The washing is done"
+        }
+      }
+    }
+  ]
+}

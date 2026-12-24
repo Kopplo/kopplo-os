@@ -1,0 +1,41 @@
+{
+  "id": "jellyfin",
+  "type": "integration",
+  "name": "Jellyfin",
+  "version": "1.0.0",
+  "description": "A Jellyfin media server: who is watching what right now.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration jellyfin",
+  "memory_kb": 384,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:8096",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

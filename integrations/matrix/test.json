@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "url": "https://matrix.example.org",
+    "token": "syt",
+    "room": "!abc:example.org"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://matrix.example.org/_matrix/client/v3/rooms/%21abc%3Aexample.org/send/m.room.message/k",
+      "method": "PUT",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "method": "PUT",
+        "url": "https://matrix.example.org/_matrix/client/v3/rooms/%21abc%3Aexample.org/send/m.room.message/k",
+        "body": {
+          "msgtype": "m.text",
+          "body": "The washing is done"
+        }
+      }
+    }
+  ]
+}

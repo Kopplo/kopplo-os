@@ -1,0 +1,41 @@
+{
+  "id": "radarr",
+  "type": "integration",
+  "name": "Radarr",
+  "version": "1.0.0",
+  "description": "Radarr, which keeps films: how many there are, how many are wanted or being fetched, faults and free space.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration radarr",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:7878",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "paperless_ngx",
+  "type": "integration",
+  "name": "Paperless-ngx",
+  "version": "1.0.0",
+  "description": "A Paperless-ngx archive: how many documents there are, how many wait in the inbox, free space, and whether all parts work.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration paperless_ngx",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:8000",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "Token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

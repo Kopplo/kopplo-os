@@ -1,0 +1,53 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "key": "abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/rest/config/folders",
+      "body": [
+        {
+          "id": "abc-1",
+          "label": "Photos",
+          "paused": false
+        },
+        {
+          "id": "def 2",
+          "label": "",
+          "paused": true
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/rest/system/status",
+      "body": {
+        "uptime": 7300,
+        "myID": "X"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/rest/db/status?folder=abc-1",
+      "body": {
+        "state": "idle",
+        "needBytes": 0,
+        "globalBytes": 5000000000,
+        "globalFiles": 812,
+        "errors": 0
+      }
+    },
+    {
+      "url": "http://192.168.1.50/rest/db/status?folder=def%202",
+      "status": 404,
+      "body": {}
+    }
+  ],
+  "expect": {
+    "uptime": 2,
+    "f1_state": "Idle",
+    "f1_size": 5,
+    "f1_files": 812,
+    "f2_state": "Paused"
+  }
+}

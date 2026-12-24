@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50:8080",
+    "from": "+46700000001",
+    "to": "+46700000002, group.abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8080/v2/send",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8080/v2/send",
+        "body": {
+          "message": "The washing is done",
+          "number": "+46700000001",
+          "recipients": [
+            "+46700000002",
+            "group.abc"
+          ]
+        }
+      }
+    }
+  ]
+}

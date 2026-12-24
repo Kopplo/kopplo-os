@@ -1,0 +1,74 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "user": "admin",
+    "password": "x"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v2/transfer/toggleSpeedLimitsMode",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/v2/auth/login",
+      "method": "POST",
+      "headers": {
+        "set-cookie": "SID=abc; HttpOnly; path=/"
+      },
+      "body": "Ok."
+    },
+    {
+      "url": "http://192.168.1.50/api/v2/sync/maindata",
+      "body": {
+        "rid": 1,
+        "torrents": {
+          "a": {
+            "dlspeed": 100,
+            "upspeed": 0,
+            "progress": 0.5
+          },
+          "b": {
+            "dlspeed": 0,
+            "upspeed": 0,
+            "progress": 1
+          }
+        },
+        "server_state": {
+          "dl_info_speed": 4200000,
+          "up_info_speed": 0,
+          "alltime_dl": 1000000000000,
+          "alltime_ul": 500000000000,
+          "free_space_on_disk": 200000000000,
+          "connection_status": "connected",
+          "use_alt_speed_limits": false
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v2/transfer/toggle",
+      "method": "POST",
+      "body": ""
+    }
+  ],
+  "expect": {
+    "down": 4.2,
+    "count": 2,
+    "active": 1,
+    "finished": 1,
+    "free": 200,
+    "state": "connected",
+    "slow": false
+  },
+  "changes": [
+    {
+      "set": "slow",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/v2/transfer/toggleSpeedLimitsMode"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "settings": {
+    "id": "u1",
+    "secret": "s",
+    "from": "Home",
+    "to": "+46700000002"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.46elks.com/a1/sms",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "method": "POST",
+        "url": "https://api.46elks.com/a1/sms",
+        "body": "from=Home&to=%2B46700000002&message=The%20washing%20is%20done"
+      }
+    }
+  ]
+}

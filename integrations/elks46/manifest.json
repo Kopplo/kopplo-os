@@ -1,0 +1,48 @@
+{
+  "id": "elks46",
+  "type": "integration",
+  "name": "46elks SMS",
+  "version": "1.0.0",
+  "description": "Sends a text message (SMS) with the Swedish service 46elks. Each message costs money.",
+  "category": "notification",
+  "countries": [
+    "SE",
+    "NO",
+    "DK",
+    "FI"
+  ],
+  "license": "Apache-2.0",
+  "source": "46elks' documentation",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.46elks.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "id",
+      "label": "API username",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "API password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "from",
+      "label": "Name that sends, at most 11 letters",
+      "type": "text",
+      "default": "Kopplo"
+    },
+    {
+      "key": "to",
+      "label": "Number that gets it, such as +46701234567",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

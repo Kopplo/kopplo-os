@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-260 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+280 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -323,11 +323,23 @@
 | [AdGuard Home](../integrations/adguard/README.md) | At home | [AdGuard Home](https://www.home-assistant.io/integrations/adguard/) | not yet |
 | [APC UPS (apcupsd)](../integrations/apcupsd/README.md) | At home | [APC UPS Daemon](https://www.home-assistant.io/integrations/apcupsd/) | not yet |
 | [Glances](../integrations/glances/README.md) | At home | [Glances](https://www.home-assistant.io/integrations/glances/) | not yet |
+| [Immich](../integrations/immich/README.md) | At home | [Immich](https://www.home-assistant.io/integrations/immich/) | not yet |
+| [Jellyfin](../integrations/jellyfin/README.md) | At home | [Jellyfin](https://www.home-assistant.io/integrations/jellyfin/) | not yet |
+| [Lidarr](../integrations/lidarr/README.md) | At home | [Lidarr](https://www.home-assistant.io/integrations/lidarr/) | not yet |
 | [MikroTik](../integrations/mikrotik/README.md) | At home | [MikroTik](https://www.home-assistant.io/integrations/mikrotik/) | not yet |
+| [Nextcloud](../integrations/nextcloud/README.md) | At home | [Nextcloud](https://www.home-assistant.io/integrations/nextcloud/) | not yet |
 | [NextDNS](../integrations/nextdns/README.md) | Internet | [NextDNS](https://www.home-assistant.io/integrations/nextdns/) | not yet |
+| [Paperless-ngx](../integrations/paperless_ngx/README.md) | At home | [Paperless-ngx](https://www.home-assistant.io/integrations/paperless_ngx/) | not yet |
 | [Pi-hole](../integrations/pi_hole/README.md) | At home | [Pi-hole](https://www.home-assistant.io/integrations/pi_hole/) | not yet |
+| [Plex](../integrations/plex/README.md) | At home | [Plex Media Server](https://www.home-assistant.io/integrations/plex/) | not yet |
 | [Proxmox VE](../integrations/proxmoxve/README.md) | At home | [Proxmox VE](https://www.home-assistant.io/integrations/proxmoxve/) | not yet |
+| [qBittorrent](../integrations/qbittorrent/README.md) | At home | [qBittorrent](https://www.home-assistant.io/integrations/qbittorrent/) | not yet |
+| [Radarr](../integrations/radarr/README.md) | At home | [Radarr](https://www.home-assistant.io/integrations/radarr/) | not yet |
+| [SABnzbd](../integrations/sabnzbd/README.md) | At home | [SABnzbd](https://www.home-assistant.io/integrations/sabnzbd/) | not yet |
+| [Sonarr](../integrations/sonarr/README.md) | At home | [Sonarr](https://www.home-assistant.io/integrations/sonarr/) | not yet |
+| [Syncthing](../integrations/syncthing/README.md) | At home | [Syncthing](https://www.home-assistant.io/integrations/syncthing/) | not yet |
 | [Synology NAS](../integrations/synology_dsm/README.md) | At home | [Synology DSM](https://www.home-assistant.io/integrations/synology_dsm/) | not yet |
+| [Transmission](../integrations/transmission/README.md) | At home | [Transmission](https://www.home-assistant.io/integrations/transmission/) | not yet |
 | [UniFi Network](../integrations/unifi/README.md) | At home | [UniFi Network](https://www.home-assistant.io/integrations/unifi/) | not yet |
 | [UPS with NUT](../integrations/nut/README.md) | At home | [Network UPS Tools (NUT)](https://www.home-assistant.io/integrations/nut/) | not yet |
 | [Uptime Kuma](../integrations/uptime_kuma/README.md) | At home | [Uptime Kuma](https://www.home-assistant.io/integrations/uptime_kuma/) | not yet |
@@ -361,9 +373,17 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [46elks SMS](../integrations/elks46/README.md) | Internet | no counterpart | not yet |
+| [Discord](../integrations/discord/README.md) | Internet | [Discord](https://www.home-assistant.io/integrations/discord/) | not yet |
+| [Gotify](../integrations/gotify/README.md) | At home | no counterpart | not yet |
+| [Matrix](../integrations/matrix/README.md) | At home | [Matrix](https://www.home-assistant.io/integrations/matrix/) | not yet |
 | [ntfy](../integrations/ntfy/README.md) | Internet | [ntfy](https://www.home-assistant.io/integrations/ntfy/) | not yet |
+| [Pushbullet](../integrations/pushbullet/README.md) | Internet | [Pushbullet](https://www.home-assistant.io/integrations/pushbullet/) | not yet |
 | [Pushover](../integrations/pushover/README.md) | Internet | [Pushover](https://www.home-assistant.io/integrations/pushover/) | not yet |
+| [Signal](../integrations/signal/README.md) | At home | [Signal Messenger](https://www.home-assistant.io/integrations/signal_messenger/) | not yet |
+| [Slack](../integrations/slack/README.md) | Internet | [Slack](https://www.home-assistant.io/integrations/slack/) | not yet |
 | [Telegram](../integrations/telegram/README.md) | Internet | [Telegram bot](https://www.home-assistant.io/integrations/telegram_bot/) | not yet |
+| [Twilio SMS](../integrations/twilio_sms/README.md) | Internet | [Twilio SMS](https://www.home-assistant.io/integrations/twilio_sms/) | not yet |
 
 ## Other
 

@@ -1,0 +1,31 @@
+{
+  "id": "pushbullet",
+  "type": "integration",
+  "name": "Pushbullet",
+  "version": "1.0.0",
+  "description": "Sends a notification to your phones and computers with Pushbullet.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration pushbullet",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.pushbullet.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "Access token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Kopplo OS"
+    }
+  ]
+}

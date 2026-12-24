@@ -1,0 +1,39 @@
+{
+  "id": "signal",
+  "type": "integration",
+  "name": "Signal",
+  "version": "1.0.0",
+  "description": "Sends a message with Signal, through signal-cli-rest-api on a computer of your own.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "bbernhard/signal-cli-rest-api",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:8080",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "from",
+      "label": "Number that sends, such as +46701234567",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "to",
+      "label": "Numbers or groups that get it, with commas between",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "settings": {
+    "id": "AC1",
+    "secret": "s",
+    "from": "+1500",
+    "to": "+46700000002"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "method": "POST",
+        "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+        "body": "From=%2B1500&To=%2B46700000002&Body=The%20washing%20is%20done"
+      }
+    }
+  ]
+}

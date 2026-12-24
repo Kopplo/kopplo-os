@@ -1,0 +1,67 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "user": "ada",
+    "password": "x"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/ocs/v2.php/apps/serverinfo/api/v1/info",
+      "body": {
+        "ocs": {
+          "meta": {
+            "status": "ok"
+          },
+          "data": {
+            "nextcloud": {
+              "system": {
+                "version": "32.0.2.2",
+                "freespace": 32769138688,
+                "cpuload": [
+                  0.35,
+                  0.4,
+                  0.41
+                ],
+                "mem_total": 32700000,
+                "mem_free": 16350000,
+                "apps": {
+                  "num_installed": 41,
+                  "num_updates_available": 1
+                }
+              },
+              "storage": {
+                "num_users": 2,
+                "num_files": 6783
+              },
+              "shares": {
+                "num_shares": 2
+              }
+            },
+            "server": {
+              "database": {
+                "type": "sqlite3",
+                "size": "5784576"
+              }
+            },
+            "activeUsers": {
+              "last5minutes": 0,
+              "last1hour": 1,
+              "last24hours": 2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "version": "32.0.2.2",
+    "free": 32.7691,
+    "files": 6783,
+    "active_day": 2,
+    "load": 0.35,
+    "updates": 1,
+    "memory": 50,
+    "database": 5.7846
+  }
+}

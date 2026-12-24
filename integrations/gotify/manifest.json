@@ -1,0 +1,47 @@
+{
+  "id": "gotify",
+  "type": "integration",
+  "name": "Gotify",
+  "version": "1.0.0",
+  "description": "Sends a notification through your own Gotify server.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as https://gotify.example.org",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Token of the application",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Kopplo OS"
+    },
+    {
+      "key": "priority",
+      "label": "Priority, 0 to 10",
+      "type": "number",
+      "min": 0,
+      "max": 10,
+      "default": 5
+    }
+  ]
+}

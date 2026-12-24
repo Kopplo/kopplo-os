@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "token": "o.x",
+    "title": "Home"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.pushbullet.com/v2/pushes",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "method": "POST",
+        "url": "https://api.pushbullet.com/v2/pushes",
+        "body": {
+          "type": "note",
+          "title": "Home",
+          "body": "The washing is done"
+        }
+      }
+    }
+  ]
+}

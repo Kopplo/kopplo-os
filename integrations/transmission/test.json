@@ -1,0 +1,82 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/transmission/rpc",
+      "method": "POST",
+      "body": {
+        "result": "success",
+        "arguments": {
+          "activeTorrentCount": 2,
+          "downloadSpeed": 2500000,
+          "pausedTorrentCount": 5,
+          "torrentCount": 7,
+          "uploadSpeed": 120000,
+          "cumulative-stats": {
+            "downloadedBytes": 5500000000000,
+            "uploadedBytes": 1000000000000
+          }
+        }
+      },
+      "asks": "session-stats"
+    },
+    {
+      "url": "http://192.168.1.50/transmission/rpc",
+      "method": "POST",
+      "body": {
+        "result": "success",
+        "arguments": {
+          "alt-speed-enabled": false
+        }
+      },
+      "asks": "session-get"
+    },
+    {
+      "url": "http://192.168.1.50/transmission/rpc",
+      "method": "POST",
+      "body": {
+        "result": "success",
+        "arguments": {}
+      }
+    }
+  ],
+  "expect": {
+    "down": 2.5,
+    "active": 2,
+    "stopped": 5,
+    "count": 7,
+    "total_down": 5500,
+    "slow": false,
+    "on": true
+  },
+  "changes": [
+    {
+      "set": "slow",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/transmission/rpc",
+        "body": {
+          "method": "session-set",
+          "arguments": {
+            "alt-speed-enabled": true
+          }
+        }
+      }
+    },
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/transmission/rpc",
+        "body": {
+          "method": "torrent-stop"
+        }
+      }
+    }
+  ]
+}

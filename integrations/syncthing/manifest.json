@@ -1,0 +1,41 @@
+{
+  "id": "syncthing",
+  "type": "integration",
+  "name": "Syncthing",
+  "version": "1.0.0",
+  "description": "A Syncthing computer: each folder's state and what is left to fetch.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration syncthing",
+  "api": 7,
+  "memory_kb": 128,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as http://192.168.1.50:8384",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

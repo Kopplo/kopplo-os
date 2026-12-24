@@ -1,0 +1,43 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "key": "abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/server/storage",
+      "body": {
+        "diskSizeRaw": 136000000000,
+        "diskAvailableRaw": 36000000000,
+        "diskUseRaw": 100000000000,
+        "diskUsagePercentage": 73.5
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/server/statistics",
+      "body": {
+        "photos": 27038,
+        "videos": 1836,
+        "usagePhotos": 80000000000,
+        "usageVideos": 20000000000
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/server/version",
+      "body": {
+        "major": 2,
+        "minor": 3,
+        "patch": 1
+      }
+    }
+  ],
+  "expect": {
+    "disk": 136,
+    "free": 36,
+    "used": 73.5,
+    "photos": 27038,
+    "videos": 1836,
+    "version": "2.3.1"
+  }
+}

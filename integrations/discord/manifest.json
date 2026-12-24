@@ -1,0 +1,31 @@
+{
+  "id": "discord",
+  "type": "integration",
+  "name": "Discord",
+  "version": "1.0.0",
+  "description": "Sends a message to a channel in Discord, through a webhook.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration discord",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "discord.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Webhook link",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "name",
+      "label": "Name of the sender",
+      "type": "text",
+      "default": "Kopplo OS"
+    }
+  ]
+}

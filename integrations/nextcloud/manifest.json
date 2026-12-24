@@ -1,0 +1,47 @@
+{
+  "id": "nextcloud",
+  "type": "integration",
+  "name": "Nextcloud",
+  "version": "1.0.0",
+  "description": "A Nextcloud server: files, free space, users who are active, load, memory, and updates of apps.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nextcloud",
+  "memory_kb": 192,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as https://cloud.example.org",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "App password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

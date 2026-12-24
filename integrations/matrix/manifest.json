@@ -1,0 +1,39 @@
+{
+  "id": "matrix",
+  "type": "integration",
+  "name": "Matrix",
+  "version": "1.0.0",
+  "description": "Sends a message to a room in Matrix, on any server: Element and others.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration matrix",
+  "memory_kb": 128,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ],
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Address of the server, such as https://matrix.org",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "token",
+      "label": "Access token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "room",
+      "label": "Room, such as !abc:matrix.org",
+      "type": "text",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "slack",
+  "type": "integration",
+  "name": "Slack",
+  "version": "1.0.0",
+  "description": "Sends a message to a channel in Slack, through an incoming webhook.",
+  "category": "notification",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration slack",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "hooks.slack.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Webhook link",
+      "type": "secret",
+      "required": true
+    }
+  ]
+}

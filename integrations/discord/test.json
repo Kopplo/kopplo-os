@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "url": "https://discord.com/api/webhooks/123/abc-DEF",
+    "name": "Home"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://discord.com/api/webhooks/123/abc-DEF",
+      "method": "POST",
+      "status": 204,
+      "body": ""
+    }
+  ],
+  "expect": {
+    "message": ""
+  },
+  "changes": [
+    {
+      "set": "message",
+      "to": "The washing is done",
+      "sends": {
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/123/abc-DEF",
+        "body": {
+          "content": "The washing is done",
+          "username": "Home"
+        }
+      }
+    }
+  ]
+}

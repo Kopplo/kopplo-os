@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "key": "abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/v3/queue",
+      "body": {
+        "page": 1,
+        "totalRecords": 2,
+        "records": []
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/v3/health",
+      "body": [
+        {
+          "source": "IndexerCheck",
+          "type": "warning",
+          "message": "No indexers"
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/api/v3/diskspace",
+      "body": [
+        {
+          "path": "/data",
+          "label": "",
+          "freeSpace": 282500067328,
+          "totalSpace": 499738734592
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/api/v3/wanted/missing",
+      "body": {
+        "totalRecords": 7,
+        "records": []
+      }
+    }
+  ],
+  "expect": {
+    "queue": 2,
+    "wanted": 7,
+    "faults": 1,
+    "fault": "No indexers",
+    "free_1": 282.5
+  }
+}

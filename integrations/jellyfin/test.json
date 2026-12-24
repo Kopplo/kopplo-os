@@ -1,0 +1,35 @@
+{
+  "settings": {
+    "url": "http://192.168.1.50",
+    "key": "abc"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/Sessions",
+      "body": [
+        {
+          "UserName": "Ada",
+          "Client": "Web",
+          "NowPlayingItem": {
+            "Name": "Pilot",
+            "SeriesName": "The Show",
+            "Type": "Episode"
+          },
+          "PlayState": {
+            "PlayMethod": "Transcode"
+          }
+        },
+        {
+          "UserName": "Bo",
+          "Client": "TV"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "watching": 1,
+    "transcoding": 1,
+    "what": "Ada: The Show, Pilot"
+  }
+}
