@@ -15,4 +15,17 @@ write("manifest.json", {"id": id, "type": kind, "name": name, "version": "1.0.0"
                         "countries": [], "license": "Apache-2.0", "source": "", "memory_kb": 128, "permissions": {}, "settings": []})
 write("main.lua", 'kopplo.entity{key = "value", name = "Value"}\n\nkopplo.after(1, function()\n  kopplo.update("value", 1)\nend)\n')
 write("test.json", {"now": 1798027200, "settings": {}, "answers": [], "expect": {"value": 1}})
+write("README.md", f"""# {name}
+
+**In Home Assistant:** [Name](https://www.home-assistant.io/integrations/name/)  
+**Tried on a real device:** not yet
+
+## Before you start
+
+What the owner has to turn on in the device, or where to find the address or the key.
+
+## Compared with Home Assistant
+
+What is the same, what is left out and why.
+""")
 print(f"Made {folder.relative_to(root)}. Next: docs/packages.md")

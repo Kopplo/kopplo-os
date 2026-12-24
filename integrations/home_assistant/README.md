@@ -1,5 +1,8 @@
 # Home Assistant
 
+**In Home Assistant:** no counterpart  
+**Tried on a real device:** not yet
+
 ## Before you start
 
 In Home Assistant, open your profile, *Security*, and make a *Long-lived access token*. Find the entity IDs under *Developer tools*, *States*, and type those you want, such as `sensor.outdoor_temperature, switch.pump`. At most 30.

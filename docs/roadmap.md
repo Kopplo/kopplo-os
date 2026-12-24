@@ -64,3 +64,12 @@ The Tab5 also has [an RS485 port of its own](https://docs.m5stack.com/en/core/Ta
 - Let the owner's AI try a reading on a real device before it writes an integration, only when the owner has allowed it.
 - Encrypted Bluetooth sensors (BTHome with a key), OCPP 2.0.1.
 - A page for energy, as in Home Assistant.
+- More integrations. Looked at and put off, with the reason:
+
+| Device | Why not yet |
+|---|---|
+| Uponor Smatrix, Danfoss Ally, Vallox, LIFX | possible, not made yet. Wishes with somebody who can test go first |
+| Daikin's newer adapters and Altherma | need Daikin's own login for developers |
+| Xiaomi and Tuya without MQTT | every device has a key that must be fetched from the maker's cloud. Works with Zigbee2MQTT or Home Assistant |
+| Wavin AHC 9000 | speaks a Modbus of its own kind on RS485. Works through an ESPHome device |
+| Newer Flexit (Nordic) | speak BACnet |

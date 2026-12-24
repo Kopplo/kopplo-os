@@ -1,0 +1,49 @@
+# When the tests of a change on main have passed, the website is made again from the packages and docs/.
+# It is switched on once by the owner: Settings, Pages, Source: GitHub Actions. Until then this does nothing.
+name: Publish website
+on:
+  workflow_run:
+    workflows: ["Test and build"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: website
+jobs:
+  publish:
+    # Only our own main, never a pull request.
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Is the website switched on?
+        id: on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then echo "yes=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::The website is off. Switch it on under Settings, Pages, Source: GitHub Actions, then run this again."; fi
+      - if: steps.on.outputs.yes
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - if: steps.on.outputs.yes
+        name: Make the website
+        run: |
+          pip install --user markdown==3.11.4
+          cmake -S tests -B build-tests && cmake --build build-tests -j4
+          VALUES="$RUNNER_TEMP/values.txt" ./build-tests/kopplo_tests package
+          python3 tools/docs.py --site "$RUNNER_TEMP/site" --values "$RUNNER_TEMP/values.txt"
+      - if: steps.on.outputs.yes
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/site
+      - if: steps.on.outputs.yes
+        id: deploy
+        uses: actions/deploy-pages@v4

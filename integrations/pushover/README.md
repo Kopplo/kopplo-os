@@ -1,5 +1,8 @@
 # Pushover
 
+**In Home Assistant:** [Pushover](https://www.home-assistant.io/integrations/pushover/)  
+**Tried on a real device:** not yet
+
 ## Before you start
 
 Make an account at pushover.net, copy the user key, and make an application there for its token.

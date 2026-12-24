@@ -1,0 +1,15 @@
+name: I tried an integration on a real device
+description: Also when everything worked. This is what helps the most
+title: "Tried: "
+body:
+  - type: input
+    attributes: { label: Integration and its version, placeholder: thermia_genesis 1.0.0 }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Your device, description: "Brand, exact model and its software version" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: Result, options: [Everything is right, Mostly right, It does not work] }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What was wrong or missing, description: "Which value, what the hub shows and what the device shows. Did you try to change something? Remove passwords, addresses and serial numbers." }

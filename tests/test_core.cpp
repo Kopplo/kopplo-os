@@ -697,6 +697,23 @@ static void test_every_package() {
         checks++;
         if (!e || e->series.size() != x.value().as<size_t>()) wrong(std::string("number of periods in ") + x.key().c_str());
       }
+      // VALUES=file: what each package shows, for its page in the documentation (tools/docs.py).
+      if (const char *file = getenv("VALUES")) {
+        JsonDocument v;
+        std::vector<const Entity *> list;
+        for (auto &e : c.entities().all()) if (e.second.package == id) list.push_back(&e.second);
+        std::sort(list.begin(), list.end(), [](const Entity *a, const Entity *b) { return a->order < b->order; });
+        for (const Entity *e : list) {
+          JsonObject x = v[id].add<JsonObject>();
+          x["name"] = e->name; x["unit"] = e->unit; x["type"] = e->type; x["change"] = e->writable;
+          if (e->type == "number" && e->has_range) { x["min"] = e->min; x["max"] = e->max; }
+          if (!e->series.empty()) x["periods"] = true;
+          if (!e->device.empty()) x["device"] = e->device;
+          for (auto &o : e->options) if (x["options"].size() < 12) x["options"].add(o);
+        }
+        std::string line; serializeJson(v, line);
+        if (FILE *o = fopen(file, "a")) { fprintf(o, "%s\n", line.c_str()); fclose(o); }
+      }
       // What the owner changes, and what has to go to the device then.
       std::set<std::string> tried;
       changing = true;

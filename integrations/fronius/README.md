@@ -1,0 +1,13 @@
+# Fronius
+
+**In Home Assistant:** [Fronius](https://www.home-assistant.io/integrations/fronius/)  
+**Tried on a real device:** not yet
+
+## Before you start
+
+1. Switch on the *Solar API* on the inverter's own page, under Communication. On a GEN24 it is off from the start.
+2. Give the inverter a fixed address in the router.
+
+## Compared with Home Assistant
+
+The same local interface as Home Assistant's *Fronius* integration, and like there reading only. This one shows the totals (solar, battery, house, grid); values of each inverter, string and Ohmpilot are left out. The integration *SunSpec* reads the same inverter over Modbus.

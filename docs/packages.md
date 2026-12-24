@@ -8,7 +8,7 @@ integrations/my_meter/
   main.lua             the code
   test.json            how it is tested without the device
   translations/sv.json optional, one file per language
-  README.md            optional, for the owner
+  README.md            what the owner needs to know, see below
 ```
 
 Start one with `python3 tools/new.py integration my_meter "My meter"`.
@@ -43,7 +43,7 @@ Start one with `python3 tools/new.py integration my_meter "My meter"`.
 - `countries`: two letter codes when it only works in some countries. Empty means everywhere.
 - All texts are in English. `id` and `key` never change, because other packages and the owner's rules depend on them.
 - `discover`: how the hub recognises the device on the home network, by the mDNS service it announces: `_hue._tcp`, or `_http._tcp:shelly` when only the ones whose name begins so belong to you. The owner then sees it under "Found on your network". One setting needs `suggest` with `address`, or `addresses` for a list with commas. For devices that announce nothing there is `GET /shelly mac`: when the owner presses "Search the network", the hub asks every address for `/shelly`, and whoever answers with JSON that has `mac` in it is yours.
-- `api`: 5 when it uses `listen`, `webhook`, `bluetooth`, `offer`, or `udp` or `websocket` of `connect`, 4 when it uses `rtu` of `modbus`, or `connect`, 3 when it uses `device` in `entity`, 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
+- `api`: 6 when it uses `hash`, `aes`, `random`, `own_certificate` of `http` or `pause` of `modbus`, 5 when it uses `listen`, `webhook`, `bluetooth`, `offer`, or `udp` or `websocket` of `connect`, 4 when it uses `rtu` of `modbus`, or `connect`, 3 when it uses `device` in `entity`, 2 when it uses `bits = "coil"` with `write`, or `many`, of `modbus`; older versions of Kopplo OS then refuse it. Otherwise 1, or left out.
 - `memory_kb`: 48 to 1024. The simulator shows how much is really used; leave a third free.
 - `hosts`: exact names on the internet, https only. `lan`: private addresses on the home network. `bluetooth`: listen to sensors nearby.
 - `read` and `control`: values of other packages, as `package.key`, `package.*` or `*`. Control includes read.
@@ -89,6 +89,7 @@ end)
 | `bluetooth({services, companies}, function(ad))` | Hears what sensors call out, with permission `bluetooth`: `ad.address`, `name`, `rssi`, `data`, and `service` or `company`, whichever matched, such as `services = {0xFCD2}`. The same values are told again after 30 seconds at the earliest. `ad` is `nil` when this hub cannot hear Bluetooth. Neighbours have sensors, too: `offer` what you hear, and let the owner choose. |
 | `offer(key, {{id, label}, ...})` | What the owner can tick for the text setting `key`. The setting then holds the chosen ones with commas between them. |
 | `keep(key, text)`, `kept(key)` | Remembers something small through a restart, such as the key a device gave when pairing. Not shown, not in a backup, gone when the package is removed. |
+| `hash(kind, text, [key])`, `aes({mode, key, iv, open, pad, also}, text)`, `random(count)` | For devices that want what they are told signed or locked. `kind` is `md5`, `sha1` or `sha256`, with a `key` as HMAC. `mode` is `ecb`, `cbc`, `ctr` or `gcm`; `open = true` unlocks and gives `nil` when the key is wrong. Everything is bytes. |
 | `base64(text)` | For a login with `Authorization: Basic` |
 | `every(seconds, fn)`, `after(seconds, fn)`, `cancel(id)` | Timers |
 | `now()`, `time([seconds])` | The time, and as local `year, month, day, hour, min, sec, wday` (1 is Monday) with `midnight` and `tomorrow`. Both are `nil` until the clock is set. |
@@ -97,6 +98,35 @@ end)
 | `set(id, value)` | Changes it, with permission `control`. Gives `true`, or `false` and the reason. |
 
 All are in the table `kopplo`. The standard `string`, `table`, `math` and `utf8` are there; files, the operating system, `require` and `load` are not.
+
+## Shared parts
+
+Most integrations need no more than a table. A line `--@use name` puts one of the parts from [`shared/`](../shared) in its place when the package is made, so the package is still one file. The top of each part says how it is used.
+
+| Part | For |
+|---|---|
+| `registers` | A device with Modbus: a table with name, unit, address and kind of each value. Reads neighbours together, leaves out what the model lacks, and writes. See `growatt`, `heidelberg` |
+| `web` | A device or service that answers with JSON: `poll`, `show_all`, `order` for changes. See `openevse`, `wled` |
+| `session` | A service that wants a user name and a password first and gives a token. See `wallbox` |
+| `prices` | Electricity prices for today and tomorrow. See `nordpool` |
+| `time` | `epoch("2026-12-22T00:15:00+01:00")` |
+| `contact` | Tells the owner when the device is away, and shows a value the first time there is one. The others use it |
+
+A whole integration for a meter with Modbus:
+
+```lua
+--@use registers
+registers{who = "The meter", values = {
+  {"power", "Power", "W", "power", 12, "f32"},
+  {"energy", "Energy", "kWh", "energy", 72, "f32"},
+}}
+```
+
+An integration that is written for one hub only, by the owner or an AI, can not use `--@use`: copy the part into it instead.
+
+## Many devices, small devices
+
+The hub does one thing at a time for each address, and several addresses side by side. What a person or an automation asks for goes before the routine readings. A package does not have to arrange that itself. For a device that is easily overwhelmed, use `pause` (milliseconds of rest between two questions) and `settle` (after the connection opens) in `modbus`, and read less often.
 
 ## Which way to connect
 
@@ -145,6 +175,8 @@ The tests install every package, give it these settings, answer its requests and
 
 After that the test makes trouble by itself: no answer, error 500, a web page, `{}`, `[]`, error 401 and `null`, and for Modbus no answer, a device failure and a busy device. The package has to tell it with `kopplo.status`, must not call the device up more than every other second, and all its values have to come back without help. If such an answer can be right, name it: `"fine": ["{}"]`.
 
+`says` in `changes` is JSON that should go out over a connection of its own, and `tells` with `esphome` a message: `"tells": [type, "hex"]`.
+
 Everything that can be changed needs a line in `changes`, with what has to go to the device then. Any other writing fails the test:
 
 ```json
@@ -155,6 +187,10 @@ Everything that can be changed needs a line in `changes`, with what has to go to
 ```
 
 `sends` is a request (the address may start like this, the body may have more in it), `writes` the Modbus registers or coils afterwards, `seconds` how long to wait (6).
+
+## README.md
+
+`tools/new.py` makes it. The order is always the same, because the [list of integrations](integrations.md) and the website are made from it: the name, what it is called **In Home Assistant** with a link (or `no counterpart`), whether it was **Tried on a real device** (`not yet`, or the model), *Before you start*, and *Compared with Home Assistant*. Values, settings and permissions are filled in by the website. Run `python3 tools/docs.py` after a change.
 
 ## Translations
 

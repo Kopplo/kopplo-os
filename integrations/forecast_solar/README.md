@@ -1,5 +1,8 @@
 # Forecast.Solar
 
+**In Home Assistant:** [Forecast.Solar](https://www.home-assistant.io/integrations/forecast_solar/)  
+**Tried on a real device:** not yet
+
 ## Before you start
 
 Free for private use, without an account. The free service answers at most 12 questions an hour from your home, so do not add it many times.

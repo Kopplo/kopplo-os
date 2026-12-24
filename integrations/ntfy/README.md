@@ -1,5 +1,8 @@
 # ntfy
 
+**In Home Assistant:** [ntfy](https://www.home-assistant.io/integrations/ntfy/)  
+**Tried on a real device:** not yet
+
 ## Before you start
 
 Install the app *ntfy* on the phone, add a topic with a long name that nobody can guess, and type the same name here. Everybody who knows the name can read the messages.

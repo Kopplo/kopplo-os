@@ -17,6 +17,7 @@ jobs:
       - run: cmake -S tests -B build-tests && cmake --build build-tests -j4
       - run: ./build-tests/kopplo_tests
       - run: python3 tools/pack.py
+      - run: python3 tools/docs.py --check
       - run: python3 tools/page.py --check
   firmware:
     runs-on: ubuntu-latest

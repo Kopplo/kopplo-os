@@ -22,6 +22,16 @@ As in Home Assistant, a package has devices and a device has values. The id of a
 
 Several automations and programs may control the same value, and the last one wins. The hub tells on their cards who else does, and warns when two of them set a value to different things within a minute. What the owner does by hand is never a conflict.
 
+## Questions to devices
+
+`Lanes` holds the work for the network: one thing at a time for each device, up to four devices side by side, and orders before routine readings. A device that is slow or gone holds up nobody but itself. When too much waits, a reading is refused and the package tries again at its next round; there is extra room for orders.
+
+`Journal` keeps what went wrong over a restart: the last 120 faults, the same one only counted, and for each package how many answers came in the last 24 hours and how long they took. It is shown under Settings, Log, and an AI can read it. It goes to the flash at most every ten minutes.
+
+## Memory
+
+An ESP32-P4 has two kinds: a small, fast one inside the chip and a large one beside it. Wi-Fi and the screen can only use the fast one, and when it is full the network falls silent. So the rule is: **everything goes to the large memory, unless hardware demands otherwise.** Only requests of up to 32 bytes may use the fast one. Settings, Resources shows both. A package never takes from the fast one: its limit, `memory_kb`, is a part of the large one.
+
 ## History
 
 Every ten seconds the core looks at all numbers and switches, at most 250. It keeps the mean, the least and the most of every five minutes for two days, of every hour for five weeks and of every day for about a year. An hour is made from its five minutes and a day from its hours. That takes about 22 KB of the external RAM for each value. For energy, gas and water it keeps what was used, also when the meter begins again from zero.
