@@ -1,0 +1,127 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "user": "T01A1B2C3",
+    "password": "p"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/thermostat/setSettings",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/thermostat/getStatuses",
+      "body": {
+        "DEVICE_ID": "T01A1B2C3",
+        "HW_VERSION": 256,
+        "FW_VERSION": 267,
+        "TEMP_AIR": 220,
+        "HUM_AIR": 450,
+        "TEMP_FLOOR": 32767,
+        "CO2": 65535,
+        "AQI": 0,
+        "DEVICE_UPTIME": 10000,
+        "HEATING_UPTIME": 5000,
+        "ERRORS": 0,
+        "SETPOINT_TEMP": 220,
+        "STATUS_FLAGS": [
+          {
+            "WINDOW_OPEN_DETECTED": 0,
+            "HEATING_ON": 1
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/thermostat/getSettings",
+      "body": {
+        "DEVICE_ID": "T01A1B2C3",
+        "MODE": 1,
+        "SETPOINT_TEMP": 220,
+        "SETPOINT_TEMP_AWAY": 180,
+        "HYSTERESIS_BAND": 1,
+        "DEVICE_NAME": "Hall",
+        "SETTING_FLAGS": [
+          {
+            "REBOOT": 0,
+            "CHILDLOCK_ENABLED": 0,
+            "BOOST_ENABLED": 0
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "temperature": 22,
+    "humidity": 45,
+    "heating": true,
+    "set": 22,
+    "set_away": 18,
+    "mode": "Home",
+    "boost": false
+  },
+  "changes": [
+    {
+      "set": "set",
+      "to": 21.5,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/thermostat/setSettings",
+        "body": {
+          "SETPOINT_TEMP": 215
+        }
+      }
+    },
+    {
+      "set": "set_away",
+      "to": 17,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/thermostat/setSettings",
+        "body": {
+          "SETPOINT_TEMP_AWAY": 170
+        }
+      }
+    },
+    {
+      "set": "slack",
+      "to": 0.2,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/thermostat/setSettings",
+        "body": {
+          "HYSTERESIS_BAND": 2
+        }
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Away",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/thermostat/setSettings",
+        "body": {
+          "MODE": 2
+        }
+      }
+    },
+    {
+      "set": "boost",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/thermostat/setSettings"
+      }
+    },
+    {
+      "set": "child_lock",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/thermostat/setSettings"
+      }
+    }
+  ]
+}

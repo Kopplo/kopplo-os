@@ -8,7 +8,7 @@
   "countries": [],
   "license": "Apache-2.0",
   "source": "Home Assistant's integration refoss",
-  "api": 6,
+  "api": 7,
   "memory_kb": 128,
   "permissions": {
     "lan": true

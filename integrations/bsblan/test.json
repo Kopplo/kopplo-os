@@ -1,0 +1,204 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/JS",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/JQ=700",
+      "body": {
+        "700": {
+          "name": "x",
+          "error": 0,
+          "value": "1",
+          "desc": "Automatic",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": ""
+        },
+        "710": {
+          "name": "x",
+          "error": 0,
+          "value": "20.5",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "714": {
+          "name": "x",
+          "error": 0,
+          "value": "8.0",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "716": {
+          "name": "x",
+          "error": 0,
+          "value": "28.0",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "8000": {
+          "name": "x",
+          "error": 0,
+          "value": "4",
+          "desc": "Heating comfort",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": ""
+        },
+        "8700": {
+          "name": "x",
+          "error": 0,
+          "value": "6.1",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "8740": {
+          "name": "x",
+          "error": 0,
+          "value": "18.6",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "1600": {
+          "name": "x",
+          "error": 0,
+          "value": "1",
+          "desc": "On",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": ""
+        },
+        "1610": {
+          "name": "x",
+          "error": 0,
+          "value": "50.0",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "1614": {
+          "name": "x",
+          "error": 0,
+          "value": "65.0",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "8830": {
+          "name": "x",
+          "error": 0,
+          "value": "48.5",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "3113": {
+          "name": "x",
+          "error": 0,
+          "value": "7968",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "kWh"
+        },
+        "8310": {
+          "name": "x",
+          "error": 0,
+          "value": "41.0",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        },
+        "8743": {
+          "name": "x",
+          "error": 0,
+          "value": "35.0",
+          "desc": "",
+          "dataType": 0,
+          "readonly": 0,
+          "unit": "&deg;C"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "temperature": 18.6,
+    "set": 20.5,
+    "mode": "Automatic",
+    "status": "Heating comfort",
+    "outside": 6.1,
+    "water": 48.5,
+    "water_set": 50,
+    "water_on": true
+  },
+  "changes": [
+    {
+      "set": "set",
+      "to": 21,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/JS",
+        "body": {
+          "Parameter": 710,
+          "Type": "1"
+        }
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Comfort",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/JS",
+        "body": {
+          "Parameter": 700,
+          "Value": "3",
+          "Type": "1"
+        }
+      }
+    },
+    {
+      "set": "water_set",
+      "to": 55,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/JS",
+        "body": {
+          "Parameter": 1610
+        }
+      }
+    },
+    {
+      "set": "water_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/JS",
+        "body": {
+          "Parameter": 1600,
+          "Value": "0"
+        }
+      }
+    }
+  ]
+}

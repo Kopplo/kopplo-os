@@ -1,0 +1,150 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/action/nodes/1",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/info/nodes",
+      "body": {
+        "Nodes": [
+          {
+            "Node": 1,
+            "General": {
+              "Type": {
+                "Val": "BOX"
+              },
+              "SubType": {
+                "Val": 0
+              },
+              "NetworkType": {
+                "Val": "RF"
+              },
+              "Name": {
+                "Val": ""
+              }
+            },
+            "Ventilation": {
+              "State": {
+                "Val": "AUTO"
+              },
+              "TimeStateRemain": {
+                "Val": 0
+              },
+              "TimeStateEnd": {
+                "Val": 0
+              },
+              "Mode": {
+                "Val": "AUTO"
+              },
+              "FlowLvlTgt": {
+                "Val": 20
+              }
+            },
+            "Sensor": {
+              "Temp": {
+                "Val": 27.9
+              },
+              "Rh": {
+                "Val": 35.5
+              },
+              "IaqRh": {
+                "Val": 83
+              }
+            }
+          },
+          {
+            "Node": 2,
+            "General": {
+              "Type": {
+                "Val": "UCCO2"
+              },
+              "SubType": {
+                "Val": 0
+              },
+              "NetworkType": {
+                "Val": "RF"
+              },
+              "Name": {
+                "Val": "Office"
+              }
+            },
+            "Sensor": {
+              "Temp": {
+                "Val": 19.8
+              },
+              "Co2": {
+                "Val": 536
+              },
+              "IaqCo2": {
+                "Val": 100
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/info",
+      "body": {
+        "General": {
+          "Board": {
+            "BoxName": {
+              "Val": "SILENT_CONNECT"
+            }
+          }
+        },
+        "HeatRecovery": {
+          "General": {
+            "TimeFilterRemain": {
+              "Val": 122
+            }
+          }
+        },
+        "Ventilation": {
+          "Sensor": {
+            "TempOda": {
+              "Val": 175
+            },
+            "TempSup": {
+              "Val": 180
+            },
+            "TempEta": {
+              "Val": 215
+            },
+            "TempEha": {
+              "Val": 225
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "n1_state": "Automatic",
+    "n1_flow": 20,
+    "n1_humidity": 35.5,
+    "n2_co2": 536,
+    "outdoor": 17.5,
+    "filter": 122
+  },
+  "changes": [
+    {
+      "set": "n1_state",
+      "to": "High",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/action/nodes/1",
+        "body": {
+          "Action": "SetVentilationState",
+          "Val": "CNT3"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "airobot",
+  "type": "integration",
+  "name": "Airobot",
+  "version": "1.0.0",
+  "description": "Airobot smart thermostats for floor heating: temperature of air and floor, humidity, CO2, set temperatures, home or away, boost and child lock.",
+  "category": "heating",
+  "countries": [
+    "EE",
+    "FI",
+    "LV",
+    "LT",
+    "SE",
+    "NO"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration airobot",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the thermostat",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "Device ID",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

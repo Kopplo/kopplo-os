@@ -1,0 +1,362 @@
+{
+  "settings": {
+    "user": "me@example.com",
+    "password": "p"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/domesticHotWater/3933910/state",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/temperatureControlSystem/3432522/mode",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/temperatureZone/3432578/heatSetpoint",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/temperatureZone/3432576/heatSetpoint",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://tccna.resideo.com/Auth/OAuth/Token",
+      "method": "POST",
+      "body": {
+        "access_token": "a",
+        "token_type": "bearer",
+        "expires_in": 1799,
+        "refresh_token": "r"
+      }
+    },
+    {
+      "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/userAccount",
+      "body": {
+        "userId": "2263181",
+        "username": "x",
+        "firstname": "x",
+        "lastname": "x",
+        "streetAddress": "x",
+        "city": "London",
+        "postcode": "E1 1AA",
+        "country": "UnitedKingdom",
+        "language": "enGB"
+      }
+    },
+    {
+      "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/location/installationInfo?userId=2263181",
+      "body": [
+        {
+          "locationInfo": {
+            "locationId": "2738909",
+            "name": "My Home",
+            "streetAddress": "1 Main Street",
+            "city": "London",
+            "country": "UnitedKingdom",
+            "postcode": "E1 1AA",
+            "locationType": "Residential",
+            "useDaylightSaveSwitching": true,
+            "timeZone": {
+              "timeZoneId": "GMTStandardTime",
+              "displayName": "(UTC+00:00) Dublin, Edinburgh, Lisbon, London",
+              "offsetMinutes": 0,
+              "currentOffsetMinutes": 60,
+              "supportsDaylightSaving": true
+            },
+            "locationOwner": {
+              "userId": "2263181",
+              "username": "x",
+              "firstname": "John",
+              "lastname": "Smith"
+            }
+          },
+          "gateways": [
+            {
+              "gatewayInfo": {
+                "gatewayId": "2499896",
+                "mac": "00D02DEE0000",
+                "crc": "1234",
+                "isWiFi": false
+              },
+              "temperatureControlSystems": [
+                {
+                  "systemId": "3432522",
+                  "modelType": "EvoTouch",
+                  "zones": [
+                    {
+                      "zoneId": "3432576",
+                      "modelType": "HeatingZone",
+                      "setpointCapabilities": {
+                        "maxHeatSetpoint": 35.0,
+                        "minHeatSetpoint": 5.0,
+                        "valueResolution": 0.5,
+                        "canControlHeat": true,
+                        "canControlCool": false,
+                        "allowedSetpointModes": [
+                          "PermanentOverride",
+                          "FollowSchedule",
+                          "TemporaryOverride"
+                        ],
+                        "maxDuration": "1.00:00:00",
+                        "timingResolution": "00:10:00"
+                      },
+                      "scheduleCapabilities": {
+                        "maxSwitchpointsPerDay": 6,
+                        "minSwitchpointsPerDay": 1,
+                        "timingResolution": "00:10:00",
+                        "setpointValueResolution": 0.5
+                      },
+                      "name": "Main Room",
+                      "zoneType": "RadiatorZone"
+                    },
+                    {
+                      "zoneId": "3432578",
+                      "modelType": "HeatingZone",
+                      "setpointCapabilities": {
+                        "maxHeatSetpoint": 35.0,
+                        "minHeatSetpoint": 5.0,
+                        "valueResolution": 0.5,
+                        "canControlHeat": true,
+                        "canControlCool": false,
+                        "allowedSetpointModes": [
+                          "PermanentOverride",
+                          "FollowSchedule",
+                          "TemporaryOverride"
+                        ],
+                        "maxDuration": "1.00:00:00",
+                        "timingResolution": "00:10:00"
+                      },
+                      "scheduleCapabilities": {
+                        "maxSwitchpointsPerDay": 6,
+                        "minSwitchpointsPerDay": 1,
+                        "timingResolution": "00:10:00",
+                        "setpointValueResolution": 0.5
+                      },
+                      "name": "Kitchen",
+                      "zoneType": "RadiatorZone"
+                    }
+                  ],
+                  "dhw": {
+                    "dhwId": "3933910",
+                    "dhwStateCapabilitiesResponse": {
+                      "allowedStates": [
+                        "On",
+                        "Off"
+                      ],
+                      "allowedModes": [
+                        "FollowSchedule",
+                        "PermanentOverride",
+                        "TemporaryOverride"
+                      ],
+                      "maxDuration": "1.00:00:00",
+                      "timingResolution": "00:10:00"
+                    },
+                    "scheduleCapabilitiesResponse": {
+                      "maxSwitchpointsPerDay": 6,
+                      "minSwitchpointsPerDay": 1,
+                      "timingResolution": "00:10:00"
+                    }
+                  },
+                  "allowedSystemModes": [
+                    {
+                      "systemMode": "HeatingOff",
+                      "canBePermanent": true,
+                      "canBeTemporary": false
+                    },
+                    {
+                      "systemMode": "Auto",
+                      "canBePermanent": true,
+                      "canBeTemporary": false
+                    },
+                    {
+                      "systemMode": "AutoWithReset",
+                      "canBePermanent": true,
+                      "canBeTemporary": false
+                    },
+                    {
+                      "systemMode": "AutoWithEco",
+                      "canBePermanent": true,
+                      "canBeTemporary": true,
+                      "maxDuration": "1.00:00:00",
+                      "timingResolution": "01:00:00",
+                      "timingMode": "Duration"
+                    },
+                    {
+                      "systemMode": "Away",
+                      "canBePermanent": true,
+                      "canBeTemporary": true,
+                      "maxDuration": "99.00:00:00",
+                      "timingResolution": "1.00:00:00",
+                      "timingMode": "Period"
+                    },
+                    {
+                      "systemMode": "DayOff",
+                      "canBePermanent": true,
+                      "canBeTemporary": true,
+                      "maxDuration": "99.00:00:00",
+                      "timingResolution": "1.00:00:00",
+                      "timingMode": "Period"
+                    },
+                    {
+                      "systemMode": "Custom",
+                      "canBePermanent": true,
+                      "canBeTemporary": true,
+                      "maxDuration": "99.00:00:00",
+                      "timingResolution": "1.00:00:00",
+                      "timingMode": "Period"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/location/2738909/status",
+      "body": {
+        "locationId": "2738909",
+        "gateways": [
+          {
+            "gatewayId": "2499896",
+            "temperatureControlSystems": [
+              {
+                "systemId": "3432522",
+                "zones": [
+                  {
+                    "zoneId": "3432576",
+                    "name": "Main Room",
+                    "temperatureStatus": {
+                      "temperature": 19.0,
+                      "isAvailable": true
+                    },
+                    "setpointStatus": {
+                      "targetHeatTemperature": 17.0,
+                      "setpointMode": "PermanentOverride"
+                    },
+                    "activeFaults": []
+                  },
+                  {
+                    "zoneId": "3432578",
+                    "temperatureStatus": {
+                      "temperature": 20.0,
+                      "isAvailable": true
+                    },
+                    "activeFaults": [],
+                    "setpointStatus": {
+                      "targetHeatTemperature": 17.0,
+                      "setpointMode": "FollowSchedule"
+                    },
+                    "name": "Kitchen"
+                  }
+                ],
+                "dhw": {
+                  "dhwId": "3933910",
+                  "temperatureStatus": {
+                    "temperature": 23.0,
+                    "isAvailable": true
+                  },
+                  "stateStatus": {
+                    "state": "Off",
+                    "mode": "PermanentOverride"
+                  },
+                  "activeFaults": []
+                },
+                "activeFaults": [],
+                "systemModeStatus": {
+                  "mode": "AutoWithEco",
+                  "isPermanent": true
+                }
+              }
+            ],
+            "activeFaults": []
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "z3432576_temperature": 19,
+    "z3432576_set": 17,
+    "z3432578_schedule": true,
+    "y432522_mode": "Saving",
+    "y432522_water": 23,
+    "y432522_water_mode": "Off"
+  },
+  "changes": [
+    {
+      "set": "z3432576_set",
+      "to": 21,
+      "sends": {
+        "method": "PUT",
+        "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/temperatureZone/3432576/heatSetpoint",
+        "body": {
+          "setpointMode": "PermanentOverride",
+          "heatSetpointValue": 21
+        }
+      }
+    },
+    {
+      "set": "z3432578_set",
+      "to": 19,
+      "sends": {
+        "method": "PUT",
+        "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/temperatureZone/3432578/heatSetpoint"
+      }
+    },
+    {
+      "set": "z3432578_schedule",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/temperatureZone/3432578/heatSetpoint",
+        "body": {
+          "setpointMode": "PermanentOverride",
+          "heatSetpointValue": 17
+        }
+      }
+    },
+    {
+      "set": "z3432576_schedule",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/temperatureZone/3432576/heatSetpoint",
+        "body": {
+          "setpointMode": "FollowSchedule"
+        }
+      }
+    },
+    {
+      "set": "y432522_mode",
+      "to": "Away",
+      "sends": {
+        "method": "PUT",
+        "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/temperatureControlSystem/3432522/mode",
+        "body": {
+          "systemMode": "Away",
+          "permanent": true
+        }
+      }
+    },
+    {
+      "set": "y432522_water_mode",
+      "to": "On",
+      "sends": {
+        "method": "PUT",
+        "url": "https://tccna.resideo.com/WebAPI/emea/api/v1/domesticHotWater/3933910/state",
+        "body": {
+          "mode": "PermanentOverride",
+          "state": "On"
+        }
+      }
+    }
+  ]
+}

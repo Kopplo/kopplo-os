@@ -2,19 +2,24 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-216 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+227 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [Adax heaters](../integrations/adax/README.md) | Internet | [Adax](https://www.home-assistant.io/integrations/adax/) | not yet |
+| [Airobot](../integrations/airobot/README.md) | At home | [Airobot](https://www.home-assistant.io/integrations/airobot/) | not yet |
+| [BSB-Lan (Brötje, Elco, Siemens)](../integrations/bsblan/README.md) | At home | [BSB-LAN](https://www.home-assistant.io/integrations/bsblan/) | not yet |
 | [CTC EcoZenith and EcoPart](../integrations/ctc_ecozenith/README.md) | At home | [ctc-ecozenith-hacs](https://github.com/mskorge/ctc-ecozenith-hacs), from the community | not yet |
 | [Daikin](../integrations/daikin/README.md) | At home | [Daikin AC](https://www.home-assistant.io/integrations/daikin/) | not yet |
+| [ebusd (Vaillant, Wolf, Kromschröder)](../integrations/ebusd/README.md) | At home | [ebusd](https://www.home-assistant.io/integrations/ebusd/) | not yet |
 | [EMS-ESP (Bosch, Buderus, Nefit, IVT)](../integrations/ems_esp/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
 | [Heatit WiFi6 thermostat](../integrations/heatit_wifi/README.md) | At home | [heatit_wifi6](https://github.com/mattik-gh/heatit_wifi6), from the community | not yet |
 | [HeishaMon (Panasonic Aquarea)](../integrations/heishamon/README.md) | At home | [heishamon-homeassistant](https://github.com/kamaradclimber/heishamon-homeassistant), from the community | not yet |
+| [Honeywell evohome](../integrations/evohome/README.md) | Internet | [Honeywell Total Connect Comfort (Europe)](https://www.home-assistant.io/integrations/evohome/) | not yet |
 | [iDM heat pumps](../integrations/idm_heatpump/README.md) | At home | [hacs-idm-heatpump](https://github.com/kodebach/hacs-idm-heatpump), from the community | not yet |
+| [Intergas InComfort](../integrations/incomfort/README.md) | At home | [Intergas gateway](https://www.home-assistant.io/integrations/incomfort/) | not yet |
 | [Lambda and Zewotherm heat pumps](../integrations/lambda_heat_pump/README.md) | At home | [lambda_heat_pumps](https://github.com/GuidoJeuken-6512/lambda_heat_pumps), from the community | not yet |
 | [LK floor heating](../integrations/lk_ics2/README.md) | At home | no counterpart | ICS.2 with eleven rooms |
 | [Luxtronik (alpha innotec, Novelan)](../integrations/luxtronik/README.md) | At home | [luxtronik](https://github.com/BenPru/luxtronik), from the community | not yet |
@@ -24,15 +29,20 @@
 | [Ngenic Tune](../integrations/ngenic_tune/README.md) | Internet | [ngenic-hass-platform](https://github.com/sfalkman/ngenic-hass-platform), from the community | not yet |
 | [NIBE S series](../integrations/nibe_s_series/README.md) | At home | [Nibe Heat Pump](https://www.home-assistant.io/integrations/nibe_heatpump/) | not yet |
 | [Nobø Energy Control](../integrations/nobo_hub/README.md) | At home | [Nobø Ecohub](https://www.home-assistant.io/integrations/nobo_hub/) | not yet |
+| [Ouman EH-800](../integrations/ouman_eh_800/README.md) | At home | [Ouman EH-800](https://www.home-assistant.io/integrations/ouman_eh_800/) | not yet |
 | [Stiebel Eltron and Tecalor](../integrations/stiebel_eltron/README.md) | At home | [STIEBEL ELTRON](https://www.home-assistant.io/integrations/stiebel_eltron/) | not yet |
+| [tado](../integrations/tado/README.md) | Internet | [Tado](https://www.home-assistant.io/integrations/tado/) | not yet |
 | [Thermia Genesis](../integrations/thermia_genesis/README.md) | At home | [thermiagenesis](https://github.com/JanJoh/thermiagenesis), from the community | not yet |
 
 ## Ventilation
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [Airzone](../integrations/airzone/README.md) | At home | [Airzone](https://www.home-assistant.io/integrations/airzone/) | not yet |
 | [Dantherm and Pluggit](../integrations/dantherm/README.md) | At home | [dantherm](https://github.com/Tvalley71/dantherm), from the community | not yet |
+| [Duco](../integrations/duco/README.md) | At home | [Duco](https://www.home-assistant.io/integrations/duco/) | not yet |
 | [Flexit](../integrations/flexit/README.md) | At home | [Flexit](https://www.home-assistant.io/integrations/flexit/) | not yet |
+| [Gree and brands made by Gree](../integrations/gree/README.md) | At home | [Gree Climate](https://www.home-assistant.io/integrations/gree/) | not yet |
 | [Komfovent](../integrations/komfovent/README.md) | At home | [hass-komfovent](https://github.com/lnagel/hass-komfovent), from the community | not yet |
 | [Nilan](../integrations/nilan/README.md) | At home | [nilan](https://github.com/veista/nilan), from the community | not yet |
 | [Swegon CASA](../integrations/swegon_casa/README.md) | At home | [swegon_modbus](https://github.com/majorfrog/swegon_modbus), from the community | not yet |
@@ -223,6 +233,7 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [FRITZ!Box smart home](../integrations/fritzbox/README.md) | At home | [FRITZ!SmartHome](https://www.home-assistant.io/integrations/fritzbox/) | not yet |
 | [Home Assistant](../integrations/home_assistant/README.md) | At home | no counterpart | not yet |
 | [IKEA DIRIGERA](../integrations/ikea_dirigera/README.md) | At home | [dirigera_platform](https://github.com/sanjoyg/dirigera_platform), from the community | not yet |
 | [myStrom Switch](../integrations/mystrom/README.md) | At home | [myStrom](https://www.home-assistant.io/integrations/mystrom/) | not yet |

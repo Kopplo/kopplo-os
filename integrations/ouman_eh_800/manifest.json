@@ -1,0 +1,48 @@
+{
+  "id": "ouman_eh_800",
+  "type": "integration",
+  "name": "Ouman EH-800",
+  "version": "1.0.0",
+  "description": "The Ouman EH-800 heating controller, common in Finland: outside, flow and room temperature, valve, heating curve, how it runs, and home or away.",
+  "category": "heating",
+  "countries": [
+    "FI",
+    "SE",
+    "EE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration ouman_eh_800",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Ouman",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

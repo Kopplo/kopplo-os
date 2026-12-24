@@ -1,0 +1,44 @@
+{
+  "id": "incomfort",
+  "type": "integration",
+  "name": "Intergas InComfort",
+  "version": "1.0.0",
+  "description": "Intergas boilers with an InComfort LAN2RF gateway: room and set temperature, boiler and hot water temperature, pressure, and what the boiler does.",
+  "category": "heating",
+  "countries": [
+    "NL",
+    "BE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration incomfort",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the gateway",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name, when it has one",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

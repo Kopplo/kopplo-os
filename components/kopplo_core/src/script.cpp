@@ -605,12 +605,17 @@ static bool from_base64(const std::string &s, std::string &out) {
 }
 
 // Many devices want what they are told signed or locked in one of these old ways.
-int Script::l_hash_(lua_State *L) {                    // kopplo.hash("sha256", data, [key]) -> bytes
+int Script::l_hash_(lua_State *L) {                    // kopplo.hash("sha256", data, [key], ["hex"]) -> bytes, or as text
   size_t n, k;
   const char *kind = luaL_checkstring(L, 1), *p = luaL_checklstring(L, 2, &n), *key = luaL_optlstring(L, 3, "", &k);
   if (n > 65536 || k > 1024) return luaL_error(L, "the text is too long");
-  const std::string out = self_(L)->core_.platform().hash(kind, std::string(p, n), std::string(key, k));
+  std::string out = self_(L)->core_.platform().hash(kind, std::string(p, n), std::string(key, k));
   if (out.empty()) return luaL_error(L, "the kind must be md5, sha1 or sha256");
+  if (std::string(luaL_optstring(L, 4, "")) == "hex") {          // as text, the way most devices want it
+    std::string text;
+    for (const unsigned char c : out) { text += "0123456789abcdef"[c >> 4]; text += "0123456789abcdef"[c & 15]; }
+    out.swap(text);
+  }
   lua_pushlstring(L, out.data(), out.size());
   return 1;
 }
@@ -652,8 +657,13 @@ int Script::l_base64_(lua_State *L) {
   static const char d[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   size_t n;
   auto *p = reinterpret_cast<const unsigned char *>(luaL_checklstring(L, 1, &n));
-  if (n > 4096) return luaL_error(L, "the text is too long");
+  if (n > 8192) return luaL_error(L, "the text is too long");
   std::string o;
+  if (lua_toboolean(L, 2)) {                                    // base64(text, true): back again, or nil
+    if (from_base64(std::string(reinterpret_cast<const char *>(p), n), o)) lua_pushlstring(L, o.data(), o.size());
+    else lua_pushnil(L);
+    return 1;
+  }
   for (size_t i = 0; i < n; i += 3) {
     uint32_t v = p[i] << 16 | (i + 1 < n ? p[i + 1] << 8 : 0) | (i + 2 < n ? p[i + 2] : 0);
     o += d[v >> 18];

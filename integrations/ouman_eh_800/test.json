@@ -1,0 +1,133 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "user": "admin",
+    "password": "p"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/update?S_135_85=1;S_222_85=1;",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/update?S_59_85=0;",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/update?@_S_65_85=15;",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/update?@_S_63_85=30;",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/update?@_S_61_85=45;",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/update?@_S_55_85=70;",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/update?@_S_54_85=15;",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/update?@_S_134_85=1.5;",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/request?",
+      "body": "request?S_227_85=-13.3;S_259_85=39.1;S_272_85=1;S_261_111=off,error;S_261_85=0.0;S_54_85=12.0;S_55_85=76.0;S_61_85=40.0;S_63_85=28.0;S_65_85=10.0;S_59_85=5;S_135_85=2;S_275_85=13.9;S_134_85=0.0;S_1000_0=Shut down;"
+    },
+    {
+      "url": "http://192.168.1.50/update?",
+      "body": "update?ok=1;"
+    }
+  ],
+  "expect": {
+    "outside": -13.3,
+    "flow": 39.1,
+    "mode": "Off",
+    "home": "Off",
+    "adjust": 0,
+    "curve_cold": 40,
+    "status": "Shut down"
+  },
+  "changes": [
+    {
+      "set": "adjust",
+      "to": 1.5,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/update?@_S_134_85=1.5;"
+      }
+    },
+    {
+      "set": "flow_lowest",
+      "to": 15,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/update?@_S_54_85=15;"
+      }
+    },
+    {
+      "set": "flow_highest",
+      "to": 70,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/update?@_S_55_85=70;"
+      }
+    },
+    {
+      "set": "curve_cold",
+      "to": 45,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/update?@_S_61_85=45;"
+      }
+    },
+    {
+      "set": "curve_zero",
+      "to": 30,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/update?@_S_63_85=30;"
+      }
+    },
+    {
+      "set": "curve_mild",
+      "to": 15,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/update?@_S_65_85=15;"
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Automatic",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/update?S_59_85=0;"
+      }
+    },
+    {
+      "set": "home",
+      "to": "Away",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/update?S_135_85=1;S_222_85=1;"
+      }
+    }
+  ]
+}

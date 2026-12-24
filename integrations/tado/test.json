@@ -1,0 +1,456 @@
+{
+  "settings": {
+    "hold": "Until you change it"
+  },
+  "seconds": 120,
+  "answers": [
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234/presenceLock",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234/zones/3/overlay",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234/zones/2/overlay",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234/zones/1/overlay",
+      "method": "DELETE",
+      "body": {}
+    },
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234/zones/1/overlay",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://login.tado.com/oauth2/device_authorize",
+      "method": "POST",
+      "body": {
+        "device_code": "ABCD",
+        "expires_in": 300,
+        "interval": 5,
+        "user_code": "TEST",
+        "verification_uri": "https://login.tado.com/oauth2/device",
+        "verification_uri_complete": "https://login.tado.com/oauth2/device?user_code=TEST"
+      }
+    },
+    {
+      "url": "https://login.tado.com/oauth2/token",
+      "method": "POST",
+      "body": {
+        "access_token": "a",
+        "refresh_token": "r",
+        "expires_in": 599,
+        "token_type": "Bearer"
+      }
+    },
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234/zoneStates",
+      "body": {
+        "zoneStates": {
+          "1": {
+            "tadoMode": "HOME",
+            "geolocationOverride": false,
+            "geolocationOverrideDisableTime": null,
+            "preparation": null,
+            "setting": {
+              "type": "HEATING",
+              "power": "ON",
+              "temperature": {
+                "celsius": 20.5,
+                "fahrenheit": 68.9
+              }
+            },
+            "overlayType": "MANUAL",
+            "overlay": {
+              "type": "MANUAL",
+              "setting": {
+                "type": "HEATING",
+                "power": "ON",
+                "temperature": {
+                  "celsius": 20.5,
+                  "fahrenheit": 68.9
+                }
+              },
+              "termination": {
+                "type": "MANUAL",
+                "typeSkillBasedApp": "MANUAL",
+                "projectedExpiry": null
+              }
+            },
+            "openWindow": null,
+            "nextScheduleChange": {
+              "start": "2020-03-10T17:00:00Z",
+              "setting": {
+                "type": "HEATING",
+                "power": "ON",
+                "temperature": {
+                  "celsius": 21.0,
+                  "fahrenheit": 69.8
+                }
+              }
+            },
+            "nextTimeBlock": {
+              "start": "2020-03-10T17:00:00.000Z"
+            },
+            "link": {
+              "state": "ONLINE"
+            },
+            "activityDataPoints": {
+              "heatingPower": {
+                "type": "PERCENTAGE",
+                "percentage": 0.0,
+                "timestamp": "2020-03-10T07:47:45.978Z"
+              }
+            },
+            "sensorDataPoints": {
+              "insideTemperature": {
+                "celsius": 20.65,
+                "fahrenheit": 69.17,
+                "timestamp": "2020-03-10T07:44:11.947Z",
+                "type": "TEMPERATURE",
+                "precision": {
+                  "celsius": 0.1,
+                  "fahrenheit": 0.1
+                }
+              },
+              "humidity": {
+                "type": "PERCENTAGE",
+                "percentage": 45.2,
+                "timestamp": "2020-03-10T07:44:11.947Z"
+              }
+            }
+          },
+          "2": {
+            "tadoMode": "HOME",
+            "geolocationOverride": false,
+            "geolocationOverrideDisableTime": null,
+            "preparation": null,
+            "setting": {
+              "type": "HOT_WATER",
+              "power": "ON",
+              "temperature": {
+                "celsius": 65.0,
+                "fahrenheit": 149.0
+              }
+            },
+            "overlayType": null,
+            "overlay": null,
+            "openWindow": null,
+            "nextScheduleChange": {
+              "start": "2020-03-10T22:00:00Z",
+              "setting": {
+                "type": "HOT_WATER",
+                "power": "OFF",
+                "temperature": null
+              }
+            },
+            "nextTimeBlock": {
+              "start": "2020-03-10T22:00:00.000Z"
+            },
+            "link": {
+              "state": "ONLINE"
+            },
+            "activityDataPoints": {},
+            "sensorDataPoints": {}
+          },
+          "3": {
+            "tadoMode": "HOME",
+            "sensorDataPoints": {
+              "insideTemperature": {
+                "fahrenheit": 76.57,
+                "timestamp": "2020-03-05T03:57:38.850Z",
+                "celsius": 24.76,
+                "type": "TEMPERATURE",
+                "precision": {
+                  "fahrenheit": 0.1,
+                  "celsius": 0.1
+                }
+              },
+              "humidity": {
+                "timestamp": "2020-03-05T03:57:38.850Z",
+                "percentage": 60.9,
+                "type": "PERCENTAGE"
+              }
+            },
+            "link": {
+              "state": "ONLINE"
+            },
+            "openWindow": null,
+            "geolocationOverride": false,
+            "geolocationOverrideDisableTime": null,
+            "overlay": {
+              "termination": {
+                "typeSkillBasedApp": "TADO_MODE",
+                "projectedExpiry": null,
+                "type": "TADO_MODE"
+              },
+              "setting": {
+                "fanSpeed": "AUTO",
+                "type": "AIR_CONDITIONING",
+                "mode": "COOL",
+                "power": "ON",
+                "temperature": {
+                  "fahrenheit": 64.0,
+                  "celsius": 17.78
+                }
+              },
+              "type": "MANUAL"
+            },
+            "activityDataPoints": {
+              "acPower": {
+                "timestamp": "2020-03-05T04:01:07.162Z",
+                "type": "POWER",
+                "value": "ON"
+              }
+            },
+            "nextTimeBlock": {
+              "start": "2020-03-05T08:00:00.000Z"
+            },
+            "preparation": null,
+            "overlayType": "MANUAL",
+            "nextScheduleChange": null,
+            "setting": {
+              "fanSpeed": "AUTO",
+              "type": "AIR_CONDITIONING",
+              "mode": "COOL",
+              "power": "ON",
+              "temperature": {
+                "fahrenheit": 64.0,
+                "celsius": 17.78
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234/zones",
+      "body": [
+        {
+          "deviceTypes": [
+            "WR02"
+          ],
+          "type": "HEATING",
+          "reportAvailable": false,
+          "dazzleMode": {
+            "enabled": true,
+            "supported": true
+          },
+          "name": "Baseboard Heater",
+          "supportsDazzle": true,
+          "id": 1,
+          "devices": [
+            {
+              "deviceType": "WR02",
+              "serialNo": "WR4",
+              "connectionState": {
+                "value": true,
+                "timestamp": "2020-03-23T18:30:07.377Z"
+              }
+            }
+          ],
+          "dateCreated": "2019-11-28T15:58:48.968Z",
+          "dazzleEnabled": true
+        },
+        {
+          "type": "HOT_WATER",
+          "reportAvailable": false,
+          "deviceTypes": [
+            "WR02"
+          ],
+          "devices": [
+            {
+              "connectionState": {
+                "value": true,
+                "timestamp": "2020-03-23T18:30:07.377Z"
+              },
+              "deviceType": "WR02",
+              "serialNo": "WR4"
+            }
+          ],
+          "dazzleEnabled": true,
+          "dateCreated": "2019-11-28T15:58:48.968Z",
+          "name": "Water Heater",
+          "dazzleMode": {
+            "enabled": true,
+            "supported": true
+          },
+          "id": 2,
+          "supportsDazzle": true
+        },
+        {
+          "dazzleMode": {
+            "supported": true,
+            "enabled": true
+          },
+          "name": "Air Conditioning",
+          "id": 3,
+          "supportsDazzle": true,
+          "devices": [
+            {
+              "deviceType": "WR02",
+              "serialNo": "WR4",
+              "connectionState": {
+                "timestamp": "2020-03-23T18:30:07.377Z",
+                "value": true
+              }
+            }
+          ],
+          "dazzleEnabled": true,
+          "dateCreated": "2019-11-28T15:58:48.968Z",
+          "openWindowDetection": {
+            "timeoutInSeconds": 900,
+            "enabled": true,
+            "supported": true
+          },
+          "deviceTypes": [
+            "WR02"
+          ],
+          "reportAvailable": false,
+          "type": "AIR_CONDITIONING"
+        }
+      ]
+    },
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234/state",
+      "body": {
+        "presence": "HOME",
+        "presenceLocked": false
+      }
+    },
+    {
+      "url": "https://my.tado.com/api/v2/homes/1234",
+      "body": {
+        "id": 1234,
+        "name": "My Home",
+        "generation": "PRE_LINE_X"
+      }
+    },
+    {
+      "url": "https://my.tado.com/api/v2/me",
+      "body": {
+        "id": "1",
+        "homes": [
+          {
+            "id": 1234,
+            "name": "My Home"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "z1_temperature": 20.65,
+    "z1_humidity": 45.2,
+    "z1_set": 20.5,
+    "z1_mode": "On",
+    "z2_mode": "Schedule",
+    "z2_set": 65,
+    "z3_mode": "Cool",
+    "z3_temperature": 24.76,
+    "presence": "Home"
+  },
+  "changes": [
+    {
+      "set": "z1_set",
+      "to": 21.5,
+      "sends": {
+        "method": "PUT",
+        "url": "https://my.tado.com/api/v2/homes/1234/zones/1/overlay",
+        "body": {
+          "setting": {
+            "type": "HEATING",
+            "power": "ON",
+            "temperature": {
+              "celsius": 21.5
+            }
+          },
+          "termination": {
+            "type": "MANUAL"
+          }
+        }
+      }
+    },
+    {
+      "set": "z1_mode",
+      "to": "Schedule",
+      "sends": {
+        "method": "DELETE",
+        "url": "https://my.tado.com/api/v2/homes/1234/zones/1/overlay"
+      }
+    },
+    {
+      "set": "z2_mode",
+      "to": "Off",
+      "sends": {
+        "method": "PUT",
+        "url": "https://my.tado.com/api/v2/homes/1234/zones/2/overlay",
+        "body": {
+          "setting": {
+            "type": "HOT_WATER",
+            "power": "OFF"
+          }
+        }
+      }
+    },
+    {
+      "set": "z2_set",
+      "to": 55,
+      "sends": {
+        "method": "PUT",
+        "url": "https://my.tado.com/api/v2/homes/1234/zones/2/overlay"
+      }
+    },
+    {
+      "set": "z3_mode",
+      "to": "Heat",
+      "sends": {
+        "method": "PUT",
+        "url": "https://my.tado.com/api/v2/homes/1234/zones/3/overlay",
+        "body": {
+          "termination": {
+            "type": "MANUAL"
+          }
+        }
+      }
+    },
+    {
+      "set": "z3_set",
+      "to": 22,
+      "sends": {
+        "method": "PUT",
+        "url": "https://my.tado.com/api/v2/homes/1234/zones/3/overlay",
+        "body": {
+          "setting": {
+            "power": "ON",
+            "fanSpeed": "AUTO",
+            "mode": "COOL",
+            "type": "AIR_CONDITIONING",
+            "temperature": {
+              "celsius": 22
+            }
+          }
+        }
+      }
+    },
+    {
+      "set": "presence",
+      "to": "Away",
+      "sends": {
+        "method": "PUT",
+        "url": "https://my.tado.com/api/v2/homes/1234/presenceLock",
+        "body": {
+          "homePresence": "AWAY"
+        }
+      }
+    }
+  ]
+}

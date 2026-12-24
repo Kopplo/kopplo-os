@@ -1,0 +1,51 @@
+{
+  "id": "fritzbox",
+  "type": "integration",
+  "name": "FRITZ!Box smart home",
+  "version": "1.0.0",
+  "description": "Smart home devices at an AVM FRITZ!Box (DECT and Zigbee): plugs with metering, radiator thermostats, lamps, blinds, door sensors and buttons, read and controlled.",
+  "category": "home",
+  "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "IT",
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration fritzbox",
+  "api": 7,
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the FRITZ!Box",
+      "type": "text",
+      "default": "fritz.box",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

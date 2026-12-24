@@ -243,7 +243,7 @@ def main():
     a = a.parse_args()
     wrong = []
     lines = pathlib.Path(a.values).read_text("utf-8").splitlines() if a.values else []
-    values = {k: v for l in lines for k, v in json.loads(l).items()}
+    values = {k: v for l in lines for k, v in (json.loads(l) or {}).items()}
     all = packages(wrong, values, not a.check)
     made, file = catalog(all), ROOT / "docs/integrations.md"
     if a.check:

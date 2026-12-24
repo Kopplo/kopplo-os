@@ -1,0 +1,46 @@
+{
+  "id": "evohome",
+  "type": "integration",
+  "name": "Honeywell evohome",
+  "version": "1.0.0",
+  "description": "Honeywell Home and Resideo evohome, Round and T87RF in Europe: temperature and set temperature of each zone, hot water, and how the system runs.",
+  "category": "heating",
+  "countries": [
+    "GB",
+    "NL",
+    "BE",
+    "DE",
+    "IE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration evohome",
+  "api": 3,
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "tccna.resideo.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "user",
+      "label": "E-mail",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 180,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

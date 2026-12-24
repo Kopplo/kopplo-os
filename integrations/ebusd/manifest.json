@@ -1,0 +1,52 @@
+{
+  "id": "ebusd",
+  "type": "integration",
+  "name": "ebusd (Vaillant, Wolf, Kromschröder)",
+  "version": "1.0.0",
+  "description": "Boilers, heat pumps and ventilation on an eBUS, such as Vaillant and Wolf, through an ebusd that you run: every value it knows, and the numbers you want to change.",
+  "category": "heating",
+  "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration ebusd",
+  "api": 7,
+  "memory_kb": 384,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of ebusd, with the port of its HTTP service",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "circuits",
+      "label": "Circuits, with commas between, such as bai,700",
+      "type": "text"
+    },
+    {
+      "key": "only",
+      "label": "Only these values, with commas between",
+      "type": "text"
+    },
+    {
+      "key": "change",
+      "label": "Numbers to be changed, as circuit.name:lowest:highest",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

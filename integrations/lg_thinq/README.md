@@ -6,9 +6,9 @@
 
 ## What you get
 
-**You can read:** In contact, State, Remote control allowed, Number of washes, Time left (min), Temperature (°C), Humidity (%), Total pollution, PM10 (µg/m³), PM2.5 (µg/m³), PM1 (µg/m³), Used time, Filter lifetime.
+**You can read:** In contact, Number of washes, State, Remote control allowed, Time left (min), Total pollution, PM10 (µg/m³), PM2.5 (µg/m³), PM1 (µg/m³), Humidity (%), Temperature (°C), Used time, Filter lifetime.
 
-**You can change:** Rotate up down (on and off), Rotate left right (on and off), Set temperature (18 to 30 °C), Mode (Air clean, Cool, Air dry), Monitoring enabled (On working, Always), Fan (Low, Mid, High, Auto), On (on and off), Power save enabled (on and off), Set humidity (30 to 70 %).
+**You can change:** Monitoring enabled (On working, Always), Set temperature (18 to 30 °C), Rotate left right (on and off), Rotate up down (on and off), Mode (Air clean, Cool, Air dry), Fan (Low, Mid, High, Auto), On (on and off), Power save enabled (on and off), Set humidity (30 to 70 %).
 
 **An idea:** Get a message when the machine is ready.
 

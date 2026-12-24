@@ -1,0 +1,37 @@
+{
+  "id": "airzone",
+  "type": "integration",
+  "name": "Airzone",
+  "version": "1.0.0",
+  "description": "Airzone zoned heating and cooling on the home network: temperature, humidity and set temperature of each zone, on and off, and heating, cooling or fan for the system.",
+  "category": "ventilation",
+  "countries": [
+    "ES",
+    "PT",
+    "IT",
+    "FR"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration airzone",
+  "api": 3,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Airzone webserver",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

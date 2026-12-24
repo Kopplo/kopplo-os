@@ -1,0 +1,58 @@
+{
+  "id": "bsblan",
+  "type": "integration",
+  "name": "BSB-Lan (Brötje, Elco, Siemens)",
+  "version": "1.0.0",
+  "description": "Heating controllers with a BSB-LAN adapter, such as Brötje, Elco, Baxi and Atlantic with Siemens inside: room and hot water, their set temperatures and modes, outside temperature.",
+  "category": "heating",
+  "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "IT",
+    "FR"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration bsblan",
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the BSB-LAN adapter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name, when it has one",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret"
+    },
+    {
+      "key": "passkey",
+      "label": "Passkey, when it has one",
+      "type": "secret"
+    },
+    {
+      "key": "second",
+      "label": "Heating circuit 2 as well",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "now": 1798095600,
+  "settings": {
+    "address": "192.168.1.50:8889",
+    "circuits": "",
+    "only": "",
+    "change": "bai.FlowTemp:20:70"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8889/data",
+      "body": {
+        "global": {
+          "version": "24.1.0",
+          "updatecheck": "OK",
+          "signal": 1,
+          "reconnects": 0,
+          "symbolrate": 65,
+          "messages": 283,
+          "lastup": 1798095600
+        },
+        "bai": {
+          "messages": {
+            "FlowTemp": {
+              "name": "FlowTemp",
+              "passive": false,
+              "write": false,
+              "lastup": 1798095590,
+              "qq": 49,
+              "zz": 8,
+              "fields": {
+                "temp": {
+                  "value": 44.56,
+                  "unit": "°C",
+                  "comment": "flow temperature"
+                },
+                "sensor": {
+                  "value": "ok"
+                }
+              }
+            },
+            "WaterPressure": {
+              "name": "WaterPressure",
+              "lastup": 1798095590,
+              "fields": {
+                "press": {
+                  "value": 1.6,
+                  "unit": "bar"
+                },
+                "sensor": {
+                  "value": "ok"
+                }
+              }
+            },
+            "Unknown": {
+              "name": "Unknown",
+              "lastup": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "signal": true,
+    "bai_flowtemp": 44.56,
+    "bai_waterpressure": 1.6
+  },
+  "changes": [
+    {
+      "set": "bai_flowtemp",
+      "to": 50,
+      "text": "write -c bai FlowTemp 50"
+    }
+  ],
+  "talk": {
+    "write": "done\\n\\n"
+  }
+}

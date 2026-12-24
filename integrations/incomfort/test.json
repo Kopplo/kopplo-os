@@ -1,0 +1,59 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/data.json?heater=0&thermostat=0&setpoint=160",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/data.json?heater=0",
+      "body": {
+        "nodenr": 200,
+        "displ_code": 102,
+        "IO": 10,
+        "ch_temp_lsb": 206,
+        "ch_temp_msb": 13,
+        "tap_temp_lsb": 205,
+        "tap_temp_msb": 11,
+        "ch_pressure_lsb": 186,
+        "ch_pressure_msb": 0,
+        "room_temp_1_lsb": 94,
+        "room_temp_1_msb": 8,
+        "room_temp_set_1_lsb": 8,
+        "room_temp_set_1_msb": 7,
+        "room_set_ovr_1_lsb": 8,
+        "room_set_ovr_1_msb": 7,
+        "room_temp_2_lsb": 255,
+        "room_temp_2_msb": 127,
+        "room_temp_set_2_lsb": 255,
+        "room_temp_set_2_msb": 127,
+        "room_set_ovr_2_lsb": 0,
+        "room_set_ovr_2_msb": 0,
+        "rf_message_rssi": 30
+      }
+    }
+  ],
+  "expect": {
+    "flow": 35.34,
+    "pressure": 1.86,
+    "status": "Heating",
+    "burning": true,
+    "pump": true,
+    "tapping": false,
+    "r1_temperature": 21.42,
+    "r1_set": 18
+  },
+  "changes": [
+    {
+      "set": "r1_set",
+      "to": 21,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/data.json?heater=0&thermostat=0&setpoint=160"
+      }
+    }
+  ]
+}

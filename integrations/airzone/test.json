@@ -1,0 +1,131 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:3000/api/v1/hvac",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:3000/api/v1/hvac",
+      "method": "POST",
+      "body": {
+        "systems": [
+          {
+            "data": [
+              {
+                "systemID": 1,
+                "zoneID": 1,
+                "name": "Living room",
+                "on": 1,
+                "maxTemp": 30,
+                "minTemp": 15,
+                "setpoint": 21.5,
+                "roomTemp": 20.8,
+                "modes": [
+                  1,
+                  4,
+                  2,
+                  3,
+                  5
+                ],
+                "mode": 3,
+                "speed": 0,
+                "coldStages": 1,
+                "coldStage": 1,
+                "heatStages": 1,
+                "heatStage": 1,
+                "humidity": 41,
+                "units": 0,
+                "errors": [],
+                "air_demand": 1,
+                "floor_demand": 0
+              },
+              {
+                "systemID": 1,
+                "zoneID": 2,
+                "name": "Bedroom",
+                "on": 0,
+                "maxTemp": 30,
+                "minTemp": 15,
+                "setpoint": 19,
+                "roomTemp": 19.4,
+                "mode": 3,
+                "humidity": 43,
+                "units": 0,
+                "errors": [],
+                "air_demand": 0,
+                "floor_demand": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "s1z1_temperature": 20.8,
+    "s1z1_set": 21.5,
+    "s1z1_mode": "Heat",
+    "s1z1_on": true,
+    "s1z2_on": false,
+    "s1z2_humidity": 43
+  },
+  "changes": [
+    {
+      "set": "s1z1_set",
+      "to": 22,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:3000/api/v1/hvac",
+        "body": {
+          "systemID": 1,
+          "zoneID": 1,
+          "setpoint": 22
+        }
+      }
+    },
+    {
+      "set": "s1z1_mode",
+      "to": "Cool",
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:3000/api/v1/hvac",
+        "body": {
+          "mode": 2
+        }
+      }
+    },
+    {
+      "set": "s1z2_on",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:3000/api/v1/hvac",
+        "body": {
+          "zoneID": 2,
+          "on": 1
+        }
+      }
+    },
+    {
+      "set": "s1z1_on",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:3000/api/v1/hvac"
+      }
+    },
+    {
+      "set": "s1z2_set",
+      "to": 20,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50:3000/api/v1/hvac"
+      }
+    }
+  ]
+}

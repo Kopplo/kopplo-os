@@ -1,0 +1,40 @@
+{
+  "id": "tado",
+  "type": "integration",
+  "name": "tado",
+  "version": "1.0.0",
+  "description": "tado thermostats, radiator knobs, hot water and air conditioning (V2, V3, V3+ and X): room temperature, humidity, how much it heats, set temperature, schedule, and home or away.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration tado",
+  "api": 3,
+  "memory_kb": 384,
+  "permissions": {
+    "hosts": [
+      "login.tado.com",
+      "my.tado.com",
+      "hops.tado.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "hold",
+      "label": "A change lasts",
+      "type": "select",
+      "options": [
+        "Until the next time in the schedule",
+        "Until you change it"
+      ],
+      "default": "Until the next time in the schedule"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}
