@@ -1105,13 +1105,14 @@ static void test_screen_api() {
   CHECK(call("GET", "/api/packages").status == 401 && call("POST", "/api/check", R"({"password":"long enough"})").status == 401);
   on_screen = true;
   // What the hub knows is suggested, until there is a value.
-  std::string own = simple(f, "kopplo.entity{key='t', name='T', class='temperature'}", R"("settings":[{"key":"lat","label":"lat","type":"number","suggest":"latitude"},{"key":"zone","label":"zone","type":"select","options":["DE-LU","SE3","FR"],"suggest":"country"},{"key":"area","label":"area","type":"select","options":["SE1","SE2"],"suggest":"country"},{"key":"from","label":"from","type":"entity","class":"temperature"},{"key":"to","label":"to","type":"text"}])");
+  std::string own = simple(f, "kopplo.entity{key='t', name='T', class='temperature'}", R"("settings":[{"key":"lat","label":"lat","type":"number","suggest":"latitude"},{"key":"zone","label":"zone","type":"select","options":["DE-LU","SE3","FR"],"suggest":"country"},{"key":"area","label":"area","type":"select","options":["SE1","SE2"],"suggest":"country"},{"key":"from","label":"from","type":"entity","required":true,"class":"temperature"},{"key":"to","label":"to","type":"text"}])");
+  CHECK(call("POST", "/api/packages", simple(f, "kopplo.entity{key='t', name='T', class='temperature'}", "", "1.0.0", "heat")).status == 200);
   CHECK(call("POST", "/api/packages", own).status == 200);
   CHECK(call("GET", "/api/packages/demo").body.find("\"suggested\":45") == std::string::npos);
   call("PUT", "/api/hub", R"({"country":"LU","latitude":45.76,"longitude":4.8})");
   std::string s = call("GET", "/api/packages/demo").body;
   CHECK(s[0] == '{');
-  CHECK_HAS(s, "\"suggested\":45.76"); CHECK_HAS(s, "\"suggested\":\"DE-LU\""); CHECK_HAS(s, "\"suggested\":\"demo.t\"");
+  CHECK_HAS(s, "\"suggested\":45.76"); CHECK_HAS(s, "\"suggested\":\"DE-LU\""); CHECK_HAS(s, "\"suggested\":\"heat.t\"");
   call("PUT", "/api/hub", R"({"country":"SE"})");
   s = call("GET", "/api/packages/demo").body;
   CHECK_HAS(s, "\"suggested\":\"SE3\""); CHECK(s.find("\"suggested\":\"SE1") == std::string::npos);
