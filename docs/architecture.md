@@ -24,7 +24,7 @@ Several automations and programs may control the same value, and the last one wi
 
 ## Questions to devices
 
-`Lanes` holds the work for the network: one thing at a time for each device, up to four devices side by side, and orders before routine readings. A device that is slow or gone holds up nobody but itself. When too much waits, a reading is refused and the package tries again at its next round; there is extra room for orders.
+`Lanes` holds the work for the network: one thing at a time for each device, three web requests and three with Modbus side by side, and orders before routine readings. A device that is slow or gone holds up nobody but itself. When too much waits, a reading is refused and the package tries again at its next round; there is extra room for orders.
 
 `Journal` keeps what went wrong over a restart: the last 120 faults, the same one only counted, and for each package how many answers came in the last 24 hours and how long they took. It is shown under Settings, Log, and an AI can read it. It goes to the flash at most every ten minutes.
 
