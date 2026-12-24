@@ -18,4 +18,4 @@ In an automation, choose the action *Change something*, then *Send to the phone*
 
 ## Compared with Home Assistant
 
-Home Assistant's *ntfy* integration also sends with priority, pictures and links, and to several topics. Add this integration again for another topic.
+Home Assistant's *ntfy* integration also sends with priority, pictures and links, and to several topics. Press **Add another** on its card for another topic.

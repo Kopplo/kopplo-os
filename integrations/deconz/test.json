@@ -1,0 +1,337 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/ABC123/groups/1/scenes/1/recall",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/groups/1/action",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/sensors/6/config",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/lights/3/state",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/lights/2/state",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/lights/1/state",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api",
+      "method": "POST",
+      "body": [
+        {
+          "success": {
+            "username": "ABC123"
+          }
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/lights",
+      "body": {
+        "1": {
+          "name": "Lamp",
+          "type": "Extended color light",
+          "hascolor": true,
+          "modelid": "TRADFRI",
+          "uniqueid": "00:0b:57:ff:fe:9a:46:ab-01",
+          "state": {
+            "on": true,
+            "bri": 255,
+            "ct": 370,
+            "reachable": true
+          }
+        },
+        "2": {
+          "name": "Blind",
+          "type": "Window covering device",
+          "uniqueid": "00:0b:57:ff:fe:9a:46:ac-01",
+          "state": {
+            "lift": 20,
+            "open": true,
+            "reachable": true
+          }
+        },
+        "3": {
+          "name": "Door",
+          "type": "Door Lock",
+          "uniqueid": "00:0b:57:ff:fe:9a:46:ad-01",
+          "state": {
+            "on": true,
+            "reachable": true
+          }
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/sensors",
+      "body": {
+        "1": {
+          "name": "Daylight",
+          "type": "Daylight",
+          "state": {
+            "status": 170
+          }
+        },
+        "2": {
+          "name": "Bath",
+          "type": "ZHATemperature",
+          "modelid": "lumi.weather",
+          "uniqueid": "00:15:8d:00:02:45:dc:53-01-0402",
+          "config": {
+            "battery": 95,
+            "reachable": true
+          },
+          "state": {
+            "temperature": 2143
+          }
+        },
+        "3": {
+          "name": "Bath",
+          "type": "ZHAHumidity",
+          "uniqueid": "00:15:8d:00:02:45:dc:53-01-0405",
+          "config": {
+            "battery": 95,
+            "reachable": true
+          },
+          "state": {
+            "humidity": 5510
+          }
+        },
+        "4": {
+          "name": "Hall",
+          "type": "ZHALightLevel",
+          "uniqueid": "00:15:8d:00:02:45:dc:54-01-0400",
+          "config": {
+            "reachable": true
+          },
+          "state": {
+            "lightlevel": 20001
+          }
+        },
+        "5": {
+          "name": "Remote",
+          "type": "ZHASwitch",
+          "uniqueid": "00:15:8d:00:02:45:dc:55-01-1000",
+          "config": {
+            "battery": 80
+          },
+          "state": {
+            "buttonevent": 1002
+          }
+        },
+        "6": {
+          "name": "Radiator",
+          "type": "ZHAThermostat",
+          "uniqueid": "00:15:8d:00:02:45:dc:56-01-0201",
+          "config": {
+            "battery": 60,
+            "heatsetpoint": 2100,
+            "mode": "auto",
+            "locked": false,
+            "reachable": true
+          },
+          "state": {
+            "temperature": 1980,
+            "valve": 51
+          }
+        },
+        "7": {
+          "name": "Plug",
+          "type": "ZHAConsumption",
+          "uniqueid": "00:15:8d:00:02:45:dc:57-01-0702",
+          "config": {
+            "reachable": true
+          },
+          "state": {
+            "consumption": 12345
+          }
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/groups",
+      "body": {
+        "1": {
+          "name": "Living room",
+          "lights": [
+            "1"
+          ],
+          "state": {
+            "any_on": true
+          },
+          "scenes": [
+            {
+              "id": "1",
+              "name": "Evening"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/ABC123/config",
+      "body": {
+        "websocketport": 443,
+        "name": "Phoscon"
+      }
+    }
+  ],
+  "expect": {
+    "l1": true,
+    "l1_level": 100,
+    "l1_white": 2700,
+    "l2_position": 80,
+    "l3_locked": true,
+    "s2_temperature": 21.43,
+    "s3_humidity": 55.1,
+    "s2_battery": 95,
+    "s4_light": 100,
+    "s5_button": "1002",
+    "s6_target": 21,
+    "s6_valve": 20,
+    "s6_temperature": 19.8,
+    "s7_energy": 12.345,
+    "g1": true
+  },
+  "changes": [
+    {
+      "set": "l1",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/lights/1/state",
+        "body": {
+          "on": false
+        }
+      }
+    },
+    {
+      "set": "l1_level",
+      "to": 50,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/lights/1/state",
+        "body": {
+          "on": true,
+          "bri": 127
+        }
+      }
+    },
+    {
+      "set": "l1_white",
+      "to": 4000,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/lights/1/state",
+        "body": {
+          "ct": 250
+        }
+      }
+    },
+    {
+      "set": "l2_position",
+      "to": 30,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/lights/2/state",
+        "body": {
+          "lift": 70
+        }
+      }
+    },
+    {
+      "set": "l2_stop",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/lights/2/state",
+        "body": {
+          "stop": true
+        }
+      }
+    },
+    {
+      "set": "l3_locked",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/lights/3/state",
+        "body": {
+          "on": true
+        }
+      }
+    },
+    {
+      "set": "s6_target",
+      "to": 22.5,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/sensors/6/config",
+        "body": {
+          "heatsetpoint": 2250
+        }
+      }
+    },
+    {
+      "set": "s6_mode",
+      "to": "heat",
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/sensors/6/config",
+        "body": {
+          "mode": "heat"
+        }
+      }
+    },
+    {
+      "set": "s6_child",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/sensors/6/config",
+        "body": {
+          "locked": true
+        }
+      }
+    },
+    {
+      "set": "g1",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/groups/1/action",
+        "body": {
+          "on": false
+        }
+      }
+    },
+    {
+      "set": "g1_scene",
+      "to": "Evening",
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/ABC123/groups/1/scenes/1/recall"
+      }
+    }
+  ]
+}

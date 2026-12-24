@@ -1,0 +1,84 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "talk": {
+    "{\"cmd\":\"listlocations\"}": "{\"cmd\": \"listlocations\", \"data\": [{\"id\": 1, \"name\": \"Kitchen\"}]}\n",
+    "{\"cmd\":\"listactions\"}": "{\"cmd\": \"listactions\", \"data\": [{\"id\": 1, \"name\": \"Evening\", \"type\": 0, \"location\": 1, \"value1\": 0}, {\"id\": 2, \"name\": \"Lamp\", \"type\": 1, \"location\": 1, \"value1\": 100}, {\"id\": 3, \"name\": \"Spots\", \"type\": 2, \"location\": 1, \"value1\": 40}, {\"id\": 4, \"name\": \"Blind\", \"type\": 4, \"location\": 1, \"value1\": 100}, {\"id\": 5, \"name\": \"Fan\", \"type\": 3, \"location\": 1, \"value1\": 0}]}\n{\"event\": \"listactions\", \"data\": [{\"id\": 5, \"value1\": 66}]}\n"
+  },
+  "expect": {
+    "a2": true,
+    "a3": true,
+    "a3_level": 40,
+    "a4": true,
+    "a5": 66
+  },
+  "changes": [
+    {
+      "set": "a1",
+      "to": true,
+      "says": {
+        "cmd": "executeactions",
+        "id": 1,
+        "value1": 100
+      }
+    },
+    {
+      "set": "a2",
+      "to": false,
+      "says": {
+        "id": 2,
+        "value1": 0
+      }
+    },
+    {
+      "set": "a3",
+      "to": true,
+      "says": {
+        "id": 3,
+        "value1": 254
+      }
+    },
+    {
+      "set": "a3_level",
+      "to": 70,
+      "says": {
+        "id": 3,
+        "value1": 70
+      }
+    },
+    {
+      "set": "a5",
+      "to": 33,
+      "says": {
+        "id": 5,
+        "value1": 33
+      }
+    },
+    {
+      "set": "a4_up",
+      "to": true,
+      "says": {
+        "id": 4,
+        "value1": 255
+      }
+    },
+    {
+      "set": "a4_down",
+      "to": true,
+      "says": {
+        "id": 4,
+        "value1": 254
+      }
+    },
+    {
+      "set": "a4_stop",
+      "to": true,
+      "says": {
+        "id": 4,
+        "value1": 253
+      }
+    }
+  ]
+}

@@ -18,4 +18,4 @@ In an automation, choose the action *Change something*, then the text to send, a
 
 ## Compared with Home Assistant
 
-Home Assistant uses a bot, which can write in several channels and send pictures. A webhook is simpler and writes in one channel. Add this integration again for another channel.
+Home Assistant uses a bot, which can write in several channels and send pictures. A webhook is simpler and writes in one channel. Press **Add another** on its card for another channel.

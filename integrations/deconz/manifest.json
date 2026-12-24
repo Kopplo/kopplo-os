@@ -1,0 +1,50 @@
+{
+  "id": "deconz",
+  "type": "integration",
+  "name": "deCONZ",
+  "version": "1.0.0",
+  "description": "Zigbee devices of a deCONZ or Phoscon gateway (ConBee, RaspBee): lights, plugs, covers, sensors, buttons, thermostats and groups.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration deconz and Kane610/deconz",
+  "api": 5,
+  "memory_kb": 768,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_http._tcp:deCONZ"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the gateway",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "port",
+      "label": "Port",
+      "type": "number",
+      "min": 1,
+      "max": 65535,
+      "default": 80
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    },
+    {
+      "key": "allow_unlock",
+      "label": "Allow unlocking",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

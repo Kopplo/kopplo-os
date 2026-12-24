@@ -18,4 +18,4 @@ In an automation, choose the action *Change something*, then the text to send, a
 
 ## Compared with Home Assistant
 
-Home Assistant can send to several numbers at once, and has calls as an integration of its own. Add this again for another number.
+Home Assistant can send to several numbers at once, and has calls as an integration of its own. Press **Add another** on its card for another number.

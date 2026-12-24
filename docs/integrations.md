@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-280 integrations and 11 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+282 integrations and 11 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -249,12 +249,14 @@
 |---|---|---|---|
 | [Belkin Wemo](../integrations/wemo/README.md) | At home | [Belkin WeMo](https://www.home-assistant.io/integrations/wemo/) | not yet |
 | [Bond](../integrations/bond/README.md) | At home | [Bond](https://www.home-assistant.io/integrations/bond/) | not yet |
+| [deCONZ](../integrations/deconz/README.md) | At home | [deCONZ](https://www.home-assistant.io/integrations/deconz/) | not yet |
 | [FRITZ!Box smart home](../integrations/fritzbox/README.md) | At home | [FRITZ!SmartHome](https://www.home-assistant.io/integrations/fritzbox/) | not yet |
 | [Home Assistant](../integrations/home_assistant/README.md) | At home | no counterpart | not yet |
 | [Hunter Douglas PowerView](../integrations/powerview/README.md) | At home | [Hunter Douglas PowerView](https://www.home-assistant.io/integrations/hunterdouglas_powerview/) | not yet |
 | [IKEA DIRIGERA](../integrations/ikea_dirigera/README.md) | At home | [dirigera_platform](https://github.com/sanjoyg/dirigera_platform), from the community | not yet |
 | [myStrom Switch](../integrations/mystrom/README.md) | At home | [myStrom](https://www.home-assistant.io/integrations/mystrom/) | not yet |
 | [NETIO](../integrations/netio/README.md) | At home | [Netio](https://www.home-assistant.io/integrations/netio/) | not yet |
+| [Niko Home Control I](../integrations/niko_home_control/README.md) | At home | [Niko Home Control](https://www.home-assistant.io/integrations/niko_home_control/) | not yet |
 | [OpenGarage](../integrations/opengarage/README.md) | At home | [OpenGarage](https://www.home-assistant.io/integrations/opengarage/) | not yet |
 | [Shelly](../integrations/shelly/README.md) | At home | [Shelly](https://www.home-assistant.io/integrations/shelly/) | RGBW2 |
 | [Somfy TaHoma](../integrations/somfy_tahoma/README.md) | At home | [Overkiz](https://www.home-assistant.io/integrations/overkiz/) | not yet |

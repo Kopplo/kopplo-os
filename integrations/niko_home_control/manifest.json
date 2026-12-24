@@ -1,0 +1,32 @@
+{
+  "id": "niko_home_control",
+  "type": "integration",
+  "name": "Niko Home Control I",
+  "version": "1.0.0",
+  "description": "Lights, dimmers, blinds, fans and scenes of Niko Home Control I, over the network at home.",
+  "category": "home",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration niko_home_control",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the controller",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

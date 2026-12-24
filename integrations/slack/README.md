@@ -18,4 +18,4 @@ In an automation, choose the action *Change something*, then the text to send, a
 
 ## Compared with Home Assistant
 
-Home Assistant uses a bot with a token, which can choose the channel, send files and tell your status. This one writes in one channel. Add it again for another.
+Home Assistant uses a bot with a token, which can choose the channel, send files and tell your status. This one writes in one channel. Press **Add another** on its card for another.
