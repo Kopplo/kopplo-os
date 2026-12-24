@@ -40,7 +40,18 @@ struct Pc : Platform {
   static uint64_t clock_us() { return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
   uint64_t micros() override { return clock_us() - t0; }
   uint32_t millis() override { return (uint32_t) (micros() / 1000); }
-  int64_t now() override { return time(nullptr); }
+  // KOPPLO_START: another day than today, in seconds since 1970, for devices whose answers belong to a day.
+  int64_t from = getenv("KOPPLO_START") ? atoll(getenv("KOPPLO_START")) : 0, began = time(nullptr);
+  int64_t now() override { return from ? from + time(nullptr) - began : time(nullptr); }
+  // A Bluetooth radio, when somebody (tools/devices.py) says what is in the air.
+  std::function<void(const uint8_t *, size_t)> radio;
+  bool ble_open(bool, std::function<void(const uint8_t *, size_t)> heard) override { if (getenv("KOPPLO_AIR")) radio = std::move(heard); return radio != nullptr; }
+  bool ble_send(const std::string &p) override {
+    const std::string done = {4, 14, 4, 1, p[1], p[2], 0};
+    if (radio) radio((const uint8_t *) done.data(), done.size());
+    return true;
+  }
+  void ble_close() override { radio = nullptr; }
   void log(char l, const std::string &tag, const std::string &t) override { std::cerr << l << " " << tag << ": " << t << std::endl; }
   void http(HttpRequest r, HttpDone done) override {
     open[++next] = std::move(done);
@@ -174,6 +185,11 @@ int main(int argc, char **argv) {
       JsonDocument d;
       if (deserializeJson(d, line)) return;
       int id = d["id"];
+      if (d["kind"] == "air") {
+        const std::string p = from_b64(d["packet"] | "");
+        if (pc.radio) pc.radio((const uint8_t *) p.data(), p.size());
+        return;
+      }
 #ifdef SCREEN
       if (d["kind"] == "screen") {
         if (d["x"].is<int>()) screen_touch(d["down"], d["x"], d["y"]);
@@ -186,7 +202,7 @@ int main(int argc, char **argv) {
 #endif
       if (d["kind"] == "http") {
         HttpResponse r;
-        r.status = d["status"]; r.error = d["error"] | ""; r.body = from_b64(d["body"] | "");
+        r.status = d["status"]; r.error = d["error"] | ""; for (JsonVariantConst x : d["body"].as<JsonArrayConst>()) r.body += from_b64(x | "");
         for (JsonPair h : d["headers"].as<JsonObject>()) r.headers[h.key().c_str()] = h.value().as<const char *>();
         auto it = pc.open.find(id);
         if (it != pc.open.end()) { auto done = std::move(it->second); pc.open.erase(it); done(std::move(r)); }
@@ -197,7 +213,9 @@ int main(int argc, char **argv) {
       q.authorization = d["authorization"] | ""; q.mcp_version = d["mcp_version"] | ""; q.mcp_method = d["mcp_method"] | ""; q.mcp_name = d["mcp_name"] | "";
       ApiResponse a = api.handle(q);
       JsonDocument o;
-      o["kind"] = "api"; o["id"] = id; o["status"] = a.status; o["body"] = a.body; o["new_token"] = a.new_token; o["clear_token"] = a.clear_token;
+      o["kind"] = "api"; o["id"] = id; o["status"] = a.status;             // one text holds 64 KB at most: the body in pieces
+      for (size_t i = 0; i < a.body.size(); i += 45000) o["body"].add(b64(a.body.substr(i, 45000)));
+      o["new_token"] = a.new_token; o["clear_token"] = a.clear_token;
       send(o);
     });
     _exit(0);

@@ -1,6 +1,6 @@
 # Deye and Sunsynk, three phases
 
-Three-phase hybrid inverters from Deye, Sunsynk and Sol-Ark with low voltage battery, over Modbus.
+Hybrid inverters from Deye, Sunsynk and Sol-Ark over Modbus, with one or three phases and low or high voltage battery.
 
 **In Home Assistant:** [ha-solarman](https://github.com/davidrapan/ha-solarman), from the community  
 **Compared with:** the version of December 2026 (`abe7c07`)  
@@ -10,7 +10,7 @@ Three-phase hybrid inverters from Deye, Sunsynk and Sol-Ark with low voltage bat
 
 ## Prerequisites
 
-An inverter that only has RS485 needs an adapter from RS485 to the network. When the adapter passes on the bytes as they are (*transparent*, *RTU over TCP*), turn on that setting here. The logger stick of Deye speaks its own protocol on port 8899 and does not work here; use the inverter's RS485 port. For inverters with a high voltage battery the solar power is shown ten times too low.
+An inverter that only has RS485 needs an adapter from RS485 to the network. When the adapter passes on the bytes as they are (*transparent*, *RTU over TCP*), turn on that setting here. The logger stick of Deye speaks its own protocol on port 8899 and does not work here; use the inverter's RS485 port. Choose your model in the settings: inverters with one phase, with three phases and with a high voltage battery have their values at different places.
 
 ## Configuration
 
@@ -21,6 +21,7 @@ An inverter that only has RS485 needs an adapter from RS485 to the network. When
 ### Settings
 
 - **Address of the inverter**: The IP address, such as `192.168.1.50`, or the name on the home network. Let the router always give the device the same address.
+- **Model**: One of: Three-phase, low voltage battery, Three-phase, high voltage battery, Single-phase. `Three-phase, low voltage battery` from the start.
 - **Modbus number of the device**: The number of the device on Modbus. Change it only when the device has another one. From 0 to 255, 1 from the start.
 - **Connected through an RS485 adapter that passes on Modbus RTU**: Turn this on when the device has RS485 and is reached through an adapter that passes the bytes on as they are (Modbus RTU over TCP). On from the start.
 - **Read every (seconds)**: How often the values are read. From 10 to 3600, 30 from the start.
@@ -44,7 +45,7 @@ What you get depends on the model and on what you have set up. This comes from a
 - **Power from the grid** (W)
 - **Power from the inverter** (W)
 - **Power to the house** (W)
-- **Solar power, string 1 to 2** (W)
+- **Solar power, string 1 to 4** (W)
 - **Solar power** (W)
 
 ### Binary sensors

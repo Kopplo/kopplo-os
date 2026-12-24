@@ -36,7 +36,7 @@ What you get depends on the model and on what you have set up. This comes from a
 
 ### Sensors
 
-- **Solar power, string 1 to 2** (W)
+- **Solar power, string 1 to 4** (W)
 - **Power to the house** (W)
 - **Power from the battery** (W)
 - **Solar energy in total** (kWh). It counts up, for the use of a day or a month.

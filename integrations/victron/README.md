@@ -37,6 +37,7 @@ What you get depends on the model and on what you have set up. This comes from a
 ### Sensors
 
 - **Solar power, phase 1 to 3** (W)
+- **Solar power on the grid side, phase 1 to 3** (W)
 - **House, phase 1 to 3** (W)
 - **Power from the grid, phase 1 to 3** (W)
 - **Battery voltage** (V)
@@ -66,7 +67,7 @@ You make these under **Automations** on the hub's page, or ask your AI to make t
 
 ### Use the surplus
 
-- **When** *Power from the grid, phase 1 to 3* is below -1,500 W for 5 minutes
+- **When** *Solar power on the grid side, phase 1 to 3* is below -1,500 W for 5 minutes
 - **Then** turn on something that needs much power
 - **Afterwards** turn it off when power is bought
 

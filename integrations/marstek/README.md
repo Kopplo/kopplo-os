@@ -1,6 +1,6 @@
 # Marstek Venus
 
-Marstek Venus E plug-in battery over Modbus: power, charge and energy.
+Marstek Venus E and Venus A plug-in batteries over Modbus: power, charge, solar and energy.
 
 **In Home Assistant:** [ha-marstek-local-api](https://github.com/jaapp/ha-marstek-local-api), from the community  
 **Compared with:** version 1.2.0.rc7 (`624881c`)  
@@ -10,11 +10,11 @@ Marstek Venus E plug-in battery over Modbus: power, charge and energy.
 
 ## Supported devices
 
-Marstek Venus E plug-in battery over Modbus.
+Marstek Venus E and Venus A plug-in batteries over Modbus.
 
 ## Prerequisites
 
-An inverter that only has RS485 needs an adapter from RS485 to the network. When the adapter passes on the bytes as they are (*transparent*, *RTU over TCP*), turn on that setting here. This is for the first and second generation of the Venus E.
+An inverter that only has RS485 needs an adapter from RS485 to the network. When the adapter passes on the bytes as they are (*transparent*, *RTU over TCP*), turn on that setting here. Choose your model in the settings: the generations of the Venus E and the Venus A have their values at different places.
 
 ## Configuration
 
@@ -25,6 +25,7 @@ An inverter that only has RS485 needs an adapter from RS485 to the network. When
 ### Settings
 
 - **Address of the battery**: The IP address, such as `192.168.1.50`, or the name on the home network. Let the router always give the device the same address.
+- **Model**: One of: Venus E, version 1 and 2, Venus E, version 3, Venus A. `Venus E, version 1 and 2` from the start.
 - **Modbus number of the device**: The number of the device on Modbus. Change it only when the device has another one. From 0 to 255, 1 from the start.
 - **Connected through an RS485 adapter that passes on Modbus RTU**: Turn this on when the device has RS485 and is reached through an adapter that passes the bytes on as they are (Modbus RTU over TCP). On from the start.
 - **Read every (seconds)**: How often the values are read. From 10 to 3600, 30 from the start.

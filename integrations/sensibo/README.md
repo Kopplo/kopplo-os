@@ -71,7 +71,7 @@ The hub asks the service for new values every 60 seconds unless you choose other
 
 ## Differences from Home Assistant
 
-The same cloud service as Home Assistant's *Sensibo* integration: on and off, mode, temperature, and the room's temperature and humidity. Timers, Climate React, Pure Boost and the motion sensors are left out.
+The same cloud service as Home Assistant's *Sensibo* integration: on and off, mode, temperature, the room's temperature and humidity, how it feels, movement and the quality of the air where the device has it. Timers, Climate React and Pure Boost are left out.
 
 ## Troubleshooting
 

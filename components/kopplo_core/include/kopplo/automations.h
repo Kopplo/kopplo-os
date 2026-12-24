@@ -55,6 +55,8 @@ class Automations {
   void start();
   void place(bool known, double latitude, double longitude) { placed_ = known; latitude_ = latitude; longitude_ = longitude; }
   void on_change(const Entity &e);
+  void set_by(const std::string &entity, const std::string &who);       // somebody sets it: what another wanted counts no more
+  void failed(const std::string &entity);              // the device did not answer to a change, or refused it
   uint32_t loop();                                     // does what is due; ms until the next thing
 
   // id "" makes a new one, and comes back as its id.
@@ -79,13 +81,19 @@ class Automations {
   void fire_(Automation &a);
   void begin_(Automation &a, const std::vector<Action> &what);
   void go_on_(Automation &a);
+  void tell_again_();
   void minute_();
   int sun_(bool rise) const;                           // minutes after midnight today, -1 when there is none
 
   Core &core_;
   std::string root_;
   std::map<std::string, Automation> items_;
-  std::vector<std::string> changed_;
+  std::vector<std::string> changed_, again_;
+  // What an automation with an "afterwards" has set. It describes a state, so a device that did not get it is told again: when it is
+  // back, or some minutes after it failed. A car that did not hear "charge" during a break in the network would else stand there all night.
+  struct Unsure { Value value; std::string by; bool gone, shown; int tries; uint32_t at; };
+  static constexpr int TRIES = 12;                     // after 2, 4, 8, 10, 10... minutes: two hours
+  std::map<std::string, Unsure> unsure_;
   bool placed_{false};
   double latitude_{0}, longitude_{0};
   int64_t last_minute_{0};

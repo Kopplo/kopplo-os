@@ -21,19 +21,23 @@ MCP_HEADERS = {"authorization": "Authorization", "mcp_version": "MCP-Protocol-Ve
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a): return None
 
+divert = None                          # tools/devices.py: sends a question to a simulated device instead, gives (url, headers)
+
 def fetch(r):
-    req = urllib.request.Request(r["url"], method=r["method"], headers={"User-Agent": "KopploOS", **r["headers"]},
+    url, more = divert(r["url"]) if divert else (r["url"], {})
+    req = urllib.request.Request(url, method=r["method"], headers={"User-Agent": "KopploOS", **r["headers"], **more},
                                  data=base64.b64decode(r["body"]) or None)
+    opener = urllib.request.build_opener(NoRedirect, *([urllib.request.ProxyHandler({})] if divert else []))
     try:
-        with urllib.request.build_opener(NoRedirect).open(req, timeout=r["timeout"]) as a:
+        with opener.open(req, timeout=r["timeout"]) as a:
             status, body, head = a.status, a.read(r["max_body"] + 1), a.headers
     except urllib.error.HTTPError as e:
         status, body, head = e.code, e.read(r["max_body"] + 1), e.headers
     except Exception as e:
-        return {"status": 0, "body": "", "error": str(e)}
+        return {"status": 0, "body": [], "error": str(e)}
     if len(body) > r["max_body"]:
-        return {"status": 0, "body": "", "error": "the answer is too large"}
-    return {"status": status, "body": base64.b64encode(body).decode(), "error": "", "headers": {k: "\n".join(head.get_all(k)) for k in r["keep"] if head.get(k)}}
+        return {"status": 0, "body": [], "error": "the answer is too large"}
+    return {"status": status, "body": [base64.b64encode(body[i:i + 45000]).decode() for i in range(0, len(body), 45000)], "error": "", "headers": {k: "\n".join(head.get_all(k)) for k in r["keep"] if head.get(k)}}
 
 def png(width, height, rgb565):
     """The picture as a PNG file, made with nothing but Python."""
@@ -56,12 +60,12 @@ i.onpointerdown = e => { down = true; touch(e); }; i.onpointermove = e => down &
 
 class Hub:
     """Talks JSON lines with the C++ program."""
-    def __init__(self, data):
+    def __init__(self, data, env=None):
         parts, digests = pack.shipped()
         folder = pathlib.Path(data).parent / "packages"
         folder.mkdir(exist_ok=True)
         for name, d in parts.items(): (folder / f"{name}.json").write_bytes(d)
-        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data, digests, page.screen()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.p = subprocess.Popen([BUILD / "kopplo_simulator", data, digests, page.screen()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None if env is None else subprocess.DEVNULL, text=True, env=env)
         self.lock, self.waiting, self.n = threading.Lock(), {}, 0
         threading.Thread(target=self.read, daemon=True).start()
 
@@ -88,6 +92,7 @@ class Hub:
         self.send({"kind": "api", **d, "id": n})
         if not w[0].wait(20):
             raise TimeoutError
+        w[1]["body"] = b"".join(base64.b64decode(x) for x in w[1].get("body") or []).decode()
         return w[1]
 
 class Web(http.server.BaseHTTPRequestHandler):
@@ -133,11 +138,14 @@ class Web(http.server.BaseHTTPRequestHandler):
 
 WITH_SCREEN = "--screen" in sys.argv
 
+def build():
+    subprocess.run(["cmake", "-S", ROOT / "simulator", "-B", BUILD, "-DCMAKE_BUILD_TYPE=Release", f"-DSCREEN={'ON' if WITH_SCREEN else 'OFF'}"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["cmake", "--build", BUILD, "-j"], check=True, stdout=subprocess.DEVNULL)
+
 if __name__ == "__main__":
     arguments = [a for a in sys.argv[1:] if a != "--screen"]
     data = pathlib.Path(arguments[0] if arguments else BUILD / "data")
-    subprocess.run(["cmake", "-S", ROOT / "simulator", "-B", BUILD, "-DCMAKE_BUILD_TYPE=Release", f"-DSCREEN={'ON' if WITH_SCREEN else 'OFF'}"], check=True, stdout=subprocess.DEVNULL)
-    subprocess.run(["cmake", "--build", BUILD, "-j"], check=True, stdout=subprocess.DEVNULL)
+    build()
     data.mkdir(parents=True, exist_ok=True)
     hub = Hub(data)
     print("Kopplo OS simulator: http://localhost:8080", flush=True)

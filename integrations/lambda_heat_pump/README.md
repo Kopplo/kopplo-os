@@ -14,7 +14,7 @@ Lambda Eureka and Zewotherm heat pumps over Modbus.
 
 ## Prerequisites
 
-Turn on Modbus TCP in the heat pump's display and give it a fixed address. For the solar surplus the installer chooses *E-Manager, Modbus client* as the source.
+Turn on Modbus TCP in the heat pump's display and give it a fixed address. For the solar surplus the installer chooses *E-Manager, Modbus client* as the source. The software of the heat pump decides how the energy meters are read: if they are far too large, choose the other software in the settings.
 
 ## Configuration
 
@@ -25,6 +25,7 @@ Turn on Modbus TCP in the heat pump's display and give it a fixed address. For t
 ### Settings
 
 - **Address of the heat pump**: The IP address, such as `192.168.1.50`, or the name on the home network. Let the router always give the device the same address.
+- **Software in the heat pump**: One of: V0.0.10 and later, Before V0.0.10. `V0.0.10 and later` from the start.
 - **Modbus number of the device**: The number of the device on Modbus. Change it only when the device has another one. From 0 to 255, 1 from the start.
 - **Read every (seconds)**: How often the values are read. From 10 to 3600, 60 from the start.
 

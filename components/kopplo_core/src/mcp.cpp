@@ -261,6 +261,10 @@ McpResponse Mcp::handle(const McpRequest &r) {
     }
     JsonObject c = result["content"].add<JsonObject>();
     c["type"] = "text";
+    if (say.size() > 65000) {                          // more than one text holds, and more than an AI wants to read
+      ok = false;
+      say = "The answer is too long (" + std::to_string(say.size() / 1024) + " KB). Ask for less: one package, or a word to search for.";
+    }
     c["text"] = say;
     result["isError"] = !ok;
   } else {

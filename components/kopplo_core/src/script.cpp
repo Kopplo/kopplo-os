@@ -78,6 +78,13 @@ bool Script::call_(int nargs, uint32_t limit_ms) {
   if (error_.size() > 300) error_.resize(300);
   lua_settop(L_, 0);
   usage_.errors++;
+  // Full, and still full after cleaning up: it would only fail again and again. After five times it is stopped and starts afresh.
+  if (r == LUA_ERRMEM) {
+    lua_gc(L_, LUA_GCCOLLECT);
+    clean_ = usage_.memory;
+    full_ = usage_.memory > usage_.memory_limit / 4 * 3 ? full_ + 1 : 0;
+    if (full_ >= 5) killed_ = true;
+  }
   core_.log('E', manifest_.id, error_);
   return false;
 }

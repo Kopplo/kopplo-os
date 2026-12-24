@@ -586,6 +586,7 @@ bool Core::set_value(const std::string &id, const Value &v, const std::string &s
   if (it == packages_.end() || !it->second.script) { err = "the package is not running"; return false; }
   log('I', "control", id + " set by " + source);
   watch_(*e, v, source);
+  automations.set_by(id, source);
   // Later, not now: the caller can be another package in the middle of its own code.
   std::string pkg = e->package, key = e->key;
   uint32_t gen = it->second.script->generation();
@@ -662,6 +663,7 @@ void Core::answered(const std::string &id, uint32_t generation, const std::strin
   if (fault.empty() || key.empty()) return;
   const Entity *e = entities_.find(id + "." + key);
   log('W', id, "\"" + (e ? full_name(*e) : key) + "\" could not be changed: " + fault);
+  automations.failed(id + "." + key);
 }
 std::string Core::faults_json() const {
   JsonDocument doc;

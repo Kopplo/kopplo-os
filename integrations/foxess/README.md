@@ -1,6 +1,6 @@
 # FoxESS
 
-FoxESS hybrid inverters of the H3 family over Modbus: solar, battery and grid.
+FoxESS hybrid inverters of the H3 and H1 families over Modbus: solar, battery and grid.
 
 **In Home Assistant:** [foxess_modbus](https://github.com/nathanmarlor/foxess_modbus), from the community  
 **Compared with:** the version of December 2026 (`94252f0`)  
@@ -10,11 +10,11 @@ FoxESS hybrid inverters of the H3 family over Modbus: solar, battery and grid.
 
 ## Supported devices
 
-FoxESS hybrid inverters of the H3 family over Modbus.
+FoxESS hybrid inverters of the H3 and H1 families over Modbus.
 
 ## Prerequisites
 
-An inverter that only has RS485 needs an adapter from RS485 to the network. When the adapter passes on the bytes as they are (*transparent*, *RTU over TCP*), turn on that setting here. The number of the inverter is usually 247.
+An inverter that only has RS485 needs an adapter from RS485 to the network. When the adapter passes on the bytes as they are (*transparent*, *RTU over TCP*), turn on that setting here. The number of the inverter is usually 247. Choose your model in the settings.
 
 ## Configuration
 
@@ -25,6 +25,7 @@ An inverter that only has RS485 needs an adapter from RS485 to the network. When
 ### Settings
 
 - **Address of the inverter**: The IP address, such as `192.168.1.50`, or the name on the home network. Let the router always give the device the same address.
+- **Model**: One of: H3, H1. `H3` from the start.
 - **Modbus number of the device**: The number of the device on Modbus. Change it only when the device has another one. From 0 to 255, 247 from the start.
 - **Connected through an RS485 adapter that passes on Modbus RTU**: Turn this on when the device has RS485 and is reached through an adapter that passes the bytes on as they are (Modbus RTU over TCP). On from the start.
 - **Read every (seconds)**: How often the values are read. From 10 to 3600, 30 from the start.

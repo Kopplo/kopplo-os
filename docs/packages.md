@@ -205,6 +205,16 @@ Everything that can be changed needs a line in `changes`, with what has to go to
 
 `sends` is a request (the address may start like this, the body may have more in it), `writes` the Modbus registers or coils afterwards, `seconds` how long to wait (6).
 
+### Without the device: three more ways to try it
+
+- `python3 tools/recorded.py --only shelly` tries packages against answers that were **recorded from real devices**: 183 devices of 82 integrations, from the tests of Home Assistant (Apache 2.0), which it downloads. `tests/recorded.json` says which recordings, and what the hub shall make of them. For Modbus, `tests/registers.json` describes 46 devices after the maps of [evcc](https://github.com/evcc-io/evcc) (MIT), a second source beside the one the package was written from.
+- `python3 tools/devices.py --check --only shelly,deye` makes the simulated devices **real on the network**: HTTP with and without a password, Modbus TCP and RTU over TCP, TCP, UDP, WebSocket, ESPHome, MQTT, OCPP and Bluetooth signals. The hub's own software in the simulator installs the packages through its web interface, reads the devices, changes them, and tells how much memory it took. It needs Linux and root, because each device gets an address of its own on that computer. The Bluetooth signals are given to the hub's Bluetooth code; nothing is sent on the radio.
+- `python3 tools/devices.py --at 192.168.1.10 shelly` lets your computer **be the device**, for a hub on a real board.
+
+Build the tests first, `cmake -S tests -B build-tests && cmake --build build-tests -j4`. They also hold *a whole home*: a house with solar panels, a battery, a heater, a car and a price, run by real packages, automations and two Lua programs for some days, with a break in the network and a power cut. `HOME_DAYS=30 USAGE=1 ./build-tests/kopplo_tests "whole home"` runs a month and shows the memory of each package.
+
+A simulated device can only be as right as what is known about the real one. Say *Tried on a real device* only when somebody has.
+
 ## README.md
 
 The page has the same parts as the pages of Home Assistant's own integrations, always in the same order, and `tools/docs.py` writes most of it. You write only:

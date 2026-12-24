@@ -72,7 +72,7 @@ The hub asks the device for new values every 10 seconds unless you choose otherw
 
 ## Differences from Home Assistant
 
-The same local interface (version 1) as Home Assistant's *HomeWizard* integration: the P1, kWh and water meters and the energy socket with its lamp and lock. The plug-in battery and the newer, encrypted version 2 are left out.
+The same local interface (version 1) as Home Assistant's *HomeWizard* integration: the P1, kWh and water meters and the energy socket with its lamp and lock, and how full a battery is when the device tells it over version 1. The newer, encrypted version 2 is left out.
 
 ## Troubleshooting
 

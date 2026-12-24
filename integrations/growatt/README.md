@@ -1,6 +1,6 @@
 # Growatt
 
-Growatt inverters of the MIN, MOD and TL-XH families, with or without battery, over Modbus.
+Growatt inverters over Modbus, with or without battery: MIN, MOD and TL-XH, SPH and SPA, and older ones.
 
 **In Home Assistant:** [Growatt](https://www.home-assistant.io/integrations/growatt_server/)  
 **Compared with:** Home Assistant 2026.12.3  
@@ -8,9 +8,13 @@ Growatt inverters of the MIN, MOD and TL-XH families, with or without battery, o
 **Category:** Solar and batteries  
 **Reached:** At home, read now and then
 
+## Supported devices
+
+Growatt inverters over Modbus, with or without battery.
+
 ## Prerequisites
 
-An inverter that only has RS485 needs an adapter from RS485 to the network. When the adapter passes on the bytes as they are (*transparent*, *RTU over TCP*), turn on that setting here. The usual speed is 9600 and the number of the inverter 1.
+An inverter that only has RS485 needs an adapter from RS485 to the network. When the adapter passes on the bytes as they are (*transparent*, *RTU over TCP*), turn on that setting here. The usual speed is 9600 and the number of the inverter 1. Choose your model in the settings.
 
 ## Configuration
 
@@ -21,6 +25,7 @@ An inverter that only has RS485 needs an adapter from RS485 to the network. When
 ### Settings
 
 - **Address of the inverter**: The IP address, such as `192.168.1.50`, or the name on the home network. Let the router always give the device the same address.
+- **Model**: One of: TL-XH, MIN and MOD, SPH and SPA, Without battery. `TL-XH, MIN and MOD` from the start.
 - **Modbus number of the device**: The number of the device on Modbus. Change it only when the device has another one. From 0 to 255, 1 from the start.
 - **Connected through an RS485 adapter that passes on Modbus RTU**: Turn this on when the device has RS485 and is reached through an adapter that passes the bytes on as they are (Modbus RTU over TCP). On from the start.
 - **Read every (seconds)**: How often the values are read. From 10 to 3600, 30 from the start.

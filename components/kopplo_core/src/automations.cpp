@@ -132,6 +132,7 @@ void Automations::start() {
   std::string s, on;
   JsonDocument d;
   items_.clear();
+  unsure_.clear();
   if (!read_file(root_ + "/automations.json", s, 262144) || deserializeJson(d, s)) return;
   read_file(root_ + "/automations.on", on, 4096);
   for (JsonPairConst kv : d.as<JsonObjectConst>()) {
@@ -296,10 +297,45 @@ bool Automations::conditions_(const Automation &a) const {
 
 // ---------------------------------------------------------------- doing it
 void Automations::on_change(const Entity &e) {
+  if (auto u = unsure_.find(e.id); u != unsure_.end()) {
+    if (e.value == u->second.value) { u->second.shown = true; u->second.gone = false; }
+    else if (!e.value.available()) u->second.gone = !u->second.shown;
+    else if (u->second.gone) { u->second.gone = false; again_.push_back(e.id); }
+  }
   if (std::find(changed_.begin(), changed_.end(), e.id) != changed_.end()) return;
   for (auto &kv : items_)
     for (auto &r : kv.second.when)
       if (r.type == "value" && r.entity == e.id) { changed_.push_back(e.id); return; }
+}
+
+void Automations::set_by(const std::string &entity, const std::string &who) {
+  if (auto u = unsure_.find(entity); u != unsure_.end() && u->second.by != who) unsure_.erase(u);
+}
+
+void Automations::failed(const std::string &entity) {
+  auto u = unsure_.find(entity);
+  if (u == unsure_.end() || u->second.tries >= TRIES) return;
+  u->second.shown = false;
+  u->second.at = std::max<uint32_t>(1, core_.platform().millis() + std::min(10, 2 << std::min(4, u->second.tries++)) * 60000);
+}
+
+void Automations::tell_again_() {
+  std::vector<std::string> list;
+  list.swap(again_);
+  for (auto &id : list) {
+    auto u = unsure_.find(id);
+    if (u == unsure_.end()) continue;
+    u->second.at = 0;
+    const Unsure x = u->second;
+    // Only if it is still what the automation wants.
+    bool wanted = false;
+    for (auto &kv : items_) if (kv.second.name == x.by && kv.second.on)
+      for (auto &s : kv.second.active ? kv.second.then : kv.second.after) wanted |= s.type == "set" && s.entity == id && s.value == x.value;
+    std::string err;
+    if (!wanted) { unsure_.erase(u); continue; }
+    core_.log('I', x.by, id + " did not get the change, so it is told again");
+    if (!core_.set_value(id, x.value, x.by, err)) unsure_.erase(id);
+  }
 }
 
 // Has the value trigger just come true, or stopped being so?
@@ -364,6 +400,9 @@ void Automations::go_on_(Automation &a) {
     if (!core_.set_value(s.entity, s.value, a.name, err)) {
       a.result = s.entity + ": " + err;                // the other steps still get their turn
       core_.log('W', a.name, a.result);
+    } else if (!a.after.empty()) {
+      const Entity *e = core_.entities().find(s.entity);
+      if (e && unsure_.size() < 100) unsure_[s.entity] = {s.value, a.name, !e->value.available(), false, 0, 0};
     }
   }
   a.running = nullptr;
@@ -393,9 +432,14 @@ void Automations::minute_() {
 
 uint32_t Automations::loop() {
   if (items_.empty()) { changed_.clear(); return 60000; }
+  uint32_t now = core_.platform().millis(), next = 60000;
+  for (auto &u : unsure_) if (u.second.at) {
+    const int32_t left = (int32_t) (u.second.at - now);
+    if (left <= 0) again_.push_back(u.first); else next = std::min<uint32_t>(next, left);
+  }
+  if (!again_.empty()) tell_again_();
   std::vector<std::string> changed;
   changed.swap(changed_);
-  uint32_t now = core_.platform().millis(), next = 60000;
   bool clock = false;
   // First everyone gets to see what changed, then they act: an action changes values for the others.
   if (!changed.empty())

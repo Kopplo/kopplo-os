@@ -62,10 +62,12 @@ struct Fake : Platform {
   std::string link_error = "no connection";             // empty: it can be reached
   std::string greeting;                                // what the other side says by itself, in pieces
   std::function<void(int id, int type, const std::string &data)> peer;
+  std::set<std::string> *where = nullptr;              // which doors of the device are used, see tools/devices.py
   int link_open(LinkRequest r, LinkHandler h) override {
     if (link_full) return 0;
     if (!link_error.empty()) { ++next_link; h(next_link, LinkEvent::Closed, 0, link_error); return next_link; }
     const bool waits = r.listen;
+    if (where) where->insert(std::string(r.listen ? "listen" : r.websocket ? "websocket" : r.esphome ? "esphome" : r.udp ? "udp" : "tcp") + "\t" + r.host + "\t" + std::to_string(r.port));
     links[++next_link] = {std::move(r), h};
     if (waits) return next_link;
     h(next_link, LinkEvent::Open, 0, "");
@@ -96,6 +98,7 @@ struct Fake : Platform {
   void modbus(ModbusRequest r, ModbusDone done) override {
     ModbusResponse none;
     none.error = "no connection";
+    if (where) where->insert(std::string(r.rtu ? "rtu" : "modbus") + "\t" + r.host + "\t" + std::to_string(r.port) + "\t" + std::to_string(r.unit));
     done(bus ? bus(r) : none);
   }
   void *big_realloc(void *p, size_t n) override {
@@ -577,6 +580,8 @@ static void test_every_package() {
       JsonDocument t;
       if (deserializeJson(t, slurp(test_file), DeserializationOption::NestingLimit(30))) { wrong("test.json is missing or damaged"); continue; }
       Fake f; Dir d; std::string err;
+      std::set<std::string> where;
+      if (getenv("DOORS")) f.where = &where;
       f.epoch = t["now"] | (int64_t) 1798027200;
       setenv("TZ", t["time_zone"] | "UTC0", 1); tzset();
       f.same = t["random"] | -1;
@@ -770,9 +775,20 @@ static void test_every_package() {
         std::string line; serializeJson(v, line);
         if (FILE *o = fopen(file, "a")) { fprintf(o, "%s\n", line.c_str()); fclose(o); }
       }
-      if (recorded) {                                                  // what it shows, for somebody or something to look at
+      if (recorded && !f.where) {                                                  // what it shows, for somebody or something to look at
         if (getenv("SHOW")) for (auto &e : c.entities().all()) if (e.second.package == id)
           printf("%s%s\t%s\t%s\t%s\t%s\n", id.c_str(), model.c_str(), e.second.id.substr(id.size() + 1).c_str(), e.second.value.type == ValueType::Text ? e.second.value.text.c_str() : e.second.value.type == ValueType::Bool ? (e.second.value.num != 0 ? "true" : "false") : e.second.value.available() ? std::to_string(e.second.value.num).c_str() : "-", e.second.unit.c_str(), e.second.name.c_str());
+        for (auto &x : fakes) c.uninstall(x.first, err);
+        c.uninstall(id, err);
+        continue;
+      }
+      if (f.where) {                                                  // a change may use another door
+        for (JsonObject x : t["changes"].as<JsonArray>()) if (x["set"].is<const char *>()) {
+          JsonVariantConst to = x["to"];
+          c.set_value(id + "." + (x["set"] | ""), to.is<bool>() ? Value::boolean(to) : to.is<double>() ? Value::number(to) : Value::string(to | ""), "test", err);
+          run(f, c, 1);
+        }
+        for (auto &x : where) printf("DOOR\t%s\t%s\n", id.c_str(), x.c_str());
         for (auto &x : fakes) c.uninstall(x.first, err);
         c.uninstall(id, err);
         continue;
@@ -1962,12 +1978,24 @@ static void test_review() {
   auto set = [&](double v) { CHECK(c.set_value("room.t", Value::number(v), "test", err)); };
   set(10); run(f, c, 2); set(30); run(f, c, 30); set(-1); run(f, c, 60); CHECK(!val(c, "room.on").available());
   set(30); run(f, c, 40); CHECK(!val(c, "room.on").available()); run(f, c, 30); CHECK(val(c, "room.on").num == 1);
+  // A device that was gone when an automation with an "afterwards" set it is told once more when it is back, unless the owner has set it since.
+  CHECK(c.install(simple(f, "local dead, n = false, 0 kopplo.entity{key='gone', type='switch', on_set=function(v) dead = v kopplo.update('gone', v) if v then kopplo.update('car', nil) else kopplo.update('car', false) end end} "
+    "kopplo.entity{key='n'} kopplo.entity{key='cheap', type='switch', on_set=function(v) kopplo.update('cheap', v) end} kopplo.entity{key='car', type='switch', on_set=function(v) n = n + 1 kopplo.update('n', n) if not dead then kopplo.update('car', v) end end} kopplo.update('car', false)", "", "1.0.0", "garage"), false, err));
+  rule.clear(); deserializeJson(rule, R"({"name":"Charge","when":[{"type":"value","entity":"garage.cheap","op":"is","value":true}],"then":[{"type":"set","entity":"garage.car","value":true}],"after":[{"type":"set","entity":"garage.car","value":false}]})");
+  id.clear(); CHECK(c.automations.save(id, rule.as<JsonObjectConst>(), "", err));
+  auto put = [&](const char *what, bool v) { CHECK(c.set_value(std::string("garage.") + what, Value::boolean(v), "test", err)); run(f, c, 5); };
+  put("cheap", false); put("gone", true); put("cheap", true); CHECK(val(c, "garage.n").num == 1 && !val(c, "garage.car").available());
+  put("gone", false); CHECK(val(c, "garage.car").num == 1 && val(c, "garage.n").num == 2);
+  put("gone", true); put("gone", false); CHECK(val(c, "garage.car").num == 0 && val(c, "garage.n").num == 2);      // it had heard it: what happens later is not ours
+  put("cheap", false); put("gone", true); put("cheap", true); put("car", false); put("gone", false); CHECK(val(c, "garage.car").num == 0);
   // Starting over leaves nothing behind.
   api.start_over = [] {};
   write_file(d.p + "/home.json", "{}", err); if (system(("mkdir -p " + d.p + "/hist/a && echo x > " + d.p + "/hist/a/1.BIN").c_str())) {}
   CHECK(web("10.0.0.2", "/api/start_over", R"({"password":"correct horse"})", cookie).status == 200);
   FILE *left = popen(("find " + d.p + " -type f | grep -v -e hub.json -e auth.json | wc -l").c_str(), "r"); int n = -1; if (fscanf(left, "%d", &n)) {} pclose(left); CHECK(n == 0);
 }
+
+#include "home.h"
 
 static void test_history() {
   setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1); tzset();
@@ -2047,7 +2075,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"a package once again", test_again}, {"version seven", test_seven}, {"names and rooms", test_looks}, {"the home page", test_home}, {"queues", test_lanes}, {"hashes and ciphers", test_crypto}, {"faults", test_journal}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"review", test_review}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"a package once again", test_again}, {"version seven", test_seven}, {"names and rooms", test_looks}, {"the home page", test_home}, {"queues", test_lanes}, {"hashes and ciphers", test_crypto}, {"faults", test_journal}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"review", test_review}, {"a whole home for some days", test_whole_home}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;

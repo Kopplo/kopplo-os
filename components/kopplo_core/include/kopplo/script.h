@@ -57,7 +57,7 @@ class Script {
   void on_set(const std::string &key, const Value &v);
   void on_change(const Entity &e);
   bool wants(const std::string &id) const;
-  bool dead() const { return killed_; }                // ran too long: must be stopped
+  bool dead() const { return killed_; }                // ran too long, or its memory stays full: must be stopped
 
   const Manifest &manifest() const { return manifest_; }
   const Usage &usage() const { return usage_; }
@@ -127,6 +127,7 @@ class Script {
   uint32_t deadline_{0};
   size_t clean_{0};                                    // memory after the last cleaning
   bool killed_{false};
+  int full_{0};                                        // how many times in a row there was no memory left
   std::string error_, status_;
   uint32_t keeps_{0}, keeps_from_{0};
   std::vector<Timer> timers_;
