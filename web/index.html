@@ -525,9 +525,9 @@ async function aboutPackage(c, back) {
   dialog(h('div', {className: 'spin'}));
   let text = c.file ? '' : (await inside(c)).about;
   if (!text) text = await fetch(CATALOG + c.id + '.md').then(r => r.ok ? r.text() : '').catch(() => '');
-  const far = c.permissions?.hosts?.length;
+  const far = c.permissions?.hosts?.length || c.permissions?.own?.length && !c.permissions.lan, both = !far && c.permissions?.own?.length;
   dialog(h('div', {className: 'row'}, h('h2', {}, ICONS[c.category] + ' ' + say(c, 'name')), h('button', {onclick: back || close, 'aria-label': back ? t('Back') : t('Close')}, back ? '‹' : '✕')), h('div', {}, say(c, 'description')),
-    h('div', {className: 'dim'}, [t(CATEGORIES[c.category]), c.permissions?.bluetooth ? t('Bluetooth') : far ? t('Over the internet') : c.type === 'integration' && t('Only at home'), c.countries.length > 0 && c.countries.length < 9 && c.countries.map(countryName).join(', '), t('Version {0}', version)].filter(Boolean).join(' · ')),
+    h('div', {className: 'dim'}, [t(CATEGORIES[c.category]), c.permissions?.bluetooth ? t('Bluetooth') : far ? t('Over the internet') : both ? t('At home or over the internet') : c.type === 'integration' && t('Only at home'), c.countries.length > 0 && c.countries.length < 9 && c.countries.map(countryName).join(', '), t('Version {0}', version)].filter(Boolean).join(' · ')),
     p ? h('div', {className: 'ok'}, '✓ ' + t('Added')) : h('button', {className: 'main wide', onclick: () => add(c)}, t('Add')), h('div', {className: 'story guide'}, markdown(text || '')),
     h('a', {href: `https://github.com/Kopplo/kopplo-os/issues/new?template=tried.yml&title=${encodeURIComponent('Tried: ' + c.name)}&package=${encodeURIComponent(c.id + ' ' + version)}`, target: '_blank', rel: 'noopener'}, t('Tell how it works for you')));
 }

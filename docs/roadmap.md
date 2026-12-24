@@ -66,10 +66,15 @@ The Tab5 also has [an RS485 port of its own](https://docs.m5stack.com/en/core/Ta
 - A page for energy, as in Home Assistant.
 - More integrations. Looked at and put off, with the reason:
 
-| Device | Why not yet |
+| Device or service | Why not, and what works instead |
 |---|---|
-| Uponor Smatrix, Danfoss Ally, Vallox, LIFX | possible, not made yet. Wishes with somebody who can test go first |
+| Volvo, Škoda, BMW, Polestar, Ohme, Miele, SmartThings, Spotify, the newer MELCloud Home | only let apps in that the maker has registered, with a page to come back to. Cars often work through evcc, and everything through the integration `home_assistant` |
 | Daikin's newer adapters and Altherma | need Daikin's own login for developers |
+| Samsung's TVs, LG's newer ones, Lutron Caseta, Bambu Lab, Worx | need a lasting connection with encryption, or a certificate of their own. The hub has encryption only for single questions |
 | Xiaomi and Tuya without MQTT | every device has a key that must be fetched from the maker's cloud. Works with Zigbee2MQTT or Home Assistant |
+| Homematic, Rain Bird, Prana, Hyperion, eGauge | possible, but larger than what they give to most homes, or the device's answers are not described well enough |
+| Uponor Smatrix, Danfoss Ally | possible, not made yet. Wishes with somebody who can test go first |
+| Vallox | the only description is in a library without a license |
 | Wavin AHC 9000 | speaks a Modbus of its own kind on RS485. Works through an ESPHome device |
-| Newer Flexit (Nordic) | speak BACnet |
+| Warnings from SMHI, DWD and MeteoAlarm, pollen, northern lights | very large answers for a small board, or no open source for the data |
+| Cameras, video doorbells, voice, pictures of the music | too heavy for the hub. That is what Home Assistant on a computer is for |

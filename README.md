@@ -36,20 +36,26 @@ The M5Stack Tab5 has the same pages with the same buttons on its own screen, wit
 
 ## What it works with
 
-**[128 integrations](docs/integrations.md)**, each with a page that says what you need before you start and how it compares with the one in Home Assistant:
+**[More than 280 integrations](docs/integrations.md)**, each with a page that says what you need before you start and how it compares with the one in Home Assistant:
 
 | | For example |
 |---|---|
 | Heat pumps and heating | NIBE, Thermia, CTC, Mitsubishi Ecodan, Panasonic, Daikin, Bosch and IVT, LK floor heating, Heatit, Mill, Adax, Nobø |
 | Ventilation | Östberg HERU, Systemair, Swegon, Flexit, Komfovent, Nilan |
 | Solar and batteries | Huawei, SolarEdge, Fronius, Sungrow, SMA, Growatt, Deye, GoodWe, Ferroamp, Victron, Enphase |
+| Cars | Tesla (Teslemetry or Tessie), Renault and Dacia, and others through evcc |
 | Car chargers | Easee, Zaptec, go-e, Charge Amps, Garo, Wallbox, KEBA, Tesla, and any with OCPP |
 | Meters and prices | P1 and HAN ports, HomeWizard, Eastron, Nord Pool, Tibber, Energy-Charts |
-| Lights, plugs and sensors | Shelly, IKEA, Philips Hue, Sonoff, Tasmota, WLED, Bluetooth sensors |
+| Lights, covers, plugs and sensors | Shelly, IKEA, Philips Hue, LIFX, Tapo, Twinkly, Somfy, Sonoff, Tasmota, WLED, deCONZ, Bluetooth sensors |
+| Locks and garage doors | Nuki, Tedee, OpenGarage, Tailwind. Unlocking and opening are off until you allow them |
+| Music and TV | Sonos, Denon and Marantz, HEOS, MusicCast, Bluesound, Kodi, Roku, Sony Bravia |
+| Weather, water, garden and travel | Open-Meteo, MET Norway, Netatmo, Gardena, buses and trains, robot mowers |
+| Network and home servers | Pi-hole, AdGuard, UniFi, Synology, Proxmox, Plex, Jellyfin, Sonarr, Nextcloud |
 | Almost everything else | ESPHome, MQTT with Zigbee2MQTT, KNX, SunSpec, Webhook, and Home Assistant itself |
-| Messages to your phone | ntfy, Telegram, Pushover |
+| Messages | ntfy, Telegram, Pushover, Discord, Slack, Matrix, Signal, SMS |
+| Helpers | Thermostat, use per day and month, cost of energy, cheapest hours, power peaks, sun and moon |
 
-They follow the ones in Home Assistant: the same names, units and limits. Many can also be controlled, by you, by automations and by an AI you allow it. Most have only been tested against simulated devices, so watch the first change you make, and [tell us how it went](https://github.com/Kopplo/kopplo-os/issues/new/choose).
+Two devices of the same kind? Press **Add another** on the integration's card. They follow the ones in Home Assistant: the same names, units and limits. Many can also be controlled, by you, by automations and by an AI you allow it. Most have only been tested against simulated devices, so watch the first change you make, and [tell us how it went](https://github.com/Kopplo/kopplo-os/issues/new/choose).
 
 ## Made for every country
 

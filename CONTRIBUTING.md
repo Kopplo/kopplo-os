@@ -39,6 +39,23 @@ python3 tools/page.py --check                    # after changes in web/
 
 GitHub runs the same for every pull request, and builds the firmware.
 
+After a change in what a package shows, let the tests write down its values, and the tool put them in its README:
+
+```
+VALUES=/tmp/values.txt ONLY=my_meter ./build-tests/kopplo_tests package
+python3 tools/docs.py --values /tmp/values.txt
+```
+
+## When Home Assistant changes
+
+Every README says which version of Home Assistant's integration, or which commit of a community one, ours was compared with. Every Monday a workflow looks for changes since then and keeps them in one issue. To take one:
+
+1. Read the change by the link in the issue. Most are about Home Assistant itself and need nothing here.
+2. When it is about the device, such as a new value, a new model or a changed address, change our package, its `test.json` and its version.
+3. `python3 tools/upstream.py --seen my_meter` notes that ours is up to date again.
+
+What owners report about a device is an issue with the name of the integration. It goes before what has changed in Home Assistant.
+
 ## Versions
 
 - A package has a version of its own, `1.2.3`: the last number for a fix, the middle one for something new, the first one when owners must do something. Raise it with every change of the code, or hubs don't notice.

@@ -109,14 +109,14 @@ def packages(wrong, values=None, write=False):
                 wrong.append(f"{kind}/{folder.name}/README.md: is missing, or is not in the order that docs/packages.md describes")
                 continue
             rights = m.get("permissions", {})
-            home, internet = rights.get("lan") or rights.get("bluetooth"), rights.get("hosts")
+            home, internet = rights.get("lan") or rights.get("bluetooth"), rights.get("hosts") or rights.get("own")
             m |= f.groupdict() | {"path": f"{kind}/{folder.name}", "way": "both" if home and internet else "internet" if internet else "home"}
             out.append(m)
     return out
 
 def catalog(all):
     lines = ["# Integrations", "", "<!-- Written by tools/docs.py. Change the package's manifest or README instead. -->", "",
-             f"{sum(p['type'] == 'integration' for p in all)} integrations and {sum(p['type'] == 'addon' for p in all)} add-on. Every name leads to what you need before you start and how it compares with Home Assistant. "
+             f"{sum(p['type'] == 'integration' for p in all)} integrations and {sum(p['type'] == 'addon' for p in all)} add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. "
              "Most have only been tested against a simulated device; the last column says which have been tried on a real one."]
     for c, title in CATEGORIES.items():
         rows = sorted((p for p in all if p["category"] == c), key=lambda p: p["name"].lower())

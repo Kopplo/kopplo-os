@@ -111,8 +111,16 @@ Most integrations need no more than a table. A line `--@use name` puts one of th
 | `prices` | Electricity prices for today and tomorrow. See `nordpool` |
 | `digest` | A login where the device first asks a riddle, as printers and Shelly devices with a password do. See `prusalink` |
 | `wire` | A connection that stays open, over TCP, UDP or WebSocket, with lines and a new try when it is lost. See `denon_avr` |
-| `once` | One question over TCP or UDP. See `nut` |
+| `once` | One question over TCP or UDP. See `nut`. Leave out `send` when the device speaks first |
 | `time` | `epoch("2026-12-22T00:15:00+01:00")` gives seconds, `stamp(seconds)` the text in UTC |
+| `several` | Several questions for one look at a device: `poll{ask = several(request), ...}`. See `immich` |
+| `oauth` | A service with keys that last a short time: from an id and a secret, from a key the owner pastes, or approved on the service's own page. See `netatmo` |
+| `xml` | Answers in XML or other text: `plain`, `tag`, `each`, `attr`. See `denon_avr`, `roth_touchline` |
+| `media` | A speaker, receiver or TV: `player` shows on, volume, source, title and the buttons in the same way for every maker. See `sonos` |
+| `message` | A service that sends messages: `messenger`. See `discord` |
+| `departures` | The next departures from a stop, whoever tells them |
+| `words` | `said("SMART_HUMIDITY")` gives "Smart humidity", and `choice` a list to choose from |
+| `stored` | Numbers an add-on counts together and keeps through a restart. See `usage_meter` |
 | `contact` | Tells the owner when the device is away, and shows a value the first time there is one. The others use it |
 
 A whole integration for a meter with Modbus:
@@ -128,6 +136,8 @@ registers{who = "The meter", values = {
 An integration that is written for one hub only, by the owner or an AI, can not use `--@use`: copy the part into it instead.
 
 ## Many devices, small devices
+
+A package can be added up to nine times, with **Add another** on its card, for a second device or account. Each has its own settings, values and memory, and is updated by itself: the second one is `my_meter-2`. The package needs to do nothing for it. A device that is found on the network and is not the one in the settings is offered as one more.
 
 The hub does one thing at a time for each address, and several addresses side by side. What a person or an automation asks for goes before the routine readings. A package does not have to arrange that itself. For a device that is easily overwhelmed, use `pause` (milliseconds of rest between two questions) and `settle` (after the connection opens) in `modbus`, and read less often.
 
@@ -164,11 +174,13 @@ The tests install every package, give it these settings, answer its requests and
 }
 ```
 
-`url` is how the address starts. A Modbus device is described by `registers`, `input_registers`, `coils` and `discrete_inputs`, such as `{ "100": [231, 5] }` for registers 100 and 101; asking for others is refused, as a real device does. `expect_periods` gives the number of periods in a series, `rooms` the room of a device, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. Use invented addresses and names.
+`url` is how the address starts. A Modbus device is described by `registers`, `input_registers`, `coils` and `discrete_inputs`, such as `{ "100": [231, 5] }` for registers 100 and 101; asking for others is refused, as a real device does. `expect_periods` gives the number of periods in a series, `rooms` the room of a device, `seconds` how long to run (40), and `others` the values of other packages that an add-on needs, see `addons/cheapest_hours/test.json`. With a `type`, such as `"other.heater": {"value": false, "type": "switch"}`, it can also be changed. An add-on is then tested by letting other values change: `{"others": {"other.temperature": 18}, "wait": 60, "expect": {...}, "expect_others": {"other.heater": true}}` in `changes`, see `addons/thermostat/test.json`. Use invented addresses and names.
 
 `esphome` says what an ESPHome device answers: `{"9": [[10, "0a03..."]]}` means that message 9 is answered with a message of type 10 and these bytes in hex. In `changes`, `"tells": [33, "0d..."]` is the message the device should get.
 
 `mqtt` is what an MQTT broker keeps, `{"topic": payload}`, and `"publishes": {"topic": payload}` in `changes` is what the package should send to it. `stream` is a text that the other side sends by itself when a connection opens.
+
+An answer in `answers` may have `method`, `headers`, `asks`, a text that must be in the question, for devices with one address for everything, and `hex` instead of `body` for bytes. The first that fits is used, so put the special ones first. `random` is a number from 0 to 255 that every byte of `kopplo.random` gets, so that the same comes out each time.
 
 `knx` is what the groups of a KNX interface answer: `{"1/0/1": "1", "3/0/1": "0c1a"}`, one digit for a short value, otherwise bytes in hex. `"groups"` in `changes` is what should be sent, in the same way.
 
