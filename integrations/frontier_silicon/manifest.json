@@ -1,0 +1,37 @@
+{
+  "id": "frontier_silicon",
+  "type": "integration",
+  "name": "Internet radios with Frontier Silicon",
+  "version": "1.0.0",
+  "description": "Internet radios from Roberts, Hama, Medion, Teufel, Technisat, Silvercrest and others with a Frontier Silicon or Undok module: on, volume, source and what is playing.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration frontier_silicon and zhelev/python-afsapi",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the radio",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "pin",
+      "label": "PIN",
+      "type": "text",
+      "default": "1234"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

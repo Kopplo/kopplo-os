@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-283 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+293 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -312,19 +312,27 @@
 |---|---|---|---|
 | [Bluesound](../integrations/bluesound/README.md) | At home | [Bluesound](https://www.home-assistant.io/integrations/bluesound/) | not yet |
 | [Bose SoundTouch](../integrations/soundtouch/README.md) | At home | [Bose SoundTouch](https://www.home-assistant.io/integrations/soundtouch/) | not yet |
+| [Cambridge Audio](../integrations/cambridge_audio/README.md) | At home | [Cambridge Audio](https://www.home-assistant.io/integrations/cambridge_audio/) | not yet |
 | [Denon and Marantz receivers](../integrations/denon_avr/README.md) | At home | [Denon AVR Network Receivers](https://www.home-assistant.io/integrations/denonavr/) | not yet |
+| [Devialet Phantom](../integrations/devialet/README.md) | At home | [Devialet](https://www.home-assistant.io/integrations/devialet/) | not yet |
 | [Enigma2 (Dreambox, Vu+)](../integrations/enigma2/README.md) | At home | [Enigma2 (OpenWebif)](https://www.home-assistant.io/integrations/enigma2/) | not yet |
 | [HEOS](../integrations/heos/README.md) | At home | [Denon HEOS](https://www.home-assistant.io/integrations/heos/) | not yet |
+| [Internet radios with Frontier Silicon](../integrations/frontier_silicon/README.md) | At home | [Frontier Silicon](https://www.home-assistant.io/integrations/frontier_silicon/) | not yet |
+| [KEF speakers](../integrations/kef/README.md) | At home | [KEF](https://www.home-assistant.io/integrations/kef/) | not yet |
 | [Kodi](../integrations/kodi/README.md) | At home | [Kodi](https://www.home-assistant.io/integrations/kodi/) | not yet |
 | [Lyrion Music Server (Squeezebox)](../integrations/squeezebox/README.md) | At home | [Squeezebox (Lyrion Music Server)](https://www.home-assistant.io/integrations/squeezebox/) | not yet |
+| [Music Player Daemon (MPD)](../integrations/mpd/README.md) | At home | [Music Player Daemon (MPD)](https://www.home-assistant.io/integrations/mpd/) | not yet |
 | [Onkyo, Pioneer and Integra receivers](../integrations/onkyo/README.md) | At home | [Onkyo](https://www.home-assistant.io/integrations/onkyo/) | not yet |
+| [Philips TV](../integrations/philips_js/README.md) | At home | [Philips TV](https://www.home-assistant.io/integrations/philips_js/) | not yet |
 | [PJLink projectors](../integrations/pjlink/README.md) | At home | [PJLink](https://www.home-assistant.io/integrations/pjlink/) | not yet |
 | [Roku](../integrations/roku/README.md) | At home | [Roku](https://www.home-assistant.io/integrations/roku/) | not yet |
+| [Snapcast](../integrations/snapcast/README.md) | At home | [Snapcast](https://www.home-assistant.io/integrations/snapcast/) | not yet |
 | [Sonos](../integrations/sonos/README.md) | At home | [Sonos](https://www.home-assistant.io/integrations/sonos/) | not yet |
 | [Sony Bravia TV](../integrations/braviatv/README.md) | At home | [Sony Bravia TV](https://www.home-assistant.io/integrations/braviatv/) | not yet |
 | [Volumio](../integrations/volumio/README.md) | At home | [Volumio](https://www.home-assistant.io/integrations/volumio/) | not yet |
 | [WiiM and LinkPlay](../integrations/linkplay/README.md) | At home | [LinkPlay](https://www.home-assistant.io/integrations/linkplay/) | not yet |
 | [Yamaha MusicCast](../integrations/musiccast/README.md) | At home | [MusicCast](https://www.home-assistant.io/integrations/yamaha_musiccast/) | not yet |
+| [Yamaha receivers (older)](../integrations/yamaha/README.md) | At home | [Yamaha Network Receivers](https://www.home-assistant.io/integrations/yamaha/) | not yet |
 
 ## Network and computers
 
@@ -414,6 +422,8 @@
 |---|---|---|---|
 | [Bluetooth sensors](../integrations/bluetooth/README.md) | At home | [BTHome](https://www.home-assistant.io/integrations/bthome/) | not yet |
 | [ESPHome](../integrations/esphome/README.md) | At home | [ESPHome](https://www.home-assistant.io/integrations/esphome/) | not yet |
+| [Fully Kiosk Browser](../integrations/fully_kiosk/README.md) | At home | [Fully Kiosk Browser](https://www.home-assistant.io/integrations/fully_kiosk/) | not yet |
 | [KNX](../integrations/knx/README.md) | At home | [KNX](https://www.home-assistant.io/integrations/knx/) | not yet |
+| [LaMetric Time](../integrations/lametric/README.md) | At home | [LaMetric](https://www.home-assistant.io/integrations/lametric/) | not yet |
 | [MQTT](../integrations/mqtt/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
 | [Webhook](../integrations/webhook/README.md) | At home | [Webhook](https://www.home-assistant.io/integrations/webhook/) | not yet |

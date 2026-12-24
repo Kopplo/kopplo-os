@@ -1,0 +1,69 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/YamahaRemoteControl/ctrl",
+      "method": "POST",
+      "body": "<YAMAHA_AV rsp=\"GET\" RC=\"0\"><Main_Zone><Basic_Status><Power_Control><Power>On</Power><Sleep>Off</Sleep></Power_Control><Volume><Lvl><Val>-340</Val><Exp>1</Exp><Unit>dB</Unit></Lvl><Mute>Off</Mute></Volume><Input><Input_Sel>HDMI1</Input_Sel></Input></Basic_Status></Main_Zone></YAMAHA_AV>",
+      "asks": "Basic_Status"
+    },
+    {
+      "url": "http://192.168.1.50/YamahaRemoteControl/ctrl",
+      "method": "POST",
+      "body": "<YAMAHA_AV rsp=\"GET\" RC=\"0\"><Main_Zone><Input><Input_Sel_Item><Item_1><Param>HDMI1</Param><RW>RW</RW></Item_1><Item_2><Param>AV1</Param><RW>RW</RW></Item_2></Input_Sel_Item></Input></Main_Zone></YAMAHA_AV>",
+      "asks": "Input_Sel_Item"
+    },
+    {
+      "url": "http://192.168.1.50/YamahaRemoteControl/ctrl",
+      "method": "POST",
+      "body": "<YAMAHA_AV rsp=\"PUT\" RC=\"0\"></YAMAHA_AV>"
+    }
+  ],
+  "expect": {
+    "on": true,
+    "volume": 66,
+    "mute": false,
+    "source": "HDMI1"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/YamahaRemoteControl/ctrl",
+        "body": "<YAMAHA_AV cmd=\"PUT\"><Main_Zone><Power_Control><Power>Standby</Power></Power_Control></Main_Zone></YAMAHA_AV>"
+      }
+    },
+    {
+      "set": "volume",
+      "to": 50,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/YamahaRemoteControl/ctrl",
+        "body": "<YAMAHA_AV cmd=\"PUT\"><Main_Zone><Volume><Lvl><Val>-500</Val><Exp>1</Exp><Unit>dB</Unit></Lvl></Volume></Main_Zone></YAMAHA_AV>"
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/YamahaRemoteControl/ctrl",
+        "body": "<YAMAHA_AV cmd=\"PUT\"><Main_Zone><Volume><Mute>On</Mute></Volume></Main_Zone></YAMAHA_AV>"
+      }
+    },
+    {
+      "set": "source",
+      "to": "AV1",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/YamahaRemoteControl/ctrl",
+        "body": "<YAMAHA_AV cmd=\"PUT\"><Main_Zone><Input><Input_Sel>AV1</Input_Sel></Input></Main_Zone></YAMAHA_AV>"
+      }
+    }
+  ]
+}

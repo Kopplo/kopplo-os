@@ -1,0 +1,168 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "pin": "1234"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/fsapi/SET/netRemote.play.control?pin=1234&value=4",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/SET/netRemote.play.control?pin=1234&value=3",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/SET/netRemote.play.control?pin=1234&value=2",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/SET/netRemote.play.control?pin=1234&value=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/SET/netRemote.sys.mode?pin=1234&value=0",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/SET/netRemote.sys.audio.mute?pin=1234&value=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/SET/netRemote.sys.audio.volume?pin=1234&value=16",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/SET/netRemote.sys.power?pin=1234&value=0",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.sys.power",
+      "body": "<fsapiResponse><status>FS_OK</status><value><u8>1</u8></value></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.sys.audio.volume",
+      "body": "<fsapiResponse><status>FS_OK</status><value><u8>8</u8></value></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.sys.audio.mute",
+      "body": "<fsapiResponse><status>FS_OK</status><value><u8>0</u8></value></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.sys.mode",
+      "body": "<fsapiResponse><status>FS_OK</status><value><u32>1</u32></value></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.play.status",
+      "body": "<fsapiResponse><status>FS_OK</status><value><u8>2</u8></value></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.play.info.name",
+      "body": "<fsapiResponse><status>FS_OK</status><value><c8_array>P1 &amp; more</c8_array></value></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.play.info.text",
+      "body": "<fsapiResponse><status>FS_OK</status><value><c8_array>News</c8_array></value></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.play.info.artist",
+      "body": "<fsapiResponse><status>FS_NODE_DOES_NOT_EXIST</status></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/GET/netRemote.sys.caps.volumeSteps",
+      "body": "<fsapiResponse><status>FS_OK</status><value><u8>33</u8></value></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/LIST_GET_NEXT",
+      "body": "<fsapiResponse><status>FS_OK</status><item key=\"0\"><field name=\"id\"><c8_array>IR</c8_array></field><field name=\"selectable\"><u8>1</u8></field><field name=\"label\"><c8_array>Internet radio</c8_array></field></item><item key=\"1\"><field name=\"id\"><c8_array>DAB</c8_array></field><field name=\"selectable\"><u8>1</u8></field><field name=\"label\"><c8_array>DAB</c8_array></field></item><listend/></fsapiResponse>"
+    },
+    {
+      "url": "http://192.168.1.50/fsapi/SET/",
+      "body": "<fsapiResponse><status>FS_OK</status></fsapiResponse>"
+    }
+  ],
+  "expect": {
+    "on": true,
+    "volume": 25,
+    "mute": false,
+    "source": "DAB",
+    "state": "Playing",
+    "title": "P1 & more",
+    "artist": "News"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/fsapi/SET/netRemote.sys.power?pin=1234&value=0"
+      }
+    },
+    {
+      "set": "volume",
+      "to": 50,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/fsapi/SET/netRemote.sys.audio.volume?pin=1234&value=16"
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/fsapi/SET/netRemote.sys.audio.mute?pin=1234&value=1"
+      }
+    },
+    {
+      "set": "source",
+      "to": "Internet radio",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/fsapi/SET/netRemote.sys.mode?pin=1234&value=0"
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/fsapi/SET/netRemote.play.control?pin=1234&value=1"
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/fsapi/SET/netRemote.play.control?pin=1234&value=2"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/fsapi/SET/netRemote.play.control?pin=1234&value=3"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/fsapi/SET/netRemote.play.control?pin=1234&value=4"
+      }
+    }
+  ]
+}

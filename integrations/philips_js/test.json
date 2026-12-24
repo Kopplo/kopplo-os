@@ -1,0 +1,189 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "api": "6"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:1925/6/input/key",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:1925/6/audio/volume",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:1925/6/powerstate",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:1925/6/audio/volume",
+      "body": {
+        "muted": false,
+        "current": 15,
+        "min": 0,
+        "max": 60
+      }
+    },
+    {
+      "url": "http://192.168.1.50:1925/6/powerstate",
+      "body": {
+        "powerstate": "On"
+      }
+    },
+    {
+      "url": "http://192.168.1.50:1925/6/activities/current",
+      "body": {
+        "component": {
+          "packageName": "com.netflix.ninja"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "on": true,
+    "volume": 25,
+    "mute": false,
+    "source": "ninja"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/powerstate",
+        "body": {
+          "powerstate": "Standby"
+        }
+      }
+    },
+    {
+      "set": "volume",
+      "to": 50,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/audio/volume",
+        "body": {
+          "current": 30,
+          "muted": false
+        }
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/audio/volume",
+        "body": {
+          "current": 15,
+          "muted": true
+        }
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "Play"
+        }
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "Pause"
+        }
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "Stop"
+        }
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "Next"
+        }
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "Previous"
+        }
+      }
+    },
+    {
+      "set": "home",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "Home"
+        }
+      }
+    },
+    {
+      "set": "back",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "Back"
+        }
+      }
+    },
+    {
+      "set": "ok",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "Confirm"
+        }
+      }
+    },
+    {
+      "set": "tv",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1925/6/input/key",
+        "body": {
+          "key": "WatchTV"
+        }
+      }
+    }
+  ]
+}

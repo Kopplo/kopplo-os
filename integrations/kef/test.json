@@ -1,0 +1,169 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/setData",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/getData?path=settings%3A%2Fkef",
+      "body": [
+        {
+          "type": "kefPhysicalSource",
+          "kefPhysicalSource": "wifi"
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/api/getData?path=player%3Avolume",
+      "body": [
+        {
+          "type": "i32_",
+          "i32_": 35
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/api/getData?path=settings%3A%2FmediaPlayer",
+      "body": [
+        {
+          "type": "bool_",
+          "bool_": false
+        }
+      ]
+    },
+    {
+      "url": "http://192.168.1.50/api/getData?path=player%3Aplayer",
+      "body": [
+        {
+          "state": "playing",
+          "trackRoles": {
+            "title": "Song",
+            "mediaData": {
+              "metaData": {
+                "artist": "Band",
+                "album": "Disc"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "on": true,
+    "volume": 35,
+    "mute": false,
+    "source": "Wi-Fi",
+    "title": "Song",
+    "artist": "Band"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/setData",
+        "body": {
+          "path": "settings:/kef/play/physicalSource",
+          "value": {
+            "type": "kefPhysicalSource",
+            "kefPhysicalSource": "standby"
+          }
+        }
+      }
+    },
+    {
+      "set": "volume",
+      "to": 20,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/setData",
+        "body": {
+          "path": "player:volume",
+          "value": {
+            "type": "i32_",
+            "i32_": 20
+          }
+        }
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/setData",
+        "body": {
+          "value": {
+            "type": "bool_",
+            "bool_": true
+          }
+        }
+      }
+    },
+    {
+      "set": "source",
+      "to": "TV",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/setData",
+        "body": {
+          "value": {
+            "type": "kefPhysicalSource",
+            "kefPhysicalSource": "tv"
+          }
+        }
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/setData",
+        "body": {
+          "role": "activate",
+          "value": {
+            "control": "pause"
+          }
+        }
+      }
+    },
+    {
+      "set": "play",
+      "to": true
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/setData",
+        "body": {
+          "value": {
+            "control": "next"
+          }
+        }
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/api/setData",
+        "body": {
+          "value": {
+            "control": "previous"
+          }
+        }
+      }
+    }
+  ]
+}

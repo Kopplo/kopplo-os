@@ -1,0 +1,39 @@
+{
+  "id": "lametric",
+  "type": "integration",
+  "name": "LaMetric Time",
+  "version": "1.0.0",
+  "description": "The LaMetric clock: shows a message, and volume, brightness, mode and Bluetooth.",
+  "category": "other",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration lametric and frenck/python-demetriek",
+  "api": 6,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the clock",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

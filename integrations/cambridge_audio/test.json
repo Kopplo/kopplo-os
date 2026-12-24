@@ -1,0 +1,116 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 40,
+  "talk": {
+    "{\"path\":\"/system/sources\"": "{\"path\": \"/system/sources\", \"type\": \"response\", \"result\": 200, \"message\": \"OK\", \"params\": {\"zone\": \"ZONE1\", \"data\": {\"sources\": [{\"id\": \"USB_AUDIO\", \"name\": \"USB Audio\", \"ui_selectable\": true}, {\"id\": \"SPOTIFY\", \"name\": \"Spotify\", \"ui_selectable\": true}]}}}",
+    "{\"path\":\"/zone/state\"": "{\"path\": \"/zone/state\", \"type\": \"response\", \"result\": 200, \"message\": \"OK\", \"params\": {\"zone\": \"ZONE1\", \"data\": {\"source\": \"SPOTIFY\", \"power\": true, \"volume_percent\": 30, \"mute\": false}}}",
+    "{\"path\":\"/zone/play_state\"": "{\"path\": \"/zone/play_state\", \"type\": \"response\", \"result\": 200, \"message\": \"OK\", \"params\": {\"zone\": \"ZONE1\", \"data\": {\"state\": \"play\", \"metadata\": {\"title\": \"Song\", \"artist\": \"Band\", \"album\": \"Disc\"}}}}"
+  },
+  "expect": {
+    "on": true,
+    "volume": 30,
+    "mute": false,
+    "source": "Spotify",
+    "state": "Playing",
+    "title": "Song"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "says": {
+        "path": "/system/power",
+        "params": {
+          "power": "NETWORK"
+        }
+      }
+    },
+    {
+      "set": "volume",
+      "to": 40,
+      "says": {
+        "params": {
+          "zone": "ZONE1",
+          "volume_percent": 40
+        }
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "says": {
+        "params": {
+          "zone": "ZONE1",
+          "mute": true
+        }
+      }
+    },
+    {
+      "set": "source",
+      "to": "USB Audio",
+      "says": {
+        "params": {
+          "zone": "ZONE1",
+          "source": "USB_AUDIO"
+        }
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "says": {
+        "params": {
+          "match": "none",
+          "zone": "ZONE1",
+          "action": "play"
+        }
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "says": {
+        "params": {
+          "match": "none",
+          "zone": "ZONE1",
+          "action": "pause"
+        }
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "says": {
+        "params": {
+          "match": "none",
+          "zone": "ZONE1",
+          "action": "stop"
+        }
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "says": {
+        "params": {
+          "match": "none",
+          "zone": "ZONE1",
+          "skip_track": 1
+        }
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "says": {
+        "params": {
+          "match": "none",
+          "zone": "ZONE1",
+          "skip_track": -1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/previous",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/next",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/pause",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/play",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/systems/current/settings/audio/nightMode",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/b-2/playback/play",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/mute",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/systems/current/sources/current/soundControl/volume",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/systems/current/sources/current/soundControl/volume",
+      "body": {
+        "volume": 30
+      }
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current",
+      "body": {
+        "playingState": "playing",
+        "muteState": "unmuted",
+        "metadata": {
+          "title": "Song",
+          "artist": "Band",
+          "album": "Disc"
+        },
+        "source": {
+          "sourceId": "a-1",
+          "type": "spotifyconnect"
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources",
+      "body": {
+        "sources": [
+          {
+            "sourceId": "a-1",
+            "type": "spotifyconnect"
+          },
+          {
+            "sourceId": "b-2",
+            "type": "optical"
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/systems/current/settings/audio/nightMode",
+      "body": {
+        "nightMode": "off"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/ipcontrol/v1/",
+      "method": "POST",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "volume": 30,
+    "mute": false,
+    "source": "Spotifyconnect",
+    "title": "Song",
+    "night": false
+  },
+  "changes": [
+    {
+      "set": "volume",
+      "to": 40,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/ipcontrol/v1/systems/current/sources/current/soundControl/volume",
+        "body": {
+          "volume": 40
+        }
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/mute"
+      }
+    },
+    {
+      "set": "source",
+      "to": "Optical",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/b-2/playback/play"
+      }
+    },
+    {
+      "set": "night",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/ipcontrol/v1/systems/current/settings/audio/nightMode",
+        "body": {
+          "nightMode": "on"
+        }
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/play"
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/pause"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/next"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/ipcontrol/v1/groups/current/sources/current/playback/previous"
+      }
+    }
+  ]
+}

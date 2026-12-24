@@ -1,0 +1,31 @@
+{
+  "id": "kef",
+  "type": "integration",
+  "name": "KEF speakers",
+  "version": "1.0.0",
+  "description": "KEF LS50 Wireless II, LSX II, LS60 and other newer KEF speakers: on, volume, source, what is playing and buttons.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "N0ciple/pykefcontrol",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the speaker",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

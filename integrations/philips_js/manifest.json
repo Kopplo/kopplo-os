@@ -1,0 +1,42 @@
+{
+  "id": "philips_js",
+  "type": "integration",
+  "name": "Philips TV",
+  "version": "1.0.0",
+  "description": "Philips TVs with the open JointSpace interface: on, volume, mute, what is on, and the buttons of the remote.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration philips_js",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the TV",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "api",
+      "label": "Version of the interface",
+      "type": "select",
+      "options": [
+        "1",
+        "5",
+        "6"
+      ],
+      "default": "6"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 40,
+  "talk": {
+    "{\"id\":": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": {\"server\": {\"groups\": [{\"id\": \"g-1\", \"name\": \"\", \"muted\": false, \"stream_id\": \"default\", \"clients\": [{\"id\": \"AA:BB:CC:00:11:22\", \"connected\": true, \"config\": {\"name\": \"Kitchen\", \"volume\": {\"muted\": false, \"percent\": 60}}, \"host\": {\"name\": \"pi1\"}}, {\"id\": \"old\", \"connected\": false, \"config\": {\"name\": \"\", \"volume\": {\"muted\": true, \"percent\": 10}}, \"host\": {\"name\": \"pi2\"}}]}], \"streams\": [{\"id\": \"default\", \"status\": \"playing\"}, {\"id\": \"Spotify\", \"status\": \"idle\"}]}}}\r\n"
+  },
+  "expect": {
+    "caabbcc001122_volume": 60,
+    "caabbcc001122_mute": false,
+    "caabbcc001122_stream": "default",
+    "caabbcc001122_there": true,
+    "cold_there": false
+  },
+  "changes": [
+    {
+      "set": "caabbcc001122_volume",
+      "to": 40,
+      "says": {
+        "method": "Client.SetVolume",
+        "params": {
+          "id": "AA:BB:CC:00:11:22",
+          "volume": {
+            "percent": 40,
+            "muted": false
+          }
+        }
+      }
+    },
+    {
+      "set": "caabbcc001122_mute",
+      "to": true,
+      "says": {
+        "params": {
+          "id": "AA:BB:CC:00:11:22",
+          "volume": {
+            "percent": 60,
+            "muted": true
+          }
+        }
+      }
+    },
+    {
+      "set": "caabbcc001122_stream",
+      "to": "Spotify",
+      "says": {
+        "method": "Group.SetStream",
+        "params": {
+          "id": "g-1",
+          "stream_id": "Spotify"
+        }
+      }
+    }
+  ]
+}

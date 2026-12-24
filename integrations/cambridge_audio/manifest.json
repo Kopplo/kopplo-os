@@ -1,0 +1,33 @@
+{
+  "id": "cambridge_audio",
+  "type": "integration",
+  "name": "Cambridge Audio",
+  "version": "1.0.0",
+  "description": "Cambridge Audio streamers and amplifiers with StreamMagic: on, volume, source, what is playing, presets and buttons.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration cambridge_audio and noahhusby/aiostreammagic",
+  "api": 5,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the player",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

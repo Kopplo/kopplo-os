@@ -1,0 +1,61 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 40,
+  "stream": "OK MPD 0.23.5\n",
+  "talk": {
+    "command_list_begin": "volume: 45\nrepeat: 0\nrandom: 1\nplaylistlength: 12\nstate: play\nsong: 3\nfile: a.flac\nTitle: Song\nArtist: Band\nAlbum: Disc\nOK\n",
+    "": "OK\n"
+  },
+  "expect": {
+    "volume": 45,
+    "state": "Playing",
+    "title": "Song",
+    "random": true,
+    "repeat": false,
+    "songs": 12
+  },
+  "changes": [
+    {
+      "set": "volume",
+      "to": 30,
+      "text": "setvol 30\n"
+    },
+    {
+      "set": "play",
+      "to": true,
+      "text": "play\n"
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "text": "pause 1\n"
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "text": "stop\n"
+    },
+    {
+      "set": "next",
+      "to": true,
+      "text": "next\n"
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "text": "previous\n"
+    },
+    {
+      "set": "random",
+      "to": false,
+      "text": "random 0\n"
+    },
+    {
+      "set": "repeat",
+      "to": true,
+      "text": "repeat 1\n"
+    }
+  ]
+}

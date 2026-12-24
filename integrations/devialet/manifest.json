@@ -1,0 +1,32 @@
+{
+  "id": "devialet",
+  "type": "integration",
+  "name": "Devialet Phantom",
+  "version": "1.0.0",
+  "description": "Devialet Phantom speakers with DOS 2.14 or later: volume, mute, source, what is playing, night mode and buttons.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration devialet and fwestenberg/devialet",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the speaker",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}
