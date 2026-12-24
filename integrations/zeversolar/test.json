@@ -1,0 +1,18 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/home.cgi",
+      "body": "1\n1\nEAB9618A1399\nZSMTKHA9\nM11\n16B21-663R+16B21-658R\n10:22 20/02/2022\n0\n1\nBS50006011940141\n234\n1.5\nOK\nError\n"
+    }
+  ],
+  "expect": {
+    "power": 234,
+    "today": 1.05,
+    "problem": false,
+    "cloud": true
+  }
+}

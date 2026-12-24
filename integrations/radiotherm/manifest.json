@@ -1,0 +1,32 @@
+{
+  "id": "radiotherm",
+  "type": "integration",
+  "name": "Radio Thermostat",
+  "version": "1.0.0",
+  "description": "Thermostats from Radio Thermostat and 3M, such as CT30, CT50 and CT80: temperature, heating and cooling, wanted temperature, and the fan.",
+  "category": "climate",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration radiotherm",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the thermostat",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

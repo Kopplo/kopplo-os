@@ -76,5 +76,9 @@ The Tab5 also has [an RS485 port of its own](https://docs.m5stack.com/en/core/Ta
 | Uponor Smatrix, Danfoss Ally | possible, not made yet. Wishes with somebody who can test go first |
 | Vallox | the only description is in a library without a license |
 | Wavin AHC 9000 | speaks a Modbus of its own kind on RS485. Works through an ESPHome device |
-| Warnings from SMHI, DWD and MeteoAlarm, pollen, northern lights | very large answers for a small board, or no open source for the data |
+| Pollen and northern lights | very large answers for a small board, or no open source for the data |
+| Govee over the network | the lamps always answer to one fixed port, which the hub cannot listen on yet |
+| Plugwise, Fritz!Box phones, AirPlay and Chromecast | very large answers, or a lasting connection with encryption |
+| Eheim, PoolDose, Prana, Guntamatic, my-PV, Kaco, Intesis | possible, not made yet: few owners. Wishes with somebody who can test go first |
+| AccuWeather, Google and Waze travel times, Twitter, WhatsApp | cost money, or are closed to others. Open-Meteo and the calendars and traffic services in the list are free |
 | Cameras, video doorbells, voice, pictures of the music | too heavy for the hub. That is what Home Assistant on a computer is for |

@@ -1,0 +1,60 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "expect": {
+    "m06bc53_now": 23.6,
+    "m06bc53_target": 21,
+    "m06bc53_valve": 27,
+    "m06bc53_mode": "Automatic",
+    "m08ab82_target": 17
+  },
+  "stream": "H:KEQ0566338,0b6475,0113,00000000,74b7b6f7,00,32,0f0c19,1527,03,0000\r\nM:00,01,VgIEAQdLaXRjaGVuBrxTAgZMaXZpbmcGvFoDCFNsZWVwaW5nCKuCBARXb3JrBrxcBAEGvFNLRVEwMzM2MTA4B0tpdGNoZW4BAQa8WktFUTAzMzYxMDAGTGl2aW5nAgEIq4JLRVEwMzM1NjYyCFNsZWVwaW5nAwEGvFxLRVEwMzM2MTA0BFdvcmsEAQ==\r\nL:Cwa8U/EaGBsqAOwACwa8WgkSGCMqAOcACwa8XAkSGAsqAOcACwirggMaGAAiAAAA\r\n",
+  "talk": {
+    "s:": "S:00,0,31\r\n",
+    "l:": "L:Cwa8U/EaGBsqAOwACwa8WgkSGCMqAOcACwa8XAkSGAsqAOcACwirggMaGAAiAAAA\r\n"
+  },
+  "changes": [
+    {
+      "set": "m06bc53_target",
+      "to": 24.5,
+      "text": "s:AARAAAAABrxTATE=\r\n"
+    },
+    {
+      "set": "m06bc53_mode",
+      "to": "Boost",
+      "text": "s:AARAAAAABrxTAeo=\r\n"
+    },
+    {
+      "set": "m06bc5a_target",
+      "to": 24.5,
+      "text": "s:AARAAAAABrxaAjE=\r\n"
+    },
+    {
+      "set": "m06bc5a_mode",
+      "to": "Boost",
+      "text": "s:AARAAAAABrxaAuo=\r\n"
+    },
+    {
+      "set": "m06bc5c_target",
+      "to": 24.5,
+      "text": "s:AARAAAAABrxcBDE=\r\n"
+    },
+    {
+      "set": "m06bc5c_mode",
+      "to": "Boost",
+      "text": "s:AARAAAAABrxcBOo=\r\n"
+    },
+    {
+      "set": "m08ab82_target",
+      "to": 24.5,
+      "text": "s:AARAAAAACKuCAzE=\r\n"
+    },
+    {
+      "set": "m08ab82_mode",
+      "to": "Boost",
+      "text": "s:AARAAAAACKuCA+I=\r\n"
+    }
+  ]
+}

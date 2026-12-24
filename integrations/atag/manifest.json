@@ -1,0 +1,33 @@
+{
+  "id": "atag",
+  "type": "integration",
+  "name": "Atag One",
+  "version": "1.0.0",
+  "description": "The thermostat Atag One and its boiler: room and water temperatures, pressure, flame, and control of heating and hot water.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration atag",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Atag One",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 Electricity spot price for Denmark, today and tomorrow. Excluding VAT, taxes and grid tariffs.
 
 **In Home Assistant:** [energidataservice](https://github.com/MTrab/energidataservice), from the community  
-**Compared with:** version 1.6.24 (`6ccd716`)  
+**Compared with:** version 1.6.24 (`a699dc8`)  
 **Tried on a real device:** not yet  
 **Category:** Electricity prices  
 **Reached:** Internet, read now and then

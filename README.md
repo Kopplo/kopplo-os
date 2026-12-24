@@ -36,7 +36,7 @@ The M5Stack Tab5 has the same pages with the same buttons on its own screen, wit
 
 ## What it works with
 
-**[More than 280 integrations](docs/integrations.md)**, each with a page that says what you need before you start and how it compares with the one in Home Assistant:
+**[More than 350 integrations](docs/integrations.md)**, each with a page that says what you need before you start and how it compares with the one in Home Assistant:
 
 | | For example |
 |---|---|

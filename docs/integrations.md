@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-351 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+356 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -11,11 +11,13 @@
 | [Adax](../integrations/adax/README.md) | Internet | [Adax](https://www.home-assistant.io/integrations/adax/) | not yet |
 | [Airobot](../integrations/airobot/README.md) | At home | [Airobot](https://www.home-assistant.io/integrations/airobot/) | not yet |
 | [Alpha 2 floor heating](../integrations/alpha2/README.md) | At home | [Möhlenhoff Alpha 2](https://www.home-assistant.io/integrations/moehlenhoff_alpha2/) | not yet |
+| [Atag One](../integrations/atag/README.md) | At home | [Atag](https://www.home-assistant.io/integrations/atag/) | not yet |
 | [BSB-Lan (Brötje, Elco, Siemens)](../integrations/bsblan/README.md) | At home | [BSB-LAN](https://www.home-assistant.io/integrations/bsblan/) | not yet |
 | [CTC EcoZenith and EcoPart](../integrations/ctc_ecozenith/README.md) | At home | [ctc-ecozenith-hacs](https://github.com/mskorge/ctc-ecozenith-hacs), from the community | not yet |
 | [Daikin](../integrations/daikin/README.md) | At home | [Daikin AC](https://www.home-assistant.io/integrations/daikin/) | not yet |
 | [ebusd (Vaillant, Wolf, Kromschröder)](../integrations/ebusd/README.md) | At home | [ebusd](https://www.home-assistant.io/integrations/ebusd/) | not yet |
 | [EMS-ESP (Bosch, Buderus, Nefit, IVT)](../integrations/ems_esp/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
+| [eQ-3 MAX!](../integrations/maxcube/README.md) | At home | [eQ-3 MAX!](https://www.home-assistant.io/integrations/maxcube/) | not yet |
 | [Fumis pellet stoves](../integrations/fumis/README.md) | Internet | [Fumis](https://www.home-assistant.io/integrations/fumis/) | not yet |
 | [Heatit WiFi6 thermostat](../integrations/heatit_wifi/README.md) | At home | [heatit_wifi6](https://github.com/mattik-gh/heatit_wifi6), from the community | not yet |
 | [HeishaMon (Panasonic Aquarea)](../integrations/heishamon/README.md) | At home | [heishamon-homeassistant](https://github.com/kamaradclimber/heishamon-homeassistant), from the community | not yet |
@@ -67,6 +69,7 @@
 | [Comfort and dew point](../addons/comfort/README.md) | At home | [Mold Indicator](https://www.home-assistant.io/integrations/mold_indicator/) | not yet |
 | [CoolMasterNet](../integrations/coolmaster/README.md) | At home | [CoolMasterNet](https://www.home-assistant.io/integrations/coolmaster/) | not yet |
 | [Humidity control](../addons/humidity_control/README.md) | At home | [Generic hygrostat](https://www.home-assistant.io/integrations/generic_hygrostat/) | not yet |
+| [Radio Thermostat](../integrations/radiotherm/README.md) | At home | [Radio Thermostat](https://www.home-assistant.io/integrations/radiotherm/) | not yet |
 | [Sensibo](../integrations/sensibo/README.md) | Internet | [Sensibo](https://www.home-assistant.io/integrations/sensibo/) | not yet |
 | [Thermostat](../addons/thermostat/README.md) | At home | [Generic Thermostat](https://www.home-assistant.io/integrations/generic_thermostat/) | not yet |
 | [Venstar](../integrations/venstar/README.md) | At home | [Venstar](https://www.home-assistant.io/integrations/venstar/) | not yet |
@@ -114,6 +117,7 @@
 | [VARTA home battery](../integrations/varta/README.md) | At home | [varta_storage](https://github.com/weaseel/varta_storage), from the community | not yet |
 | [Victron GX](../integrations/victron/README.md) | At home | [Victron GX](https://www.home-assistant.io/integrations/victron_gx/) | not yet |
 | [Zendure SolarFlow](../integrations/zendure/README.md) | At home | [zendure-ha](https://github.com/zendure/zendure-ha), from the community | not yet |
+| [ZeverSolar](../integrations/zeversolar/README.md) | At home | [Zeversolar](https://www.home-assistant.io/integrations/zeversolar/) | not yet |
 
 ## Car chargers
 
@@ -385,6 +389,7 @@
 | [Nextcloud](../integrations/nextcloud/README.md) | At home and internet | [Nextcloud](https://www.home-assistant.io/integrations/nextcloud/) | not yet |
 | [NextDNS](../integrations/nextdns/README.md) | Internet | [NextDNS](https://www.home-assistant.io/integrations/nextdns/) | not yet |
 | [NZBGet](../integrations/nzbget/README.md) | At home and internet | [NZBGet](https://www.home-assistant.io/integrations/nzbget/) | not yet |
+| [OPNsense](../integrations/opnsense/README.md) | At home | [OPNsense](https://www.home-assistant.io/integrations/opnsense/) | not yet |
 | [Paperless-ngx](../integrations/paperless_ngx/README.md) | At home and internet | [Paperless-ngx](https://www.home-assistant.io/integrations/paperless_ngx/) | not yet |
 | [Pi-hole](../integrations/pi_hole/README.md) | At home | [Pi-hole](https://www.home-assistant.io/integrations/pi_hole/) | not yet |
 | [Plex](../integrations/plex/README.md) | At home and internet | [Plex Media Server](https://www.home-assistant.io/integrations/plex/) | not yet |

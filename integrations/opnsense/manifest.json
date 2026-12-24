@@ -1,0 +1,45 @@
+{
+  "id": "opnsense",
+  "type": "integration",
+  "name": "OPNsense",
+  "version": "1.0.0",
+  "description": "The router and firewall OPNsense: internet connections with loss and delay, load, memory, how long it has been on, and updates waiting.",
+  "category": "network",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration opnsense",
+  "api": 6,
+  "memory_kb": 256,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the router",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "API secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

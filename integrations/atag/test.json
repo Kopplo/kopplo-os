@@ -1,0 +1,140 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:10000/update",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:10000/retrieve",
+      "method": "POST",
+      "body": {
+        "retrieve_reply": {
+          "seqnr": 0,
+          "acc_status": 2,
+          "status": {
+            "device_id": "6808-1401-3109_15-30-001-544"
+          },
+          "report": {
+            "report_time": 700000000,
+            "burning_hours": 1234.5,
+            "boiler_status": 10,
+            "room_temp": 20.6,
+            "outside_temp": 5.4,
+            "tout_avg": 4.1,
+            "dhw_water_temp": 52.3,
+            "ch_water_temp": 41.2,
+            "ch_water_pres": 1.6,
+            "ch_return_temp": 35.1,
+            "details": {
+              "rel_mod_level": 35
+            }
+          },
+          "control": {
+            "ch_control_mode": 0,
+            "ch_mode": 1,
+            "ch_mode_temp": 20.5,
+            "dhw_temp_setp": 55,
+            "dhw_mode": 1
+          },
+          "configuration": {
+            "dhw_min_set": 40,
+            "dhw_max_set": 65
+          }
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50:10000/pair",
+      "method": "POST",
+      "body": {
+        "pair_reply": {
+          "seqnr": 0,
+          "acc_status": 2
+        }
+      }
+    }
+  ],
+  "expect": {
+    "room": 20.6,
+    "outside": 5.4,
+    "hot_water": 52.3,
+    "pressure": 1.6,
+    "flame": 35,
+    "burner": true,
+    "heating": true,
+    "tapping": false,
+    "target": 20.5,
+    "mode": "Manual",
+    "water_target": 55
+  },
+  "changes": [
+    {
+      "set": "target",
+      "to": 21,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:10000/update",
+        "body": {
+          "update_message": {
+            "seqnr": 0,
+            "account_auth": {
+              "user_account": "",
+              "mac_address": "4B-4F-50-50-4C-4F"
+            },
+            "control": {
+              "ch_mode_temp": 21
+            },
+            "configuration": {}
+          }
+        }
+      }
+    },
+    {
+      "set": "mode",
+      "to": "Automatic",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:10000/update",
+        "body": {
+          "update_message": {
+            "seqnr": 0,
+            "account_auth": {
+              "user_account": "",
+              "mac_address": "4B-4F-50-50-4C-4F"
+            },
+            "control": {
+              "ch_mode": 2
+            },
+            "configuration": {}
+          }
+        }
+      }
+    },
+    {
+      "set": "water_target",
+      "to": 60,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:10000/update",
+        "body": {
+          "update_message": {
+            "seqnr": 0,
+            "account_auth": {
+              "user_account": "",
+              "mac_address": "4B-4F-50-50-4C-4F"
+            },
+            "control": {
+              "dhw_temp_setp": 60
+            },
+            "configuration": {}
+          }
+        }
+      }
+    }
+  ]
+}

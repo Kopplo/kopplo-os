@@ -1,0 +1,86 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/tstat",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/tstat",
+      "body": {
+        "temp": 70.5,
+        "tmode": 1,
+        "fmode": 0,
+        "override": 0,
+        "hold": 0,
+        "t_heat": 70,
+        "tstate": 1,
+        "fstate": 1,
+        "time": {
+          "day": 2,
+          "hour": 19,
+          "minute": 30
+        }
+      }
+    }
+  ],
+  "expect": {
+    "temperature": 21.4,
+    "mode": "Heat",
+    "action": "Heating",
+    "fan": "Auto",
+    "fan_runs": true,
+    "hold": false,
+    "target": 21.1
+  },
+  "changes": [
+    {
+      "set": "mode",
+      "to": "Cool",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/tstat",
+        "body": {
+          "tmode": 2
+        }
+      }
+    },
+    {
+      "set": "fan",
+      "to": "On",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/tstat",
+        "body": {
+          "fmode": 2
+        }
+      }
+    },
+    {
+      "set": "hold",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/tstat",
+        "body": {
+          "hold": 1
+        }
+      }
+    },
+    {
+      "set": "target",
+      "to": 20,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/tstat",
+        "body": {
+          "t_heat": 68
+        }
+      }
+    }
+  ]
+}

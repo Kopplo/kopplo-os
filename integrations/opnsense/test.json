@@ -1,0 +1,65 @@
+{
+  "settings": {
+    "address": "192.168.1.1",
+    "key": "k",
+    "secret": "s"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://192.168.1.1/api/routes/gateway/status",
+      "body": {
+        "items": [
+          {
+            "name": "WAN_DHCP",
+            "address": "10.0.0.1",
+            "status": "none",
+            "loss": "0.0 %",
+            "delay": "8.4 ms",
+            "status_translated": "Online"
+          },
+          {
+            "name": "LTE",
+            "status": "down",
+            "loss": "100.0 %",
+            "delay": "~"
+          }
+        ],
+        "status": "ok"
+      }
+    },
+    {
+      "url": "https://192.168.1.1/api/diagnostics/system/system_time",
+      "body": {
+        "uptime": "12 days, 03:04:05",
+        "loadavg": "0.31, 0.28, 0.25"
+      }
+    },
+    {
+      "url": "https://192.168.1.1/api/diagnostics/system/system_resources",
+      "body": {
+        "memory": {
+          "total": "4000000000",
+          "used": 1000000000
+        }
+      }
+    },
+    {
+      "url": "https://192.168.1.1/api/core/firmware/status",
+      "body": {
+        "product_version": "26.7.1",
+        "status": "update"
+      }
+    }
+  ],
+  "expect": {
+    "g_wan_dhcp_up": true,
+    "g_wan_dhcp_delay": 8.4,
+    "g_lte_up": false,
+    "g_lte_loss": 100,
+    "load": 0.31,
+    "memory": 25,
+    "version": "26.7.1",
+    "update": true
+  }
+}
