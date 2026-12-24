@@ -100,6 +100,7 @@ void modbus_task(void *arg) {
 
 void link_task(void *arg) {
   auto *links = static_cast<Links *>(arg);
+  for (int i = 0; i < 100 && !network_online(); i++) vTaskDelay(pdMS_TO_TICKS(200));      // packages start before the Wi-Fi does
   for (;;) {
     if (links->idle()) ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     else if (!network_online()) vTaskDelay(pdMS_TO_TICKS(300));

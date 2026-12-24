@@ -3,6 +3,7 @@
 #include "esp_app_desc.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_netif.h"
 #include "esp_system.h"
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
@@ -129,6 +130,7 @@ extern "C" void app_main() {
   esp_err_t e = nvs_flash_init();
   if (e == ESP_ERR_NVS_NO_FREE_PAGES || e == ESP_ERR_NVS_NEW_VERSION_FOUND) { nvs_flash_erase(); e = nvs_flash_init(); }
   ESP_ERROR_CHECK(e);
+  ESP_ERROR_CHECK(esp_netif_init());                   // before the packages: opening a socket without it is a crash
   board_init();
   xTaskCreate(core_task, "core", 24576, nullptr, 5, nullptr);
 }

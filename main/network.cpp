@@ -136,7 +136,6 @@ static void read_scan() {
 static std::string name_of(const wifi_config_t &c) { return std::string((const char *) c.sta.ssid, strnlen((const char *) c.sta.ssid, 32)); }
 
 void network_start(bool setup_network) {
-  ESP_ERROR_CHECK(esp_netif_init());
   ESP_ERROR_CHECK(esp_event_loop_create_default());
   sta = esp_netif_create_default_wifi_sta();
   esp_netif_set_hostname(sta, "kopplo");
