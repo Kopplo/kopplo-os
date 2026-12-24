@@ -1,0 +1,6106 @@
+{
+ "format": 1,
+ "packages": [
+  {
+   "id": "average",
+   "type": "addon",
+   "name": "Mean, lowest and highest",
+   "version": "1.0.0",
+   "description": "Puts up to six values together: their mean, lowest, highest and sum, such as the temperature of several rooms.",
+   "category": "helper",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "average.kpkg",
+   "size": 2554
+  },
+  {
+   "id": "cheapest_hours",
+   "type": "addon",
+   "name": "Cheapest hours",
+   "version": "1.1.0",
+   "description": "Shows when the cheapest hours of the day or the night are, from any price integration, for a car, a water heater or a pool pump.",
+   "category": "energy",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "cheapest_hours.kpkg",
+   "size": 6671
+  },
+  {
+   "id": "comfort",
+   "type": "addon",
+   "name": "Comfort and dew point",
+   "version": "1.0.0",
+   "description": "Works out the dew point, how much water the air holds and how warm it feels, from a temperature and a humidity.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "comfort.kpkg",
+   "size": 3259
+  },
+  {
+   "id": "counter",
+   "type": "addon",
+   "name": "Counter",
+   "version": "1.0.0",
+   "description": "Counts how many times something happens, such as how often a door opens, and shows it for today and in all.",
+   "category": "helper",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "counter.kpkg",
+   "size": 2538
+  },
+  {
+   "id": "energy_cost",
+   "type": "addon",
+   "name": "Cost of energy",
+   "version": "1.0.0",
+   "description": "Works out what the electricity of a device or the whole home costs, from its meter and the price at that time.",
+   "category": "energy",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "energy_cost.kpkg",
+   "size": 3546
+  },
+  {
+   "id": "energy_from_power",
+   "type": "addon",
+   "name": "Energy from power",
+   "version": "1.0.0",
+   "description": "Works out kWh from a value in watts, for a device that only shows its power.",
+   "category": "energy",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "energy_from_power.kpkg",
+   "size": 2902
+  },
+  {
+   "id": "humidity_control",
+   "type": "addon",
+   "name": "Humidity control",
+   "version": "1.0.0",
+   "description": "Keeps the humidity of a room below or above what you want, with a fan, a dehumidifier or a humidifier on a switch.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ],
+    "control": [
+     "*"
+    ]
+   },
+   "file": "humidity_control.kpkg",
+   "size": 3866
+  },
+  {
+   "id": "own_values",
+   "type": "addon",
+   "name": "Values of your own",
+   "version": "1.0.0",
+   "description": "Switches, numbers and texts that belong to no device, to steer automations with, such as *Guests at home* or *Lowest price*.",
+   "category": "helper",
+   "countries": [],
+   "file": "own_values.kpkg",
+   "size": 2662
+  },
+  {
+   "id": "power_peaks",
+   "type": "addon",
+   "name": "Power peaks of the month",
+   "version": "1.0.0",
+   "description": "Follows the hours with the highest use this month, for a grid fee that depends on them.",
+   "category": "energy",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "power_peaks.kpkg",
+   "size": 4673
+  },
+  {
+   "id": "schedule",
+   "type": "addon",
+   "name": "Schedule",
+   "version": "1.0.0",
+   "description": "On and off at the times you choose, one plan for weekdays and one for weekends, such as when the home is awake.",
+   "category": "helper",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "schedule.kpkg",
+   "size": 2862
+  },
+  {
+   "id": "solar_surplus",
+   "type": "addon",
+   "name": "Spare sun",
+   "version": "1.0.0",
+   "description": "Shows when your panels make more than the home uses, long enough to start something with it: a water heater, a car, a pool pump.",
+   "category": "energy",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "solar_surplus.kpkg",
+   "size": 3665
+  },
+  {
+   "id": "sun_and_moon",
+   "type": "addon",
+   "name": "Sun and moon",
+   "version": "1.0.0",
+   "description": "Where the sun is and when it rises and sets, how long the day is, the phase of the moon and the season. Works without internet.",
+   "category": "weather",
+   "countries": [],
+   "file": "sun_and_moon.kpkg",
+   "size": 4610
+  },
+  {
+   "id": "thermostat",
+   "type": "addon",
+   "name": "Thermostat",
+   "version": "1.0.0",
+   "description": "Keeps a room at the temperature you want, with any temperature sensor and any switch, such as a plug with a heater.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ],
+    "control": [
+     "*"
+    ]
+   },
+   "file": "thermostat.kpkg",
+   "size": 4122
+  },
+  {
+   "id": "time_on",
+   "type": "addon",
+   "name": "Time on",
+   "version": "1.0.0",
+   "description": "How long something has been on today and how many times it started, such as a heat pump, a pump or a light.",
+   "category": "helper",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "time_on.kpkg",
+   "size": 2952
+  },
+  {
+   "id": "timer",
+   "type": "addon",
+   "name": "Timer",
+   "version": "1.0.0",
+   "description": "Counts down a time you choose, for automations such as *turn off the fan 20 minutes after it started*.",
+   "category": "helper",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "timer.kpkg",
+   "size": 2711
+  },
+  {
+   "id": "trend",
+   "type": "addon",
+   "name": "Trend",
+   "version": "1.0.0",
+   "description": "Shows how fast a value rises or falls, such as degrees or kWh per hour.",
+   "category": "helper",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "trend.kpkg",
+   "size": 2537
+  },
+  {
+   "id": "usage_meter",
+   "type": "addon",
+   "name": "Usage per day, month and year",
+   "version": "1.0.0",
+   "description": "Turns any meter that counts upwards, such as kWh or m³, into usage today, this week, this month and this year.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "read": [
+     "*"
+    ]
+   },
+   "file": "usage_meter.kpkg",
+   "size": 3483
+  },
+  {
+   "id": "abb_meter",
+   "type": "integration",
+   "name": "ABB B21, B23 and B24",
+   "version": "1.0.0",
+   "description": "ABB electricity meters of the A and B series through an RS485 adapter.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "abb_meter.kpkg",
+   "size": 11346
+  },
+  {
+   "id": "abb_terra",
+   "type": "integration",
+   "name": "ABB Terra AC",
+   "version": "1.0.0",
+   "description": "ABB Terra AC wallboxes over Modbus: status, power, energy and highest current.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "abb_terra.kpkg",
+   "size": 11450
+  },
+  {
+   "id": "adax",
+   "type": "integration",
+   "name": "Adax",
+   "version": "1.0.0",
+   "description": "Adax radiators through the Adax cloud: temperature, set temperature, heating on or off and energy for each room.",
+   "category": "heating",
+   "countries": [
+    "NO",
+    "SE",
+    "FI",
+    "DK"
+   ],
+   "permissions": {
+    "hosts": [
+     "api-1.adax.no"
+    ]
+   },
+   "api": 3,
+   "file": "adax.kpkg",
+   "size": 9844
+  },
+  {
+   "id": "adguard",
+   "type": "integration",
+   "name": "AdGuard Home",
+   "version": "1.0.0",
+   "description": "AdGuard Home: DNS questions, how many were blocked, and protection, filtering and safe browsing on or off.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "adguard.kpkg",
+   "size": 8687
+  },
+  {
+   "id": "advantage_air",
+   "type": "integration",
+   "name": "Advantage Air",
+   "version": "1.0.0",
+   "description": "Advantage Air systems (MyAir, e-zone, MyPlace): air conditioning, zones, lamps, blinds and sensors.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "advantage_air.kpkg",
+   "size": 10738
+  },
+  {
+   "id": "ahoydtu",
+   "type": "integration",
+   "name": "AhoyDTU",
+   "version": "1.0.0",
+   "description": "Hoymiles micro inverters through an AhoyDTU: power and energy of each inverter and panel, on and off, and a power limit.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "ahoydtu.kpkg",
+   "size": 9364
+  },
+  {
+   "id": "ai_on_the_edge",
+   "type": "integration",
+   "name": "AI on the edge (meter camera)",
+   "version": "1.0.0",
+   "description": "Reads an old water, gas or electricity meter with a small camera and the open project AI-on-the-edge-device: the reading and how fast it moves.",
+   "category": "water",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "ai_on_the_edge.kpkg",
+   "size": 6699
+  },
+  {
+   "id": "airgradient",
+   "type": "integration",
+   "name": "AirGradient",
+   "version": "1.1.0",
+   "description": "AirGradient ONE and Open Air sensors at home: carbon dioxide, particles, temperature, humidity, VOC and NOx.",
+   "category": "climate",
+   "countries": [],
+   "discover": [
+    "_airgradient._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "airgradient.kpkg",
+   "size": 7919
+  },
+  {
+   "id": "airly",
+   "type": "integration",
+   "name": "Airly",
+   "version": "1.0.0",
+   "description": "Air quality near your home from Airly's sensors: small particles, gases, temperature, humidity and pressure.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "airapi.airly.eu"
+    ]
+   },
+   "file": "airly.kpkg",
+   "size": 7413
+  },
+  {
+   "id": "airobot",
+   "type": "integration",
+   "name": "Airobot",
+   "version": "1.0.0",
+   "description": "Airobot smart thermostats for floor heating: temperature of air and floor, humidity, CO2, set temperatures, home or away, boost and child lock.",
+   "category": "heating",
+   "countries": [
+    "EE",
+    "FI",
+    "LV",
+    "LT",
+    "SE",
+    "NO"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "airobot.kpkg",
+   "size": 9407
+  },
+  {
+   "id": "airq",
+   "type": "integration",
+   "name": "air-Q",
+   "version": "1.0.0",
+   "description": "The air-Q air analyser: health and performance index, carbon dioxide, dust, vapours, temperature, humidity, noise and more.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "airq.kpkg",
+   "size": 8238
+  },
+  {
+   "id": "airthings",
+   "type": "integration",
+   "name": "Airthings",
+   "version": "1.1.1",
+   "description": "Radon, carbon dioxide, temperature, humidity and air quality from Airthings devices that are connected to its cloud through a hub or Wi-Fi.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "accounts-api.airthings.com",
+     "consumer-api.airthings.com"
+    ]
+   },
+   "api": 3,
+   "file": "airthings.kpkg",
+   "size": 4998
+  },
+  {
+   "id": "airzone",
+   "type": "integration",
+   "name": "Airzone",
+   "version": "1.0.0",
+   "description": "Airzone zoned heating and cooling on the home network: temperature, humidity and set temperature of each zone, on and off, and heating, cooling or fan for the system.",
+   "category": "ventilation",
+   "countries": [
+    "ES",
+    "PT",
+    "IT",
+    "FR"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "airzone.kpkg",
+   "size": 8925
+  },
+  {
+   "id": "alfen",
+   "type": "integration",
+   "name": "Alfen Eve",
+   "version": "1.0.0",
+   "description": "Alfen Eve chargers over Modbus: status, power, energy and highest current.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "alfen.kpkg",
+   "size": 11005
+  },
+  {
+   "id": "alpha2",
+   "type": "integration",
+   "name": "Alpha 2 floor heating",
+   "version": "1.0.0",
+   "description": "Möhlenhoff Alpha 2 floor heating, also sold as Jaga, Hora and others: temperature and set temperature of each room, day, night or automatic, how open the valves are, and cooling.",
+   "category": "heating",
+   "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "NL",
+    "BE",
+    "PL",
+    "CZ",
+    "SE"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "alpha2.kpkg",
+   "size": 10866
+  },
+  {
+   "id": "alphaess",
+   "type": "integration",
+   "name": "AlphaESS",
+   "version": "1.0.0",
+   "description": "AlphaESS SMILE storage systems over Modbus TCP: solar, battery and grid.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "alphaess.kpkg",
+   "size": 11176
+  },
+  {
+   "id": "altruist",
+   "type": "integration",
+   "name": "Altruist sensor",
+   "version": "1.0.0",
+   "description": "The Altruist air sensor from Robonomics: dust, temperature, humidity, pressure, noise and carbon dioxide.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "altruist.kpkg",
+   "size": 6992
+  },
+  {
+   "id": "amberelectric",
+   "type": "integration",
+   "name": "Amber Electric",
+   "version": "1.0.0",
+   "description": "Australia: what you pay now, what you get for solar power now, the forecast, and how much of the power is renewable.",
+   "category": "energy_price",
+   "countries": [
+    "AU"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.amber.com.au"
+    ]
+   },
+   "file": "amberelectric.kpkg",
+   "size": 9092
+  },
+  {
+   "id": "anker_solix",
+   "type": "integration",
+   "name": "Anker SOLIX",
+   "version": "1.0.0",
+   "description": "Anker SOLIX Solarbank Max AC and X1 over Modbus: battery, grid, solar and charge level.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "anker_solix.kpkg",
+   "size": 11662
+  },
+  {
+   "id": "apcupsd",
+   "type": "integration",
+   "name": "APC UPS (apcupsd)",
+   "version": "1.0.0",
+   "description": "APC uninterruptible power supplies through the program apcupsd: status, battery, load, time left and voltages.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "apcupsd.kpkg",
+   "size": 5758
+  },
+  {
+   "id": "apsystems_ez1",
+   "type": "integration",
+   "name": "APsystems EZ1",
+   "version": "1.0.0",
+   "description": "APsystems EZ1 microinverter for balcony solar: power, energy, on or off and highest power.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "apsystems_ez1.kpkg",
+   "size": 7444
+  },
+  {
+   "id": "atag",
+   "type": "integration",
+   "name": "Atag One",
+   "version": "1.0.0",
+   "description": "The thermostat Atag One and its boiler: room and water temperatures, pressure, flame, and control of heating and hot water.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "atag.kpkg",
+   "size": 9118
+  },
+  {
+   "id": "awair",
+   "type": "integration",
+   "name": "Awair",
+   "version": "1.0.0",
+   "description": "Awair Element, Omni, Mint, Glow C and 2nd Edition: score, carbon dioxide, VOC, particles, temperature and humidity, directly from the sensor.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "awair.kpkg",
+   "size": 6517
+  },
+  {
+   "id": "awattar",
+   "type": "integration",
+   "name": "aWATTar (Germany and Austria)",
+   "version": "1.0.0",
+   "description": "The hourly electricity price on the exchange for Germany or Austria, today and tomorrow, from aWATTar.",
+   "category": "energy_price",
+   "countries": [
+    "DE",
+    "AT"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.awattar.de",
+     "api.awattar.at"
+    ]
+   },
+   "file": "awattar.kpkg",
+   "size": 9705
+  },
+  {
+   "id": "bluesound",
+   "type": "integration",
+   "name": "Bluesound",
+   "version": "1.0.0",
+   "description": "Bluesound and NAD players with BluOS: what is playing, volume, mute, presets, and play, pause, stop, next and previous.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "bluesound.kpkg",
+   "size": 11086
+  },
+  {
+   "id": "bluetooth",
+   "type": "integration",
+   "name": "Bluetooth sensors",
+   "version": "1.0.0",
+   "description": "Thermometers, door, motion and water sensors and buttons that call out their values over Bluetooth: Shelly BLU, BTHome, Ruuvi, Govee, SwitchBot, and Xiaomi with the free ATC software. The hub only listens. Put it within reach, or use an ESPHome device as a bridge.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "bluetooth": true
+   },
+   "api": 5,
+   "file": "bluetooth.kpkg",
+   "size": 14373
+  },
+  {
+   "id": "bond",
+   "type": "integration",
+   "name": "Bond",
+   "version": "1.0.0",
+   "description": "Bond Bridge and Smart by Bond: ceiling fans, their lamps, motor shades, fireplaces and other things with a remote, at home.",
+   "category": "home",
+   "countries": [
+    "US",
+    "CA"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "bond.kpkg",
+   "size": 10098
+  },
+  {
+   "id": "braviatv",
+   "type": "integration",
+   "name": "Sony Bravia TV",
+   "version": "1.0.0",
+   "description": "Sony Bravia TVs with Android TV or Google TV: on and off, volume, mute, what is shown, and choosing the input.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "braviatv.kpkg",
+   "size": 9721
+  },
+  {
+   "id": "brottsplatskartan",
+   "type": "integration",
+   "name": "Brottsplatskartan",
+   "version": "1.0.0",
+   "description": "What the Swedish police have reported near your home or in your county: the newest event, and how many in the last day.",
+   "category": "security",
+   "countries": [
+    "SE"
+   ],
+   "permissions": {
+    "hosts": [
+     "brottsplatskartan.se"
+    ]
+   },
+   "file": "brottsplatskartan.kpkg",
+   "size": 9114
+  },
+  {
+   "id": "bsblan",
+   "type": "integration",
+   "name": "BSB-Lan (Brötje, Elco, Siemens)",
+   "version": "1.0.0",
+   "description": "Heating controllers with a BSB-LAN adapter, such as Brötje, Elco, Baxi and Atlantic with Siemens inside: room and hot water, their set temperatures and modes, outside temperature.",
+   "category": "heating",
+   "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "IT",
+    "FR"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "bsblan.kpkg",
+   "size": 9436
+  },
+  {
+   "id": "buienradar",
+   "type": "integration",
+   "name": "Buienradar",
+   "version": "1.0.0",
+   "description": "The weather now at the nearest Dutch weather station, from Buienradar: temperature, wind, rain, sun and visibility.",
+   "category": "weather",
+   "countries": [
+    "NL",
+    "BE"
+   ],
+   "permissions": {
+    "hosts": [
+     "data.buienradar.nl"
+    ]
+   },
+   "file": "buienradar.kpkg",
+   "size": 7489
+  },
+  {
+   "id": "calendar",
+   "type": "integration",
+   "name": "Calendar and waste collection",
+   "version": "1.0.0",
+   "description": "Any calendar with a link (ICS): Google, iCloud, Outlook, the waste collection of your town, school or club. What is on now, today and tomorrow, and the days until each word you choose.",
+   "category": "calendar",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ]
+   },
+   "api": 7,
+   "file": "calendar.kpkg",
+   "size": 17374
+  },
+  {
+   "id": "cambridge_audio",
+   "type": "integration",
+   "name": "Cambridge Audio",
+   "version": "1.0.0",
+   "description": "Cambridge Audio streamers and amplifiers with StreamMagic: on, volume, source, what is playing, presets and buttons.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "cambridge_audio.kpkg",
+   "size": 8734
+  },
+  {
+   "id": "carlo_gavazzi",
+   "type": "integration",
+   "name": "Carlo Gavazzi EM24 and EM340",
+   "version": "1.0.0",
+   "description": "Carlo Gavazzi electricity meters EM24, EM330, EM340 and ET340, directly over the network or through an RS485 adapter.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "carlo_gavazzi.kpkg",
+   "size": 11738
+  },
+  {
+   "id": "cfos_power_brain",
+   "type": "integration",
+   "name": "cFos Power Brain",
+   "version": "1.0.0",
+   "description": "cFos Power Brain wallboxes over Modbus.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "cfos_power_brain.kpkg",
+   "size": 10969
+  },
+  {
+   "id": "charge_amps",
+   "type": "integration",
+   "name": "Charge Amps",
+   "version": "1.0.0",
+   "description": "Halo, Aura, Dawn and Luna chargers through Charge Amps' cloud service: status, power, energy, on or off and highest current.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "eapi.charge.space"
+    ]
+   },
+   "file": "charge_amps.kpkg",
+   "size": 11023
+  },
+  {
+   "id": "chint_dtsu666",
+   "type": "integration",
+   "name": "Chint DTSU666",
+   "version": "1.0.0",
+   "description": "Chint DTSU666 three-phase meter, as many solar inverters use it, through an RS485 adapter.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "chint_dtsu666.kpkg",
+   "size": 11347
+  },
+  {
+   "id": "citybikes",
+   "type": "integration",
+   "name": "CityBikes",
+   "version": "1.0.0",
+   "description": "City bikes to borrow near your home: free bikes and empty places at the nearest stations.",
+   "category": "travel",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.citybik.es"
+    ]
+   },
+   "api": 3,
+   "file": "citybikes.kpkg",
+   "size": 7805
+  },
+  {
+   "id": "clicksend",
+   "type": "integration",
+   "name": "ClickSend",
+   "version": "1.0.0",
+   "description": "Sends an SMS to a phone anywhere in the world with ClickSend.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "rest.clicksend.com"
+    ]
+   },
+   "file": "clicksend.kpkg",
+   "size": 6847
+  },
+  {
+   "id": "coolmaster",
+   "type": "integration",
+   "name": "CoolMasterNet",
+   "version": "1.0.0",
+   "description": "CoolMasterNet and CoolMasterPro bridges for central air conditioning from Daikin, Mitsubishi, LG, Samsung, Toshiba and others: every indoor unit.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "coolmaster.kpkg",
+   "size": 6506
+  },
+  {
+   "id": "ctc_ecozenith",
+   "type": "integration",
+   "name": "CTC EcoZenith and EcoPart",
+   "version": "1.0.0",
+   "description": "CTC EcoZenith i255, i360 and i555 heat pumps over Modbus: temperatures, status, hot water and room temperature.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "ctc_ecozenith.kpkg",
+   "size": 12370
+  },
+  {
+   "id": "daikin",
+   "type": "integration",
+   "name": "Daikin",
+   "version": "1.2.0",
+   "description": "Air heat pumps from Daikin with the older Wi-Fi adapter (BRP069 and similar with firmware 1.x): temperatures, and control of mode, temperature and fan, directly over the home network.",
+   "category": "heating",
+   "countries": [],
+   "discover": [
+    "_dkapi._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "daikin.kpkg",
+   "size": 5899
+  },
+  {
+   "id": "danfoss_air",
+   "type": "integration",
+   "name": "Danfoss Air",
+   "version": "1.0.0",
+   "description": "Danfoss Air ventilation with the CCM: temperatures, humidity, fans, filter, boost, bypass, step and mode.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "danfoss_air.kpkg",
+   "size": 6847
+  },
+  {
+   "id": "dantherm",
+   "type": "integration",
+   "name": "Dantherm and Pluggit",
+   "version": "1.0.0",
+   "description": "Dantherm HCV and HCH, Pluggit and Bosch Vent ventilation units over Modbus: temperatures, humidity, fans, filter and mode.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "dantherm.kpkg",
+   "size": 11718
+  },
+  {
+   "id": "deconz",
+   "type": "integration",
+   "name": "deCONZ",
+   "version": "1.0.0",
+   "description": "Zigbee devices of a deCONZ or Phoscon gateway (ConBee, RaspBee): lights, plugs, covers, sensors, buttons, thermostats and groups.",
+   "category": "home",
+   "countries": [],
+   "discover": [
+    "_http._tcp:deCONZ"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "deconz.kpkg",
+   "size": 16854
+  },
+  {
+   "id": "denon_avr",
+   "type": "integration",
+   "name": "Denon and Marantz receivers",
+   "version": "1.0.0",
+   "description": "Denon and Marantz receivers with a network connection: on and off, volume, mute, source and sound mode, for the main room and zone 2.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "denon_avr.kpkg",
+   "size": 9374
+  },
+  {
+   "id": "devialet",
+   "type": "integration",
+   "name": "Devialet Phantom",
+   "version": "1.0.0",
+   "description": "Devialet Phantom speakers with DOS 2.14 or later: volume, mute, source, what is playing, night mode and buttons.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "devialet.kpkg",
+   "size": 9891
+  },
+  {
+   "id": "deye",
+   "type": "integration",
+   "name": "Deye and Sunsynk, three phases",
+   "version": "1.1.0",
+   "description": "Hybrid inverters from Deye, Sunsynk and Sol-Ark over Modbus, with one or three phases and low or high voltage battery.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "deye.kpkg",
+   "size": 16270
+  },
+  {
+   "id": "digitransit",
+   "type": "integration",
+   "name": "Digitransit (Finland, HSL)",
+   "version": "1.0.0",
+   "description": "Next departures from a stop in Helsinki or elsewhere in Finland: bus, tram, metro, train and ferry, with delays.",
+   "category": "travel",
+   "countries": [
+    "FI"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.digitransit.fi"
+    ]
+   },
+   "file": "digitransit.kpkg",
+   "size": 10866
+  },
+  {
+   "id": "discord",
+   "type": "integration",
+   "name": "Discord",
+   "version": "1.0.0",
+   "description": "Sends a message to a channel in Discord, through a webhook.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "discord.com"
+    ]
+   },
+   "file": "discord.kpkg",
+   "size": 6654
+  },
+  {
+   "id": "discovergy",
+   "type": "integration",
+   "name": "inexogy (Discovergy)",
+   "version": "1.0.0",
+   "description": "Smart meters from inexogy, earlier Discovergy: power now for each phase, energy bought and sold, voltage.",
+   "category": "meter",
+   "countries": [
+    "DE"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.inexogy.com"
+    ]
+   },
+   "file": "discovergy.kpkg",
+   "size": 7436
+  },
+  {
+   "id": "duco",
+   "type": "integration",
+   "name": "Duco",
+   "version": "1.0.0",
+   "description": "Duco ventilation boxes with a Connectivity board: how it runs, flow, temperatures, and the humidity and CO2 of each sensor and valve.",
+   "category": "ventilation",
+   "countries": [
+    "BE",
+    "NL",
+    "FR"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "duco.kpkg",
+   "size": 9087
+  },
+  {
+   "id": "dwd_weather_warnings",
+   "type": "integration",
+   "name": "DWD weather warnings",
+   "version": "1.0.0",
+   "description": "Weather warnings of the German weather service DWD for a town or district: level, what kind, and until when, for now and for what is coming.",
+   "category": "weather",
+   "countries": [
+    "DE"
+   ],
+   "permissions": {
+    "hosts": [
+     "maps.dwd.de"
+    ]
+   },
+   "file": "dwd_weather_warnings.kpkg",
+   "size": 9134
+  },
+  {
+   "id": "e3dc",
+   "type": "integration",
+   "name": "E3/DC",
+   "version": "1.0.0",
+   "description": "E3/DC home power stations over Modbus: solar, battery, house, grid and charge level.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "e3dc.kpkg",
+   "size": 10692
+  },
+  {
+   "id": "easee",
+   "type": "integration",
+   "name": "Easee",
+   "version": "1.1.0",
+   "description": "Status, power and energy from an Easee charger, and the house current from its Equalizer. Uses Easee's cloud service.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.easee.com"
+    ]
+   },
+   "file": "easee.kpkg",
+   "size": 11023
+  },
+  {
+   "id": "eastron_sdm",
+   "type": "integration",
+   "name": "Eastron SDM630 and SDM72",
+   "version": "1.0.0",
+   "description": "Eastron three-phase electricity meters SDM630, SDM72D-M v2 and SDM54 through an RS485 adapter.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "eastron_sdm.kpkg",
+   "size": 11319
+  },
+  {
+   "id": "easyenergy",
+   "type": "integration",
+   "name": "easyEnergy",
+   "version": "1.0.0",
+   "description": "The hourly electricity price in the Netherlands, today and tomorrow, as easyEnergy tells it: on the exchange, with VAT, or all that you pay per kWh.",
+   "category": "energy_price",
+   "countries": [
+    "NL"
+   ],
+   "permissions": {
+    "hosts": [
+     "price-graph.mijn.easyenergy.com"
+    ]
+   },
+   "file": "easyenergy.kpkg",
+   "size": 9947
+  },
+  {
+   "id": "ebusd",
+   "type": "integration",
+   "name": "ebusd (Vaillant, Wolf, Kromschröder)",
+   "version": "1.0.0",
+   "description": "Boilers, heat pumps and ventilation on an eBUS, such as Vaillant and Wolf, through an ebusd that you run: every value it knows, and the numbers you want to change.",
+   "category": "heating",
+   "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "NL"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "ebusd.kpkg",
+   "size": 10661
+  },
+  {
+   "id": "ecowitt",
+   "type": "integration",
+   "name": "Ecowitt",
+   "version": "1.0.0",
+   "description": "Weather stations with an Ecowitt gateway or display (GW1100, GW2000, GW3000, HP2560 and others), also Froggit and Waldbeck: weather, soil moisture, rain, lightning and extra sensors.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "ecowitt.kpkg",
+   "size": 10242
+  },
+  {
+   "id": "electricity_maps",
+   "type": "integration",
+   "name": "Electricity Maps",
+   "version": "1.0.0",
+   "description": "How clean the electricity is where you live right now: grams of carbon dioxide for each kWh, and the share without fossil fuel.",
+   "category": "energy",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.electricitymaps.com"
+    ]
+   },
+   "file": "electricity_maps.kpkg",
+   "size": 7101
+  },
+  {
+   "id": "electrolux",
+   "type": "integration",
+   "name": "Electrolux, AEG and Frigidaire",
+   "version": "1.1.0",
+   "description": "Connected appliances from Electrolux, AEG and Frigidaire: washing machines, dryers, dishwashers, fridges, air conditioners and purifiers. What they are doing, and settings you can change.",
+   "category": "appliance",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.developer.electrolux.one"
+    ]
+   },
+   "api": 3,
+   "file": "electrolux.kpkg",
+   "size": 20175
+  },
+  {
+   "id": "elgato",
+   "type": "integration",
+   "name": "Elgato Key Light",
+   "version": "1.0.0",
+   "description": "Elgato Key Light, Key Light Air and Ring Light: on, brightness and colour temperature.",
+   "category": "light",
+   "countries": [],
+   "discover": [
+    "_elg._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "elgato.kpkg",
+   "size": 6801
+  },
+  {
+   "id": "elks46",
+   "type": "integration",
+   "name": "46elks SMS",
+   "version": "1.0.0",
+   "description": "Sends a text message (SMS) with the Swedish service 46elks. Each message costs money.",
+   "category": "notification",
+   "countries": [
+    "SE",
+    "NO",
+    "DK",
+    "FI"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.46elks.com"
+    ]
+   },
+   "file": "elks46.kpkg",
+   "size": 6990
+  },
+  {
+   "id": "eloverblik",
+   "type": "integration",
+   "name": "Eloverblik (Denmark)",
+   "version": "1.0.0",
+   "description": "Your electricity use in Denmark from the grid company: the last whole day, each hour of it, this month and this year.",
+   "category": "meter",
+   "countries": [
+    "DK"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.eloverblik.dk"
+    ]
+   },
+   "file": "eloverblik.kpkg",
+   "size": 11216
+  },
+  {
+   "id": "elprisetjustnu",
+   "type": "integration",
+   "name": "Elpriset just nu",
+   "version": "1.0.1",
+   "description": "Electricity spot price for Sweden, today and tomorrow, per quarter of an hour. Excluding VAT, taxes and grid fees.",
+   "category": "energy_price",
+   "countries": [
+    "SE"
+   ],
+   "permissions": {
+    "hosts": [
+     "www.elprisetjustnu.se"
+    ]
+   },
+   "file": "elprisetjustnu.kpkg",
+   "size": 3445
+  },
+  {
+   "id": "emoncms",
+   "type": "integration",
+   "name": "Emoncms (OpenEnergyMonitor)",
+   "version": "1.0.0",
+   "description": "The feeds of your own Emoncms server, such as an emonPi: power, energy, temperature and all else it collects.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "emoncms.kpkg",
+   "size": 6887
+  },
+  {
+   "id": "ems_esp",
+   "type": "integration",
+   "name": "EMS-ESP (Bosch, Buderus, Nefit, IVT)",
+   "version": "1.0.0",
+   "description": "Boilers, heat pumps and thermostats from Bosch, Buderus, IVT, Junkers, Nefit and Worcester through the EMS-ESP board.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "ems_esp.kpkg",
+   "size": 9326
+  },
+  {
+   "id": "energi_data_service",
+   "type": "integration",
+   "name": "Energi Data Service",
+   "version": "1.0.0",
+   "description": "Electricity spot price for Denmark, today and tomorrow. Excluding VAT, taxes and grid tariffs.",
+   "category": "energy_price",
+   "countries": [
+    "DK"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.energidataservice.dk"
+    ]
+   },
+   "file": "energi_data_service.kpkg",
+   "size": 9641
+  },
+  {
+   "id": "energy_charts",
+   "type": "integration",
+   "name": "Energy-Charts",
+   "version": "1.0.0",
+   "description": "Day-ahead electricity prices for most of Europe, today and tomorrow. Excluding VAT, taxes and grid fees. No account needed.",
+   "category": "energy_price",
+   "countries": [
+    "AT",
+    "BE",
+    "BG",
+    "CH",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GR",
+    "HR",
+    "HU",
+    "IT",
+    "LT",
+    "LU",
+    "LV",
+    "ME",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "RS",
+    "SE",
+    "SI",
+    "SK"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.energy-charts.info"
+    ]
+   },
+   "file": "energy_charts.kpkg",
+   "size": 3276
+  },
+  {
+   "id": "energyzero",
+   "type": "integration",
+   "name": "EnergyZero",
+   "version": "1.1.0",
+   "description": "The hourly electricity price in the Netherlands, today and tomorrow, from EnergyZero. Used by many Dutch suppliers.",
+   "category": "energy_price",
+   "countries": [
+    "NL"
+   ],
+   "permissions": {
+    "hosts": [
+     "public.api.energyzero.nl"
+    ]
+   },
+   "file": "energyzero.kpkg",
+   "size": 9538
+  },
+  {
+   "id": "enigma2",
+   "type": "integration",
+   "name": "Enigma2 (Dreambox, Vu+)",
+   "version": "1.0.0",
+   "description": "Satellite and cable receivers with Enigma2 and OpenWebif, such as Dreambox, Vu+ and GigaBlue: on and off, channel, program, recording, volume and changing channel.",
+   "category": "media",
+   "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "NL",
+    "IT",
+    "PL",
+    "GB"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "enigma2.kpkg",
+   "size": 8831
+  },
+  {
+   "id": "enphase_envoy",
+   "type": "integration",
+   "name": "Enphase Envoy",
+   "version": "1.0.0",
+   "description": "Enphase IQ Gateway (Envoy) on the home network: solar, house, grid and battery.",
+   "category": "solar_battery",
+   "countries": [],
+   "discover": [
+    "_enphase-envoy._tcp"
+   ],
+   "permissions": {
+    "hosts": [
+     "enlighten.enphaseenergy.com",
+     "entrez.enphaseenergy.com"
+    ],
+    "lan": true
+   },
+   "api": 6,
+   "file": "enphase_envoy.kpkg",
+   "size": 10030
+  },
+  {
+   "id": "entur",
+   "type": "integration",
+   "name": "Entur (Norway)",
+   "version": "1.0.0",
+   "description": "Next departures from any stop or station in Norway: train, bus, tram, metro and boat, with delays.",
+   "category": "travel",
+   "countries": [
+    "NO"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.entur.io"
+    ]
+   },
+   "file": "entur.kpkg",
+   "size": 10867
+  },
+  {
+   "id": "esphome",
+   "type": "integration",
+   "name": "ESPHome",
+   "version": "1.0.0",
+   "description": "Devices that run ESPHome, also those that pass on Modbus, Bluetooth or a heat pump's own bus. They tell every change by themselves, over the home network and encrypted. No cloud.",
+   "category": "other",
+   "countries": [],
+   "discover": [
+    "_esphomelib._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "esphome.kpkg",
+   "size": 16030
+  },
+  {
+   "id": "etrel_inch",
+   "type": "integration",
+   "name": "Etrel INCH and sonnenCharger",
+   "version": "1.0.0",
+   "description": "Etrel INCH Home and sonnenCharger over Modbus.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "etrel_inch.kpkg",
+   "size": 10913
+  },
+  {
+   "id": "evcc",
+   "type": "integration",
+   "name": "evcc",
+   "version": "1.0.0",
+   "description": "Everything evcc controls: solar, battery, grid, and for each charging point the mode, the car and the limits.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "evcc.kpkg",
+   "size": 8823
+  },
+  {
+   "id": "everhome_ecotracker",
+   "type": "integration",
+   "name": "everHome EcoTracker",
+   "version": "1.0.0",
+   "description": "EcoTracker reading head for digital electricity meters: power and energy.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "everhome_ecotracker.kpkg",
+   "size": 6362
+  },
+  {
+   "id": "evil_genius_labs",
+   "type": "integration",
+   "name": "Evil Genius Labs",
+   "version": "1.0.0",
+   "description": "Lights with software from Evil Genius Labs, such as the Fibonacci boards: on and off, brightness and pattern.",
+   "category": "light",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "evil_genius_labs.kpkg",
+   "size": 6920
+  },
+  {
+   "id": "evohome",
+   "type": "integration",
+   "name": "Honeywell evohome",
+   "version": "1.0.0",
+   "description": "Honeywell Home and Resideo evohome, Round and T87RF in Europe: temperature and set temperature of each zone, hot water, and how the system runs.",
+   "category": "heating",
+   "countries": [
+    "GB",
+    "NL",
+    "BE",
+    "DE",
+    "IE"
+   ],
+   "permissions": {
+    "hosts": [
+     "tccna.resideo.com"
+    ]
+   },
+   "api": 3,
+   "file": "evohome.kpkg",
+   "size": 13730
+  },
+  {
+   "id": "feedreader",
+   "type": "integration",
+   "name": "Feed reader",
+   "version": "1.0.0",
+   "description": "News from any page with a feed (RSS or Atom): the newest title and its link, so that an automation can tell you about it.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "feedreader.kpkg",
+   "size": 10786
+  },
+  {
+   "id": "ferroamp",
+   "type": "integration",
+   "name": "Ferroamp EnergyHub",
+   "version": "1.0.0",
+   "description": "The Swedish EnergyHub over Modbus TCP: solar, battery, grid and current on each phase.",
+   "category": "solar_battery",
+   "countries": [
+    "SE",
+    "NO",
+    "FI",
+    "DK"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "ferroamp.kpkg",
+   "size": 11509
+  },
+  {
+   "id": "flexit",
+   "type": "integration",
+   "name": "Flexit Nordic",
+   "version": "1.0.0",
+   "description": "Flexit Nordic and EcoNordic ventilation at home: mode, set temperatures, all air temperatures, fans for each mode, heat recovery, electric heater, fireplace mode and filter.",
+   "category": "ventilation",
+   "countries": [
+    "NO",
+    "SE",
+    "FI",
+    "DK"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "flexit.kpkg",
+   "size": 13482
+  },
+  {
+   "id": "forecast_solar",
+   "type": "integration",
+   "name": "Forecast.Solar",
+   "version": "1.0.0",
+   "description": "What your solar panels will give, hour by hour today and tomorrow, for charging the car or battery at the right time.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.forecast.solar"
+    ]
+   },
+   "file": "forecast_solar.kpkg",
+   "size": 10375
+  },
+  {
+   "id": "foxess",
+   "type": "integration",
+   "name": "FoxESS",
+   "version": "1.1.0",
+   "description": "FoxESS hybrid inverters of the H3 and H1 families over Modbus: solar, battery and grid.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "foxess.kpkg",
+   "size": 11946
+  },
+  {
+   "id": "free_mobile",
+   "type": "integration",
+   "name": "Free Mobile",
+   "version": "1.0.0",
+   "description": "Sends an SMS to your own phone, free of charge, when you are a customer of Free Mobile in France.",
+   "category": "notification",
+   "countries": [
+    "FR"
+   ],
+   "permissions": {
+    "hosts": [
+     "smsapi.free-mobile.fr"
+    ]
+   },
+   "file": "free_mobile.kpkg",
+   "size": 6723
+  },
+  {
+   "id": "fritzbox",
+   "type": "integration",
+   "name": "FRITZ!Box smart home",
+   "version": "1.0.0",
+   "description": "Smart home devices at an AVM FRITZ!Box (DECT and Zigbee): plugs with metering, radiator thermostats, lamps, blinds, door sensors and buttons, read and controlled.",
+   "category": "home",
+   "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "IT",
+    "NL"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "fritzbox.kpkg",
+   "size": 14059
+  },
+  {
+   "id": "fronius",
+   "type": "integration",
+   "name": "Fronius",
+   "version": "1.0.0",
+   "description": "Solar power, battery, house and grid from a Fronius inverter (Symo, Primo, GEN24), read directly over the home network. Turn on \"Solar API\" on the inverter's own page first.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "fronius.kpkg",
+   "size": 2977
+  },
+  {
+   "id": "frontier_silicon",
+   "type": "integration",
+   "name": "Internet radios with Frontier Silicon",
+   "version": "1.0.0",
+   "description": "Internet radios from Roberts, Hama, Medion, Teufel, Technisat, Silvercrest and others with a Frontier Silicon or Undok module: on, volume, source and what is playing.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "frontier_silicon.kpkg",
+   "size": 12446
+  },
+  {
+   "id": "fuelprices_dk",
+   "type": "integration",
+   "name": "Fuel prices in Denmark",
+   "version": "1.0.0",
+   "description": "Petrol and diesel prices at chosen petrol stations in Denmark, from fuelprices.dk.",
+   "category": "car",
+   "countries": [
+    "DK"
+   ],
+   "permissions": {
+    "hosts": [
+     "fuelprices.dk"
+    ]
+   },
+   "api": 3,
+   "file": "fuelprices_dk.kpkg",
+   "size": 6702
+  },
+  {
+   "id": "fully_kiosk",
+   "type": "integration",
+   "name": "Fully Kiosk Browser",
+   "version": "1.0.0",
+   "description": "A tablet on the wall with Fully Kiosk Browser: screen, brightness, battery, screensaver, page, spoken messages and more.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "fully_kiosk.kpkg",
+   "size": 8187
+  },
+  {
+   "id": "fumis",
+   "type": "integration",
+   "name": "Fumis pellet stoves",
+   "version": "1.1.0",
+   "description": "Pellet stoves with a Fumis WiRCU box (Austroflamm, Haas+Sohn, HETA, Sunday, Blaze King and others): on and off, room temperature, power level, fuel, and what the stove is doing.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.fumis.si"
+    ]
+   },
+   "file": "fumis.kpkg",
+   "size": 9319
+  },
+  {
+   "id": "gardena_smart_system",
+   "type": "integration",
+   "name": "Gardena smart system",
+   "version": "1.0.0",
+   "description": "Gardena smart system: watering computers and controls, smart pump, power plugs, soil sensors and Sileno mowers.",
+   "category": "garden",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.authentication.husqvarnagroup.dev",
+     "api.smart.gardena.dev"
+    ]
+   },
+   "api": 3,
+   "file": "gardena_smart_system.kpkg",
+   "size": 16137
+  },
+  {
+   "id": "garo_wallbox",
+   "type": "integration",
+   "name": "Garo Wallbox",
+   "version": "1.0.0",
+   "description": "Garo GLB, GLB+ and LS4 wallboxes over the home network: status, power, energy, mode and highest current.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "garo_wallbox.kpkg",
+   "size": 8716
+  },
+  {
+   "id": "gatus",
+   "type": "integration",
+   "name": "Gatus",
+   "version": "1.0.0",
+   "description": "The monitor Gatus: whether each service you watch is up, how fast it answers, and how many are down.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "gatus.kpkg",
+   "size": 6713
+  },
+  {
+   "id": "geosphere_warnings",
+   "type": "integration",
+   "name": "GeoSphere Austria warnings",
+   "version": "1.0.0",
+   "description": "Weather warnings for a place in Austria from GeoSphere Austria: the level and kind now, and what is coming.",
+   "category": "weather",
+   "countries": [
+    "AT"
+   ],
+   "permissions": {
+    "hosts": [
+     "warnungen.zamg.at"
+    ]
+   },
+   "file": "geosphere_warnings.kpkg",
+   "size": 7501
+  },
+  {
+   "id": "github",
+   "type": "integration",
+   "name": "GitHub",
+   "version": "1.0.0",
+   "description": "A project on GitHub: newest version, stars, open issues and pull requests, forks and the newest change.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.github.com"
+    ]
+   },
+   "file": "github.kpkg",
+   "size": 7572
+  },
+  {
+   "id": "glances",
+   "type": "integration",
+   "name": "Glances",
+   "version": "1.0.0",
+   "description": "Computers and NAS with Glances: processor, memory, disks, temperatures, containers and uptime.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "glances.kpkg",
+   "size": 8478
+  },
+  {
+   "id": "goalzero",
+   "type": "integration",
+   "name": "Goal Zero Yeti",
+   "version": "1.0.0",
+   "description": "Portable power stations from Goal Zero with Wi-Fi: charge, power in and out, time left, and the outlets.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "goalzero.kpkg",
+   "size": 7237
+  },
+  {
+   "id": "goe_charger",
+   "type": "integration",
+   "name": "go-e Charger",
+   "version": "1.1.0",
+   "description": "Car charger from go-e, read directly over the home network: status, power and energy, and if you want also start, stop and current. Turn on \"Local HTTP API v2\" in the go-e app first.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "goe_charger.kpkg",
+   "size": 3742
+  },
+  {
+   "id": "goodwe",
+   "type": "integration",
+   "name": "GoodWe",
+   "version": "1.0.0",
+   "description": "GoodWe hybrid inverters of the ET, EH and BT families over Modbus TCP: solar, battery, grid and house.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "goodwe.kpkg",
+   "size": 11648
+  },
+  {
+   "id": "gotify",
+   "type": "integration",
+   "name": "Gotify",
+   "version": "1.0.0",
+   "description": "Sends a notification through your own Gotify server.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "gotify.kpkg",
+   "size": 6799
+  },
+  {
+   "id": "gree",
+   "type": "integration",
+   "name": "Gree and brands made by Gree",
+   "version": "1.0.0",
+   "description": "Air conditioners and heat pumps from Gree and its brands (Sinclair, Cooper&Hunter, Tosot, Daitsu, Trane and more) on the home network: temperature, mode, fan, flaps and extras.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "gree.kpkg",
+   "size": 7871
+  },
+  {
+   "id": "growatt",
+   "type": "integration",
+   "name": "Growatt",
+   "version": "1.1.0",
+   "description": "Growatt inverters over Modbus, with or without battery: MIN, MOD and TL-XH, SPH and SPA, and older ones.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "growatt.kpkg",
+   "size": 13632
+  },
+  {
+   "id": "heatit_wifi",
+   "type": "integration",
+   "name": "Heatit WiFi6 thermostat",
+   "version": "1.0.0",
+   "description": "Heatit WiFi6 floor heating thermostats over the home network: temperatures, wanted temperature, mode, power and energy.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "heatit_wifi.kpkg",
+   "size": 7252
+  },
+  {
+   "id": "heidelberg",
+   "type": "integration",
+   "name": "Heidelberg and Amperfied",
+   "version": "1.0.0",
+   "description": "Heidelberg Wallbox Energy Control and Amperfied connect.home over Modbus.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "heidelberg.kpkg",
+   "size": 11555
+  },
+  {
+   "id": "heishamon",
+   "type": "integration",
+   "name": "HeishaMon (Panasonic Aquarea)",
+   "version": "1.0.0",
+   "description": "Panasonic Aquarea heat pumps with the HeishaMon board: temperatures, power, mode, heat, hot water and quiet mode.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "heishamon.kpkg",
+   "size": 9500
+  },
+  {
+   "id": "helty",
+   "type": "integration",
+   "name": "Helty Flow",
+   "version": "1.0.0",
+   "description": "Helty Flow ventilation units: fan, temperatures, humidity, carbon dioxide, filter and lamps.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "helty.kpkg",
+   "size": 6359
+  },
+  {
+   "id": "heos",
+   "type": "integration",
+   "name": "HEOS",
+   "version": "1.0.0",
+   "description": "HEOS speakers and receivers from Denon and Marantz: what is playing on each, volume, mute, and play, pause, next and previous.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "heos.kpkg",
+   "size": 8863
+  },
+  {
+   "id": "holiday",
+   "type": "integration",
+   "name": "Public holidays",
+   "version": "1.0.0",
+   "description": "Is today a holiday? The public holidays of over a hundred countries: today, tomorrow, the next one and the days until it.",
+   "category": "calendar",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "date.nager.at"
+    ]
+   },
+   "file": "holiday.kpkg",
+   "size": 9591
+  },
+  {
+   "id": "home_assistant",
+   "type": "integration",
+   "name": "Home Assistant",
+   "version": "1.0.0",
+   "description": "Shows and controls chosen things from a Home Assistant at home, for those who have both.",
+   "category": "home",
+   "countries": [],
+   "discover": [
+    "_home-assistant._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "home_assistant.kpkg",
+   "size": 9333
+  },
+  {
+   "id": "home_connect",
+   "type": "integration",
+   "name": "Home Connect (Bosch, Siemens, Neff, Gaggenau)",
+   "version": "1.0.0",
+   "description": "Appliances with Home Connect: state, door, program and time left, and settings such as power, child lock, fridge temperature and lighting.",
+   "category": "appliance",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.home-connect.com"
+    ]
+   },
+   "api": 3,
+   "file": "home_connect.kpkg",
+   "size": 19504
+  },
+  {
+   "id": "homevolt",
+   "type": "integration",
+   "name": "Tibber Homevolt",
+   "version": "1.0.0",
+   "description": "Tibber's Homevolt battery on the home network: charge, power, energy, what grid and solar meters say. With local control on, tell it to charge, discharge or rest.",
+   "category": "solar_battery",
+   "countries": [
+    "SE",
+    "NO",
+    "DE",
+    "NL",
+    "DK",
+    "FI"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "homevolt.kpkg",
+   "size": 10382
+  },
+  {
+   "id": "homewizard",
+   "type": "integration",
+   "name": "HomeWizard",
+   "version": "1.3.0",
+   "description": "P1 meter, kWh meter, water meter and energy socket from HomeWizard, read directly over the home network. The socket can be switched on and off. Turn on \"Local API\" in the HomeWizard app first.",
+   "category": "meter",
+   "countries": [],
+   "discover": [
+    "_hwenergy._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "homewizard.kpkg",
+   "size": 5881
+  },
+  {
+   "id": "huawei_solar",
+   "type": "integration",
+   "name": "Huawei SUN2000 and LUNA2000",
+   "version": "1.1.2",
+   "description": "Solar, battery, grid and house power from a Huawei inverter, and control of the battery and of selling, directly over the home network.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "huawei_solar.kpkg",
+   "size": 13200
+  },
+  {
+   "id": "hue",
+   "type": "integration",
+   "name": "Philips Hue",
+   "version": "1.2.1",
+   "description": "Lights, motion, temperature and dimmer batteries from a Philips Hue Bridge, over the home network. The hub pairs when you press the button on the bridge.",
+   "category": "light",
+   "countries": [],
+   "discover": [
+    "_hue._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "hue.kpkg",
+   "size": 4910
+  },
+  {
+   "id": "husqvarna_automower",
+   "type": "integration",
+   "name": "Husqvarna Automower",
+   "version": "1.0.0",
+   "description": "Husqvarna Automower with Connect: what the mower does, battery, faults, next start and statistics; start, pause, park and cutting height.",
+   "category": "garden",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.authentication.husqvarnagroup.dev",
+     "api.amc.husqvarna.dev"
+    ]
+   },
+   "api": 3,
+   "file": "husqvarna_automower.kpkg",
+   "size": 14923
+  },
+  {
+   "id": "huum",
+   "type": "integration",
+   "name": "Huum",
+   "version": "1.0.0",
+   "description": "Huum saunas: temperature, wanted temperature, door, lamp and heating.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "sauna.huum.eu"
+    ]
+   },
+   "file": "huum.kpkg",
+   "size": 8265
+  },
+  {
+   "id": "hvakosterstrommen",
+   "type": "integration",
+   "name": "Hva koster strømmen",
+   "version": "1.0.0",
+   "description": "Electricity spot price for Norway, today and tomorrow. Excluding VAT, taxes and grid fees.",
+   "category": "energy_price",
+   "countries": [
+    "NO"
+   ],
+   "permissions": {
+    "hosts": [
+     "www.hvakosterstrommen.no"
+    ]
+   },
+   "file": "hvakosterstrommen.kpkg",
+   "size": 9319
+  },
+  {
+   "id": "hydrawise",
+   "type": "integration",
+   "name": "Hydrawise (Hunter)",
+   "version": "1.0.0",
+   "description": "Hunter Hydrawise watering controllers: each zone on and off, the next watering and the rain sensor.",
+   "category": "garden",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.hydrawise.com"
+    ]
+   },
+   "file": "hydrawise.kpkg",
+   "size": 7055
+  },
+  {
+   "id": "iammeter",
+   "type": "integration",
+   "name": "IAMMETER",
+   "version": "1.0.0",
+   "description": "IAMMETER WEM3080 and WEM3080T energy meters: power, energy, voltage and current for each phase.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "iammeter.kpkg",
+   "size": 7100
+  },
+  {
+   "id": "idm_heatpump",
+   "type": "integration",
+   "name": "iDM heat pumps",
+   "version": "1.0.0",
+   "description": "iDM heat pumps with the Navigator 2.0 or 10 over Modbus: temperatures, power, heat, mode and room temperature.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "idm_heatpump.kpkg",
+   "size": 12092
+  },
+  {
+   "id": "ifttt",
+   "type": "integration",
+   "name": "IFTTT",
+   "version": "1.0.0",
+   "description": "Starts an applet at IFTTT when something happens at home, with a text of your choice.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "maker.ifttt.com"
+    ]
+   },
+   "file": "ifttt.kpkg",
+   "size": 6710
+  },
+  {
+   "id": "ikea_dirigera",
+   "type": "integration",
+   "name": "IKEA DIRIGERA",
+   "version": "1.0.0",
+   "description": "Everything on IKEA's DIRIGERA hub: lights, plugs, blinds, air purifiers and sensors for temperature, air, motion, doors and leaks.",
+   "category": "home",
+   "countries": [],
+   "discover": [
+    "_ihsp._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "ikea_dirigera.kpkg",
+   "size": 11504
+  },
+  {
+   "id": "immich",
+   "type": "integration",
+   "name": "Immich",
+   "version": "1.0.0",
+   "description": "An Immich photo server: how many photos and films, how much space they use, and how full the disk is.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "immich.kpkg",
+   "size": 7279
+  },
+  {
+   "id": "incomfort",
+   "type": "integration",
+   "name": "Intergas InComfort",
+   "version": "1.0.0",
+   "description": "Intergas boilers with an InComfort LAN2RF gateway: room and set temperature, boiler and hot water temperature, pressure, and what the boiler does.",
+   "category": "heating",
+   "countries": [
+    "NL",
+    "BE"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "incomfort.kpkg",
+   "size": 8669
+  },
+  {
+   "id": "indevolt",
+   "type": "integration",
+   "name": "Indevolt",
+   "version": "1.0.0",
+   "description": "Indevolt batteries for the balcony and home on the home network: charge, power, solar and energy; choose how it works, or charge and discharge with a power you set.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "indevolt.kpkg",
+   "size": 10558
+  },
+  {
+   "id": "inepro",
+   "type": "integration",
+   "name": "Inepro PRO380",
+   "version": "1.0.0",
+   "description": "Inepro PRO1 and PRO380 electricity meters through an RS485 adapter.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "inepro.kpkg",
+   "size": 11315
+  },
+  {
+   "id": "iometer",
+   "type": "integration",
+   "name": "IOmeter",
+   "version": "1.0.0",
+   "description": "IOmeter, the reader for German electricity meters: energy bought and sold, power now and for each phase, and the battery of the reading head. Everything at home, without the cloud.",
+   "category": "meter",
+   "countries": [
+    "DE"
+   ],
+   "discover": [
+    "_iometer._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "iometer.kpkg",
+   "size": 7733
+  },
+  {
+   "id": "iotawatt",
+   "type": "integration",
+   "name": "IoTaWatt",
+   "version": "1.0.0",
+   "description": "IoTaWatt energy monitor: power and today's energy for every circuit.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "iotawatt.kpkg",
+   "size": 7077
+  },
+  {
+   "id": "ipp",
+   "type": "integration",
+   "name": "Printers",
+   "version": "1.0.0",
+   "description": "Printers on the home network, whatever maker: state, ink or toner, pages printed and what is wrong.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "ipp.kpkg",
+   "size": 10819
+  },
+  {
+   "id": "iskra",
+   "type": "integration",
+   "name": "Iskra",
+   "version": "1.0.0",
+   "description": "Iskra energy meters and smart gateways on the home network: power, voltage, current and power factor for each phase, and the energy counters.",
+   "category": "meter",
+   "countries": [
+    "SI",
+    "AT",
+    "DE",
+    "CH"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "iskra.kpkg",
+   "size": 8786
+  },
+  {
+   "id": "jellyfin",
+   "type": "integration",
+   "name": "Jellyfin",
+   "version": "1.1.0",
+   "description": "A Jellyfin media server: who is watching what right now.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "jellyfin.kpkg",
+   "size": 6637
+  },
+  {
+   "id": "join",
+   "type": "integration",
+   "name": "Join",
+   "version": "1.0.0",
+   "description": "Sends a notification to your Android phone or computer with Join by joaoapps.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "joinjoaomgcd.appspot.com"
+    ]
+   },
+   "api": 3,
+   "file": "join.kpkg",
+   "size": 6898
+  },
+  {
+   "id": "keba",
+   "type": "integration",
+   "name": "KEBA KeContact",
+   "version": "1.0.0",
+   "description": "KEBA KeContact P30 and P40 over Modbus: status, power, energy and highest current.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "keba.kpkg",
+   "size": 11533
+  },
+  {
+   "id": "kef",
+   "type": "integration",
+   "name": "KEF speakers",
+   "version": "1.0.0",
+   "description": "KEF LS50 Wireless II, LSX II, LS60 and other newer KEF speakers: on, volume, source, what is playing and buttons.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "kef.kpkg",
+   "size": 9899
+  },
+  {
+   "id": "knx",
+   "type": "integration",
+   "name": "KNX",
+   "version": "1.0.0",
+   "description": "Lights, blinds, temperatures and meters on a KNX bus, through a KNX IP interface or router on the home network. The bus tells every change by itself.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "knx.kpkg",
+   "size": 10031
+  },
+  {
+   "id": "kodi",
+   "type": "integration",
+   "name": "Kodi",
+   "version": "1.0.0",
+   "description": "Kodi media centers (also LibreELEC and CoreELEC): what is playing, volume, mute, and play, pause, stop, next and previous.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "kodi.kpkg",
+   "size": 10032
+  },
+  {
+   "id": "komfovent",
+   "type": "integration",
+   "name": "Komfovent",
+   "version": "1.0.0",
+   "description": "Komfovent ventilation units with C6 and C8 controllers over Modbus: temperatures, air flow, heat recovery and mode.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "komfovent.kpkg",
+   "size": 12240
+  },
+  {
+   "id": "kostal",
+   "type": "integration",
+   "name": "Kostal Plenticore",
+   "version": "1.0.0",
+   "description": "Kostal Plenticore and Piko IQ inverters over Modbus TCP: solar, house, grid and battery.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "kostal.kpkg",
+   "size": 11086
+  },
+  {
+   "id": "lambda_heat_pump",
+   "type": "integration",
+   "name": "Lambda and Zewotherm heat pumps",
+   "version": "1.1.0",
+   "description": "Lambda Eureka and Zewotherm heat pumps over Modbus: temperatures, power, energy, hot water and solar surplus.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "lambda_heat_pump.kpkg",
+   "size": 12641
+  },
+  {
+   "id": "lametric",
+   "type": "integration",
+   "name": "LaMetric Time",
+   "version": "1.0.0",
+   "description": "The LaMetric clock: shows a message, and volume, brightness, mode and Bluetooth.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "lametric.kpkg",
+   "size": 7805
+  },
+  {
+   "id": "lastfm",
+   "type": "integration",
+   "name": "Last.fm",
+   "version": "1.0.0",
+   "description": "What you listen to at Last.fm: the song now, the last one, the favourite and how many in all.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "ws.audioscrobbler.com"
+    ]
+   },
+   "file": "lastfm.kpkg",
+   "size": 7649
+  },
+  {
+   "id": "launch_library",
+   "type": "integration",
+   "name": "Launch Library",
+   "version": "1.0.0",
+   "description": "The next rocket launch in the world: which rocket, from where, when and how sure it is.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "ll.thespacedevs.com"
+    ]
+   },
+   "file": "launch_library.kpkg",
+   "size": 7948
+  },
+  {
+   "id": "lektrico",
+   "type": "integration",
+   "name": "Lektri.co",
+   "version": "1.0.0",
+   "description": "Lektri.co 1P7K and 3P22K chargers over the home network: status, power, energy, current and pause.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "lektrico.kpkg",
+   "size": 7458
+  },
+  {
+   "id": "lg_thinq",
+   "type": "integration",
+   "name": "LG ThinQ",
+   "version": "1.0.0",
+   "description": "LG washing machines, dryers, dishwashers, fridges, air conditioners, purifiers and dehumidifiers: what they are doing, and what can be changed from afar.",
+   "category": "appliance",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api-eic.lgthinq.com",
+     "api-kic.lgthinq.com",
+     "api-aic.lgthinq.com"
+    ]
+   },
+   "api": 7,
+   "file": "lg_thinq.kpkg",
+   "size": 14697
+  },
+  {
+   "id": "libre_hardware_monitor",
+   "type": "integration",
+   "name": "Libre Hardware Monitor",
+   "version": "1.0.0",
+   "description": "A Windows computer with Libre Hardware Monitor or Open Hardware Monitor: temperatures, loads, power and fans.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "libre_hardware_monitor.kpkg",
+   "size": 7370
+  },
+  {
+   "id": "librenms",
+   "type": "integration",
+   "name": "LibreNMS",
+   "version": "1.0.0",
+   "description": "LibreNMS, which watches network equipment: whether each device is up, how long it has run, and how many are down.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "librenms.kpkg",
+   "size": 6943
+  },
+  {
+   "id": "lidarr",
+   "type": "integration",
+   "name": "Lidarr",
+   "version": "1.0.0",
+   "description": "Lidarr, which keeps music: how many there are, how many are wanted or being fetched, faults and free space.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "lidarr.kpkg",
+   "size": 7219
+  },
+  {
+   "id": "liebherr",
+   "type": "integration",
+   "name": "Liebherr SmartDevice",
+   "version": "1.0.0",
+   "description": "Liebherr fridges, freezers and wine coolers: temperatures of each zone, SuperCool, SuperFrost, party and night mode, ice maker.",
+   "category": "appliance",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "home-api.smartdevice.liebherr.com"
+    ]
+   },
+   "api": 3,
+   "file": "liebherr.kpkg",
+   "size": 9801
+  },
+  {
+   "id": "lifx",
+   "type": "integration",
+   "name": "LIFX",
+   "version": "1.0.0",
+   "description": "LIFX lamps and strips at home, without the cloud: on and off, brightness, colour temperature and colour.",
+   "category": "light",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "lifx.kpkg",
+   "size": 6655
+  },
+  {
+   "id": "linkplay",
+   "type": "integration",
+   "name": "WiiM and LinkPlay",
+   "version": "1.0.0",
+   "description": "WiiM, Arylic, Audio Pro, iEAST and other speakers and streamers with LinkPlay: what is playing, volume, mute, input, presets and the buttons.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "linkplay.kpkg",
+   "size": 10272
+  },
+  {
+   "id": "lk_ics2",
+   "type": "integration",
+   "name": "LK floor heating",
+   "version": "1.3.0",
+   "description": "Every room of LK Systems ICS.2 by floor: its temperature, whether it is being heated, and the temperature it should have, directly over the home network.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "lk_ics2.kpkg",
+   "size": 5584
+  },
+  {
+   "id": "london_underground",
+   "type": "integration",
+   "name": "London Underground",
+   "version": "1.0.0",
+   "description": "The state of the lines in London: Underground, Overground, Elizabeth line and DLR. Good service, or what is wrong.",
+   "category": "travel",
+   "countries": [
+    "GB"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.tfl.gov.uk"
+    ]
+   },
+   "file": "london_underground.kpkg",
+   "size": 6856
+  },
+  {
+   "id": "luftdaten",
+   "type": "integration",
+   "name": "Sensor.Community",
+   "version": "1.0.0",
+   "description": "Any air sensor on the map of Sensor.Community: particles, temperature, humidity, air pressure and noise.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "data.sensor.community"
+    ]
+   },
+   "api": 3,
+   "file": "luftdaten.kpkg",
+   "size": 7074
+  },
+  {
+   "id": "luxtronik",
+   "type": "integration",
+   "name": "Luxtronik (alpha innotec, Novelan)",
+   "version": "1.0.0",
+   "description": "Heat pumps with the Luxtronik 2.1 controller over Modbus: alpha innotec, Novelan, Buderus and others. Temperatures, power, energy and shifting heat and hot water.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "luxtronik.kpkg",
+   "size": 13090
+  },
+  {
+   "id": "marstek",
+   "type": "integration",
+   "name": "Marstek Venus",
+   "version": "1.1.0",
+   "description": "Marstek Venus E and Venus A plug-in batteries over Modbus: power, charge, solar and energy.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "marstek.kpkg",
+   "size": 12099
+  },
+  {
+   "id": "mastodon",
+   "type": "integration",
+   "name": "Mastodon",
+   "version": "1.0.0",
+   "description": "Followers and posts of your Mastodon account, and a post when something happens at home.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "mastodon.kpkg",
+   "size": 6760
+  },
+  {
+   "id": "matrix",
+   "type": "integration",
+   "name": "Matrix",
+   "version": "1.0.0",
+   "description": "Sends a message to a room in Matrix, on any server: Element and others.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "matrix.kpkg",
+   "size": 6970
+  },
+  {
+   "id": "maxcube",
+   "type": "integration",
+   "name": "eQ-3 MAX!",
+   "version": "1.0.0",
+   "description": "The heating system MAX! from eQ-3 through its Cube: radiator thermostats, wall thermostats and window contacts, room by room.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "maxcube.kpkg",
+   "size": 8187
+  },
+  {
+   "id": "melcloud_ecodan",
+   "type": "integration",
+   "name": "Mitsubishi Ecodan (MELCloud)",
+   "version": "1.1.1",
+   "description": "Temperatures and what the heat pump is working on. Set the hot water, the heating and more hot water at once. Uses Mitsubishi's cloud service MELCloud.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "app.melcloud.com"
+    ]
+   },
+   "file": "melcloud_ecodan.kpkg",
+   "size": 9898
+  },
+  {
+   "id": "met_alerts",
+   "type": "integration",
+   "name": "Weather warnings, Norway",
+   "version": "1.0.0",
+   "description": "Warnings from MET Norway for where you live: wind, rain, snow, avalanche, forest fire and more, with their colour.",
+   "category": "weather",
+   "countries": [
+    "NO"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.met.no"
+    ]
+   },
+   "file": "met_alerts.kpkg",
+   "size": 6848
+  },
+  {
+   "id": "met_no",
+   "type": "integration",
+   "name": "Meteorologisk institutt (Yr)",
+   "version": "1.0.0",
+   "description": "Weather and an hourly forecast for the whole world from the Norwegian Meteorological Institute, the source behind Yr.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.met.no"
+    ]
+   },
+   "file": "met_no.kpkg",
+   "size": 7263
+  },
+  {
+   "id": "meteoalarm",
+   "type": "integration",
+   "name": "MeteoAlarm",
+   "version": "1.0.0",
+   "description": "Weather warnings for a region in Europe from the national weather services, collected by MeteoAlarm: what kind, how serious and until when.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "feeds.meteoalarm.org"
+    ]
+   },
+   "file": "meteoalarm.kpkg",
+   "size": 10607
+  },
+  {
+   "id": "mikrotik",
+   "type": "integration",
+   "name": "MikroTik",
+   "version": "1.0.0",
+   "description": "MikroTik routers with RouterOS 7: load, uptime, temperature, traffic of each port and who is connected by Wi-Fi.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "mikrotik.kpkg",
+   "size": 8765
+  },
+  {
+   "id": "mill",
+   "type": "integration",
+   "name": "Mill heaters",
+   "version": "1.0.0",
+   "description": "Mill heaters of the third generation and the Mill Wi-Fi socket over the home network: temperature, wanted temperature, mode and power.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "mill.kpkg",
+   "size": 6908
+  },
+  {
+   "id": "modern_forms",
+   "type": "integration",
+   "name": "Modern Forms fans",
+   "version": "1.0.0",
+   "description": "Modern Forms and WAC ceiling fans with Wi-Fi: fan, speed, direction, light, brightness, breeze and away mode.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "modern_forms.kpkg",
+   "size": 7213
+  },
+  {
+   "id": "mpd",
+   "type": "integration",
+   "name": "Music Player Daemon (MPD)",
+   "version": "1.0.0",
+   "description": "The music player MPD, also in moOde, Volumio and Mopidy: volume, what is playing and buttons.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "mpd.kpkg",
+   "size": 7907
+  },
+  {
+   "id": "mqtt",
+   "type": "integration",
+   "name": "MQTT",
+   "version": "1.0.0",
+   "description": "Devices that announce themselves over MQTT the way Home Assistant understands, such as Zigbee devices through Zigbee2MQTT, Z-Wave through Z-Wave JS UI, and many meters and home-made ones. Needs an MQTT broker on the home network.",
+   "category": "other",
+   "countries": [],
+   "discover": [
+    "_mqtt._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "mqtt.kpkg",
+   "size": 44317
+  },
+  {
+   "id": "musiccast",
+   "type": "integration",
+   "name": "Yamaha MusicCast",
+   "version": "1.0.0",
+   "description": "Yamaha receivers, soundbars and speakers with MusicCast: on and off, volume, mute, source, sound program, what is playing, and more rooms.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "musiccast.kpkg",
+   "size": 11291
+  },
+  {
+   "id": "mystrom",
+   "type": "integration",
+   "name": "myStrom Switch",
+   "version": "1.0.0",
+   "description": "myStrom Wi-Fi Switch: on, power, energy and temperature.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "mystrom.kpkg",
+   "size": 6233
+  },
+  {
+   "id": "myuplink",
+   "type": "integration",
+   "name": "myUplink",
+   "version": "1.2.0",
+   "description": "Heat pumps from NIBE, Contura, Høiax and others that are connected to myUplink: temperatures, compressor, energy and alarms, and control of heating, hot water and ventilation. Some makers want a subscription for control.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.myuplink.com"
+    ]
+   },
+   "file": "myuplink.kpkg",
+   "size": 9276
+  },
+  {
+   "id": "nam",
+   "type": "integration",
+   "name": "Nettigo Air Monitor and Airrohr",
+   "version": "1.0.0",
+   "description": "Air sensors built from the Nettigo or Sensor.Community (Airrohr) kits, on your own network: particles, temperature, humidity, air pressure and carbon dioxide.",
+   "category": "weather",
+   "countries": [],
+   "discover": [
+    "_http._tcp:nam-"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "nam.kpkg",
+   "size": 7482
+  },
+  {
+   "id": "nanoleaf",
+   "type": "integration",
+   "name": "Nanoleaf",
+   "version": "1.0.0",
+   "description": "Nanoleaf Shapes, Canvas, Elements, Lines and Light Panels: on, brightness, colour temperature and effect.",
+   "category": "light",
+   "countries": [],
+   "discover": [
+    "_nanoleafapi._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "nanoleaf.kpkg",
+   "size": 7780
+  },
+  {
+   "id": "nederlandse_spoorwegen",
+   "type": "integration",
+   "name": "NS (Dutch railways)",
+   "version": "1.0.0",
+   "description": "The next trains between two stations in the Netherlands: departure, delay, track, changes, arrival and cancelled or not.",
+   "category": "travel",
+   "countries": [
+    "NL"
+   ],
+   "permissions": {
+    "hosts": [
+     "gateway.apiportal.ns.nl"
+    ]
+   },
+   "file": "nederlandse_spoorwegen.kpkg",
+   "size": 11184
+  },
+  {
+   "id": "neopool",
+   "type": "integration",
+   "name": "NeoPool (Hayward, Sugar Valley)",
+   "version": "1.0.0",
+   "description": "Pool controls with NeoPool electronics, sold as Hidrolife, Aquascenic, Oxilife, Bionet, Hidroniser, UVScenic, Station, Brilix, Bayrol and Hayward: pH, redox, chlorine, temperature, salt electrolysis and filtration.",
+   "category": "garden",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "neopool.kpkg",
+   "size": 11554
+  },
+  {
+   "id": "netatmo",
+   "type": "integration",
+   "name": "Netatmo weather station",
+   "version": "1.0.0",
+   "description": "Netatmo weather stations and indoor air monitors: temperature, humidity, carbon dioxide, noise, rain and wind.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.netatmo.com"
+    ]
+   },
+   "api": 3,
+   "file": "netatmo.kpkg",
+   "size": 13530
+  },
+  {
+   "id": "netdata",
+   "type": "integration",
+   "name": "Netdata",
+   "version": "1.0.0",
+   "description": "A computer watched by Netdata: processor, memory, load, disk, network and alarms.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "netdata.kpkg",
+   "size": 8465
+  },
+  {
+   "id": "netio",
+   "type": "integration",
+   "name": "NETIO",
+   "version": "1.0.0",
+   "description": "NETIO power sockets and PDUs with a network connection: each output on or off, with power, current and energy.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "netio.kpkg",
+   "size": 7414
+  },
+  {
+   "id": "nextcloud",
+   "type": "integration",
+   "name": "Nextcloud",
+   "version": "1.0.0",
+   "description": "A Nextcloud server: files, free space, users who are active, load, memory, and updates of apps.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "nextcloud.kpkg",
+   "size": 7362
+  },
+  {
+   "id": "nextdns",
+   "type": "integration",
+   "name": "NextDNS",
+   "version": "1.0.0",
+   "description": "NextDNS: DNS questions, how many were blocked, and the most used switches of your profile.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.nextdns.io"
+    ]
+   },
+   "file": "nextdns.kpkg",
+   "size": 7886
+  },
+  {
+   "id": "ngenic_tune",
+   "type": "integration",
+   "name": "Ngenic Tune",
+   "version": "1.0.0",
+   "description": "Ngenic Tune controls the heat pump from the indoor temperature: rooms, wanted temperature, humidity and outdoor temperature.",
+   "category": "heating",
+   "countries": [
+    "SE"
+   ],
+   "permissions": {
+    "hosts": [
+     "app.ngenic.se"
+    ]
+   },
+   "file": "ngenic_tune.kpkg",
+   "size": 8475
+  },
+  {
+   "id": "nibe_s_series",
+   "type": "integration",
+   "name": "NIBE S series",
+   "version": "1.1.1",
+   "description": "Temperatures, compressor, power and alarms from a NIBE S-series heat pump, and control of heating, room temperature and hot water, directly over the home network.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 2,
+   "file": "nibe_s_series.kpkg",
+   "size": 6534
+  },
+  {
+   "id": "nightscout",
+   "type": "integration",
+   "name": "Nightscout",
+   "version": "1.0.0",
+   "description": "Blood sugar from your own Nightscout page: the value now, where it is heading, and how old the reading is.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "nightscout.kpkg",
+   "size": 8718
+  },
+  {
+   "id": "niko_home_control",
+   "type": "integration",
+   "name": "Niko Home Control I",
+   "version": "1.0.0",
+   "description": "Lights, dimmers, blinds, fans and scenes of Niko Home Control I, over the network at home.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "niko_home_control.kpkg",
+   "size": 7177
+  },
+  {
+   "id": "nilan",
+   "type": "integration",
+   "name": "Nilan",
+   "version": "1.0.0",
+   "description": "Nilan Comfort, Compact P, VP and other units with the CTS602 controller over Modbus: temperatures, humidity, fan step and hot water.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "nilan.kpkg",
+   "size": 12541
+  },
+  {
+   "id": "nina",
+   "type": "integration",
+   "name": "NINA",
+   "version": "1.0.0",
+   "description": "Official warnings for a district in Germany from the NINA app of the civil protection office: storms, floods, fires and other dangers.",
+   "category": "weather",
+   "countries": [
+    "DE"
+   ],
+   "permissions": {
+    "hosts": [
+     "warnung.bund.de"
+    ]
+   },
+   "file": "nina.kpkg",
+   "size": 8498
+  },
+  {
+   "id": "nobo_hub",
+   "type": "integration",
+   "name": "Nobø Energy Control",
+   "version": "1.0.0",
+   "description": "Glen Dimplex and Nobø heaters through the Nobø Ecohub: comfort and eco temperature for each zone, and home, away, eco and comfort.",
+   "category": "heating",
+   "countries": [
+    "NO",
+    "SE",
+    "FI"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "nobo_hub.kpkg",
+   "size": 6811
+  },
+  {
+   "id": "nordpool",
+   "type": "integration",
+   "name": "Nord Pool",
+   "version": "1.0.0",
+   "description": "Electricity spot prices from Nord Pool for today and tomorrow, per quarter of an hour, for the Nordics, the Baltics and much of Europe. Excluding VAT, taxes and grid fees.",
+   "category": "energy_price",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "dataportal-api.nordpoolgroup.com"
+    ]
+   },
+   "file": "nordpool.kpkg",
+   "size": 9929
+  },
+  {
+   "id": "nrgkick",
+   "type": "integration",
+   "name": "NRGkick",
+   "version": "1.0.0",
+   "description": "The NRGkick charging cable (second generation): power, current and energy, and set the current, pause, phases and a limit in kWh.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "nrgkick.kpkg",
+   "size": 8954
+  },
+  {
+   "id": "ntfy",
+   "type": "integration",
+   "name": "ntfy",
+   "version": "1.0.0",
+   "description": "Sends a notification to your phone with ntfy: free, without an account, also with your own server.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "ntfy.sh"
+    ]
+   },
+   "file": "ntfy.kpkg",
+   "size": 6605
+  },
+  {
+   "id": "nuki",
+   "type": "integration",
+   "name": "Nuki",
+   "version": "1.0.0",
+   "description": "Nuki smart locks and openers through a Nuki Bridge at home: locked or not, the door, battery, locking, and unlocking when you allow it.",
+   "category": "security",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "nuki.kpkg",
+   "size": 10443
+  },
+  {
+   "id": "nut",
+   "type": "integration",
+   "name": "UPS with NUT",
+   "version": "1.0.0",
+   "description": "Uninterruptible power supplies through a NUT server (Network UPS Tools), also in Synology and QNAP: status, battery, load and time left.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "nut.kpkg",
+   "size": 7403
+  },
+  {
+   "id": "nws_alerts",
+   "type": "integration",
+   "name": "Weather warnings, USA",
+   "version": "1.0.0",
+   "description": "Warnings from the National Weather Service for where you live: storm, flood, heat, snow and more.",
+   "category": "weather",
+   "countries": [
+    "US"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.weather.gov"
+    ]
+   },
+   "file": "nws_alerts.kpkg",
+   "size": 6834
+  },
+  {
+   "id": "nzbget",
+   "type": "integration",
+   "name": "NZBGet",
+   "version": "1.0.0",
+   "description": "The download program NZBGet: speed, what is left, free space, and pausing it.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "nzbget.kpkg",
+   "size": 6874
+  },
+  {
+   "id": "ocpp",
+   "type": "integration",
+   "name": "OCPP charger",
+   "version": "1.0.0",
+   "description": "Car chargers of many makes that speak OCPP 1.6: they connect to the hub instead of to the maker's cloud, over the home network. Power, energy and state, start and stop, and the current limit. A charger has one such server, so its maker's own service may stop working.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "ocpp.kpkg",
+   "size": 15900
+  },
+  {
+   "id": "octoprint",
+   "type": "integration",
+   "name": "OctoPrint",
+   "version": "1.0.0",
+   "description": "3D printers with OctoPrint: temperatures, progress, time left, and pause, resume and stop.",
+   "category": "appliance",
+   "countries": [],
+   "discover": [
+    "_octoprint._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "octoprint.kpkg",
+   "size": 8092
+  },
+  {
+   "id": "onkyo",
+   "type": "integration",
+   "name": "Onkyo, Pioneer and Integra receivers",
+   "version": "1.0.0",
+   "description": "Onkyo, Integra and newer Pioneer receivers with a network connection: on and off, volume, mute, source, what is playing, and zone 2.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "onkyo.kpkg",
+   "size": 9723
+  },
+  {
+   "id": "open_meteo",
+   "type": "integration",
+   "name": "Open-Meteo",
+   "version": "1.1.0",
+   "description": "Weather now and an hourly temperature forecast for two days. No account needed.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.open-meteo.com"
+    ]
+   },
+   "file": "open_meteo.kpkg",
+   "size": 3865
+  },
+  {
+   "id": "opendtu",
+   "type": "integration",
+   "name": "OpenDTU (Hoymiles)",
+   "version": "1.0.0",
+   "description": "Hoymiles, TSUN and Solenso microinverters through an OpenDTU: solar power and energy, in total and for each inverter.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "opendtu.kpkg",
+   "size": 6839
+  },
+  {
+   "id": "openevse",
+   "type": "integration",
+   "name": "OpenEVSE",
+   "version": "1.0.0",
+   "description": "OpenEVSE and Emonevse chargers over the home network: status, power, energy, current and on or off.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "openevse.kpkg",
+   "size": 8041
+  },
+  {
+   "id": "openexchangerates",
+   "type": "integration",
+   "name": "Open Exchange Rates",
+   "version": "1.0.0",
+   "description": "What a currency costs in others, from Open Exchange Rates.",
+   "category": "other",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "openexchangerates.org"
+    ]
+   },
+   "file": "openexchangerates.kpkg",
+   "size": 6726
+  },
+  {
+   "id": "opengarage",
+   "type": "integration",
+   "name": "OpenGarage",
+   "version": "1.0.0",
+   "description": "OpenGarage controllers: is the door open, is a car there, distance, temperature, and opening and closing when you allow it.",
+   "category": "home",
+   "countries": [
+    "US",
+    "CA"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "opengarage.kpkg",
+   "size": 7117
+  },
+  {
+   "id": "opensensemap",
+   "type": "integration",
+   "name": "openSenseMap",
+   "version": "1.0.0",
+   "description": "A measuring station at openSenseMap, your own or a neighbour's: temperature, humidity, particles, light and whatever else it measures.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.opensensemap.org"
+    ]
+   },
+   "file": "opensensemap.kpkg",
+   "size": 8349
+  },
+  {
+   "id": "opensprinkler",
+   "type": "integration",
+   "name": "OpenSprinkler",
+   "version": "1.0.0",
+   "description": "OpenSprinkler: every station with watering on and off, the programs, rain delay, water level and rain sensor.",
+   "category": "garden",
+   "countries": [],
+   "discover": [
+    "_http._tcp:opensprinkler",
+    "_http._tcp:OS-"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "opensprinkler.kpkg",
+   "size": 8581
+  },
+  {
+   "id": "openuv",
+   "type": "integration",
+   "name": "OpenUV",
+   "version": "1.0.0",
+   "description": "The strength of the sun: UV index now and today's highest, the ozone layer, and how long your skin can take it.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.openuv.io"
+    ]
+   },
+   "file": "openuv.kpkg",
+   "size": 6951
+  },
+  {
+   "id": "openweathermap",
+   "type": "integration",
+   "name": "OpenWeather",
+   "version": "1.0.0",
+   "description": "OpenWeather: the weather now and the quality of the air, anywhere in the world.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.openweathermap.org"
+    ]
+   },
+   "file": "openweathermap.kpkg",
+   "size": 8113
+  },
+  {
+   "id": "opnsense",
+   "type": "integration",
+   "name": "OPNsense",
+   "version": "1.0.0",
+   "description": "The router and firewall OPNsense: internet connections with loss and delay, load, memory, how long it has been on, and updates waiting.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "opnsense.kpkg",
+   "size": 8362
+  },
+  {
+   "id": "ostberg_heru",
+   "type": "integration",
+   "name": "Östberg HERU",
+   "version": "1.1.0",
+   "description": "Temperatures, fans, heat recovery, filter and alarms from a HERU ventilation unit with IQC control, and control of temperature, boost, away and overpressure, directly over the home network.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 2,
+   "file": "ostberg_heru.kpkg",
+   "size": 6791
+  },
+  {
+   "id": "ouman_eh_800",
+   "type": "integration",
+   "name": "Ouman EH-800",
+   "version": "1.0.0",
+   "description": "The Ouman EH-800 heating controller, common in Finland: outside, flow and room temperature, valve, heating curve, how it runs, and home or away.",
+   "category": "heating",
+   "countries": [
+    "FI",
+    "SE",
+    "EE"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "ouman_eh_800.kpkg",
+   "size": 11685
+  },
+  {
+   "id": "p1_meter",
+   "type": "integration",
+   "name": "P1 meter reader",
+   "version": "1.0.0",
+   "description": "Electricity meters with a P1 or HAN port that send DSMR texts, through a reader or serial adapter that passes them on over the home network. Power, energy, voltage and current for each phase, and a gas meter if there is one.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "p1_meter.kpkg",
+   "size": 5710
+  },
+  {
+   "id": "p1_monitor",
+   "type": "integration",
+   "name": "P1 Monitor",
+   "version": "1.0.0",
+   "description": "A meter read by the program P1 Monitor (ztatz.nl): power, energy, gas, phases and water.",
+   "category": "meter",
+   "countries": [
+    "NL",
+    "BE"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "p1_monitor.kpkg",
+   "size": 8505
+  },
+  {
+   "id": "palazzetti",
+   "type": "integration",
+   "name": "Palazzetti stoves",
+   "version": "1.0.0",
+   "description": "Palazzetti pellet stoves with a Connection Box: on, temperature, power, fan, status, pellets and flue temperature.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "palazzetti.kpkg",
+   "size": 9339
+  },
+  {
+   "id": "paperless_ngx",
+   "type": "integration",
+   "name": "Paperless-ngx",
+   "version": "1.0.0",
+   "description": "A Paperless-ngx archive: how many documents there are, how many wait in the inbox, free space, and whether all parts work.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "paperless_ngx.kpkg",
+   "size": 7736
+  },
+  {
+   "id": "peblar",
+   "type": "integration",
+   "name": "Peblar",
+   "version": "1.0.0",
+   "description": "Peblar Home and Business chargers over Modbus: status, power, energy and highest current.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "peblar.kpkg",
+   "size": 11418
+  },
+  {
+   "id": "pegel_online",
+   "type": "integration",
+   "name": "PEGELONLINE",
+   "version": "1.0.0",
+   "description": "Water in Germany's large rivers and on its coast: level, flow, speed and temperature at a measuring station.",
+   "category": "water",
+   "countries": [
+    "DE"
+   ],
+   "permissions": {
+    "hosts": [
+     "www.pegelonline.wsv.de"
+    ]
+   },
+   "file": "pegel_online.kpkg",
+   "size": 8581
+  },
+  {
+   "id": "philips_js",
+   "type": "integration",
+   "name": "Philips TV",
+   "version": "1.0.0",
+   "description": "Philips TVs with the open JointSpace interface: on, volume, mute, what is on, and the buttons of the remote.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "philips_js.kpkg",
+   "size": 9534
+  },
+  {
+   "id": "phoenix_charx",
+   "type": "integration",
+   "name": "Phoenix Contact CHARX",
+   "version": "1.0.0",
+   "description": "Chargers with the Phoenix Contact CHARX controller, such as LadeFoxx and Veton.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "phoenix_charx.kpkg",
+   "size": 11283
+  },
+  {
+   "id": "pi_hole",
+   "type": "integration",
+   "name": "Pi-hole",
+   "version": "1.0.0",
+   "description": "Pi-hole version 6 or later: DNS questions, how many were blocked, clients, and blocking on or off.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "pi_hole.kpkg",
+   "size": 9047
+  },
+  {
+   "id": "pjlink",
+   "type": "integration",
+   "name": "PJLink projectors",
+   "version": "1.0.0",
+   "description": "Projectors and displays that know PJLink, from Epson, Sony, Panasonic, NEC, Optoma, BenQ, Christie and others: on and off, input, hours of the lamp, and faults.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "pjlink.kpkg",
+   "size": 6835
+  },
+  {
+   "id": "plex",
+   "type": "integration",
+   "name": "Plex",
+   "version": "1.0.0",
+   "description": "A Plex media server: who is watching what right now.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "plex.kpkg",
+   "size": 6761
+  },
+  {
+   "id": "portainer",
+   "type": "integration",
+   "name": "Portainer",
+   "version": "1.0.0",
+   "description": "Containers in Portainer: which are running, starting and stopping them, and how many there are.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "portainer.kpkg",
+   "size": 7487
+  },
+  {
+   "id": "powerfox",
+   "type": "integration",
+   "name": "Powerfox (poweropti)",
+   "version": "1.0.0",
+   "description": "Powerfox readers on the electricity meter through Powerfox' service: power now, energy bought and sold. Heat and water meters as well.",
+   "category": "meter",
+   "countries": [
+    "DE"
+   ],
+   "permissions": {
+    "hosts": [
+     "backend.powerfox.energy"
+    ]
+   },
+   "api": 3,
+   "file": "powerfox.kpkg",
+   "size": 7499
+  },
+  {
+   "id": "powerfox_local",
+   "type": "integration",
+   "name": "Powerfox at home (poweropti)",
+   "version": "1.0.0",
+   "description": "A Powerfox reader on the electricity meter, read directly on the home network: power now, energy bought and sold.",
+   "category": "meter",
+   "countries": [
+    "DE"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "powerfox_local.kpkg",
+   "size": 6839
+  },
+  {
+   "id": "powerview",
+   "type": "integration",
+   "name": "Hunter Douglas PowerView",
+   "version": "1.0.0",
+   "description": "PowerView blinds and shades from Hunter Douglas and Luxaflex, through their hub at home: how far they are open, tilt, battery and scenes.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "powerview.kpkg",
+   "size": 9639
+  },
+  {
+   "id": "powerwall",
+   "type": "integration",
+   "name": "Tesla Powerwall",
+   "version": "1.0.0",
+   "description": "The Powerwall through its gateway on the home network: charge, power of battery, home, sun and grid, energy, and whether the grid is there.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "powerwall.kpkg",
+   "size": 10162
+  },
+  {
+   "id": "prowl",
+   "type": "integration",
+   "name": "Prowl",
+   "version": "1.0.0",
+   "description": "Sends a notification to your iPhone with Prowl.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.prowlapp.com"
+    ]
+   },
+   "file": "prowl.kpkg",
+   "size": 6748
+  },
+  {
+   "id": "proxmoxve",
+   "type": "integration",
+   "name": "Proxmox VE",
+   "version": "1.0.0",
+   "description": "Proxmox VE: load of the servers, and whether each virtual machine and container runs. They can be started and shut down.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "proxmoxve.kpkg",
+   "size": 8250
+  },
+  {
+   "id": "prusalink",
+   "type": "integration",
+   "name": "PrusaLink",
+   "version": "1.0.0",
+   "description": "Prusa 3D printers with PrusaLink (MK4, MINI, XL, CORE One and others): temperatures, progress, time left, and pause, resume and stop.",
+   "category": "appliance",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "prusalink.kpkg",
+   "size": 9971
+  },
+  {
+   "id": "pure_energie",
+   "type": "integration",
+   "name": "Pure Energie",
+   "version": "1.0.0",
+   "description": "The SmartBridge from Pure Energie on a Dutch meter: power now and energy bought and sold.",
+   "category": "meter",
+   "countries": [
+    "NL"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "pure_energie.kpkg",
+   "size": 6260
+  },
+  {
+   "id": "purpleair",
+   "type": "integration",
+   "name": "PurpleAir",
+   "version": "1.0.0",
+   "description": "PurpleAir sensors on your own network: particles, air quality index, temperature, humidity and air pressure.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "purpleair.kpkg",
+   "size": 6926
+  },
+  {
+   "id": "pushbullet",
+   "type": "integration",
+   "name": "Pushbullet",
+   "version": "1.0.0",
+   "description": "Sends a notification to your phones and computers with Pushbullet.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.pushbullet.com"
+    ]
+   },
+   "file": "pushbullet.kpkg",
+   "size": 6568
+  },
+  {
+   "id": "pushover",
+   "type": "integration",
+   "name": "Pushover",
+   "version": "1.0.0",
+   "description": "Sends a notification to your phone with Pushover.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.pushover.net"
+    ]
+   },
+   "file": "pushover.kpkg",
+   "size": 6319
+  },
+  {
+   "id": "pushsafer",
+   "type": "integration",
+   "name": "Pushsafer",
+   "version": "1.0.0",
+   "description": "Sends a notification to phones and browsers with Pushsafer.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "www.pushsafer.com"
+    ]
+   },
+   "api": 3,
+   "file": "pushsafer.kpkg",
+   "size": 6877
+  },
+  {
+   "id": "pvoutput",
+   "type": "integration",
+   "name": "PVOutput",
+   "version": "1.0.0",
+   "description": "The power and energy of a solar system that is registered at PVOutput.org, yours or somebody else's.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "pvoutput.org"
+    ]
+   },
+   "file": "pvoutput.kpkg",
+   "size": 7191
+  },
+  {
+   "id": "pvpc",
+   "type": "integration",
+   "name": "PVPC (Spain)",
+   "version": "1.0.0",
+   "description": "The regulated hourly electricity price in Spain (PVPC 2.0TD), today and tomorrow, from Red Eléctrica.",
+   "category": "energy_price",
+   "countries": [
+    "ES"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.esios.ree.es"
+    ]
+   },
+   "file": "pvpc.kpkg",
+   "size": 9732
+  },
+  {
+   "id": "qbittorrent",
+   "type": "integration",
+   "name": "qBittorrent",
+   "version": "1.0.0",
+   "description": "The download program qBittorrent: speed down and up, how many are active, free space and slow mode.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "qbittorrent.kpkg",
+   "size": 8735
+  },
+  {
+   "id": "rachio",
+   "type": "integration",
+   "name": "Rachio",
+   "version": "1.0.0",
+   "description": "Rachio sprinkler controllers: each zone on and off, rain delay and stopping all watering.",
+   "category": "garden",
+   "countries": [
+    "US",
+    "CA"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.rach.io"
+    ]
+   },
+   "api": 3,
+   "file": "rachio.kpkg",
+   "size": 8248
+  },
+  {
+   "id": "radarr",
+   "type": "integration",
+   "name": "Radarr",
+   "version": "1.0.0",
+   "description": "Radarr, which keeps films: how many there are, how many are wanted or being fetched, faults and free space.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "radarr.kpkg",
+   "size": 7220
+  },
+  {
+   "id": "radiotherm",
+   "type": "integration",
+   "name": "Radio Thermostat",
+   "version": "1.0.0",
+   "description": "Thermostats from Radio Thermostat and 3M, such as CT30, CT50 and CT80: temperature, heating and cooling, wanted temperature, and the fan.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "radiotherm.kpkg",
+   "size": 7658
+  },
+  {
+   "id": "rainmachine",
+   "type": "integration",
+   "name": "RainMachine",
+   "version": "1.0.0",
+   "description": "RainMachine sprinkler controllers: zones on and off, programs, rain delay and what holds back the watering.",
+   "category": "garden",
+   "countries": [],
+   "discover": [
+    "_rainmachine-http._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "rainmachine.kpkg",
+   "size": 10588
+  },
+  {
+   "id": "rdw",
+   "type": "integration",
+   "name": "RDW (Dutch vehicles)",
+   "version": "1.0.0",
+   "description": "Facts about a car with a Dutch number plate: when the APK inspection is due, insurance and recalls.",
+   "category": "car",
+   "countries": [
+    "NL"
+   ],
+   "permissions": {
+    "hosts": [
+     "opendata.rdw.nl"
+    ]
+   },
+   "file": "rdw.kpkg",
+   "size": 7842
+  },
+  {
+   "id": "refoss",
+   "type": "integration",
+   "name": "Refoss",
+   "version": "1.0.0",
+   "description": "Refoss energy monitors and smart plugs on the home network: power, current, voltage and energy of each channel, and on and off.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "refoss.kpkg",
+   "size": 8398
+  },
+  {
+   "id": "rejseplanen",
+   "type": "integration",
+   "name": "Rejseplanen (Denmark)",
+   "version": "1.0.0",
+   "description": "Next departures from any stop or station in Denmark: train, bus, metro, light rail and ferry, with delays.",
+   "category": "travel",
+   "countries": [
+    "DK"
+   ],
+   "permissions": {
+    "hosts": [
+     "www.rejseplanen.dk"
+    ]
+   },
+   "file": "rejseplanen.kpkg",
+   "size": 10936
+  },
+  {
+   "id": "renault",
+   "type": "integration",
+   "name": "Renault and Dacia",
+   "version": "1.1.0",
+   "description": "Renault and Dacia cars with My Renault or My Dacia, in Europe: battery, range, charging, mileage, fuel and temperature; start charging and preheat.",
+   "category": "car",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "accounts.eu1.gigya.com",
+     "api-wired-prod-1-euw1.wrd-aws.com"
+    ]
+   },
+   "api": 3,
+   "file": "renault.kpkg",
+   "size": 13230
+  },
+  {
+   "id": "renson",
+   "type": "integration",
+   "name": "Renson Endura Delta",
+   "version": "1.0.0",
+   "description": "Renson Endura Delta ventilation: level, airflow, air quality, temperatures, filter, and level by hand, breeze and timer.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "renson.kpkg",
+   "size": 8562
+  },
+  {
+   "id": "resrobot",
+   "type": "integration",
+   "name": "ResRobot (all of Sweden)",
+   "version": "1.0.0",
+   "description": "Next departures from any stop or station in Sweden: train, bus, tram, metro and boat, for all the regions.",
+   "category": "travel",
+   "countries": [
+    "SE"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.resrobot.se"
+    ]
+   },
+   "file": "resrobot.kpkg",
+   "size": 10892
+  },
+  {
+   "id": "roku",
+   "type": "integration",
+   "name": "Roku",
+   "version": "1.0.0",
+   "description": "Roku players and TVs with Roku: on and off, which app is open, starting an app, and the buttons of the remote.",
+   "category": "media",
+   "countries": [
+    "US",
+    "CA",
+    "GB",
+    "MX"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "roku.kpkg",
+   "size": 11708
+  },
+  {
+   "id": "roth_touchline",
+   "type": "integration",
+   "name": "Roth Touchline",
+   "version": "1.0.0",
+   "description": "Roth Touchline floor heating (the older one with a network module): temperature, set temperature and week program of each room.",
+   "category": "heating",
+   "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "SE",
+    "DK",
+    "NO",
+    "FI"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "roth_touchline.kpkg",
+   "size": 10955
+  },
+  {
+   "id": "ruuvi_gateway",
+   "type": "integration",
+   "name": "Ruuvi Gateway",
+   "version": "1.0.0",
+   "description": "RuuviTag sensors through a Ruuvi Gateway: temperature, humidity, air pressure and battery, also where the hub's own Bluetooth does not reach.",
+   "category": "weather",
+   "countries": [],
+   "discover": [
+    "_http._tcp:ruuvigateway"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "ruuvi_gateway.kpkg",
+   "size": 7546
+  },
+  {
+   "id": "sabnzbd",
+   "type": "integration",
+   "name": "SABnzbd",
+   "version": "1.0.0",
+   "description": "The download program SABnzbd: speed, what is left, state, free space, and pausing it.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "sabnzbd.kpkg",
+   "size": 6682
+  },
+  {
+   "id": "saj",
+   "type": "integration",
+   "name": "SAJ H2",
+   "version": "1.0.0",
+   "description": "SAJ H2 hybrid inverters over Modbus: solar, battery and grid.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "saj.kpkg",
+   "size": 10778
+  },
+  {
+   "id": "saunum",
+   "type": "integration",
+   "name": "Saunum",
+   "version": "1.0.0",
+   "description": "Saunum sauna climate units: session, temperature, fan, lamp, door and alarms.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "saunum.kpkg",
+   "size": 11874
+  },
+  {
+   "id": "schneider_evlink",
+   "type": "integration",
+   "name": "Schneider EVlink Pro",
+   "version": "1.0.0",
+   "description": "Schneider Electric EVlink Pro AC and Charge Pro over Modbus.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "schneider_evlink.kpkg",
+   "size": 11315
+  },
+  {
+   "id": "schneider_iem",
+   "type": "integration",
+   "name": "Schneider iEM3000",
+   "version": "1.0.0",
+   "description": "Schneider Electric Acti9 iEM3150, 3155, 3250 and 3255 meters through an RS485 adapter.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "schneider_iem.kpkg",
+   "size": 11349
+  },
+  {
+   "id": "senec",
+   "type": "integration",
+   "name": "SENEC.Home",
+   "version": "1.0.0",
+   "description": "SENEC battery systems (V2.1, V3 and Home 4 with a local page): charge, power of battery, home, sun and grid.",
+   "category": "solar_battery",
+   "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "IT",
+    "AU"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "senec.kpkg",
+   "size": 8038
+  },
+  {
+   "id": "sensibo",
+   "type": "integration",
+   "name": "Sensibo",
+   "version": "1.3.0",
+   "description": "Air conditioners and air heat pumps with Sensibo: room temperature, humidity and what the unit does, and if you want also on, off and temperature.",
+   "category": "climate",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "home.sensibo.com"
+    ]
+   },
+   "api": 3,
+   "file": "sensibo.kpkg",
+   "size": 4881
+  },
+  {
+   "id": "sessy",
+   "type": "integration",
+   "name": "Sessy",
+   "version": "1.0.0",
+   "description": "Sessy home batteries over the home network: charge level, power, strategy and setpoint.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "sessy.kpkg",
+   "size": 8410
+  },
+  {
+   "id": "sfr_box",
+   "type": "integration",
+   "name": "SFR Box",
+   "version": "1.0.0",
+   "description": "The router SFR Box in France: line, speeds, faults, temperature, voltage and restart.",
+   "category": "network",
+   "countries": [
+    "FR"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "sfr_box.kpkg",
+   "size": 9825
+  },
+  {
+   "id": "shelly",
+   "type": "integration",
+   "name": "Shelly",
+   "version": "1.3.0",
+   "description": "Switches, dimmers, covers, thermostats, chargers, meters and sensors from Shelly, all generations, read directly over the home network. No cloud.",
+   "category": "home",
+   "countries": [],
+   "discover": [
+    "_shelly._tcp",
+    "_http._tcp:shelly",
+    "GET /shelly mac"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "shelly.kpkg",
+   "size": 21825
+  },
+  {
+   "id": "sigenergy",
+   "type": "integration",
+   "name": "Sigenergy",
+   "version": "1.0.0",
+   "description": "Sigenergy SigenStor with inverter, battery and gateway over Modbus TCP, with the energy mode.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "sigenergy.kpkg",
+   "size": 10874
+  },
+  {
+   "id": "signal",
+   "type": "integration",
+   "name": "Signal",
+   "version": "1.0.0",
+   "description": "Sends a message with Signal, through signal-cli-rest-api on a computer of your own.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "signal.kpkg",
+   "size": 6838
+  },
+  {
+   "id": "sl_stockholm",
+   "type": "integration",
+   "name": "SL (Stockholm)",
+   "version": "1.0.0",
+   "description": "Next departures from a stop in Stockholm: metro, commuter train, tram, bus and boat, with delays.",
+   "category": "travel",
+   "countries": [
+    "SE"
+   ],
+   "permissions": {
+    "hosts": [
+     "transport.integration.sl.se",
+     "journeyplanner.integration.sl.se"
+    ]
+   },
+   "file": "sl_stockholm.kpkg",
+   "size": 10823
+  },
+  {
+   "id": "slack",
+   "type": "integration",
+   "name": "Slack",
+   "version": "1.0.0",
+   "description": "Sends a message to a channel in Slack, through an incoming webhook.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "hooks.slack.com"
+    ]
+   },
+   "file": "slack.kpkg",
+   "size": 6530
+  },
+  {
+   "id": "slide",
+   "type": "integration",
+   "name": "Slide curtains",
+   "version": "1.0.0",
+   "description": "Slide curtain motors at home: position, open, close and stop.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "slide.kpkg",
+   "size": 9277
+  },
+  {
+   "id": "sma",
+   "type": "integration",
+   "name": "SMA",
+   "version": "1.0.0",
+   "description": "SMA inverters over Modbus TCP: Sunny Tripower, Sunny Boy, Tripower X and Smart Energy, also with battery.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "sma.kpkg",
+   "size": 11932
+  },
+  {
+   "id": "smartenergy_at",
+   "type": "integration",
+   "name": "smartENERGY (Austria)",
+   "version": "1.0.0",
+   "description": "The electricity price every quarter of an hour in Austria, today and tomorrow, from smartENERGY.",
+   "category": "energy_price",
+   "countries": [
+    "AT"
+   ],
+   "permissions": {
+    "hosts": [
+     "apis.smartenergy.at"
+    ]
+   },
+   "file": "smartenergy_at.kpkg",
+   "size": 9277
+  },
+  {
+   "id": "smhi",
+   "type": "integration",
+   "name": "SMHI",
+   "version": "1.0.1",
+   "description": "Weather and forecast for your town from the Swedish weather service SMHI: temperature, rain, wind and the coming two days. No account.",
+   "category": "weather",
+   "countries": [
+    "SE",
+    "NO",
+    "DK",
+    "FI"
+   ],
+   "permissions": {
+    "hosts": [
+     "opendata-download-metfcst.smhi.se"
+    ]
+   },
+   "file": "smhi.kpkg",
+   "size": 4899
+  },
+  {
+   "id": "smlight",
+   "type": "integration",
+   "name": "SMLIGHT SLZB",
+   "version": "1.0.0",
+   "description": "SMLIGHT SLZB Zigbee adapters: temperatures, memory, how long the socket has been open, lamps, night mode and restarts.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "smlight.kpkg",
+   "size": 7540
+  },
+  {
+   "id": "snapcast",
+   "type": "integration",
+   "name": "Snapcast",
+   "version": "1.0.0",
+   "description": "Snapcast, the same music in several rooms: volume, mute and stream of each room.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "snapcast.kpkg",
+   "size": 6990
+  },
+  {
+   "id": "sofar",
+   "type": "integration",
+   "name": "SofarSolar",
+   "version": "1.0.0",
+   "description": "SofarSolar inverters of the G3 generation (HYD, KTLX) over Modbus.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "sofar.kpkg",
+   "size": 11219
+  },
+  {
+   "id": "solaredge",
+   "type": "integration",
+   "name": "SolarEdge",
+   "version": "1.0.1",
+   "description": "Solar power, battery, house and grid from the SolarEdge monitoring site. SolarEdge allows 300 questions a day, so the values are read every tenth minute.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "monitoringapi.solaredge.com"
+    ]
+   },
+   "file": "solaredge.kpkg",
+   "size": 3619
+  },
+  {
+   "id": "solarlog",
+   "type": "integration",
+   "name": "Solar-Log",
+   "version": "1.0.0",
+   "description": "Solar-Log data loggers over Modbus TCP: production, consumption and totals.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "solarlog.kpkg",
+   "size": 10614
+  },
+  {
+   "id": "solarman",
+   "type": "integration",
+   "name": "Solarman",
+   "version": "1.0.0",
+   "description": "Solarman meters and plugs with open data: the smart plug SP-2W-EU, the P1 reader P1-2W and the clamp meter.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "solarman.kpkg",
+   "size": 8485
+  },
+  {
+   "id": "solax",
+   "type": "integration",
+   "name": "SolaX",
+   "version": "1.0.0",
+   "description": "SolaX X1 and X3 hybrid inverters over Modbus TCP or RS485.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "solax.kpkg",
+   "size": 11166
+  },
+  {
+   "id": "solax_charger",
+   "type": "integration",
+   "name": "SolaX charger",
+   "version": "1.0.0",
+   "description": "SolaX X3-EVC wallboxes, also sold by Qcells and Tigo, over Modbus.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "solax_charger.kpkg",
+   "size": 11628
+  },
+  {
+   "id": "solcast",
+   "type": "integration",
+   "name": "Solcast (solar forecast)",
+   "version": "1.0.0",
+   "description": "How much your solar panels will give today and tomorrow, and the power for each half hour ahead, from Solcast's satellites.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.solcast.com.au"
+    ]
+   },
+   "file": "solcast.kpkg",
+   "size": 9773
+  },
+  {
+   "id": "solis",
+   "type": "integration",
+   "name": "Solis (Ginlong)",
+   "version": "1.0.0",
+   "description": "Solis hybrid and string inverters over Modbus: solar, battery, grid and house.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "solis.kpkg",
+   "size": 11738
+  },
+  {
+   "id": "somfy_tahoma",
+   "type": "integration",
+   "name": "Somfy TaHoma",
+   "version": "1.0.0",
+   "description": "Somfy TaHoma and Connexoon boxes at home: shutters, blinds, awnings, garage doors and gates, lamps, plugs, and sensors for temperature, light, doors, motion and smoke.",
+   "category": "home",
+   "countries": [
+    "FR",
+    "DE",
+    "SE",
+    "NO",
+    "DK",
+    "FI",
+    "NL",
+    "BE",
+    "ES",
+    "IT",
+    "CH",
+    "AT",
+    "GB",
+    "PL"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "somfy_tahoma.kpkg",
+   "size": 11298
+  },
+  {
+   "id": "sonarr",
+   "type": "integration",
+   "name": "Sonarr",
+   "version": "1.0.0",
+   "description": "Sonarr, which keeps TV series: how many there are, how many are wanted or being fetched, faults and free space.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "sonarr.kpkg",
+   "size": 7225
+  },
+  {
+   "id": "sonnen",
+   "type": "integration",
+   "name": "sonnenBatterie",
+   "version": "1.0.0",
+   "description": "sonnenBatterie over the home network: solar, house, grid, charge level, mode and reserve.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "sonnen.kpkg",
+   "size": 7479
+  },
+  {
+   "id": "sonoff_diy",
+   "type": "integration",
+   "name": "Sonoff in DIY mode",
+   "version": "1.0.0",
+   "description": "Sonoff switches and dimmers in DIY mode, over the home network without a cloud: Basic R3, Mini R2 and R4, RF R3, Duo and others.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "sonoff_diy.kpkg",
+   "size": 7189
+  },
+  {
+   "id": "sonos",
+   "type": "integration",
+   "name": "Sonos",
+   "version": "1.0.0",
+   "description": "Sonos speakers at home: what is playing, volume, mute, bass and treble, loudness, and play, pause, next and previous.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "sonos.kpkg",
+   "size": 13870
+  },
+  {
+   "id": "soundtouch",
+   "type": "integration",
+   "name": "Bose SoundTouch",
+   "version": "1.0.0",
+   "description": "Bose SoundTouch speakers at home: on and off, volume, mute, what is playing, the six presets, and play, pause, next and previous. Works without Bose's cloud.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "soundtouch.kpkg",
+   "size": 11561
+  },
+  {
+   "id": "spot_hinta",
+   "type": "integration",
+   "name": "Spot-hinta.fi",
+   "version": "1.0.0",
+   "description": "Electricity spot price for Finland and its neighbours, today and tomorrow, with or without VAT.",
+   "category": "energy_price",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.spot-hinta.fi"
+    ]
+   },
+   "file": "spot_hinta.kpkg",
+   "size": 9726
+  },
+  {
+   "id": "squeezebox",
+   "type": "integration",
+   "name": "Lyrion Music Server (Squeezebox)",
+   "version": "1.0.0",
+   "description": "Players of a Lyrion Music Server, formerly Logitech Media Server: Squeezebox, piCorePlayer, Squeezelite. What is playing, on and off, volume, mute and the buttons.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "squeezebox.kpkg",
+   "size": 10292
+  },
+  {
+   "id": "steam",
+   "type": "integration",
+   "name": "Steam",
+   "version": "1.0.0",
+   "description": "Who is online on Steam and what they play.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.steampowered.com"
+    ]
+   },
+   "api": 3,
+   "file": "steam.kpkg",
+   "size": 6599
+  },
+  {
+   "id": "stiebel_eltron",
+   "type": "integration",
+   "name": "Stiebel Eltron and Tecalor",
+   "version": "1.0.0",
+   "description": "Stiebel Eltron and Tecalor heat pumps with WPM controller through the ISG gateway: temperatures, energy, mode and hot water.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "stiebel_eltron.kpkg",
+   "size": 12974
+  },
+  {
+   "id": "sungrow",
+   "type": "integration",
+   "name": "Sungrow SH",
+   "version": "1.0.0",
+   "description": "Solar power, battery, house and grid from a Sungrow hybrid inverter (SH series), read directly over the home network. Reads only.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "sungrow.kpkg",
+   "size": 3736
+  },
+  {
+   "id": "sungrow_charger",
+   "type": "integration",
+   "name": "Sungrow charger",
+   "version": "1.0.0",
+   "description": "Sungrow AC011E and AC22E wallboxes over Modbus.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "sungrow_charger.kpkg",
+   "size": 11550
+  },
+  {
+   "id": "sunspec",
+   "type": "integration",
+   "name": "SunSpec",
+   "version": "1.0.0",
+   "description": "Inverters, meters and batteries that follow the SunSpec standard, which many makes do: SolarEdge, Fronius, SMA, Kaco, Sunny and others. Modbus over the home network, reads only. Switch Modbus TCP on in the inverter first.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 1,
+   "file": "sunspec.kpkg",
+   "size": 11054
+  },
+  {
+   "id": "swegon_casa",
+   "type": "integration",
+   "name": "Swegon CASA",
+   "version": "1.0.0",
+   "description": "Swegon CASA ventilation units with Smart control over Modbus: temperatures, humidity, fans, mode, fireplace and travel.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "swegon_casa.kpkg",
+   "size": 11961
+  },
+  {
+   "id": "swiss_transport",
+   "type": "integration",
+   "name": "Swiss public transport",
+   "version": "1.0.0",
+   "description": "Next departures from any stop or station in Switzerland: train, bus, tram and boat, with delays.",
+   "category": "travel",
+   "countries": [
+    "CH"
+   ],
+   "permissions": {
+    "hosts": [
+     "transport.opendata.ch"
+    ]
+   },
+   "file": "swiss_transport.kpkg",
+   "size": 10128
+  },
+  {
+   "id": "switchbot_cloud",
+   "type": "integration",
+   "name": "SwitchBot",
+   "version": "1.0.0",
+   "description": "SwitchBot devices through the SwitchBot hub and cloud: Bot, curtains, blinds, plugs, lamps, meters, motion and door sensors, leak sensors, locks, vacuums, and remotes taught to the hub.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.switch-bot.com"
+    ]
+   },
+   "api": 6,
+   "file": "switchbot_cloud.kpkg",
+   "size": 14353
+  },
+  {
+   "id": "syncthing",
+   "type": "integration",
+   "name": "Syncthing",
+   "version": "1.0.0",
+   "description": "A Syncthing computer: each folder's state and what is left to fetch.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "syncthing.kpkg",
+   "size": 7888
+  },
+  {
+   "id": "synology_dsm",
+   "type": "integration",
+   "name": "Synology NAS",
+   "version": "1.0.0",
+   "description": "Synology DiskStation: processor, memory, network, volumes and the temperature of the disks.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "synology_dsm.kpkg",
+   "size": 11720
+  },
+  {
+   "id": "systemair_save",
+   "type": "integration",
+   "name": "Systemair SAVE",
+   "version": "1.0.1",
+   "description": "Temperatures, fans, heat recovery, filter and alarms from a Systemair SAVE ventilation unit (VTR, VSR, VTC) with Modbus over the network. Reads only.",
+   "category": "ventilation",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "systemair_save.kpkg",
+   "size": 4390
+  },
+  {
+   "id": "tado",
+   "type": "integration",
+   "name": "tado",
+   "version": "1.0.0",
+   "description": "tado thermostats, radiator knobs, hot water and air conditioning (V2, V3, V3+ and X): room temperature, humidity, how much it heats, set temperature, schedule, and home or away.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "login.tado.com",
+     "my.tado.com",
+     "hops.tado.com"
+    ]
+   },
+   "api": 3,
+   "file": "tado.kpkg",
+   "size": 19826
+  },
+  {
+   "id": "tailscale",
+   "type": "integration",
+   "name": "Tailscale",
+   "version": "1.0.0",
+   "description": "The devices in your Tailscale network: whether each is connected, has an update waiting, and when its key ends.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.tailscale.com"
+    ]
+   },
+   "api": 3,
+   "file": "tailscale.kpkg",
+   "size": 8350
+  },
+  {
+   "id": "tailwind",
+   "type": "integration",
+   "name": "Tailwind",
+   "version": "1.0.0",
+   "description": "Tailwind iQ3 garage door controllers at home: each door open or closed, locked out or not, and opening and closing when you allow it.",
+   "category": "home",
+   "countries": [
+    "US",
+    "CA"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "tailwind.kpkg",
+   "size": 7465
+  },
+  {
+   "id": "tankerkoenig",
+   "type": "integration",
+   "name": "Tankerkönig (fuel prices in Germany)",
+   "version": "1.0.0",
+   "description": "The prices of diesel, E5 and E10 at the petrol stations around you in Germany, and which is cheapest now.",
+   "category": "car",
+   "countries": [
+    "DE"
+   ],
+   "permissions": {
+    "hosts": [
+     "creativecommons.tankerkoenig.de"
+    ]
+   },
+   "file": "tankerkoenig.kpkg",
+   "size": 7703
+  },
+  {
+   "id": "tasmota",
+   "type": "integration",
+   "name": "Tasmota",
+   "version": "1.2.1",
+   "description": "Plugs, switches and sensors with Tasmota firmware, read directly over the home network. No broker is needed.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "tasmota.kpkg",
+   "size": 4952
+  },
+  {
+   "id": "tautulli",
+   "type": "integration",
+   "name": "Tautulli",
+   "version": "1.0.0",
+   "description": "Tautulli, which follows Plex: how many are watching, how they stream, the bandwidth, and what is playing.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "tautulli.kpkg",
+   "size": 7166
+  },
+  {
+   "id": "technove",
+   "type": "integration",
+   "name": "TechnoVE",
+   "version": "1.0.0",
+   "description": "TechnoVE charging stations: status, power, energy, highest current, charging by itself, and start and stop.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "technove.kpkg",
+   "size": 8152
+  },
+  {
+   "id": "tedee",
+   "type": "integration",
+   "name": "tedee",
+   "version": "1.0.0",
+   "description": "tedee smart locks through a tedee bridge at home: locked or not, the door, battery, locking, and unlocking when you allow it.",
+   "category": "security",
+   "countries": [
+    "DE",
+    "PL",
+    "AT",
+    "CH",
+    "NL",
+    "BE",
+    "DK",
+    "SE",
+    "NO",
+    "FI"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "tedee.kpkg",
+   "size": 8356
+  },
+  {
+   "id": "telegram",
+   "type": "integration",
+   "name": "Telegram",
+   "version": "1.0.0",
+   "description": "Sends a message to you or a group in Telegram, from an automation or by hand.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.telegram.org"
+    ]
+   },
+   "file": "telegram.kpkg",
+   "size": 7418
+  },
+  {
+   "id": "telldus_live",
+   "type": "integration",
+   "name": "Telldus Live",
+   "version": "1.0.0",
+   "description": "Tellstick ZNet and Net through Telldus Live: switches, dimmers and sensors for temperature, humidity and power.",
+   "category": "home",
+   "countries": [
+    "SE",
+    "NO",
+    "DK",
+    "FI"
+   ],
+   "permissions": {
+    "hosts": [
+     "pa-api.telldus.com"
+    ]
+   },
+   "api": 6,
+   "file": "telldus_live.kpkg",
+   "size": 10234
+  },
+  {
+   "id": "tesla_wall_connector",
+   "type": "integration",
+   "name": "Tesla Wall Connector",
+   "version": "1.0.0",
+   "description": "Status, power, energy and temperatures from a third generation Tesla Wall Connector, over the home network.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "tesla_wall_connector.kpkg",
+   "size": 7650
+  },
+  {
+   "id": "teslemetry",
+   "type": "integration",
+   "name": "Tesla through Teslemetry",
+   "version": "1.0.0",
+   "description": "Tesla cars through the service Teslemetry: battery, range, charging, climate, tyres and lock; start and stop charging, its limit and current, and climate.",
+   "category": "car",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.teslemetry.com"
+    ]
+   },
+   "api": 3,
+   "file": "teslemetry.kpkg",
+   "size": 10229
+  },
+  {
+   "id": "tessie",
+   "type": "integration",
+   "name": "Tesla through Tessie",
+   "version": "1.0.0",
+   "description": "Tesla cars through the service Tessie: battery, range, charging, climate, tyres and lock; start and stop charging, its limit and current, and climate.",
+   "category": "car",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.tessie.com"
+    ]
+   },
+   "api": 3,
+   "file": "tessie.kpkg",
+   "size": 9620
+  },
+  {
+   "id": "thermia_genesis",
+   "type": "integration",
+   "name": "Thermia Genesis",
+   "version": "1.0.0",
+   "description": "Thermia Atlas, Calibra, Mega and other Genesis heat pumps over Modbus: temperatures, compressor, hot water and heating comfort.",
+   "category": "heating",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "thermia_genesis.kpkg",
+   "size": 12792
+  },
+  {
+   "id": "tibber",
+   "type": "integration",
+   "name": "Tibber",
+   "version": "1.0.0",
+   "description": "Your own electricity price with tax and VAT, today and tomorrow in quarters, and what you used and paid yesterday.",
+   "category": "energy_price",
+   "countries": [
+    "SE",
+    "NO",
+    "DE",
+    "NL"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.tibber.com"
+    ]
+   },
+   "file": "tibber.kpkg",
+   "size": 5431
+  },
+  {
+   "id": "tibber_pulse",
+   "type": "integration",
+   "name": "Tibber Pulse at home",
+   "version": "1.0.0",
+   "description": "The Tibber Pulse on the electricity meter, read directly from its bridge on the home network: power now, energy bought and sold, current and voltage.",
+   "category": "meter",
+   "countries": [
+    "SE",
+    "NO",
+    "DE",
+    "NL"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "tibber_pulse.kpkg",
+   "size": 9397
+  },
+  {
+   "id": "todoist",
+   "type": "integration",
+   "name": "Todoist",
+   "version": "1.0.0",
+   "description": "Your tasks in Todoist: how many for today and how many too late, the next one, and a way to add a task from an automation.",
+   "category": "calendar",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.todoist.com"
+    ]
+   },
+   "file": "todoist.kpkg",
+   "size": 6913
+  },
+  {
+   "id": "tomorrowio",
+   "type": "integration",
+   "name": "Tomorrow.io",
+   "version": "1.0.0",
+   "description": "The weather now from Tomorrow.io: temperature, wind, rain, clouds and sight.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.tomorrow.io"
+    ]
+   },
+   "file": "tomorrowio.kpkg",
+   "size": 7203
+  },
+  {
+   "id": "tplink_kasa",
+   "type": "integration",
+   "name": "TP-Link Kasa plugs",
+   "version": "1.0.0",
+   "description": "TP-Link Kasa plugs, power strips and switches over the home network: on, power, energy, voltage and current.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "tplink_kasa.kpkg",
+   "size": 5914
+  },
+  {
+   "id": "tplink_tapo",
+   "type": "integration",
+   "name": "TP-Link Tapo",
+   "version": "1.0.0",
+   "description": "Tapo plugs, power strips, lamps, light strips and the hub with its sensors, at home: on and off, power, energy, brightness, colour, temperature, doors and motion.",
+   "category": "home",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 7,
+   "file": "tplink_tapo.kpkg",
+   "size": 14287
+  },
+  {
+   "id": "traccar_server",
+   "type": "integration",
+   "name": "Traccar",
+   "version": "1.0.0",
+   "description": "Trackers in cars, boats, trailers and pets through your own Traccar server: whether they are at home, how far away, speed and battery.",
+   "category": "car",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "traccar_server.kpkg",
+   "size": 8367
+  },
+  {
+   "id": "trafikverket_train",
+   "type": "integration",
+   "name": "Trafikverket trains",
+   "version": "1.0.0",
+   "description": "The next trains between two stations in Sweden: departure, delay, track, cancelled or not, and what Trafikverket says about it.",
+   "category": "travel",
+   "countries": [
+    "SE"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.trafikinfo.trafikverket.se"
+    ]
+   },
+   "file": "trafikverket_train.kpkg",
+   "size": 13222
+  },
+  {
+   "id": "trafikverket_weather",
+   "type": "integration",
+   "name": "Trafikverket weather stations",
+   "version": "1.0.0",
+   "description": "Measured weather by the road from one of Trafikverket's 800 stations: air and road temperature, wind, rain and snow, ice and water on the road.",
+   "category": "weather",
+   "countries": [
+    "SE"
+   ],
+   "permissions": {
+    "hosts": [
+     "api.trafikinfo.trafikverket.se"
+    ]
+   },
+   "file": "trafikverket_weather.kpkg",
+   "size": 8551
+  },
+  {
+   "id": "transmission",
+   "type": "integration",
+   "name": "Transmission",
+   "version": "1.0.0",
+   "description": "The download program Transmission: speed down and up, how many are active or paused, slow mode, and starting and stopping all.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "own": [
+     "url"
+    ],
+    "lan": true
+   },
+   "api": 7,
+   "file": "transmission.kpkg",
+   "size": 8543
+  },
+  {
+   "id": "twentemilieu",
+   "type": "integration",
+   "name": "Twente Milieu",
+   "version": "1.0.0",
+   "description": "When the waste is collected in Twente in the Netherlands: the next day for each bin, and days left.",
+   "category": "calendar",
+   "countries": [
+    "NL"
+   ],
+   "permissions": {
+    "hosts": [
+     "twentemilieuapi.ximmio.com"
+    ]
+   },
+   "file": "twentemilieu.kpkg",
+   "size": 9245
+  },
+  {
+   "id": "twilio_sms",
+   "type": "integration",
+   "name": "Twilio SMS",
+   "version": "1.0.0",
+   "description": "Sends a text message (SMS) to any phone with Twilio. Each message costs money.",
+   "category": "notification",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.twilio.com"
+    ]
+   },
+   "file": "twilio_sms.kpkg",
+   "size": 7006
+  },
+  {
+   "id": "twinkly",
+   "type": "integration",
+   "name": "Twinkly",
+   "version": "1.0.0",
+   "description": "Twinkly light strings: on and off, brightness, one colour for all, and the effects saved in the lights.",
+   "category": "light",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "twinkly.kpkg",
+   "size": 11261
+  },
+  {
+   "id": "unifi",
+   "type": "integration",
+   "name": "UniFi Network",
+   "version": "1.0.0",
+   "description": "UniFi network from Ubiquiti: which access points and switches are in contact, and how many are connected.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 6,
+   "file": "unifi.kpkg",
+   "size": 7254
+  },
+  {
+   "id": "uptime_kuma",
+   "type": "integration",
+   "name": "Uptime Kuma",
+   "version": "1.0.0",
+   "description": "Uptime Kuma: whether each website, server or service you watch is up, its answer time and the days left of its certificate.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "uptime_kuma.kpkg",
+   "size": 7451
+  },
+  {
+   "id": "uptimerobot",
+   "type": "integration",
+   "name": "UptimeRobot",
+   "version": "1.0.0",
+   "description": "UptimeRobot: whether each website or server you watch is up.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.uptimerobot.com"
+    ]
+   },
+   "api": 3,
+   "file": "uptimerobot.kpkg",
+   "size": 6628
+  },
+  {
+   "id": "usgs_earthquakes",
+   "type": "integration",
+   "name": "Earthquakes",
+   "version": "1.0.0",
+   "description": "Earthquakes near your home, from the United States Geological Survey: the newest, its strength, distance, depth and time, and how many in the last week.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "earthquake.usgs.gov"
+    ]
+   },
+   "file": "usgs_earthquakes.kpkg",
+   "size": 7520
+  },
+  {
+   "id": "v2c_trydan",
+   "type": "integration",
+   "name": "V2C Trydan",
+   "version": "1.0.0",
+   "description": "V2C Trydan charger over the home network: status, power, current, pause and lock.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "v2c_trydan.kpkg",
+   "size": 7471
+  },
+  {
+   "id": "varta",
+   "type": "integration",
+   "name": "VARTA home battery",
+   "version": "1.0.0",
+   "description": "VARTA pulse, element and link batteries over Modbus: battery, grid and charge level.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "varta.kpkg",
+   "size": 10683
+  },
+  {
+   "id": "vasttrafik",
+   "type": "integration",
+   "name": "Västtrafik",
+   "version": "1.0.0",
+   "description": "Next departures from a stop in Västra Götaland: tram, bus, train and boat, with delays.",
+   "category": "travel",
+   "countries": [
+    "SE"
+   ],
+   "permissions": {
+    "hosts": [
+     "ext-api.vasttrafik.se"
+    ]
+   },
+   "file": "vasttrafik.kpkg",
+   "size": 16154
+  },
+  {
+   "id": "venstar",
+   "type": "integration",
+   "name": "Venstar",
+   "version": "1.0.0",
+   "description": "Venstar ColorTouch and Explorer thermostats at home: temperature, humidity, set temperatures for heating and cooling, mode, fan, away and schedule.",
+   "category": "climate",
+   "countries": [
+    "US",
+    "CA"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "venstar.kpkg",
+   "size": 9527
+  },
+  {
+   "id": "verisure",
+   "type": "integration",
+   "name": "Verisure",
+   "version": "1.0.0",
+   "description": "The alarm, doors, windows, locks, smart plugs and climate detectors of Verisure.",
+   "category": "security",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "automation01.verisure.com",
+     "automation02.verisure.com"
+    ]
+   },
+   "api": 7,
+   "file": "verisure.kpkg",
+   "size": 15895
+  },
+  {
+   "id": "victron",
+   "type": "integration",
+   "name": "Victron GX",
+   "version": "1.1.0",
+   "description": "Victron systems with a Cerbo GX, Venus GX or Ekrano over Modbus TCP: battery, grid, solar, house and the ESS settings.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "victron.kpkg",
+   "size": 12332
+  },
+  {
+   "id": "victron_evcs",
+   "type": "integration",
+   "name": "Victron EV Charging Station",
+   "version": "1.0.0",
+   "description": "Victron's EV Charging Station over Modbus: status, power, mode and current.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "victron_evcs.kpkg",
+   "size": 11326
+  },
+  {
+   "id": "volkszaehler",
+   "type": "integration",
+   "name": "Volkszähler",
+   "version": "1.0.0",
+   "description": "Channels of a Volkszähler server at home: the latest value and the energy of the last day.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "volkszaehler.kpkg",
+   "size": 6811
+  },
+  {
+   "id": "volumio",
+   "type": "integration",
+   "name": "Volumio",
+   "version": "1.0.0",
+   "description": "Volumio music players: what is playing, volume, mute, and play, pause, stop, next and previous.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "volumio.kpkg",
+   "size": 7870
+  },
+  {
+   "id": "wake_on_lan",
+   "type": "integration",
+   "name": "Wake on LAN",
+   "version": "1.0.0",
+   "description": "Wakes computers, NAS and televisions that sleep, over the network. One button for each.",
+   "category": "network",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "wake_on_lan.kpkg",
+   "size": 3219
+  },
+  {
+   "id": "wallbox",
+   "type": "integration",
+   "name": "Wallbox",
+   "version": "1.0.0",
+   "description": "Pulsar, Commander, Copper and other Wallbox chargers through Wallbox's cloud service: status, power, energy, pause, lock and current.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.wall-box.com",
+     "user-api.wall-box.com"
+    ]
+   },
+   "file": "wallbox.kpkg",
+   "size": 10936
+  },
+  {
+   "id": "waqi",
+   "type": "integration",
+   "name": "World Air Quality Index",
+   "version": "1.0.0",
+   "description": "The quality of the air outside, from the official measuring station nearest to you, in more than 100 countries.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.waqi.info"
+    ]
+   },
+   "file": "waqi.kpkg",
+   "size": 7371
+  },
+  {
+   "id": "watergate",
+   "type": "integration",
+   "name": "Watergate Sonic",
+   "version": "1.0.0",
+   "description": "Watergate Sonic water shut-off: flow, pressure, temperature and use of water, and closing and opening the water.",
+   "category": "water",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 3,
+   "file": "watergate.kpkg",
+   "size": 7277
+  },
+  {
+   "id": "weatherflow_cloud",
+   "type": "integration",
+   "name": "WeatherFlow Tempest",
+   "version": "1.0.0",
+   "description": "Tempest weather stations from WeatherFlow: temperature, wind, rain, lightning, sun and air pressure.",
+   "category": "weather",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "swd.weatherflow.com"
+    ]
+   },
+   "file": "weatherflow_cloud.kpkg",
+   "size": 7348
+  },
+  {
+   "id": "webasto_next",
+   "type": "integration",
+   "name": "Webasto Next",
+   "version": "1.0.0",
+   "description": "Webasto Next and Ampure Next wallboxes over Modbus.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "webasto_next.kpkg",
+   "size": 11000
+  },
+  {
+   "id": "webasto_unite",
+   "type": "integration",
+   "name": "Webasto Unite and Vestel EVC04",
+   "version": "1.0.0",
+   "description": "Webasto Unite, Vestel EVC04, E.ON Drive vBox and Ampure Unite over Modbus.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "webasto_unite.kpkg",
+   "size": 11520
+  },
+  {
+   "id": "webhook",
+   "type": "integration",
+   "name": "Webhook",
+   "version": "1.0.0",
+   "description": "An address on the hub that your own devices and scripts call. What they send, as JSON or behind the question mark, becomes values that automations can use. Shelly's actions, phones and small boards can do this.",
+   "category": "other",
+   "countries": [],
+   "api": 5,
+   "file": "webhook.kpkg",
+   "size": 4805
+  },
+  {
+   "id": "wemo",
+   "type": "integration",
+   "name": "Belkin Wemo",
+   "version": "1.0.0",
+   "description": "Belkin Wemo plugs, switches, dimmers and Insight plugs at home. They keep working here although Belkin has closed its cloud.",
+   "category": "home",
+   "countries": [
+    "US",
+    "CA",
+    "GB",
+    "DE",
+    "AU"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "wemo.kpkg",
+   "size": 10376
+  },
+  {
+   "id": "wiz",
+   "type": "integration",
+   "name": "WiZ lights",
+   "version": "1.0.0",
+   "description": "WiZ, Philips Smart LED and other Wi-Fi lights and plugs with WiZ: on, brightness, colour temperature and power.",
+   "category": "light",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 5,
+   "file": "wiz.kpkg",
+   "size": 4275
+  },
+  {
+   "id": "wled",
+   "type": "integration",
+   "name": "WLED",
+   "version": "1.0.0",
+   "description": "LED strips with WLED: on, brightness, preset, power and Wi-Fi signal.",
+   "category": "light",
+   "countries": [],
+   "discover": [
+    "_wled._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "wled.kpkg",
+   "size": 6815
+  },
+  {
+   "id": "workday",
+   "type": "integration",
+   "name": "Workday and holidays",
+   "version": "1.0.0",
+   "description": "Whether today and tomorrow are workdays, and which public holiday comes next, for 38 countries.",
+   "category": "calendar",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "date.nager.at"
+    ]
+   },
+   "file": "workday.kpkg",
+   "size": 8455
+  },
+  {
+   "id": "worldtides",
+   "type": "integration",
+   "name": "World Tides",
+   "version": "1.0.0",
+   "description": "High and low tide near your home: when the next ones come, and how high.",
+   "category": "water",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "www.worldtides.info"
+    ]
+   },
+   "file": "worldtides.kpkg",
+   "size": 6904
+  },
+  {
+   "id": "yale_smart_alarm",
+   "type": "integration",
+   "name": "Yale Smart Living",
+   "version": "1.0.0",
+   "description": "Yale's smart alarm: the alarm, doors and windows, locks, temperatures, and faults such as a power cut.",
+   "category": "security",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "mob.yalehomesystem.co.uk"
+    ]
+   },
+   "api": 3,
+   "file": "yale_smart_alarm.kpkg",
+   "size": 12972
+  },
+  {
+   "id": "yamaha",
+   "type": "integration",
+   "name": "Yamaha receivers (older)",
+   "version": "1.0.0",
+   "description": "Yamaha network receivers from about 2010 to 2015, such as RX-V and RX-A: on, volume, mute, source and what is playing.",
+   "category": "media",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "yamaha.kpkg",
+   "size": 11247
+  },
+  {
+   "id": "yeelight",
+   "type": "integration",
+   "name": "Yeelight",
+   "version": "1.0.0",
+   "description": "Yeelight bulbs, strips and ceiling lights over the home network: on, brightness and colour temperature.",
+   "category": "light",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "api": 4,
+   "file": "yeelight.kpkg",
+   "size": 4742
+  },
+  {
+   "id": "youless",
+   "type": "integration",
+   "name": "YouLess",
+   "version": "1.0.0",
+   "description": "YouLess LS110 and LS120 energy meters: power, energy bought and sold, gas and water.",
+   "category": "meter",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "youless.kpkg",
+   "size": 7351
+  },
+  {
+   "id": "zaptec",
+   "type": "integration",
+   "name": "Zaptec",
+   "version": "1.1.1",
+   "description": "Status, power and energy from a Zaptec charger. Uses Zaptec's cloud service.",
+   "category": "charging",
+   "countries": [],
+   "permissions": {
+    "hosts": [
+     "api.zaptec.com"
+    ]
+   },
+   "file": "zaptec.kpkg",
+   "size": 7056
+  },
+  {
+   "id": "zendure",
+   "type": "integration",
+   "name": "Zendure SolarFlow",
+   "version": "1.0.0",
+   "description": "Zendure SolarFlow 800, 1600 and 2400 with batteries, over the home network: solar, battery, charge level and limits.",
+   "category": "solar_battery",
+   "countries": [],
+   "discover": [
+    "_zendure._tcp"
+   ],
+   "permissions": {
+    "lan": true
+   },
+   "file": "zendure.kpkg",
+   "size": 8238
+  },
+  {
+   "id": "zeversolar",
+   "type": "integration",
+   "name": "ZeverSolar",
+   "version": "1.0.0",
+   "description": "Inverters from ZeverSolar with a built-in web page: power now and energy today.",
+   "category": "solar_battery",
+   "countries": [],
+   "permissions": {
+    "lan": true
+   },
+   "file": "zeversolar.kpkg",
+   "size": 8666
+  }
+ ]
+}
