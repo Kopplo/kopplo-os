@@ -1,0 +1,58 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 30,
+  "talk": {
+    "heos://system/register": "{\"heos\": {\"command\": \"system/register_for_change_events\", \"result\": \"success\", \"message\": \"enable=on\"}}\r\n",
+    "heos://player/get_players": "{\"heos\": {\"command\": \"player/get_players\", \"result\": \"success\", \"message\": \"\"}, \"payload\": [{\"name\": \"Kitchen\", \"pid\": -123456789, \"model\": \"HEOS 1\", \"ip\": \"192.168.1.50\"}]}\r\n",
+    "heos://player/get_play_state": "{\"heos\": {\"command\": \"player/get_play_state\", \"result\": \"success\", \"message\": \"pid=-123456789&state=play\"}}\r\n",
+    "heos://player/get_volume": "{\"heos\": {\"command\": \"player/get_volume\", \"result\": \"success\", \"message\": \"pid=-123456789&level=25\"}}\r\n",
+    "heos://player/get_mute": "{\"heos\": {\"command\": \"player/get_mute\", \"result\": \"success\", \"message\": \"pid=-123456789&state=off\"}}\r\n",
+    "heos://player/get_now": "{\"heos\": {\"command\": \"player/get_now_playing_media\", \"result\": \"success\", \"message\": \"pid=-123456789\"}, \"payload\": {\"type\": \"song\", \"song\": \"Tune\", \"album\": \"Record\", \"artist\": \"Band\"}}\r\n"
+  },
+  "expect": {
+    "p123456789_state": "Playing",
+    "p123456789_volume": 25,
+    "p123456789_mute": false,
+    "p123456789_title": "Tune",
+    "p123456789_artist": "Band"
+  },
+  "changes": [
+    {
+      "set": "p123456789_volume",
+      "to": 40,
+      "text": "heos://player/set_volume?pid=-123456789&level=40\r\n"
+    },
+    {
+      "set": "p123456789_mute",
+      "to": true,
+      "text": "heos://player/set_mute?pid=-123456789&state=on\r\n"
+    },
+    {
+      "set": "p123456789_play",
+      "to": true,
+      "text": "heos://player/set_play_state?pid=-123456789&state=play\r\n"
+    },
+    {
+      "set": "p123456789_pause",
+      "to": true,
+      "text": "heos://player/set_play_state?pid=-123456789&state=pause\r\n"
+    },
+    {
+      "set": "p123456789_stop",
+      "to": true,
+      "text": "heos://player/set_play_state?pid=-123456789&state=stop\r\n"
+    },
+    {
+      "set": "p123456789_next",
+      "to": true,
+      "text": "heos://player/play_next?pid=-123456789\r\n"
+    },
+    {
+      "set": "p123456789_previous",
+      "to": true,
+      "text": "heos://player/play_previous?pid=-123456789\r\n"
+    }
+  ]
+}

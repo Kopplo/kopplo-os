@@ -1,0 +1,67 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "zone2": true
+  },
+  "seconds": 30,
+  "talk": {
+    "PW?": "PWON\r",
+    "MV?": "MV490\rMVMAX 98\r",
+    "MU?": "MUOFF\r",
+    "SI?": "SISAT/CBL\r",
+    "MS?": "MSDOLBY DIGITAL\r",
+    "Z2?": "Z2ON\rZ2CD\rZ240\r",
+    "Z2MU?": "Z2MUOFF\r"
+  },
+  "expect": {
+    "on": true,
+    "volume": 50,
+    "mute": false,
+    "source": "Cable or satellite",
+    "sound_mode": "Dolby digital",
+    "z2_on": true,
+    "z2_source": "CD"
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "text": "PWSTANDBY\r"
+    },
+    {
+      "set": "volume",
+      "to": 20,
+      "text": "MV20\r"
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "text": "MUON\r"
+    },
+    {
+      "set": "source",
+      "to": "TV audio",
+      "text": "SITV\r"
+    },
+    {
+      "set": "z2_on",
+      "to": false,
+      "text": "Z2OFF\r"
+    },
+    {
+      "set": "z2_volume",
+      "to": 30,
+      "text": "Z229\r"
+    },
+    {
+      "set": "z2_mute",
+      "to": true,
+      "text": "Z2MUON\r"
+    },
+    {
+      "set": "z2_source",
+      "to": "Tuner",
+      "text": "Z2TUNER\r"
+    }
+  ]
+}

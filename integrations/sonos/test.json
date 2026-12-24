@@ -1,0 +1,145 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control",
+      "method": "POST",
+      "body": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetVolumeResponse><CurrentVolume>22</CurrentVolume></u:GetVolumeResponse></s:Body></s:Envelope>",
+      "asks": "GetVolume"
+    },
+    {
+      "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control",
+      "method": "POST",
+      "body": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetMuteResponse><CurrentMute>0</CurrentMute></u:GetMuteResponse></s:Body></s:Envelope>",
+      "asks": "GetMute"
+    },
+    {
+      "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control",
+      "method": "POST",
+      "body": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetBassResponse><CurrentBass>3</CurrentBass></u:GetBassResponse></s:Body></s:Envelope>",
+      "asks": "GetBass"
+    },
+    {
+      "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control",
+      "method": "POST",
+      "body": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetTrebleResponse><CurrentTreble>-2</CurrentTreble></u:GetTrebleResponse></s:Body></s:Envelope>",
+      "asks": "GetTreble"
+    },
+    {
+      "url": "http://192.168.1.50:1400/ZoneGroupTopology/Control",
+      "method": "POST",
+      "body": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetZoneGroupStateResponse><ZoneGroupState>&lt;ZoneGroupState&gt;&lt;ZoneGroups&gt;&lt;ZoneGroup Coordinator=&quot;RINCON_A&quot; ID=&quot;RINCON_A:1&quot;&gt;&lt;ZoneGroupMember UUID=&quot;RINCON_A&quot; Location=&quot;http://192.168.1.51:1400/xml/device_description.xml&quot; ZoneName=&quot;Kitchen&quot;/&gt;&lt;ZoneGroupMember UUID=&quot;RINCON_B&quot; Location=&quot;http://192.168.1.50:1400/xml/device_description.xml&quot; ZoneName=&quot;Bath&quot;/&gt;&lt;/ZoneGroup&gt;&lt;/ZoneGroups&gt;&lt;/ZoneGroupState&gt;</ZoneGroupState></u:GetZoneGroupStateResponse></s:Body></s:Envelope>"
+    },
+    {
+      "url": "http://192.168.1.51:1400/MediaRenderer/AVTransport/Control",
+      "method": "POST",
+      "body": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetTransportInfoResponse><CurrentTransportState>PLAYING</CurrentTransportState></u:GetTransportInfoResponse></s:Body></s:Envelope>",
+      "asks": "GetTransportInfo"
+    },
+    {
+      "url": "http://192.168.1.51:1400/MediaRenderer/AVTransport/Control",
+      "method": "POST",
+      "body": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:GetPositionInfoResponse><Track>1</Track><TrackMetaData>&lt;DIDL-Lite&gt;&lt;item id=&quot;-1&quot;&gt;&lt;dc:title&gt;Song &amp;amp; dance&lt;/dc:title&gt;&lt;dc:creator&gt;Somebody&lt;/dc:creator&gt;&lt;upnp:album&gt;Record&lt;/upnp:album&gt;&lt;/item&gt;&lt;/DIDL-Lite&gt;</TrackMetaData><TrackURI>x-file</TrackURI></u:GetPositionInfoResponse></s:Body></s:Envelope>",
+      "asks": "GetPositionInfo"
+    },
+    {
+      "url": "http://192.168.1.51:1400/MediaRenderer/AVTransport/Control",
+      "method": "POST",
+      "body": ""
+    },
+    {
+      "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control",
+      "method": "POST",
+      "body": ""
+    }
+  ],
+  "expect": {
+    "volume": 22,
+    "mute": false,
+    "state": "Playing",
+    "title": "Song & dance",
+    "artist": "Somebody",
+    "album": "Record",
+    "bass": 3,
+    "treble": -2,
+    "room": "Bath",
+    "grouped": true
+  },
+  "changes": [
+    {
+      "set": "volume",
+      "to": 30,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control"
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control"
+      }
+    },
+    {
+      "set": "bass",
+      "to": 0,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control"
+      }
+    },
+    {
+      "set": "treble",
+      "to": 0,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:1400/MediaRenderer/RenderingControl/Control"
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.51:1400/MediaRenderer/AVTransport/Control"
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.51:1400/MediaRenderer/AVTransport/Control"
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.51:1400/MediaRenderer/AVTransport/Control"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.51:1400/MediaRenderer/AVTransport/Control"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.51:1400/MediaRenderer/AVTransport/Control"
+      }
+    }
+  ]
+}

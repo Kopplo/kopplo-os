@@ -1,0 +1,32 @@
+{
+  "id": "heos",
+  "type": "integration",
+  "name": "HEOS",
+  "version": "1.0.0",
+  "description": "HEOS speakers and receivers from Denon and Marantz: what is playing on each, volume, mute, and play, pause, next and previous.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "andrewsayre/pyheos",
+  "api": 4,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of one HEOS device",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

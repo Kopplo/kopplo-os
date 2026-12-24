@@ -1,0 +1,296 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=previous",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=next",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=stop",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=pause",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=play",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/setInput?input=net_radio",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/setMute?enable=true",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/setVolume?volume=80",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/setPower?power=on",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setSoundProgram?program=munich",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setInput?input=hdmi1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setMute?enable=true",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setVolume?volume=40",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setPower?power=standby",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/system/getFeatures",
+      "body": {
+        "response_code": 0,
+        "zone": [
+          {
+            "id": "main",
+            "input_list": [
+              "hdmi1",
+              "net_radio",
+              "spotify"
+            ],
+            "sound_program_list": [
+              "straight",
+              "munich"
+            ],
+            "range_step": [
+              {
+                "id": "volume",
+                "min": 0,
+                "max": 161,
+                "step": 1
+              }
+            ]
+          },
+          {
+            "id": "zone2",
+            "input_list": [
+              "net_radio"
+            ],
+            "range_step": [
+              {
+                "id": "volume",
+                "min": 0,
+                "max": 161,
+                "step": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/getStatus",
+      "body": {
+        "response_code": 0,
+        "power": "on",
+        "volume": 80,
+        "mute": false,
+        "max_volume": 160,
+        "input": "spotify",
+        "sound_program": "straight"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/getStatus",
+      "body": {
+        "response_code": 0,
+        "power": "standby",
+        "volume": 40,
+        "mute": false,
+        "max_volume": 160,
+        "input": "net_radio"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/getPlayInfo",
+      "body": {
+        "response_code": 0,
+        "input": "spotify",
+        "playback": "play",
+        "artist": "Band",
+        "album": "Record",
+        "track": "Tune"
+      }
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/set",
+      "body": {
+        "response_code": 0
+      }
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/set",
+      "body": {
+        "response_code": 0
+      }
+    },
+    {
+      "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/set",
+      "body": {
+        "response_code": 0
+      }
+    }
+  ],
+  "expect": {
+    "on": true,
+    "volume": 50,
+    "source": "Spotify",
+    "state": "Playing",
+    "title": "Tune",
+    "program": "Straight",
+    "z2_on": false,
+    "z2_volume": 25
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setPower?power=standby"
+      }
+    },
+    {
+      "set": "volume",
+      "to": 25,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setVolume?volume=40"
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setMute?enable=true"
+      }
+    },
+    {
+      "set": "source",
+      "to": "Hdmi1",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setInput?input=hdmi1"
+      }
+    },
+    {
+      "set": "program",
+      "to": "Munich",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/main/setSoundProgram?program=munich"
+      }
+    },
+    {
+      "set": "z2_on",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/setPower?power=on"
+      }
+    },
+    {
+      "set": "z2_volume",
+      "to": 50,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/setVolume?volume=80"
+      }
+    },
+    {
+      "set": "z2_mute",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/setMute?enable=true"
+      }
+    },
+    {
+      "set": "z2_source",
+      "to": "Net radio",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/zone2/setInput?input=net_radio"
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=play"
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=pause"
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=stop"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=next"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/YamahaExtendedControl/v1/netusb/setPlayback?playback=previous"
+      }
+    }
+  ]
+}

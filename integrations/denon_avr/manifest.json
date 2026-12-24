@@ -1,0 +1,38 @@
+{
+  "id": "denon_avr",
+  "type": "integration",
+  "name": "Denon and Marantz receivers",
+  "version": "1.0.0",
+  "description": "Denon and Marantz receivers with a network connection: on and off, volume, mute, source and sound mode, for the main room and zone 2.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Denon's and Marantz's published control protocol",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the receiver",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "zone2",
+      "label": "Also zone 2",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

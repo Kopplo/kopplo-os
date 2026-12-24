@@ -1,0 +1,32 @@
+{
+  "id": "musiccast",
+  "type": "integration",
+  "name": "Yamaha MusicCast",
+  "version": "1.0.0",
+  "description": "Yamaha receivers, soundbars and speakers with MusicCast: on and off, volume, mute, source, sound program, what is playing, and more rooms.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Yamaha's description of the Extended Control API",
+  "api": 3,
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the MusicCast device",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

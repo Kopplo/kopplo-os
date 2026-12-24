@@ -1,0 +1,31 @@
+{
+  "id": "soundtouch",
+  "type": "integration",
+  "name": "Bose SoundTouch",
+  "version": "1.0.0",
+  "description": "Bose SoundTouch speakers at home: on and off, volume, mute, what is playing, the six presets, and play, pause, next and previous. Works without Bose's cloud.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Bose's published SoundTouch Web API",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the speaker",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

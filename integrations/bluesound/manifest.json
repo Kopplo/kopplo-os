@@ -1,0 +1,31 @@
+{
+  "id": "bluesound",
+  "type": "integration",
+  "name": "Bluesound",
+  "version": "1.0.0",
+  "description": "Bluesound and NAD players with BluOS: what is playing, volume, mute, presets, and play, pause, stop, next and previous.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Bluesound's published custom integration API",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the player",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 15
+    }
+  ]
+}

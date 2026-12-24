@@ -1,0 +1,134 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:11000/Preset?id=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:11000/Volume?mute=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:11000/Volume?level=20",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:11000/Status",
+      "body": "<status etag=\"1\"><album>Record</album><artist>Band</artist><title1>Tune</title1><mute>0</mute><service>Tidal</service><state>play</state><volume>35</volume></status>"
+    },
+    {
+      "url": "http://192.168.1.50:11000/Presets",
+      "body": "<presets prid=\"1\"><preset url=\"x\" id=\"1\" name=\"Radio &amp; news\" image=\"i\"/><preset url=\"y\" id=\"2\" name=\"Jazz\"/></presets>"
+    },
+    {
+      "url": "http://192.168.1.50:11000/Volume",
+      "body": "<state/>"
+    },
+    {
+      "url": "http://192.168.1.50:11000/Play",
+      "body": "<state/>"
+    },
+    {
+      "url": "http://192.168.1.50:11000/Pause",
+      "body": "<state/>"
+    },
+    {
+      "url": "http://192.168.1.50:11000/Stop",
+      "body": "<state/>"
+    },
+    {
+      "url": "http://192.168.1.50:11000/Skip",
+      "body": "<state/>"
+    },
+    {
+      "url": "http://192.168.1.50:11000/Back",
+      "body": "<state/>"
+    },
+    {
+      "url": "http://192.168.1.50:11000/Preset?",
+      "body": "<state/>"
+    }
+  ],
+  "expect": {
+    "state": "Playing",
+    "volume": 35,
+    "mute": false,
+    "title": "Tune",
+    "artist": "Band",
+    "source": "Tidal",
+    "preset": "None"
+  },
+  "changes": [
+    {
+      "set": "volume",
+      "to": 20,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:11000/Volume?level=20"
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:11000/Volume?mute=1"
+      }
+    },
+    {
+      "set": "preset",
+      "to": "Radio & news",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:11000/Preset?id=1"
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:11000/Play"
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:11000/Pause"
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:11000/Stop"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:11000/Skip"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50:11000/Back"
+      }
+    }
+  ]
+}

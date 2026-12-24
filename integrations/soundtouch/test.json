@@ -1,0 +1,131 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50:8090/key",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8090/volume",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50:8090/now_playing",
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<nowPlaying deviceID=\"020000000001\" source=\"UPNP\" sourceAccount=\"UPnPUserName\">\n    <ContentItem source=\"UPNP\" location=\"http://homeassistant:8123/media/local/test.mp3\" sourceAccount=\"UPnPUserName\" isPresetable=\"true\" />\n    <track>MockTrack</track>\n    <artist>MockArtist</artist>\n    <album>MockAlbum</album>\n    <stationName></stationName>\n    <art artImageStatus=\"SHOW_DEFAULT_IMAGE\" />\n    <time total=\"42\">7</time>\n    <playStatus>PLAY_STATE</playStatus>\n    <skipPreviousEnabled />\n    <streamType>TRACK_ONDEMAND</streamType>\n</nowPlaying>"
+    },
+    {
+      "url": "http://192.168.1.50:8090/volume",
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<volume deviceID=\"020000000001\">\n    <targetvolume>12</targetvolume>\n    <actualvolume>12</actualvolume>\n    <muteenabled>false</muteenabled>\n</volume>"
+    },
+    {
+      "url": "http://192.168.1.50:8090/presets",
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<presets>\n    <preset id=\"1\">\n        <ContentItem source=\"UPNP\" location=\"http://homeassistant:8123/media/local/test.mp3\" sourceAccount=\"UPnPUserName\" isPresetable=\"true\"/>\n    </preset>\n    <preset id=\"2\">\n        <ContentItem source=\"TUNEIN\" type=\"stationurl\" location=\"/v1/playback/station/sXXXXX\" sourceAccount=\"\" isPresetable=\"true\">\n            <itemName>MockStation</itemName>\n            <containerArt>http://cdn-profiles.tunein.com/sXXXXX/images/logoq.png</containerArt>\n        </ContentItem>\n    </preset>\n</presets>"
+    }
+  ],
+  "expect": {
+    "on": true,
+    "state": "Playing",
+    "volume": 12,
+    "mute": false,
+    "title": "MockTrack",
+    "artist": "MockArtist",
+    "album": "MockAlbum"
+  },
+  "changes": [
+    {
+      "set": "volume",
+      "to": 30,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/volume",
+        "body": "<volume>30</volume>"
+      }
+    },
+    {
+      "set": "on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">POWER</key>"
+      }
+    },
+    {
+      "set": "mute",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">MUTE</key>"
+      }
+    },
+    {
+      "set": "play",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">PLAY</key>"
+      }
+    },
+    {
+      "set": "pause",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">PAUSE</key>"
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">STOP</key>"
+      }
+    },
+    {
+      "set": "next",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">NEXT_TRACK</key>"
+      }
+    },
+    {
+      "set": "previous",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">PREV_TRACK</key>"
+      }
+    },
+    {
+      "set": "preset_1",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">PRESET_1</key>"
+      }
+    },
+    {
+      "set": "preset_2",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50:8090/key",
+        "body": "<key state=\"press\" sender=\"Gabbo\">PRESET_2</key>"
+      }
+    }
+  ]
+}

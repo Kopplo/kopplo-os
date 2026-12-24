@@ -1,0 +1,31 @@
+{
+  "id": "sonos",
+  "type": "integration",
+  "name": "Sonos",
+  "version": "1.0.0",
+  "description": "Sonos speakers at home: what is playing, volume, mute, bass and treble, loudness, and play, pause, next and previous.",
+  "category": "media",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "SoCo/SoCo",
+  "memory_kb": 192,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the speaker",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 20
+    }
+  ]
+}

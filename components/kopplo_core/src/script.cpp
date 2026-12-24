@@ -536,7 +536,9 @@ int Script::l_http_(lua_State *L) {
   while (!s->http_times_.empty() && now - s->http_times_.front() > 60000) s->http_times_.pop_front();
   r.urgent = s->wish_.left > 0;
   const int more = r.urgent ? EXTRA : 0;
-  if (s->http_open_ >= MAX_HTTP + more || s->http_times_.size() >= (size_t) (HTTP_PER_MINUTE + 5 * more)) return luaL_error(L, "too many requests at once");
+  // A device at home may be asked more often than a service on the internet: a speaker needs several questions for one look.
+  const bool home = lane_of(r.url).find_first_not_of("0123456789.:") == std::string::npos;
+  if (s->http_open_ >= MAX_HTTP + more || s->http_times_.size() >= (size_t) (HTTP_PER_MINUTE * (home ? 3 : 1) + 5 * more)) return luaL_error(L, "too many requests at once");
   lua_settop(L, 2);
   int ref = luaL_ref(L, LUA_REGISTRYINDEX);
   s->http_times_.push_back(now);

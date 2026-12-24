@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-245 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+251 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -295,6 +295,17 @@
 |---|---|---|---|
 | [Nuki](../integrations/nuki/README.md) | At home | [Nuki Bridge](https://www.home-assistant.io/integrations/nuki/) | not yet |
 | [tedee](../integrations/tedee/README.md) | At home | [Tedee](https://www.home-assistant.io/integrations/tedee/) | not yet |
+
+## Music and TV
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Bluesound](../integrations/bluesound/README.md) | At home | [Bluesound](https://www.home-assistant.io/integrations/bluesound/) | not yet |
+| [Bose SoundTouch](../integrations/soundtouch/README.md) | At home | [Bose SoundTouch](https://www.home-assistant.io/integrations/soundtouch/) | not yet |
+| [Denon and Marantz receivers](../integrations/denon_avr/README.md) | At home | [Denon AVR Network Receivers](https://www.home-assistant.io/integrations/denonavr/) | not yet |
+| [HEOS](../integrations/heos/README.md) | At home | [Denon HEOS](https://www.home-assistant.io/integrations/heos/) | not yet |
+| [Sonos](../integrations/sonos/README.md) | At home | [Sonos](https://www.home-assistant.io/integrations/sonos/) | not yet |
+| [Yamaha MusicCast](../integrations/musiccast/README.md) | At home | [MusicCast](https://www.home-assistant.io/integrations/yamaha_musiccast/) | not yet |
 
 ## Network and computers
 
