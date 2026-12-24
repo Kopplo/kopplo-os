@@ -1,0 +1,97 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "sensor": "other.t",
+    "output": "other.heater",
+    "kind": "Heats",
+    "band": 0.5,
+    "rest": 5,
+    "away": 15
+  },
+  "others": {
+    "other.t": {
+      "value": 18.0
+    },
+    "other.heater": {
+      "value": false,
+      "type": "switch"
+    }
+  },
+  "expect": {
+    "on": false,
+    "target": 20,
+    "now": 18,
+    "working": false
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": true,
+      "expect": {
+        "on": true,
+        "working": true
+      },
+      "expect_others": {
+        "other.heater": true
+      }
+    },
+    {
+      "others": {
+        "other.t": 20.6
+      },
+      "wait": 20,
+      "expect_others": {
+        "other.heater": true
+      }
+    },
+    {
+      "others": {
+        "other.t": 20.7
+      },
+      "wait": 330,
+      "expect": {
+        "working": false
+      },
+      "expect_others": {
+        "other.heater": false
+      }
+    },
+    {
+      "set": "target",
+      "to": 23,
+      "expect": {
+        "target": 23
+      },
+      "expect_others": {
+        "other.heater": true
+      }
+    },
+    {
+      "set": "away",
+      "to": true,
+      "expect": {
+        "away": true
+      },
+      "expect_others": {
+        "other.heater": false
+      }
+    },
+    {
+      "set": "away",
+      "to": false,
+      "expect_others": {
+        "other.heater": true
+      }
+    },
+    {
+      "others": {
+        "other.t": null
+      },
+      "wait": 700,
+      "expect_others": {
+        "other.heater": false
+      }
+    }
+  ]
+}

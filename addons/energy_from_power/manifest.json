@@ -1,0 +1,46 @@
+{
+  "id": "energy_from_power",
+  "type": "addon",
+  "name": "Energy from power",
+  "version": "1.0.0",
+  "description": "Works out kWh from a value in watts, for a device that only shows its power.",
+  "category": "energy",
+  "license": "Apache-2.0",
+  "memory_kb": 128,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "source",
+      "label": "Power to follow",
+      "type": "entity",
+      "class": "power",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Its unit",
+      "type": "select",
+      "options": [
+        "W",
+        "kW"
+      ],
+      "default": "W"
+    },
+    {
+      "key": "sign",
+      "label": "What to count",
+      "type": "select",
+      "options": [
+        "All",
+        "Only above zero",
+        "Only below zero"
+      ],
+      "default": "Only above zero"
+    }
+  ],
+  "source": "Home Assistant's integration integration"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "usage_meter",
+  "type": "addon",
+  "name": "Usage per day, month and year",
+  "version": "1.0.0",
+  "description": "Turns any meter that counts upwards, such as kWh or m³, into usage today, this week, this month and this year.",
+  "category": "meter",
+  "license": "Apache-2.0",
+  "memory_kb": 128,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "source",
+      "label": "Meter to follow",
+      "type": "entity",
+      "class": "sensor",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Unit",
+      "type": "select",
+      "options": [
+        "kWh",
+        "m³",
+        "L",
+        "Wh",
+        "GB",
+        "h"
+      ],
+      "default": "kWh"
+    }
+  ],
+  "source": "Home Assistant's integration utility_meter"
+}

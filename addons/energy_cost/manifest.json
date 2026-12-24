@@ -1,0 +1,46 @@
+{
+  "id": "energy_cost",
+  "type": "addon",
+  "name": "Cost of energy",
+  "version": "1.0.0",
+  "description": "Works out what the electricity of a device or the whole home costs, from its meter and the price at that time.",
+  "category": "energy",
+  "license": "Apache-2.0",
+  "memory_kb": 128,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "source",
+      "label": "Energy meter in kWh",
+      "type": "entity",
+      "class": "energy",
+      "required": true
+    },
+    {
+      "key": "price",
+      "label": "Price per kWh",
+      "type": "entity",
+      "class": "monetary",
+      "required": true
+    },
+    {
+      "key": "fee",
+      "label": "Fees per kWh on top, in the same money",
+      "type": "number",
+      "min": 0,
+      "max": 10,
+      "default": 0
+    },
+    {
+      "key": "money",
+      "label": "Money",
+      "type": "text",
+      "default": "kr"
+    }
+  ],
+  "source": "Home Assistant's integration energy"
+}

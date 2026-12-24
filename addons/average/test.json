@@ -1,0 +1,42 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "a": "other.a",
+    "b": "other.b",
+    "c": "other.c",
+    "unit": "°C"
+  },
+  "others": {
+    "other.a": {
+      "value": 20.0
+    },
+    "other.b": {
+      "value": 21.0
+    },
+    "other.c": {
+      "value": 25.0
+    }
+  },
+  "expect": {
+    "mean": 22,
+    "lowest": 20,
+    "highest": 25,
+    "sum": 66,
+    "count": 3
+  },
+  "changes": [
+    {
+      "others": {
+        "other.c": null
+      },
+      "wait": 5,
+      "expect": {
+        "mean": 20.5,
+        "highest": 21,
+        "sum": null,
+        "count": 2
+      }
+    }
+  ]
+}

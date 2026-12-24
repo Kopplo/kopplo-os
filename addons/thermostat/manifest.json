@@ -1,0 +1,69 @@
+{
+  "id": "thermostat",
+  "type": "addon",
+  "name": "Thermostat",
+  "version": "1.0.0",
+  "description": "Keeps a room at the temperature you want, with any temperature sensor and any switch, such as a plug with a heater.",
+  "category": "climate",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": {
+    "read": [
+      "*"
+    ],
+    "control": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "sensor",
+      "label": "Temperature to follow",
+      "type": "entity",
+      "class": "temperature",
+      "required": true
+    },
+    {
+      "key": "output",
+      "label": "What to turn on and off",
+      "type": "entity",
+      "class": "switch",
+      "required": true
+    },
+    {
+      "key": "kind",
+      "label": "What it does",
+      "type": "select",
+      "options": [
+        "Heats",
+        "Cools"
+      ],
+      "default": "Heats"
+    },
+    {
+      "key": "band",
+      "label": "Allowed difference in degrees",
+      "type": "number",
+      "min": 0.1,
+      "max": 3,
+      "default": 0.3
+    },
+    {
+      "key": "rest",
+      "label": "Shortest time on or off, in minutes",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 5
+    },
+    {
+      "key": "away",
+      "label": "Temperature when away",
+      "type": "number",
+      "min": 5,
+      "max": 30,
+      "default": 16
+    }
+  ],
+  "source": "Home Assistant's integration generic_thermostat"
+}

@@ -1,0 +1,49 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "temperature": "other.t",
+    "humidity": "other.h",
+    "outside": "other.o",
+    "wall": 0.7
+  },
+  "others": {
+    "other.t": {
+      "value": 21.0
+    },
+    "other.h": {
+      "value": 50.0
+    },
+    "other.o": {
+      "value": 5.0
+    }
+  },
+  "expect": {
+    "dew_point": 10.2,
+    "water": 9.1,
+    "comfort": "Good",
+    "mould": false
+  },
+  "changes": [
+    {
+      "others": {
+        "other.h": 70
+      },
+      "wait": 5,
+      "expect": {
+        "comfort": "Damp",
+        "mould": true
+      }
+    },
+    {
+      "others": {
+        "other.h": null
+      },
+      "wait": 5,
+      "expect": {
+        "dew_point": null,
+        "mould": null
+      }
+    }
+  ]
+}

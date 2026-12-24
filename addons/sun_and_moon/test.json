@@ -1,0 +1,19 @@
+{
+  "now": 1798027200,
+  "seconds": 10,
+  "settings": {
+    "latitude": 59.33,
+    "longitude": 18.07
+  },
+  "expect": {
+    "up": true,
+    "height": 5.9,
+    "direction": 196.8,
+    "rises": 1798098300,
+    "sets": 1798033750,
+    "length": 6.1,
+    "moon": "Full moon",
+    "lit": 100,
+    "season": "Winter"
+  }
+}

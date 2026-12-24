@@ -1,0 +1,43 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "source": "other.p",
+    "unit": "W",
+    "count": 1,
+    "days": true,
+    "from": 0,
+    "to": 24,
+    "weekdays": false
+  },
+  "others": {
+    "other.p": {
+      "value": 4000.0
+    }
+  },
+  "expect": {
+    "hour": 4,
+    "peak": null
+  },
+  "changes": [
+    {
+      "others": {},
+      "wait": 3600,
+      "expect": {
+        "peak": 4,
+        "highest": 4,
+        "hour": 4,
+        "room": 0
+      }
+    },
+    {
+      "others": {
+        "other.p": 1000
+      },
+      "wait": 30,
+      "expect": {
+        "peak": 4
+      }
+    }
+  ]
+}

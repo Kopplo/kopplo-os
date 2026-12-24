@@ -1,0 +1,24 @@
+{
+  "id": "time_on",
+  "type": "addon",
+  "name": "Time on",
+  "version": "1.0.0",
+  "description": "How long something has been on today and how many times it started, such as a heat pump, a pump or a light.",
+  "category": "helper",
+  "license": "Apache-2.0",
+  "memory_kb": 128,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "source",
+      "label": "What to follow",
+      "type": "entity",
+      "required": true
+    }
+  ],
+  "source": "Home Assistant's integration history_stats"
+}

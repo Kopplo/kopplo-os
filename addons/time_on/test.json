@@ -1,0 +1,39 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "source": "other.pump"
+  },
+  "others": {
+    "other.pump": {
+      "value": false,
+      "type": "switch"
+    }
+  },
+  "expect": {
+    "today": 0,
+    "times": 0
+  },
+  "changes": [
+    {
+      "others": {
+        "other.pump": true
+      },
+      "wait": 1800,
+      "expect": {
+        "today": 0.49,
+        "times": 1
+      }
+    },
+    {
+      "others": {
+        "other.pump": false
+      },
+      "wait": 600,
+      "expect": {
+        "today": 0.5,
+        "times": 1
+      }
+    }
+  ]
+}

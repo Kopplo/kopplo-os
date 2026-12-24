@@ -1,0 +1,50 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "source": "other.m",
+    "unit": "kWh"
+  },
+  "others": {
+    "other.m": {
+      "value": 1000.0
+    }
+  },
+  "expect": {
+    "day": 0,
+    "month": 0,
+    "last_day": null
+  },
+  "changes": [
+    {
+      "others": {
+        "other.m": 1005.5
+      },
+      "wait": 5,
+      "expect": {
+        "day": 5.5,
+        "week": 5.5,
+        "month": 5.5,
+        "year": 5.5
+      }
+    },
+    {
+      "others": {
+        "other.m": 1005.4
+      },
+      "wait": 5,
+      "expect": {
+        "day": 5.5
+      }
+    },
+    {
+      "others": {
+        "other.m": 2
+      },
+      "wait": 5,
+      "expect": {
+        "day": 7.5
+      }
+    }
+  ]
+}

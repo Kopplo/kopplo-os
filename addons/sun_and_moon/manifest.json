@@ -1,0 +1,32 @@
+{
+  "id": "sun_and_moon",
+  "type": "addon",
+  "name": "Sun and moon",
+  "version": "1.0.0",
+  "description": "Where the sun is and when it rises and sets, how long the day is, the phase of the moon and the season. Works without internet.",
+  "category": "weather",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": {},
+  "settings": [
+    {
+      "key": "latitude",
+      "label": "Latitude",
+      "type": "number",
+      "suggest": "latitude",
+      "required": true,
+      "min": -90,
+      "max": 90
+    },
+    {
+      "key": "longitude",
+      "label": "Longitude",
+      "type": "number",
+      "suggest": "longitude",
+      "required": true,
+      "min": -180,
+      "max": 180
+    }
+  ],
+  "source": "Home Assistant's integration sun and moon and season"
+}

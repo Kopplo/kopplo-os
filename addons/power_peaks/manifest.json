@@ -1,0 +1,70 @@
+{
+  "id": "power_peaks",
+  "type": "addon",
+  "name": "Power peaks of the month",
+  "version": "1.0.0",
+  "description": "Follows the hours with the highest use this month, for a grid fee that depends on them.",
+  "category": "energy",
+  "license": "Apache-2.0",
+  "memory_kb": 128,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "source",
+      "label": "Power of the whole home",
+      "type": "entity",
+      "class": "power",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Its unit",
+      "type": "select",
+      "options": [
+        "W",
+        "kW"
+      ],
+      "default": "W"
+    },
+    {
+      "key": "count",
+      "label": "How many peaks are averaged",
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "default": 3
+    },
+    {
+      "key": "days",
+      "label": "At most one peak a day",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "from",
+      "label": "Counted from this hour",
+      "type": "number",
+      "min": 0,
+      "max": 23,
+      "default": 0
+    },
+    {
+      "key": "to",
+      "label": "Counted until this hour",
+      "type": "number",
+      "min": 1,
+      "max": 24,
+      "default": 24
+    },
+    {
+      "key": "weekdays",
+      "label": "Only Monday to Friday",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

@@ -879,6 +879,7 @@ static void test_every_package() {
       for (auto &e : c.entities().all()) if (e.second.package == id && e.second.writable && !tried.count(e.second.key)) wrong("no change of " + e.second.key + " in test.json");
       for (auto &x : visitor.refused) wrong("not understood: " + x);
       for (JsonPair o : t["others"].as<JsonObject>()) { std::string x = o.key().c_str(); c.history.forget(x.substr(0, x.find('.'))); }
+      for (auto &x : fakes) c.uninstall(x.first, err);
       if (!c.uninstall(id, err) || f.blocks || c.entities().count(id)) wrong("removing it left something behind");
     }
   }

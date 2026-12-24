@@ -1,0 +1,34 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "source": "other.p",
+    "unit": "W",
+    "sign": "Only above zero"
+  },
+  "others": {
+    "other.p": {
+      "value": 3600.0
+    }
+  },
+  "expect": {},
+  "changes": [
+    {
+      "others": {},
+      "wait": 3570,
+      "expect": {
+        "energy": 3.599,
+        "today": 3.599
+      }
+    },
+    {
+      "others": {
+        "other.p": -500
+      },
+      "wait": 60,
+      "expect": {
+        "energy": 3.605
+      }
+    }
+  ]
+}

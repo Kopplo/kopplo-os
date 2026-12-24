@@ -1,0 +1,41 @@
+{
+  "now": 1798027200,
+  "seconds": 120,
+  "settings": {
+    "source": "other.t",
+    "minutes": 5,
+    "still": 0.2,
+    "unit": "°C"
+  },
+  "others": {
+    "other.t": {
+      "value": 20.0
+    }
+  },
+  "expect": {
+    "rate": 0,
+    "way": "Steady",
+    "rising": false
+  },
+  "changes": [
+    {
+      "others": {
+        "other.t": 21
+      },
+      "wait": 60,
+      "expect": {
+        "way": "Rising",
+        "rising": true
+      }
+    },
+    {
+      "others": {
+        "other.t": 15
+      },
+      "wait": 120,
+      "expect": {
+        "falling": true
+      }
+    }
+  ]
+}

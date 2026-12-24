@@ -1,0 +1,56 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "source": "other.m",
+    "price": "other.price",
+    "fee": 0.5,
+    "money": "kr"
+  },
+  "others": {
+    "other.m": {
+      "value": 100.0
+    },
+    "other.price": {
+      "value": 1.5
+    }
+  },
+  "expect": {
+    "today": 0,
+    "total": 0,
+    "mean": null
+  },
+  "changes": [
+    {
+      "others": {
+        "other.m": 103
+      },
+      "wait": 5,
+      "expect": {
+        "today": 6,
+        "month": 6,
+        "total": 6,
+        "mean": 2
+      }
+    },
+    {
+      "others": {
+        "other.price": 0.5
+      },
+      "wait": 5,
+      "expect": {
+        "today": 6
+      }
+    },
+    {
+      "others": {
+        "other.m": 104
+      },
+      "wait": 5,
+      "expect": {
+        "today": 7,
+        "mean": 1.75
+      }
+    }
+  ]
+}

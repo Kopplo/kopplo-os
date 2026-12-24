@@ -1,0 +1,74 @@
+{
+  "id": "average",
+  "type": "addon",
+  "name": "Mean, lowest and highest",
+  "version": "1.0.0",
+  "description": "Puts up to six values together: their mean, lowest, highest and sum, such as the temperature of several rooms.",
+  "category": "helper",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "a",
+      "label": "First value",
+      "type": "entity",
+      "class": "sensor",
+      "required": true
+    },
+    {
+      "key": "b",
+      "label": "Second value",
+      "type": "entity",
+      "class": "sensor",
+      "required": true
+    },
+    {
+      "key": "c",
+      "label": "Third value",
+      "type": "entity",
+      "class": "sensor"
+    },
+    {
+      "key": "d",
+      "label": "Fourth value",
+      "type": "entity",
+      "class": "sensor"
+    },
+    {
+      "key": "e",
+      "label": "Fifth value",
+      "type": "entity",
+      "class": "sensor"
+    },
+    {
+      "key": "f",
+      "label": "Sixth value",
+      "type": "entity",
+      "class": "sensor"
+    },
+    {
+      "key": "unit",
+      "label": "Unit",
+      "type": "select",
+      "options": [
+        "°C",
+        "°F",
+        "%",
+        "W",
+        "kW",
+        "kWh",
+        "ppm",
+        "A",
+        "V",
+        "none"
+      ],
+      "default": "°C"
+    }
+  ],
+  "source": "Home Assistant's integration min_max and group"
+}

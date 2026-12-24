@@ -1,0 +1,46 @@
+{
+  "id": "comfort",
+  "type": "addon",
+  "name": "Comfort and dew point",
+  "version": "1.0.0",
+  "description": "Works out the dew point, how much water the air holds and how warm it feels, from a temperature and a humidity.",
+  "category": "climate",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "temperature",
+      "label": "Temperature in °C",
+      "type": "entity",
+      "class": "temperature",
+      "required": true
+    },
+    {
+      "key": "humidity",
+      "label": "Humidity",
+      "type": "entity",
+      "class": "humidity",
+      "required": true
+    },
+    {
+      "key": "outside",
+      "label": "Temperature outside, for the risk of mould",
+      "type": "entity",
+      "class": "temperature"
+    },
+    {
+      "key": "wall",
+      "label": "How well the coldest spot is insulated, 0 to 1",
+      "type": "number",
+      "min": 0.3,
+      "max": 1,
+      "default": 0.7
+    }
+  ],
+  "source": "Home Assistant's integration mold_indicator"
+}

@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-280 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+280 integrations and 11 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -59,7 +59,9 @@
 | [AirGradient](../integrations/airgradient/README.md) | At home | [AirGradient](https://www.home-assistant.io/integrations/airgradient/) | not yet |
 | [Airthings](../integrations/airthings/README.md) | Internet | [Airthings](https://www.home-assistant.io/integrations/airthings/) | not yet |
 | [Awair](../integrations/awair/README.md) | At home | [Awair](https://www.home-assistant.io/integrations/awair/) | not yet |
+| [Comfort and dew point](../addons/comfort/README.md) | At home | [Mold Indicator](https://www.home-assistant.io/integrations/mold_indicator/) | not yet |
 | [Sensibo](../integrations/sensibo/README.md) | Internet | [Sensibo](https://www.home-assistant.io/integrations/sensibo/) | not yet |
+| [Thermostat](../addons/thermostat/README.md) | At home | [Generic Thermostat](https://www.home-assistant.io/integrations/generic_thermostat/) | not yet |
 | [Venstar](../integrations/venstar/README.md) | At home | [Venstar](https://www.home-assistant.io/integrations/venstar/) | not yet |
 
 ## Solar and batteries
@@ -191,6 +193,7 @@
 | [Refoss](../integrations/refoss/README.md) | At home | [Refoss](https://www.home-assistant.io/integrations/refoss/) | not yet |
 | [Schneider iEM3000](../integrations/schneider_iem/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
 | [Tibber Pulse at home](../integrations/tibber_pulse/README.md) | At home | [ha-tibber-pulse-local](https://github.com/marq24/ha-tibber-pulse-local), from the community | not yet |
+| [Usage per day, month and year](../addons/usage_meter/README.md) | At home | [Utility Meter](https://www.home-assistant.io/integrations/utility_meter/) | not yet |
 | [Volkszähler](../integrations/volkszaehler/README.md) | At home | [Volkszaehler](https://www.home-assistant.io/integrations/volkszaehler/) | not yet |
 | [YouLess](../integrations/youless/README.md) | At home | [YouLess](https://www.home-assistant.io/integrations/youless/) | not yet |
 
@@ -199,7 +202,10 @@
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
 | [Cheapest hours](../addons/cheapest_hours/README.md) | At home | no counterpart | yes |
+| [Cost of energy](../addons/energy_cost/README.md) | At home | [Energy](https://www.home-assistant.io/integrations/energy/) | not yet |
 | [Electricity Maps](../integrations/electricity_maps/README.md) | Internet | [Electricity Maps](https://www.home-assistant.io/integrations/co2signal/) | not yet |
+| [Energy from power](../addons/energy_from_power/README.md) | At home | [Integral](https://www.home-assistant.io/integrations/integration/) | not yet |
+| [Power peaks of the month](../addons/power_peaks/README.md) | At home | no counterpart | not yet |
 
 ## Weather and air
 
@@ -217,6 +223,7 @@
 | [Ruuvi Gateway](../integrations/ruuvi_gateway/README.md) | At home | [Ruuvi Gateway](https://www.home-assistant.io/integrations/ruuvi_gateway/) | not yet |
 | [Sensor.Community](../integrations/luftdaten/README.md) | Internet | [Sensor.Community](https://www.home-assistant.io/integrations/luftdaten/) | not yet |
 | [SMHI](../integrations/smhi/README.md) | Internet | [SMHI](https://www.home-assistant.io/integrations/smhi/) | not yet |
+| [Sun and moon](../addons/sun_and_moon/README.md) | At home | [Sun](https://www.home-assistant.io/integrations/sun/), [Moon](https://www.home-assistant.io/integrations/moon/), [Season](https://www.home-assistant.io/integrations/season/) | not yet |
 | [Trafikverket weather stations](../integrations/trafikverket_weather/README.md) | Internet | [Trafikverket Weather Station](https://www.home-assistant.io/integrations/trafikverket_weatherstation/) | not yet |
 | [Weather warnings, Norway](../integrations/met_alerts/README.md) | Internet | [Meteorologisk institutt (Met.no)](https://www.home-assistant.io/integrations/met/) | not yet |
 | [Weather warnings, USA](../integrations/nws_alerts/README.md) | Internet | [National Weather Service (NWS)](https://www.home-assistant.io/integrations/nws/) | not yet |
@@ -384,6 +391,14 @@
 | [Slack](../integrations/slack/README.md) | Internet | [Slack](https://www.home-assistant.io/integrations/slack/) | not yet |
 | [Telegram](../integrations/telegram/README.md) | Internet | [Telegram bot](https://www.home-assistant.io/integrations/telegram_bot/) | not yet |
 | [Twilio SMS](../integrations/twilio_sms/README.md) | Internet | [Twilio SMS](https://www.home-assistant.io/integrations/twilio_sms/) | not yet |
+
+## Helpers
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Mean, lowest and highest](../addons/average/README.md) | At home | [Min/Max](https://www.home-assistant.io/integrations/min_max/), [Group](https://www.home-assistant.io/integrations/group/) | not yet |
+| [Time on](../addons/time_on/README.md) | At home | [History Stats](https://www.home-assistant.io/integrations/history_stats/) | not yet |
+| [Trend](../addons/trend/README.md) | At home | [Derivative](https://www.home-assistant.io/integrations/derivative/), [Trend](https://www.home-assistant.io/integrations/trend/) | not yet |
 
 ## Other
 
