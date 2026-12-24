@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-174 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+178 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -211,6 +211,10 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [Electrolux, AEG and Frigidaire](../integrations/electrolux/README.md) | Internet | [Electrolux](https://www.home-assistant.io/integrations/electrolux/) | not yet |
+| [Home Connect (Bosch, Siemens, Neff, Gaggenau)](../integrations/home_connect/README.md) | Internet | [Home Connect](https://www.home-assistant.io/integrations/home_connect/) | not yet |
+| [LG ThinQ](../integrations/lg_thinq/README.md) | Internet | [LG ThinQ](https://www.home-assistant.io/integrations/lg_thinq/) | not yet |
+| [Liebherr SmartDevice](../integrations/liebherr/README.md) | Internet | [Liebherr](https://www.home-assistant.io/integrations/liebherr/) | not yet |
 | [OctoPrint](../integrations/octoprint/README.md) | At home | [OctoPrint](https://www.home-assistant.io/integrations/octoprint/) | not yet |
 | [PrusaLink](../integrations/prusalink/README.md) | At home | [PrusaLink](https://www.home-assistant.io/integrations/prusalink/) | not yet |
 

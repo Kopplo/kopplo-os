@@ -1,0 +1,346 @@
+{
+  "settings": {
+    "id": "i",
+    "secret": "s"
+  },
+  "seconds": 120,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings/BSH.Common.Setting.AmbientLightBrightness",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings/BSH.Common.Setting.AmbientLightEnabled",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings/BSH.Common.Setting.ChildLock",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings/BSH.Common.Setting.PowerState",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS05FRF1-304F4F9E541D/settings/Refrigeration.FridgeFreezer.Setting.SuperModeRefrigerator",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS05FRF1-304F4F9E541D/settings/Refrigeration.FridgeFreezer.Setting.SuperModeFreezer",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS05FRF1-304F4F9E541D/settings/Refrigeration.FridgeFreezer.Setting.SetpointTemperatureRefrigerator",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.home-connect.com/security/oauth/device_authorization",
+      "method": "POST",
+      "body": {
+        "device_code": "d",
+        "user_code": "AB12-CD34",
+        "verification_uri": "https://verify.home-connect.com",
+        "verification_uri_complete": "https://verify.home-connect.com?user_code=AB12-CD34",
+        "expires_in": 300,
+        "interval": 5
+      }
+    },
+    {
+      "url": "https://api.home-connect.com/security/oauth/token",
+      "method": "POST",
+      "body": {
+        "access_token": "a",
+        "refresh_token": "r",
+        "expires_in": 86400,
+        "token_type": "Bearer"
+      }
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/status",
+      "body": {
+        "data": {
+          "status": [
+            {
+              "key": "BSH.Common.Status.OperationState",
+              "value": "BSH.Common.EnumType.OperationState.Run"
+            },
+            {
+              "key": "BSH.Common.Status.DoorState",
+              "value": "BSH.Common.EnumType.DoorState.Closed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/programs/active",
+      "body": {
+        "data": {
+          "key": "Dishcare.Dishwasher.Program.Eco50",
+          "options": [
+            {
+              "key": "BSH.Common.Option.RemainingProgramTime",
+              "value": 4200,
+              "unit": "seconds"
+            },
+            {
+              "key": "BSH.Common.Option.ProgramProgress",
+              "value": 40,
+              "unit": "%"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings",
+      "body": {
+        "data": {
+          "settings": [
+            {
+              "key": "BSH.Common.Setting.ChildLock",
+              "value": false,
+              "type": "Boolean"
+            },
+            {
+              "key": "BSH.Common.Setting.AmbientLightEnabled",
+              "value": true,
+              "type": "Boolean"
+            },
+            {
+              "key": "BSH.Common.Setting.AmbientLightBrightness",
+              "value": 70,
+              "unit": "%",
+              "type": "Double"
+            },
+            {
+              "key": "BSH.Common.Setting.AmbientLightColor",
+              "value": "BSH.Common.EnumType.AmbientLightColor.Color43",
+              "type": "BSH.Common.EnumType.AmbientLightColor"
+            },
+            {
+              "key": "BSH.Common.Setting.AmbientLightCustomColor",
+              "value": "#4a88f8",
+              "type": "String"
+            },
+            {
+              "key": "BSH.Common.Setting.PowerState",
+              "value": "BSH.Common.EnumType.PowerState.On",
+              "type": "BSH.Common.EnumType.PowerState",
+              "constraints": {
+                "allowedvalues": [
+                  "BSH.Common.EnumType.PowerState.On",
+                  "BSH.Common.EnumType.PowerState.Off"
+                ]
+              }
+            },
+            {
+              "key": "BSH.Common.Setting.ChildLock",
+              "value": false,
+              "type": "Boolean"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS05FRF1-304F4F9E541D/status",
+      "body": {
+        "data": {
+          "status": [
+            {
+              "key": "BSH.Common.Status.RemoteControlActive",
+              "value": true
+            },
+            {
+              "key": "BSH.Common.Status.RemoteControlStartAllowed",
+              "value": true
+            },
+            {
+              "key": "BSH.Common.Status.OperationState",
+              "value": "BSH.Common.EnumType.OperationState.Ready"
+            },
+            {
+              "key": "BSH.Common.Status.DoorState",
+              "value": "BSH.Common.EnumType.DoorState.Closed"
+            },
+            {
+              "key": "Refrigeration.Common.Status.Door.Refrigerator",
+              "value": "BSH.Common.EnumType.DoorState.Open"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS05FRF1-304F4F9E541D/settings",
+      "body": {
+        "data": {
+          "settings": [
+            {
+              "key": "Refrigeration.FridgeFreezer.Setting.SuperModeFreezer",
+              "value": false,
+              "type": "Boolean",
+              "constraints": {
+                "access": "readWrite"
+              }
+            },
+            {
+              "key": "Refrigeration.FridgeFreezer.Setting.SuperModeRefrigerator",
+              "value": false,
+              "type": "Boolean",
+              "constraints": {
+                "access": "readWrite"
+              }
+            },
+            {
+              "key": "Refrigeration.Common.Setting.Dispenser.Enabled",
+              "value": false,
+              "type": "Boolean",
+              "constraints": {
+                "access": "readWrite"
+              }
+            },
+            {
+              "key": "Refrigeration.Common.Setting.Light.External.Power",
+              "value": true,
+              "type": "Boolean"
+            },
+            {
+              "key": "Refrigeration.Common.Setting.Light.External.Brightness",
+              "value": 70,
+              "unit": "%",
+              "type": "Double",
+              "constraints": {
+                "min": 0,
+                "max": 100,
+                "access": "readWrite"
+              }
+            },
+            {
+              "key": "Refrigeration.FridgeFreezer.Setting.SetpointTemperatureRefrigerator",
+              "value": 8,
+              "unit": "°C",
+              "type": "Double"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://api.home-connect.com/api/homeappliances",
+      "body": {
+        "data": {
+          "homeappliances": [
+            {
+              "name": "FridgeFreezer",
+              "brand": "SIEMENS",
+              "vib": "HCS05FRF1",
+              "connected": true,
+              "type": "FridgeFreezer",
+              "enumber": "HCS05FRF1/03",
+              "haId": "SIEMENS-HCS05FRF1-304F4F9E541D"
+            },
+            {
+              "name": "Dishwasher",
+              "brand": "SIEMENS",
+              "vib": "HCS02DWH1",
+              "connected": true,
+              "type": "Dishwasher",
+              "enumber": "HCS02DWH1/03",
+              "haId": "SIEMENS-HCS02DWH1-6BE58C26DCC1"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "h26dcc1_operation_state": "Run",
+    "h26dcc1_door": false,
+    "h26dcc1_program": "Eco50",
+    "h26dcc1_left": 70,
+    "h9e541d_set_refrigerator": 8,
+    "h9e541d_door_fridge": true
+  },
+  "changes": [
+    {
+      "set": "h9e541d_set_refrigerator",
+      "to": 5,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS05FRF1-304F4F9E541D/settings/Refrigeration.FridgeFreezer.Setting.SetpointTemperatureRefrigerator",
+        "body": {
+          "data": {
+            "key": "Refrigeration.FridgeFreezer.Setting.SetpointTemperatureRefrigerator",
+            "value": 5
+          }
+        }
+      }
+    },
+    {
+      "set": "h9e541d_super_freezer",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS05FRF1-304F4F9E541D/settings/Refrigeration.FridgeFreezer.Setting.SuperModeFreezer"
+      }
+    },
+    {
+      "set": "h9e541d_super_refrigerator",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS05FRF1-304F4F9E541D/settings/Refrigeration.FridgeFreezer.Setting.SuperModeRefrigerator"
+      }
+    },
+    {
+      "set": "h26dcc1_power_state",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings/BSH.Common.Setting.PowerState",
+        "body": {
+          "data": {
+            "key": "BSH.Common.Setting.PowerState",
+            "value": "BSH.Common.EnumType.PowerState.Off"
+          }
+        }
+      }
+    },
+    {
+      "set": "h26dcc1_child_lock",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings/BSH.Common.Setting.ChildLock"
+      }
+    },
+    {
+      "set": "h26dcc1_ambient_light_enabled",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings/BSH.Common.Setting.AmbientLightEnabled"
+      }
+    },
+    {
+      "set": "h26dcc1_ambient_light_brightness",
+      "to": 50,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.home-connect.com/api/homeappliances/SIEMENS-HCS02DWH1-6BE58C26DCC1/settings/BSH.Common.Setting.AmbientLightBrightness"
+      }
+    }
+  ]
+}

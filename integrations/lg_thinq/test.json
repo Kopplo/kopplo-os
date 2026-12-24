@@ -1,0 +1,972 @@
+{
+  "settings": {
+    "token": "t",
+    "country": "SE"
+  },
+  "seconds": 90,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa3/control",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa1/profile",
+      "body": {
+        "messageId": "m",
+        "timestamp": "t",
+        "response": {
+          "notification": {
+            "push": [
+              "WASHING_IS_COMPLETE",
+              "ERROR_DURING_WASHING"
+            ]
+          },
+          "property": [
+            {
+              "cycle": {
+                "cycleCount": {
+                  "mode": [
+                    "r"
+                  ],
+                  "type": "number"
+                }
+              },
+              "detergent": {
+                "detergentSetting": "NORMAL"
+              },
+              "location": {
+                "locationName": "MAIN"
+              },
+              "operation": {
+                "washerOperationMode": {
+                  "mode": [
+                    "w"
+                  ],
+                  "type": "enum",
+                  "value": {
+                    "w": [
+                      "START",
+                      "STOP",
+                      "POWER_OFF",
+                      "POWER_ON"
+                    ]
+                  }
+                }
+              },
+              "remoteControlEnable": {
+                "remoteControlEnabled": {
+                  "mode": [
+                    "r"
+                  ],
+                  "type": "boolean",
+                  "value": {
+                    "r": [
+                      false,
+                      true
+                    ]
+                  }
+                }
+              },
+              "runState": {
+                "currentState": {
+                  "mode": [
+                    "r"
+                  ],
+                  "type": "enum",
+                  "value": {
+                    "r": [
+                      "DISPENSING",
+                      "END",
+                      "RUNNING",
+                      "FROZEN_PREVENT_RUNNING",
+                      "PAUSE",
+                      "PREWASH",
+                      "DETECTING",
+                      "INITIAL",
+                      "SOAKING",
+                      "DRYING",
+                      "FROZEN_PREVENT_PAUSE",
+                      "FROZEN_PREVENT_INITIAL",
+                      "REFRESHING",
+                      "RINSING",
+                      "STEAM_SOFTENING",
+                      "DETERGENT_AMOUNT",
+                      "POWER_OFF",
+                      "RESERVED",
+                      "RINSE_HOLD",
+                      "ERROR",
+                      "SPINNING",
+                      "ADD_DRAIN"
+                    ]
+                  }
+                }
+              },
+              "timer": {
+                "relativeHourToStart": {
+                  "mode": [
+                    "r",
+                    "w"
+                  ],
+                  "type": "range",
+                  "value": {
+                    "r": {
+                      "except": [],
+                      "max": 19,
+                      "min": 1,
+                      "step": 1
+                    },
+                    "w": {
+                      "except": [],
+                      "max": 19,
+                      "min": 1,
+                      "step": 1
+                    }
+                  }
+                },
+                "relativeMinuteToStart": {
+                  "mode": [
+                    "r"
+                  ],
+                  "type": "range",
+                  "value": {
+                    "r": {
+                      "except": [],
+                      "max": 30,
+                      "min": 0,
+                      "step": 1
+                    }
+                  }
+                },
+                "remainHour": {
+                  "mode": [
+                    "r"
+                  ],
+                  "type": "range",
+                  "value": {
+                    "r": {
+                      "except": [],
+                      "max": 30,
+                      "min": 0,
+                      "step": 1
+                    }
+                  }
+                },
+                "remainMinute": {
+                  "mode": [
+                    "r"
+                  ],
+                  "type": "range",
+                  "value": {
+                    "r": {
+                      "except": [],
+                      "max": 59,
+                      "min": 0,
+                      "step": 1
+                    }
+                  }
+                },
+                "totalHour": {
+                  "mode": [
+                    "r"
+                  ],
+                  "type": "range",
+                  "value": {
+                    "r": {
+                      "except": [],
+                      "max": 30,
+                      "min": 0,
+                      "step": 1
+                    }
+                  }
+                },
+                "totalMinute": {
+                  "mode": [
+                    "r"
+                  ],
+                  "type": "range",
+                  "value": {
+                    "r": {
+                      "except": [],
+                      "max": 59,
+                      "min": 0,
+                      "step": 1
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa1/state",
+      "body": {
+        "messageId": "m",
+        "response": {
+          "cycle": {
+            "cycleCount": 10
+          },
+          "location": {
+            "locationName": "MAIN"
+          },
+          "remoteControlEnable": {
+            "remoteControlEnabled": false
+          },
+          "runState": {
+            "currentState": "POWER_OFF"
+          },
+          "timer": {
+            "relativeHourToStart": 0,
+            "relativeMinuteToStart": 0,
+            "remainHour": 0,
+            "remainMinute": 45,
+            "totalHour": 0,
+            "totalMinute": 50
+          }
+        }
+      }
+    },
+    {
+      "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/profile",
+      "body": {
+        "messageId": "m",
+        "timestamp": "t",
+        "response": {
+          "notification": {
+            "push": [
+              "WATER_IS_FULL"
+            ]
+          },
+          "property": {
+            "airConJobMode": {
+              "currentJobMode": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "enum",
+                "value": {
+                  "r": [
+                    "AIR_CLEAN",
+                    "COOL",
+                    "AIR_DRY"
+                  ],
+                  "w": [
+                    "AIR_CLEAN",
+                    "COOL",
+                    "AIR_DRY"
+                  ]
+                }
+              }
+            },
+            "airFlow": {
+              "windStrength": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "enum",
+                "value": {
+                  "r": [
+                    "LOW",
+                    "MID",
+                    "HIGH",
+                    "AUTO"
+                  ],
+                  "w": [
+                    "LOW",
+                    "MID",
+                    "HIGH",
+                    "AUTO"
+                  ]
+                }
+              }
+            },
+            "airQualitySensor": {
+              "PM1": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              },
+              "PM10": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              },
+              "PM2": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              },
+              "humidity": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              },
+              "monitoringEnabled": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "enum",
+                "value": {
+                  "r": [
+                    "ON_WORKING",
+                    "ALWAYS"
+                  ],
+                  "w": [
+                    "ON_WORKING",
+                    "ALWAYS"
+                  ]
+                }
+              },
+              "oder": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              },
+              "totalPollution": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              }
+            },
+            "filterInfo": {
+              "filterLifetime": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              },
+              "usedTime": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              }
+            },
+            "operation": {
+              "airCleanOperationMode": {
+                "mode": [
+                  "w"
+                ],
+                "type": "enum",
+                "value": {
+                  "w": [
+                    "START",
+                    "STOP"
+                  ]
+                }
+              },
+              "airConOperationMode": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "enum",
+                "value": {
+                  "r": [
+                    "POWER_ON",
+                    "POWER_OFF"
+                  ],
+                  "w": [
+                    "POWER_ON",
+                    "POWER_OFF"
+                  ]
+                }
+              }
+            },
+            "powerSave": {
+              "powerSaveEnabled": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "boolean",
+                "value": {
+                  "r": [
+                    false,
+                    true
+                  ],
+                  "w": [
+                    false,
+                    true
+                  ]
+                }
+              }
+            },
+            "temperature": {
+              "coolTargetTemperature": {
+                "mode": [
+                  "w"
+                ],
+                "type": "range",
+                "value": {
+                  "w": {
+                    "max": 30,
+                    "min": 18,
+                    "step": 1
+                  }
+                }
+              },
+              "currentTemperature": {
+                "mode": [
+                  "r"
+                ],
+                "type": "number"
+              },
+              "targetTemperature": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "range",
+                "value": {
+                  "r": {
+                    "max": 30,
+                    "min": 18,
+                    "step": 1
+                  },
+                  "w": {
+                    "max": 30,
+                    "min": 18,
+                    "step": 1
+                  }
+                }
+              },
+              "unit": {
+                "mode": [
+                  "r"
+                ],
+                "type": "enum",
+                "value": {
+                  "r": [
+                    "C",
+                    "F"
+                  ]
+                }
+              }
+            },
+            "temperatureInUnits": [
+              {
+                "currentTemperature": {
+                  "type": "number",
+                  "mode": [
+                    "r"
+                  ]
+                },
+                "targetTemperature": {
+                  "type": "number",
+                  "mode": [
+                    "r"
+                  ]
+                },
+                "coolTargetTemperature": {
+                  "type": "range",
+                  "mode": [
+                    "w"
+                  ],
+                  "value": {
+                    "w": {
+                      "max": 30,
+                      "min": 18,
+                      "step": 1
+                    }
+                  }
+                },
+                "unit": "C"
+              },
+              {
+                "currentTemperature": {
+                  "type": "number",
+                  "mode": [
+                    "r"
+                  ]
+                },
+                "targetTemperature": {
+                  "type": "number",
+                  "mode": [
+                    "r"
+                  ]
+                },
+                "coolTargetTemperature": {
+                  "type": "range",
+                  "mode": [
+                    "w"
+                  ],
+                  "value": {
+                    "w": {
+                      "max": 86,
+                      "min": 64,
+                      "step": 2
+                    }
+                  }
+                },
+                "unit": "F"
+              }
+            ],
+            "timer": {
+              "relativeHourToStart": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "number"
+              },
+              "relativeHourToStop": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "number"
+              },
+              "relativeMinuteToStart": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "number"
+              },
+              "relativeMinuteToStop": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "number"
+              },
+              "absoluteHourToStart": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "number"
+              },
+              "absoluteMinuteToStart": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "number"
+              }
+            },
+            "windDirection": {
+              "rotateUpDown": {
+                "type": "boolean",
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "value": {
+                  "r": [
+                    true,
+                    false
+                  ],
+                  "w": [
+                    true,
+                    false
+                  ]
+                }
+              },
+              "rotateLeftRight": {
+                "type": "boolean",
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "value": {
+                  "r": [
+                    true,
+                    false
+                  ],
+                  "w": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/state",
+      "body": {
+        "messageId": "m",
+        "response": {
+          "airConJobMode": {
+            "currentJobMode": "COOL"
+          },
+          "airFlow": {
+            "windStrength": "MID"
+          },
+          "airQualitySensor": {
+            "PM1": 12,
+            "PM10": 7,
+            "PM2": 24,
+            "humidity": 40,
+            "monitoringEnabled": "ON_WORKING",
+            "totalPollution": 3,
+            "totalPollutionLevel": "GOOD"
+          },
+          "filterInfo": {
+            "filterLifetime": 540,
+            "usedTime": 180
+          },
+          "operation": {
+            "airConOperationMode": "POWER_ON"
+          },
+          "powerSave": {
+            "powerSaveEnabled": false
+          },
+          "sleepTimer": {
+            "relativeStopTimer": "UNSET"
+          },
+          "temperature": {
+            "currentTemperature": 25,
+            "targetTemperature": 19,
+            "unit": "C"
+          },
+          "temperatureInUnits": [
+            {
+              "currentTemperature": 25,
+              "targetTemperature": 19,
+              "unit": "C"
+            },
+            {
+              "currentTemperature": 77,
+              "targetTemperature": 66,
+              "unit": "F"
+            }
+          ],
+          "timer": {
+            "relativeStartTimer": "UNSET",
+            "relativeStopTimer": "UNSET",
+            "absoluteStartTimer": "SET",
+            "absoluteStopTimer": "UNSET",
+            "absoluteHourToStart": 13,
+            "absoluteMinuteToStart": 14
+          },
+          "windDirection": {
+            "rotateUpDown": false,
+            "rotateLeftRight": false
+          }
+        }
+      }
+    },
+    {
+      "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa3/profile",
+      "body": {
+        "messageId": "m",
+        "timestamp": "t",
+        "response": {
+          "notification": {
+            "push": [
+              "WATER_IS_FULL"
+            ]
+          },
+          "property": {
+            "airFlow": {
+              "windStrengthLevel": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "enum",
+                "value": {
+                  "r": [
+                    "LOW",
+                    "HIGH"
+                  ],
+                  "w": [
+                    "LOW",
+                    "HIGH"
+                  ]
+                }
+              }
+            },
+            "operation": {
+              "dehumidifierOperationMode": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "enum",
+                "value": {
+                  "r": [
+                    "POWER_ON",
+                    "POWER_OFF"
+                  ],
+                  "w": [
+                    "POWER_ON",
+                    "POWER_OFF"
+                  ]
+                }
+              }
+            },
+            "dehumidifierJobMode": {
+              "currentJobMode": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "enum",
+                "value": {
+                  "r": [
+                    "SMART_HUMIDITY",
+                    "INTENSIVE_DRY",
+                    "RAPID_HUMIDITY",
+                    "QUIET_HUMIDITY",
+                    "CLOTHES_DRY"
+                  ],
+                  "w": [
+                    "SMART_HUMIDITY",
+                    "INTENSIVE_DRY",
+                    "RAPID_HUMIDITY",
+                    "QUIET_HUMIDITY",
+                    "CLOTHES_DRY"
+                  ]
+                }
+              }
+            },
+            "humidity": {
+              "currentHumidity": {
+                "mode": [
+                  "r"
+                ],
+                "type": "range",
+                "value": {
+                  "r": {
+                    "max": 100,
+                    "min": 0,
+                    "step": 1
+                  }
+                }
+              },
+              "targetHumidity": {
+                "mode": [
+                  "r",
+                  "w"
+                ],
+                "type": "range",
+                "value": {
+                  "r": {
+                    "max": 70,
+                    "min": 30,
+                    "step": 5
+                  },
+                  "w": {
+                    "max": 70,
+                    "min": 30,
+                    "step": 5
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa3/state",
+      "body": {
+        "messageId": "m",
+        "response": {
+          "airFlow": {
+            "windStrengthLevel": "HIGH"
+          },
+          "dehumidifierJobMode": {
+            "currentJobMode": "SMART_HUMIDITY"
+          },
+          "humidity": {
+            "currentHumidity": 80,
+            "targetHumidity": 55
+          },
+          "operation": {
+            "dehumidifierOperationMode": "POWER_ON"
+          }
+        }
+      }
+    },
+    {
+      "url": "https://api-eic.lgthinq.com/devices",
+      "body": {
+        "messageId": "m",
+        "timestamp": "t",
+        "response": [
+          {
+            "deviceId": "dev-aaaaaa1",
+            "deviceInfo": {
+              "deviceType": "DEVICE_WASHER",
+              "modelName": "FAFXU22027",
+              "alias": "Test washer",
+              "reportable": true
+            }
+          },
+          {
+            "deviceId": "dev-aaaaaa2",
+            "deviceInfo": {
+              "deviceType": "DEVICE_AIR_CONDITIONER",
+              "modelName": "PAC_910604_WW",
+              "alias": "Test air conditioner",
+              "reportable": true
+            }
+          },
+          {
+            "deviceId": "dev-aaaaaa3",
+            "deviceInfo": {
+              "deviceType": "DEVICE_DEHUMIDIFIER",
+              "modelName": "DHUM_056905_KR",
+              "alias": "Test dehumidifier",
+              "reportable": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "laaaaa1_state": "Power off",
+    "laaaaa1_left": 45,
+    "laaaaa2_temperature": 25,
+    "laaaaa2_set_temperature": 19,
+    "laaaaa2_mode": "Cool",
+    "laaaaa2_on": true,
+    "laaaaa3_humidity": 80
+  },
+  "changes": [
+    {
+      "set": "laaaaa2_set_temperature",
+      "to": 21,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control",
+        "body": {
+          "temperature": {
+            "targetTemperature": 21,
+            "unit": "C"
+          }
+        }
+      }
+    },
+    {
+      "set": "laaaaa2_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control",
+        "body": {
+          "operation": {
+            "airConOperationMode": "POWER_OFF"
+          }
+        }
+      }
+    },
+    {
+      "set": "laaaaa3_set_humidity",
+      "to": 50,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa3/control",
+        "body": {
+          "humidity": {
+            "targetHumidity": 50
+          }
+        }
+      }
+    },
+    {
+      "set": "laaaaa2_mode",
+      "to": "Air dry",
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control",
+        "body": {
+          "airConJobMode": {
+            "currentJobMode": "AIR_DRY"
+          }
+        }
+      }
+    },
+    {
+      "set": "laaaaa2_fan",
+      "to": "High",
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control"
+      }
+    },
+    {
+      "set": "laaaaa2_power_save_enabled",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control"
+      }
+    },
+    {
+      "set": "laaaaa3_mode",
+      "to": "Clothes dry",
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa3/control"
+      }
+    },
+    {
+      "set": "laaaaa3_on",
+      "to": false,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa3/control"
+      }
+    },
+    {
+      "set": "laaaaa2_monitoring_enabled",
+      "to": "Always",
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control"
+      }
+    },
+    {
+      "set": "laaaaa2_rotate_left_right",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control"
+      }
+    },
+    {
+      "set": "laaaaa2_rotate_up_down",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa2/control"
+      }
+    },
+    {
+      "set": "laaaaa3_fan",
+      "to": "Low",
+      "sends": {
+        "method": "POST",
+        "url": "https://api-eic.lgthinq.com/devices/dev-aaaaaa3/control"
+      }
+    }
+  ]
+}

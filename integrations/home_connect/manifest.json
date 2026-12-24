@@ -1,0 +1,40 @@
+{
+  "id": "home_connect",
+  "type": "integration",
+  "name": "Home Connect (Bosch, Siemens, Neff, Gaggenau)",
+  "version": "1.0.0",
+  "description": "Appliances with Home Connect: state, door, program and time left, and settings such as power, child lock, fridge temperature and lighting.",
+  "category": "appliance",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration home_connect",
+  "api": 3,
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "api.home-connect.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "id",
+      "label": "Client ID",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Client secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

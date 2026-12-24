@@ -1,0 +1,43 @@
+{
+  "id": "lg_thinq",
+  "type": "integration",
+  "name": "LG ThinQ",
+  "version": "1.0.0",
+  "description": "LG washing machines, dryers, dishwashers, fridges, air conditioners, purifiers and dehumidifiers: what they are doing, and what can be changed from afar.",
+  "category": "appliance",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration lg_thinq",
+  "api": 6,
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "api-eic.lgthinq.com",
+      "api-kic.lgthinq.com",
+      "api-aic.lgthinq.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "Personal access token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "country",
+      "label": "Country",
+      "type": "text",
+      "suggest": "country",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

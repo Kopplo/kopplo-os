@@ -1,0 +1,137 @@
+{
+  "settings": {
+    "key": "k"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}",
+    "[]",
+    "null"
+  ],
+  "answers": [
+    {
+      "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls/presentationlight",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls/icemaker",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls/superfrost",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls/temperature",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls",
+      "body": [
+        {
+          "name": "temperature",
+          "type": "TemperatureControl",
+          "zoneId": 0,
+          "zonePosition": "top",
+          "value": 4,
+          "target": 5,
+          "min": 2,
+          "max": 8,
+          "unit": "°C"
+        },
+        {
+          "name": "superfrost",
+          "type": "ToggleControl",
+          "zoneId": 1,
+          "zonePosition": "bottom",
+          "value": false
+        },
+        {
+          "name": "icemaker",
+          "type": "IceMakerControl",
+          "zoneId": 1,
+          "zonePosition": "bottom",
+          "currentMode": "ON",
+          "hasMaxIce": true
+        },
+        {
+          "name": "presentationlight",
+          "type": "PresentationLightControl",
+          "value": 2,
+          "max": 5
+        }
+      ]
+    },
+    {
+      "url": "https://home-api.smartdevice.liebherr.com/v1/devices",
+      "body": [
+        {
+          "deviceId": "12.345.678.9",
+          "nickname": "Kitchen Fridge",
+          "deviceType": "COMBI",
+          "deviceName": "CNsdd 5253"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "l23456789_z0_temperature": 4,
+    "l23456789_z0_target": 5,
+    "l23456789_z1_superfrost": false,
+    "l23456789_z1_icemaker": "On"
+  },
+  "changes": [
+    {
+      "set": "l23456789_z0_target",
+      "to": 6,
+      "sends": {
+        "method": "POST",
+        "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls/temperature",
+        "body": {
+          "zoneId": 0,
+          "target": 6,
+          "unit": "°C"
+        }
+      }
+    },
+    {
+      "set": "l23456789_z1_superfrost",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls/superfrost",
+        "body": {
+          "zoneId": 1,
+          "value": true
+        }
+      }
+    },
+    {
+      "set": "l23456789_z1_icemaker",
+      "to": "Max ice",
+      "sends": {
+        "method": "POST",
+        "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls/icemaker",
+        "body": {
+          "zoneId": 1,
+          "iceMakerMode": "MAX_ICE"
+        }
+      }
+    },
+    {
+      "set": "l23456789_light",
+      "to": 3,
+      "sends": {
+        "method": "POST",
+        "url": "https://home-api.smartdevice.liebherr.com/v1/devices/12.345.678.9/controls/presentationlight",
+        "body": {
+          "target": 3
+        }
+      }
+    }
+  ]
+}
