@@ -1,0 +1,79 @@
+{
+  "id": "own_values",
+  "type": "addon",
+  "name": "Values of your own",
+  "version": "1.0.0",
+  "description": "Switches, numbers and texts that belong to no device, to steer automations with, such as *Guests at home* or *Lowest price*.",
+  "category": "helper",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": {},
+  "settings": [
+    {
+      "key": "switch1",
+      "label": "Name of the first switch",
+      "type": "text",
+      "default": "Guests at home"
+    },
+    {
+      "key": "switch2",
+      "label": "Name of a second switch",
+      "type": "text"
+    },
+    {
+      "key": "switch3",
+      "label": "Name of a third switch",
+      "type": "text"
+    },
+    {
+      "key": "number1",
+      "label": "Name of a number",
+      "type": "text"
+    },
+    {
+      "key": "number2",
+      "label": "Name of a second number",
+      "type": "text"
+    },
+    {
+      "key": "unit",
+      "label": "Unit of the numbers",
+      "type": "text"
+    },
+    {
+      "key": "low",
+      "label": "Lowest number",
+      "type": "number",
+      "min": -100000,
+      "max": 100000,
+      "default": 0
+    },
+    {
+      "key": "high",
+      "label": "Highest number",
+      "type": "number",
+      "min": -100000,
+      "max": 100000,
+      "default": 100
+    },
+    {
+      "key": "step",
+      "label": "Steps of",
+      "type": "number",
+      "min": 0.01,
+      "max": 1000,
+      "default": 1
+    },
+    {
+      "key": "text1",
+      "label": "Name of a text",
+      "type": "text"
+    },
+    {
+      "key": "text2",
+      "label": "Name of a second text",
+      "type": "text"
+    }
+  ],
+  "source": "Home Assistant's integration input_boolean and input_number and input_text"
+}

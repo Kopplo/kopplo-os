@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-282 integrations and 11 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+283 integrations and 16 add-ons. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -60,6 +60,7 @@
 | [Airthings](../integrations/airthings/README.md) | Internet | [Airthings](https://www.home-assistant.io/integrations/airthings/) | not yet |
 | [Awair](../integrations/awair/README.md) | At home | [Awair](https://www.home-assistant.io/integrations/awair/) | not yet |
 | [Comfort and dew point](../addons/comfort/README.md) | At home | [Mold Indicator](https://www.home-assistant.io/integrations/mold_indicator/) | not yet |
+| [Humidity control](../addons/humidity_control/README.md) | At home | [Generic hygrostat](https://www.home-assistant.io/integrations/generic_hygrostat/) | not yet |
 | [Sensibo](../integrations/sensibo/README.md) | Internet | [Sensibo](https://www.home-assistant.io/integrations/sensibo/) | not yet |
 | [Thermostat](../addons/thermostat/README.md) | At home | [Generic Thermostat](https://www.home-assistant.io/integrations/generic_thermostat/) | not yet |
 | [Venstar](../integrations/venstar/README.md) | At home | [Venstar](https://www.home-assistant.io/integrations/venstar/) | not yet |
@@ -362,6 +363,7 @@
 | [Calendar and waste collection](../integrations/calendar/README.md) | Internet | [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) | not yet |
 | [Public holidays](../integrations/holiday/README.md) | Internet | [Holiday](https://www.home-assistant.io/integrations/holiday/) | not yet |
 | [Todoist](../integrations/todoist/README.md) | Internet | [Todoist](https://www.home-assistant.io/integrations/todoist/) | not yet |
+| [Workday and holidays](../integrations/workday/README.md) | Internet | [Workday](https://www.home-assistant.io/integrations/workday/) | not yet |
 
 ## Travel
 
@@ -398,9 +400,13 @@
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
+| [Counter](../addons/counter/README.md) | At home | [Counter](https://www.home-assistant.io/integrations/counter/) | not yet |
 | [Mean, lowest and highest](../addons/average/README.md) | At home | [Min/Max](https://www.home-assistant.io/integrations/min_max/), [Group](https://www.home-assistant.io/integrations/group/) | not yet |
+| [Schedule](../addons/schedule/README.md) | At home | [Schedule](https://www.home-assistant.io/integrations/schedule/), [Times of the Day](https://www.home-assistant.io/integrations/tod/) | not yet |
 | [Time on](../addons/time_on/README.md) | At home | [History Stats](https://www.home-assistant.io/integrations/history_stats/) | not yet |
+| [Timer](../addons/timer/README.md) | At home | [Timer](https://www.home-assistant.io/integrations/timer/) | not yet |
 | [Trend](../addons/trend/README.md) | At home | [Derivative](https://www.home-assistant.io/integrations/derivative/), [Trend](https://www.home-assistant.io/integrations/trend/) | not yet |
+| [Values of your own](../addons/own_values/README.md) | At home | [Input boolean](https://www.home-assistant.io/integrations/input_boolean/), [Input number](https://www.home-assistant.io/integrations/input_number/), [Input text](https://www.home-assistant.io/integrations/input_text/) | not yet |
 
 ## Other
 

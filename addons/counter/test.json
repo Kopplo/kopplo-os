@@ -1,0 +1,53 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "source": "other.door"
+  },
+  "others": {
+    "other.door": {
+      "value": false,
+      "type": "switch"
+    }
+  },
+  "expect": {
+    "count": 0,
+    "today": 0
+  },
+  "changes": [
+    {
+      "others": {
+        "other.door": true
+      },
+      "wait": 3,
+      "expect": {
+        "count": 1,
+        "today": 1
+      }
+    },
+    {
+      "others": {
+        "other.door": false
+      },
+      "wait": 3,
+      "expect": {
+        "count": 1
+      }
+    },
+    {
+      "set": "add",
+      "to": true,
+      "expect": {
+        "count": 2
+      }
+    },
+    {
+      "set": "reset",
+      "to": true,
+      "expect": {
+        "count": 0,
+        "today": 0
+      }
+    }
+  ]
+}

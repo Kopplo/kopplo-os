@@ -1,0 +1,38 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "week": "06:30-08:30, 11:00-12:05",
+    "weekend": "08:00-23:30",
+    "holiday": "other.workday"
+  },
+  "others": {
+    "other.workday": {
+      "value": true,
+      "type": "switch"
+    }
+  },
+  "expect": {
+    "on": true,
+    "next": 1798027500
+  },
+  "changes": [
+    {
+      "others": {},
+      "wait": 300,
+      "expect": {
+        "on": false,
+        "next": null
+      }
+    },
+    {
+      "others": {
+        "other.workday": false
+      },
+      "wait": 5,
+      "expect": {
+        "on": true
+      }
+    }
+  ]
+}

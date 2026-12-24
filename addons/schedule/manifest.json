@@ -1,0 +1,35 @@
+{
+  "id": "schedule",
+  "type": "addon",
+  "name": "Schedule",
+  "version": "1.0.0",
+  "description": "On and off at the times you choose, one plan for weekdays and one for weekends, such as when the home is awake.",
+  "category": "helper",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "week",
+      "label": "Monday to Friday",
+      "type": "text",
+      "default": "06:30-08:30, 16:00-22:30"
+    },
+    {
+      "key": "weekend",
+      "label": "Saturday and Sunday",
+      "type": "text",
+      "default": "08:00-23:30"
+    },
+    {
+      "key": "holiday",
+      "label": "Use the weekend's times when this is off, such as Workday today",
+      "type": "entity"
+    }
+  ],
+  "source": "Home Assistant's integration schedule and tod"
+}

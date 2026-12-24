@@ -1,0 +1,69 @@
+{
+  "id": "humidity_control",
+  "type": "addon",
+  "name": "Humidity control",
+  "version": "1.0.0",
+  "description": "Keeps the humidity of a room below or above what you want, with a fan, a dehumidifier or a humidifier on a switch.",
+  "category": "climate",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": {
+    "read": [
+      "*"
+    ],
+    "control": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "sensor",
+      "label": "Humidity to follow",
+      "type": "entity",
+      "class": "humidity",
+      "required": true
+    },
+    {
+      "key": "output",
+      "label": "What to turn on and off",
+      "type": "entity",
+      "class": "switch",
+      "required": true
+    },
+    {
+      "key": "kind",
+      "label": "What it does",
+      "type": "select",
+      "options": [
+        "Dries",
+        "Humidifies"
+      ],
+      "default": "Dries"
+    },
+    {
+      "key": "band",
+      "label": "Allowed difference in percent",
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "default": 3
+    },
+    {
+      "key": "rest",
+      "label": "Shortest time on or off, in minutes",
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 10
+    },
+    {
+      "key": "longest",
+      "label": "Longest time on, in minutes; 0 is without limit",
+      "type": "number",
+      "min": 0,
+      "max": 1440,
+      "default": 0
+    }
+  ],
+  "source": "Home Assistant's integration generic_hygrostat"
+}

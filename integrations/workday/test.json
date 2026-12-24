@@ -1,0 +1,58 @@
+{
+  "settings": {
+    "country": "SE",
+    "days": "1,2,3,4,5",
+    "free": "12-24"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2026/SE",
+      "body": [
+        {
+          "date": "2026-12-25",
+          "localName": "Juldagen",
+          "name": "Christmas Day",
+          "global": true,
+          "counties": null,
+          "types": [
+            "Public"
+          ]
+        },
+        {
+          "date": "2026-12-23",
+          "localName": "Lokal",
+          "name": "L",
+          "global": false,
+          "counties": [
+            "SE-X"
+          ],
+          "types": [
+            "Public"
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2027/SE",
+      "body": [
+        {
+          "date": "2027-01-01",
+          "localName": "Nyårsdagen",
+          "name": "New Year",
+          "global": true,
+          "types": [
+            "Public"
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "today": true,
+    "tomorrow": false,
+    "holiday": "",
+    "next": "Juldagen",
+    "days": 2
+  }
+}

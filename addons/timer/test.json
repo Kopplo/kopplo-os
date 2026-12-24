@@ -1,0 +1,60 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "minutes": 20,
+    "source": "other.fan"
+  },
+  "others": {
+    "other.fan": {
+      "value": false,
+      "type": "switch"
+    }
+  },
+  "expect": {
+    "running": false,
+    "minutes": 20,
+    "left": 0
+  },
+  "changes": [
+    {
+      "set": "minutes",
+      "to": 10,
+      "expect": {
+        "minutes": 10
+      }
+    },
+    {
+      "set": "running",
+      "to": true,
+      "expect": {
+        "running": true,
+        "left": 10
+      }
+    },
+    {
+      "others": {},
+      "wait": 605,
+      "expect": {
+        "running": false,
+        "left": 0
+      }
+    },
+    {
+      "others": {
+        "other.fan": true
+      },
+      "wait": 8,
+      "expect": {
+        "running": true
+      }
+    },
+    {
+      "set": "running",
+      "to": false,
+      "expect": {
+        "running": false
+      }
+    }
+  ]
+}

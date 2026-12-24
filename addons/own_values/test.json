@@ -1,0 +1,41 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "switch1": "Guests at home",
+    "number1": "Lowest price",
+    "text1": "Note",
+    "unit": "kr",
+    "low": 0,
+    "high": 10,
+    "step": 0.1
+  },
+  "expect": {
+    "switch1": false,
+    "number1": 0,
+    "text1": ""
+  },
+  "changes": [
+    {
+      "set": "switch1",
+      "to": true,
+      "expect": {
+        "switch1": true
+      }
+    },
+    {
+      "set": "number1",
+      "to": 2.5,
+      "expect": {
+        "number1": 2.5
+      }
+    },
+    {
+      "set": "text1",
+      "to": "Hello",
+      "expect": {
+        "text1": "Hello"
+      }
+    }
+  ]
+}

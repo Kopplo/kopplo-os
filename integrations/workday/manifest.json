@@ -1,0 +1,82 @@
+{
+  "id": "workday",
+  "type": "integration",
+  "name": "Workday and holidays",
+  "version": "1.0.0",
+  "description": "Whether today and tomorrow are workdays, and which public holiday comes next, for 38 countries.",
+  "category": "calendar",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration workday and date.nager.at",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "date.nager.at"
+    ]
+  },
+  "settings": [
+    {
+      "key": "country",
+      "label": "Country",
+      "type": "select",
+      "options": [
+        "AT",
+        "AU",
+        "BE",
+        "BG",
+        "BR",
+        "CA",
+        "CH",
+        "CY",
+        "CZ",
+        "DE",
+        "DK",
+        "EE",
+        "ES",
+        "FI",
+        "FR",
+        "GB",
+        "GR",
+        "HR",
+        "HU",
+        "IE",
+        "IS",
+        "IT",
+        "JP",
+        "LT",
+        "LU",
+        "LV",
+        "MT",
+        "NL",
+        "NO",
+        "NZ",
+        "PL",
+        "PT",
+        "RO",
+        "SE",
+        "SI",
+        "SK",
+        "US",
+        "ZA"
+      ],
+      "suggest": "country",
+      "required": true
+    },
+    {
+      "key": "region",
+      "label": "Region, such as DE-BY, if only some holidays count there",
+      "type": "text"
+    },
+    {
+      "key": "days",
+      "label": "Days you work, 1 is Monday",
+      "type": "text",
+      "default": "1,2,3,4,5"
+    },
+    {
+      "key": "free",
+      "label": "Days off of your own, such as 12-24, 12-31",
+      "type": "text"
+    }
+  ]
+}

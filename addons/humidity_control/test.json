@@ -1,0 +1,65 @@
+{
+  "now": 1798027200,
+  "seconds": 40,
+  "settings": {
+    "sensor": "other.h",
+    "output": "other.fan",
+    "kind": "Dries",
+    "band": 5,
+    "rest": 5,
+    "longest": 30
+  },
+  "others": {
+    "other.h": {
+      "value": 70.0
+    },
+    "other.fan": {
+      "value": false,
+      "type": "switch"
+    }
+  },
+  "expect": {
+    "on": false,
+    "target": 60,
+    "now": 70
+  },
+  "changes": [
+    {
+      "set": "on",
+      "to": true,
+      "expect": {
+        "on": true,
+        "working": true
+      },
+      "expect_others": {
+        "other.fan": true
+      }
+    },
+    {
+      "set": "target",
+      "to": 75,
+      "expect": {
+        "target": 75
+      },
+      "expect_others": {
+        "other.fan": false
+      }
+    },
+    {
+      "others": {
+        "other.h": 85
+      },
+      "wait": 400,
+      "expect_others": {
+        "other.fan": true
+      }
+    },
+    {
+      "others": {},
+      "wait": 1900,
+      "expect_others": {
+        "other.fan": false
+      }
+    }
+  ]
+}

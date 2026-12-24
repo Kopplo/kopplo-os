@@ -1,0 +1,31 @@
+{
+  "id": "timer",
+  "type": "addon",
+  "name": "Timer",
+  "version": "1.0.0",
+  "description": "Counts down a time you choose, for automations such as *turn off the fan 20 minutes after it started*.",
+  "category": "helper",
+  "license": "Apache-2.0",
+  "memory_kb": 96,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "minutes",
+      "label": "Minutes from the start",
+      "type": "number",
+      "min": 1,
+      "max": 1440,
+      "default": 30
+    },
+    {
+      "key": "source",
+      "label": "Start by itself when this turns on",
+      "type": "entity"
+    }
+  ],
+  "source": "Home Assistant's integration timer"
+}

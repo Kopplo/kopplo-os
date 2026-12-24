@@ -1,0 +1,23 @@
+{
+  "id": "counter",
+  "type": "addon",
+  "name": "Counter",
+  "version": "1.0.0",
+  "description": "Counts how many times something happens, such as how often a door opens, and shows it for today and in all.",
+  "category": "helper",
+  "license": "Apache-2.0",
+  "memory_kb": 128,
+  "permissions": {
+    "read": [
+      "*"
+    ]
+  },
+  "settings": [
+    {
+      "key": "source",
+      "label": "What to count",
+      "type": "entity"
+    }
+  ],
+  "source": "Home Assistant's integration counter"
+}
