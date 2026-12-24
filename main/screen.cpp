@@ -163,7 +163,7 @@ bool Tab5Screen::light_() {
 bool Tab5Screen::find_touch_() {
   auto bus = (i2c_master_bus_handle_t) board_i2c();
   if (!bus) return false;
-  for (int i = 0; i < 20 && !finger_; i++) {
+  for (int i = 0; i < 40 && !finger_; i++) {
     for (uint16_t address : {0x55, 0x14, 0x5D}) {
       if (i2c_master_probe(bus, address, 30) != ESP_OK) continue;
       goodix_ = address != 0x55;
@@ -171,7 +171,13 @@ bool Tab5Screen::find_touch_() {
       d.dev_addr_length = I2C_ADDR_BIT_LEN_7;
       d.device_address = address;
       d.scl_speed_hz = 400000;
-      if (i2c_master_bus_add_device(bus, &d, &finger_) == ESP_OK) break;
+      if (i2c_master_bus_add_device(bus, &d, &finger_) != ESP_OK) { finger_ = nullptr; continue; }
+      // Something may answer there while the chips are waking up, and then this would be taken for another glass.
+      uint8_t name[3] = {};
+      if (!goodix_ || (ask_(0x8140, name, 3) && memcmp(name, "911", 3) == 0)) break;
+      ESP_LOGW(TAG, "0x%02x answers, but it is no GT911", address);
+      i2c_master_bus_rm_device(finger_);
+      finger_ = nullptr;
     }
     if (!finger_) vTaskDelay(pdMS_TO_TICKS(50));
   }
