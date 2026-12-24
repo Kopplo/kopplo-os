@@ -1,0 +1,77 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/cgi-bin/writeVal.cgi?G1.WeekProg=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/writeVal.cgi?G0.OPMode=1",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/writeVal.cgi?G1.SollTemp=2400",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/writeVal.cgi?G0.SollTemp=2200",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/ILRReadValues.cgi",
+      "method": "POST",
+      "body": "<body><i><n>totalNumberOfDevices</n><v>2</v></i><i><n>G0.name</n><v>Living room</v></i><i><n>G0.SollTemp</n><v>2150</v></i><i><n>G0.RaumTemp</n><v>2210</v></i><i><n>G0.SollTempMinVal</n><v>500</v></i><i><n>G0.SollTempMaxVal</n><v>3000</v></i><i><n>G0.OPMode</n><v>0</v></i><i><n>G0.WeekProg</n><v>0</v></i><i><n>G1.name</n><v>Bath</v></i><i><n>G1.SollTemp</n><v>2300</v></i><i><n>G1.RaumTemp</n><v>2285</v></i><i><n>G1.SollTempMinVal</n><v>500</v></i><i><n>G1.SollTempMaxVal</n><v>3000</v></i><i><n>G1.OPMode</n><v>0</v></i><i><n>G1.WeekProg</n><v>2</v></i></body>"
+    },
+    {
+      "url": "http://192.168.1.50/cgi-bin/writeVal.cgi",
+      "body": ""
+    }
+  ],
+  "expect": {
+    "r0_temperature": 22.1,
+    "r0_set": 21.5,
+    "r0_mode": "Normal",
+    "r1_mode": "Program 2"
+  },
+  "changes": [
+    {
+      "set": "r0_set",
+      "to": 22,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cgi-bin/writeVal.cgi?G0.SollTemp=2200"
+      }
+    },
+    {
+      "set": "r1_set",
+      "to": 24,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cgi-bin/writeVal.cgi?G1.SollTemp=2400"
+      }
+    },
+    {
+      "set": "r0_mode",
+      "to": "Night",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cgi-bin/writeVal.cgi?G0.OPMode=1"
+      }
+    },
+    {
+      "set": "r1_mode",
+      "to": "Program 1",
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cgi-bin/writeVal.cgi?G1.WeekProg=1"
+      }
+    }
+  ]
+}

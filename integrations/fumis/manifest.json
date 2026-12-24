@@ -1,0 +1,39 @@
+{
+  "id": "fumis",
+  "type": "integration",
+  "name": "Fumis pellet stoves",
+  "version": "1.0.0",
+  "description": "Pellet stoves with a Fumis WiRCU box (Austroflamm, Haas+Sohn, HETA, Sunday, Blaze King and others): on and off, room temperature, power level, fuel, and what the stove is doing.",
+  "category": "heating",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "frenck/python-fumis",
+  "memory_kb": 192,
+  "permissions": {
+    "hosts": [
+      "api.fumis.si"
+    ]
+  },
+  "settings": [
+    {
+      "key": "mac",
+      "label": "MAC address of the WiRCU box",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "pin",
+      "label": "PIN",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

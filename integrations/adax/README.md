@@ -1,4 +1,4 @@
-# Adax heaters
+# Adax
 
 **In Home Assistant:** [Adax](https://www.home-assistant.io/integrations/adax/)  
 **Compared with:** Home Assistant 2026.12.3  
@@ -8,7 +8,7 @@
 
 **You can read:** Temperature (°C), Energy (kWh).
 
-**You can change:** Wanted temperature (5 to 35 °C), Heating (on and off).
+**You can change:** Heating (on and off), Set temperature (5 to 35 °C).
 
 **An idea:** Lower the heating in the expensive hours, or while you are away.
 
@@ -16,8 +16,8 @@ The list comes from a test with an example. Yours may show more or less, dependi
 
 ## Before you start
 
-In the Adax app, open *Account*: the account number is there. Under *Third party integrations* you make a password that is only for this.
+In the Adax Wi-Fi app, choose Account, then **Remote user client API** and **Add credential**. The app shows a password once: copy it here. The account ID stands on the same account page. Adax takes at most one question every half minute, so a change is seen after about 30 seconds.
 
 ## Compared with Home Assistant
 
-The same service as in Home Assistant's *Adax* integration. The local connection that Home Assistant also has needs Bluetooth to set up and is left out. Adax asks for no more than one question every 30 seconds.
+The same as Home Assistant's connection through the cloud: rooms with temperature, set temperature, heating on or off, and energy. Home Assistant can also reach some heaters at home, after a pairing over Bluetooth; that is left out here.

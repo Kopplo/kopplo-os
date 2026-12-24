@@ -1,12 +1,9 @@
 {
   "settings": {
-    "account": "12345",
-    "password": "a b"
+    "user": "12345",
+    "password": "x"
   },
   "seconds": 60,
-  "fine": [
-    "{}"
-  ],
   "answers": [
     {
       "url": "https://api-1.adax.no/client-api/rest/v1/control/",
@@ -17,13 +14,12 @@
       "url": "https://api-1.adax.no/client-api/auth/token",
       "method": "POST",
       "body": {
-        "access_token": "tok",
-        "expires_in": 3600,
-        "token_type": "Bearer"
+        "access_token": "t",
+        "expires_in": 3600
       }
     },
     {
-      "url": "https://api-1.adax.no/client-api/rest/v1/content/?withEnergy=1",
+      "url": "https://api-1.adax.no/client-api/rest/v1/content/",
       "body": {
         "homes": [
           {
@@ -33,45 +29,96 @@
         ],
         "rooms": [
           {
-            "id": 11,
+            "id": 101,
             "homeId": 1,
-            "name": "Living room",
+            "name": "Bedroom",
             "heatingEnabled": true,
-            "targetTemperature": 2100,
-            "temperature": 2050
+            "targetTemperature": 1800,
+            "temperature": 1912
+          },
+          {
+            "id": 102,
+            "homeId": 1,
+            "name": "Hall",
+            "heatingEnabled": false,
+            "temperature": 1650
           }
         ],
         "devices": [
           {
-            "id": 5,
-            "roomId": 11,
-            "name": "Heater",
+            "id": 7,
+            "roomId": 101,
+            "name": "H",
             "type": "Heater",
-            "energyWh": 1500
+            "energyWh": 1500,
+            "energyTime": 1
+          },
+          {
+            "id": 8,
+            "roomId": 101,
+            "type": "Heater",
+            "energyWh": 700
           }
         ]
       }
     }
   ],
   "expect": {
-    "r11": 20.5,
-    "r11_wanted": 21,
-    "r11_on": true,
-    "r11_energy": 1.5
+    "r101_temperature": 19.12,
+    "r101_set": 18,
+    "r101_on": true,
+    "r101_energy": 2.2,
+    "r102_on": false
   },
   "changes": [
     {
-      "set": "r11_wanted",
-      "to": 19,
+      "set": "r101_set",
+      "to": 20,
       "sends": {
-        "url": "https://api-1.adax.no/client-api/rest/v1/control/"
+        "method": "POST",
+        "url": "https://api-1.adax.no/client-api/rest/v1/control/",
+        "body": {
+          "rooms": [
+            {
+              "id": 101,
+              "heatingEnabled": true,
+              "targetTemperature": "2000"
+            }
+          ]
+        }
       }
     },
     {
-      "set": "r11_on",
+      "set": "r101_on",
       "to": false,
       "sends": {
-        "url": "https://api-1.adax.no/client-api/rest/v1/control/"
+        "method": "POST",
+        "url": "https://api-1.adax.no/client-api/rest/v1/control/",
+        "body": {
+          "rooms": [
+            {
+              "id": 101,
+              "heatingEnabled": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "set": "r102_on",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://api-1.adax.no/client-api/rest/v1/control/",
+        "body": {
+          "rooms": [
+            {
+              "id": 102,
+              "heatingEnabled": true,
+              "targetTemperature": "2000"
+            }
+          ]
+        }
       }
     }
   ]

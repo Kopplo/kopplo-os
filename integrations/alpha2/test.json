@@ -1,0 +1,54 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/data/static.xml",
+      "body": "<Devices>\n\t<Device>\n\t\t<ID>Alpha2Test</ID>\n\t\t<TYPE>EZRCTRL1</TYPE>\n\t\t<NAME>Alpha2Test</NAME>\n\t\t<ORIGIN>Alpha2Test</ORIGIN>\n\t\t<CID>03E8</CID>\n\t\t<ERRORCOUNT>0</ERRORCOUNT>\n\t\t<DATETIME>2021-03-28T22:32:01</DATETIME>\n\t\t<DAYOFWEEK>7</DAYOFWEEK>\n\t\t<TIMEZONE>1</TIMEZONE>\n\t\t<NTPTIMESYNC>1</NTPTIMESYNC>\n\t\t<VERS_SW_STM>02.02</VERS_SW_STM>\n\t\t<VERS_SW_ETH>02.10</VERS_SW_ETH>\n\t\t<VERS_HW>01</VERS_HW>\n\t\t<TEMPERATUREUNIT>0</TEMPERATUREUNIT>\n\t\t<SUMMERWINTER>1</SUMMERWINTER>\n\t\t<TPS>0</TPS>\n\t\t<LIMITER>0</LIMITER>\n\t\t<MASTERID>MASTERID</MASTERID>\n\t\t<CHANGEOVER>0</CHANGEOVER>\n\t\t<COOLING>0</COOLING>\n\t\t<MODE>0</MODE>\n\t\t<OPERATIONMODE_ACTOR>0</OPERATIONMODE_ACTOR>\n\t\t<ANTIFREEZE>1</ANTIFREEZE>\n\t\t<ANTIFREEZE_TEMP>8.0</ANTIFREEZE_TEMP>\n\t\t<FIRSTOPEN_TIME>10</FIRSTOPEN_TIME>\n\t\t<SMARTSTART>0</SMARTSTART>\n\t\t<LOCK_MODE>?</LOCK_MODE>\n\t\t<ECO_DIFF>2.0</ECO_DIFF>\n\t\t<ECO_INPUTMODE>0</ECO_INPUTMODE>\n\t\t<ECO_INPUT_STATE>0</ECO_INPUT_STATE>\n\t\t<T_HEAT_VACATION>16.0</T_HEAT_VACATION>\n\t\t<VACATION>\n\t\t\t<VACATION_STATE>0</VACATION_STATE>\n\t\t\t<START_DATE>2021-00-00</START_DATE>\n\t\t\t<START_TIME>12:00:00</START_TIME>\n\t\t\t<END_DATE>2021-00-00</END_DATE>\n\t\t\t<END_TIME>12:00:00</END_TIME>\n\t\t</VACATION>\n\t\t<NETWORK>\n\t\t\t<MAC>88:EE:10:01:10:01</MAC>\n\t\t\t<DHCP>1</DHCP>\n\t\t\t<IPV6ACTIVE>0</IPV6ACTIVE>\n\t\t\t<IPV4ACTUAL>192.168.130.171</IPV4ACTUAL>\n\t\t\t<IPV4SET>192.168.100.100</IPV4SET>\n\t\t\t<IPV6ACTUAL/>\n\t\t\t<IPV6SET/>\n\t\t\t<NETMASKACTUAL>255.255.255.0</NETMASKACTUAL>\n\t\t\t<NETMASKSET>255.255.255.0</NETMASKSET>\n\t\t\t<DNS>192.168.130.10</DNS>\n\t\t\t<GATEWAY>192.168.130.1</GATEWAY>\n\t\t</NETWORK>\n\t\t<CLOUD>\n\t\t\t<USERID>0</USERID>\n\t\t\t<PASSWORD>0</PASSWORD>\n\t\t\t<M2MSERVERPORT>55555</M2MSERVERPORT>\n\t\t\t<M2MLOCALPORT>53900</M2MLOCALPORT>\n\t\t\t<M2MHTTPPORT>53900</M2MHTTPPORT>\n\t\t\t<M2MHTTPSPORT>57995</M2MHTTPSPORT>\n\t\t\t<M2MSERVERADDRESS>www.ezr-cloud1.de</M2MSERVERADDRESS>\n\t\t\t<M2MACTIVE>1</M2MACTIVE>\n\t\t\t<M2MSTATE>Online</M2MSTATE>\n\t\t</CLOUD>\n\t\t<KWLCTRL>\n\t\t\t<KWL_CONTROL_VISIBLE>0</KWL_CONTROL_VISIBLE>\n\t\t\t<KWL_PRESENT>0</KWL_PRESENT>\n\t\t\t<KWL_CONNECTION>0</KWL_CONNECTION>\n\t\t\t<KWL_URL>---</KWL_URL>\n\t\t\t<KWL_PORT>7777</KWL_PORT>\n\t\t\t<KWL_STATUS>0</KWL_STATUS>\n\t\t\t<KWL_FLOWCTRL>0</KWL_FLOWCTRL>\n\t\t</KWLCTRL>\n\t\t<CODE>\n\t\t\t<EXPERT>0</EXPERT>\n\t\t</CODE>\n\t\t<PROGRAM>\n\t\t\t<SHIFT_PROGRAM nr=\"1\" shiftingtime=\"1\">\n\t\t\t\t<START>05:30</START>\n\t\t\t\t<END>21:00</END>\n\t\t\t</SHIFT_PROGRAM>\n\t\t\t<SHIFT_PROGRAM nr=\"2\" shiftingtime=\"1\">\n\t\t\t\t<START>04:30</START>\n\t\t\t\t<END>08:30</END>\n\t\t\t</SHIFT_PROGRAM>\n\t\t\t<SHIFT_PROGRAM nr=\"2\" shiftingtime=\"2\">\n\t\t\t\t<START>17:30</START>\n\t\t\t\t<END>21:30</END>\n\t\t\t</SHIFT_PROGRAM>\n\t\t\t<SHIFT_PROGRAM nr=\"3\" shiftingtime=\"1\">\n\t\t\t\t<START>06:30</START>\n\t\t\t\t<END>10:00</END>\n\t\t\t</SHIFT_PROGRAM>\n\t\t\t<SHIFT_PROGRAM nr=\"3\" shiftingtime=\"2\">\n\t\t\t\t<START>18:00</START>\n\t\t\t\t<END>22:30</END>\n\t\t\t</SHIFT_PROGRAM>\n\t\t\t<SHIFT_PROGRAM nr=\"4\" shiftingtime=\"1\">\n\t\t\t\t<START>07:30</START>\n\t\t\t\t<END>17:30</END>\n\t\t\t</SHIFT_PROGRAM>\n\t\t</PROGRAM>\n\t\t<PUMP_OUTPUT>\n\t\t\t<LOCALGLOBAL>0</LOCALGLOBAL>\n\t\t\t<PUMP_ISACTIVE>0</PUMP_ISACTIVE>\n\t\t\t<PUMP_OUTPUT_TYPE>0</PUMP_OUTPUT_TYPE>\n\t\t\t<PUMP_LEADTIME>2</PUMP_LEADTIME>\n\t\t\t<PUMP_STOPPINGTIME>2</PUMP_STOPPINGTIME>\n\t\t\t<PUMP_OPERATIONMODE>0</PUMP_OPERATIONMODE>\n\t\t\t<MINRUNTIME>30</MINRUNTIME>\n\t\t\t<MINSTANDSTILL>20</MINSTANDSTILL>\n\t\t</PUMP_OUTPUT>\n\t\t<RELAIS>\n\t\t\t<FUNCTION>0</FUNCTION>\n\t\t\t<RELAIS_ISACTIVE>1</RELAIS_ISACTIVE>\n\t\t\t<RELAIS_LEADTIME>0</RELAIS_LEADTIME>\n\t\t\t<RELAIS_STOPPINGTIME>0</RELAIS_STOPPINGTIME>\n\t\t\t<RELAIS_OPERATIONMODE>0</RELAIS_OPERATIONMODE>\n\t\t\t<RELAIS_BOILERMODE>?</RELAIS_BOILERMODE>\n\t\t</RELAIS>\n\t\t<CHANGEOVER_FUNC>\n\t\t\t<CHANGEOVER_FUNC_MODE>0</CHANGEOVER_FUNC_MODE>\n\t\t</CHANGEOVER_FUNC>\n\t\t<EMERGENCYMODE>\n\t\t\t<EMERGENCYMODE_TIME>180</EMERGENCYMODE_TIME>\n\t\t\t<PWMCYCLE>15</PWMCYCLE>\n\t\t\t<PWMHEAT>25</PWMHEAT>\n\t\t\t<PWMCOOL>0</PWMCOOL>\n\t\t</EMERGENCYMODE>\n\t\t<VALVEPROTECT>\n\t\t\t<VALVEPROTECT_TIME>14</VALVEPROTECT_TIME>\n\t\t\t<DURATION>5</DURATION>\n\t\t</VALVEPROTECT>\n\t\t<PUMPPROTECT>\n\t\t\t<PUMPPROTECT_TIME>3</PUMPPROTECT_TIME>\n\t\t\t<DURATION>5</DURATION>\n\t\t</PUMPPROTECT>\n\t\t<HEATAREA nr=\"1\">\n\t\t\t<HEATAREA_NAME>Büro</HEATAREA_NAME>\n\t\t\t<HEATAREA_MODE>1</HEATAREA_MODE>\n\t\t\t<T_ACTUAL>21.1</T_ACTUAL>\n\t\t\t<T_ACTUAL_EXT>21.1</T_ACTUAL_EXT>\n\t\t\t<T_TARGET>21.0</T_TARGET>\n\t\t\t<T_TARGET_BASE>0.2</T_TARGET_BASE>\n\t\t\t<HEATAREA_STATE>0</HEATAREA_STATE>\n\t\t\t<PROGRAM_SOURCE>0</PROGRAM_SOURCE>\n\t\t\t<PROGRAM_WEEK>2</PROGRAM_WEEK>\n\t\t\t<PROGRAM_WEEKEND>0</PROGRAM_WEEKEND>\n\t\t\t<PARTY>0</PARTY>\n\t\t\t<PARTY_REMAININGTIME>0</PARTY_REMAININGTIME>\n\t\t\t<PRESENCE>0</PRESENCE>\n\t\t\t<T_TARGET_MIN>5.0</T_TARGET_MIN>\n\t\t\t<T_TARGET_MAX>30.0</T_TARGET_MAX>\n\t\t\t<RPM_MOTOR>0</RPM_MOTOR>\n\t\t\t<OFFSET>0.0</OFFSET>\n\t\t\t<T_HEAT_DAY>21.0</T_HEAT_DAY>\n\t\t\t<T_HEAT_NIGHT>19.0</T_HEAT_NIGHT>\n\t\t\t<T_COOL_DAY>21.0</T_COOL_DAY>\n\t\t\t<T_COOL_NIGHT>23.0</T_COOL_NIGHT>\n\t\t\t<T_FLOOR_DAY>3.0</T_FLOOR_DAY>\n\t\t\t<T_FLOOR_MAX>21.0</T_FLOOR_MAX>\n\t\t\t<HEATINGSYSTEM>0</HEATINGSYSTEM>\n\t\t\t<BLOCK_HC>0</BLOCK_HC>\n\t\t\t<ISLOCKED>0</ISLOCKED>\n\t\t\t<LOCK_CODE>0</LOCK_CODE>\n\t\t\t<LOCK_AVAILABLE>0</LOCK_AVAILABLE>\n\t\t\t<LIGHT>0</LIGHT>\n\t\t\t<SENSOR_EXT>0</SENSOR_EXT>\n\t\t\t<T_TARGET_ADJUSTABLE>1</T_TARGET_ADJUSTABLE>\n\t\t</HEATAREA>\n\t\t<HEATCTRL nr=\"1\">\n\t\t\t<INUSE>1</INUSE>\n\t\t\t<HEATAREA_NR>1</HEATAREA_NR>\n\t\t\t<ACTOR>1</ACTOR>\n\t\t\t<ACTOR_PERCENT>28</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>1</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"2\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"3\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"4\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"5\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"6\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"7\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"8\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"9\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"10\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"11\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<HEATCTRL nr=\"12\">\n\t\t\t<INUSE>0</INUSE>\n\t\t\t<HEATAREA_NR>0</HEATAREA_NR>\n\t\t\t<ACTOR>0</ACTOR>\n\t\t\t<ACTOR_PERCENT>0</ACTOR_PERCENT>\n\t\t\t<HEATCTRL_STATE>0</HEATCTRL_STATE>\n\t\t</HEATCTRL>\n\t\t<IODEVICE nr=\"1\">\n\t\t\t<IODEVICE_TYPE>0</IODEVICE_TYPE>\n\t\t\t<IODEVICE_ID>1</IODEVICE_ID>\n\t\t\t<IODEVICE_VERS_HW>1</IODEVICE_VERS_HW>\n\t\t\t<IODEVICE_VERS_SW>02.10</IODEVICE_VERS_SW>\n\t\t\t<HEATAREA_NR>1</HEATAREA_NR>\n\t\t\t<SIGNALSTRENGTH>2</SIGNALSTRENGTH>\n\t\t\t<BATTERY>2</BATTERY>\n\t\t\t<IODEVICE_STATE>0</IODEVICE_STATE>\n\t\t\t<IODEVICE_COMERROR>0</IODEVICE_COMERROR>\n\t\t\t<ISON>1</ISON>\n\t\t</IODEVICE>\n\t</Device>\n</Devices>"
+    },
+    {
+      "url": "http://192.168.1.50/data/changes.xml",
+      "method": "POST",
+      "body": ""
+    }
+  ],
+  "expect": {
+    "r1_temperature": 21.1,
+    "r1_set": 21,
+    "r1_mode": "Day",
+    "r1_valve": 28,
+    "cooling": false,
+    "r1_battery_low": false
+  },
+  "changes": [
+    {
+      "set": "r1_set",
+      "to": 22,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/data/changes.xml",
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Devices><Device><ID>Alpha2Test</ID><HEATAREA nr=\"1\"><T_TARGET>22.0</T_TARGET><T_HEAT_DAY>22.0</T_HEAT_DAY></HEATAREA></Device></Devices>"
+      }
+    },
+    {
+      "set": "r1_mode",
+      "to": "Automatic",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/data/changes.xml",
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Devices><Device><ID>Alpha2Test</ID><HEATAREA nr=\"1\"><HEATAREA_MODE>0</HEATAREA_MODE></HEATAREA></Device></Devices>"
+      }
+    },
+    {
+      "set": "cooling",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/data/changes.xml",
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Devices><Device><ID>Alpha2Test</ID><COOLING>1</COOLING></Device></Devices>"
+      }
+    }
+  ]
+}

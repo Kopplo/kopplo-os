@@ -1,0 +1,49 @@
+{
+  "id": "venstar",
+  "type": "integration",
+  "name": "Venstar",
+  "version": "1.0.0",
+  "description": "Venstar ColorTouch and Explorer thermostats at home: temperature, humidity, set temperatures for heating and cooling, mode, fan, away and schedule.",
+  "category": "climate",
+  "countries": [
+    "US",
+    "CA"
+  ],
+  "license": "Apache-2.0",
+  "source": "hpeyerl/venstar_colortouch",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the thermostat",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "user",
+      "label": "User name, if one is set",
+      "type": "text"
+    },
+    {
+      "key": "password",
+      "label": "Password, if one is set",
+      "type": "secret"
+    },
+    {
+      "key": "pin",
+      "label": "PIN of the screen, if it is locked",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 15,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

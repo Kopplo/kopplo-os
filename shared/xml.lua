@@ -26,7 +26,7 @@ local function each(s, name)
   return function()
     local from, to, a = s:find("<" .. name .. "([^%w_%-:][^>]*)>", at)
     local from2, to2 = s:find("<" .. name .. ">", at, true)
-    if from2 and (not from or from2 < from) then from, to, a = from2, to2, "" end
+    if from2 and (not from or from2 <= from) then from, to, a = from2, to2, "" end
     if not from then return nil end
     if a:sub(-1) == "/" then at = to + 1 return "", a end
     local ends, after = s:find("</" .. name .. ">", to, true)

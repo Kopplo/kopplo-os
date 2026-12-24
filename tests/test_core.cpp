@@ -745,6 +745,7 @@ static void test_every_package() {
             deserializeJson(b, r.body);
             if (r.method != "GET") seen += " " + r.method + " " + r.url + " " + r.body;
             bool ok = r.method == std::string(want["method"] | "POST") && r.url.compare(0, url.size(), url) == 0;
+            if (want["body"].is<const char*>()) ok = ok && r.body == want["body"].as<const char*>();
             for (JsonPairConst kv : want["body"].as<JsonObjectConst>()) ok = ok && b[kv.key()] == kv.value();
             found |= ok;
           }

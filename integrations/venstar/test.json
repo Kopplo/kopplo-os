@@ -1,0 +1,146 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/query/info",
+      "body": {
+        "name": "COLORTOUCH",
+        "mode": 1,
+        "state": 0,
+        "fan": 0,
+        "fanstate": 0,
+        "tempunits": 0,
+        "schedule": 0,
+        "schedulepart": 255,
+        "away": 0,
+        "spacetemp": 71.0,
+        "heattemp": 69.0,
+        "cooltemp": 74.0,
+        "cooltempmin": 35.0,
+        "cooltempmax": 99.0,
+        "heattempmin": 35.0,
+        "heattempmax": 99.0,
+        "activestage": 0,
+        "hum_active": 0,
+        "hum": 41,
+        "hum_setpoint": 30,
+        "dehum_setpoint": 99,
+        "setpointdelta": 2.0,
+        "availablemodes": 0
+      }
+    },
+    {
+      "url": "http://192.168.1.50/query/sensors",
+      "body": {
+        "sensors": [
+          {
+            "name": "Thermostat",
+            "temp": 70.0,
+            "hum": 41
+          },
+          {
+            "name": "Outdoor",
+            "temp": 50.0
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/query/alerts",
+      "body": {
+        "alerts": [
+          {
+            "name": "Air Filter",
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "url": "http://192.168.1.50/control",
+      "method": "POST",
+      "body": {
+        "success": true
+      }
+    },
+    {
+      "url": "http://192.168.1.50/settings",
+      "method": "POST",
+      "body": {
+        "success": true
+      }
+    }
+  ],
+  "expect": {
+    "temperature": 21.7,
+    "humidity": 41,
+    "mode": "Heat",
+    "state": "Idle",
+    "heat_to": 20.6,
+    "cool_to": 23.3,
+    "outside": 10,
+    "filter": true,
+    "fan": false,
+    "away": false,
+    "schedule": false
+  },
+  "changes": [
+    {
+      "set": "mode",
+      "to": "Cool",
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/control",
+        "body": "mode=2&heattemp=69&cooltemp=74"
+      }
+    },
+    {
+      "set": "heat_to",
+      "to": 21,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/control",
+        "body": "heattemp=70&cooltemp=74"
+      }
+    },
+    {
+      "set": "cool_to",
+      "to": 20,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/control",
+        "body": "heattemp=66&cooltemp=68"
+      }
+    },
+    {
+      "set": "fan",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/control",
+        "body": "fan=1"
+      }
+    },
+    {
+      "set": "away",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/settings",
+        "body": "away=1"
+      }
+    },
+    {
+      "set": "schedule",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "http://192.168.1.50/settings",
+        "body": "schedule=1"
+      }
+    }
+  ]
+}

@@ -2,19 +2,21 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-227 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+232 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
 | Name | Reached | In Home Assistant | Tried on a real device |
 |---|---|---|---|
-| [Adax heaters](../integrations/adax/README.md) | Internet | [Adax](https://www.home-assistant.io/integrations/adax/) | not yet |
+| [Adax](../integrations/adax/README.md) | Internet | [Adax](https://www.home-assistant.io/integrations/adax/) | not yet |
 | [Airobot](../integrations/airobot/README.md) | At home | [Airobot](https://www.home-assistant.io/integrations/airobot/) | not yet |
+| [Alpha 2 floor heating](../integrations/alpha2/README.md) | At home | [Möhlenhoff Alpha 2](https://www.home-assistant.io/integrations/moehlenhoff_alpha2/) | not yet |
 | [BSB-Lan (Brötje, Elco, Siemens)](../integrations/bsblan/README.md) | At home | [BSB-LAN](https://www.home-assistant.io/integrations/bsblan/) | not yet |
 | [CTC EcoZenith and EcoPart](../integrations/ctc_ecozenith/README.md) | At home | [ctc-ecozenith-hacs](https://github.com/mskorge/ctc-ecozenith-hacs), from the community | not yet |
 | [Daikin](../integrations/daikin/README.md) | At home | [Daikin AC](https://www.home-assistant.io/integrations/daikin/) | not yet |
 | [ebusd (Vaillant, Wolf, Kromschröder)](../integrations/ebusd/README.md) | At home | [ebusd](https://www.home-assistant.io/integrations/ebusd/) | not yet |
 | [EMS-ESP (Bosch, Buderus, Nefit, IVT)](../integrations/ems_esp/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
+| [Fumis pellet stoves](../integrations/fumis/README.md) | Internet | [Fumis](https://www.home-assistant.io/integrations/fumis/) | not yet |
 | [Heatit WiFi6 thermostat](../integrations/heatit_wifi/README.md) | At home | [heatit_wifi6](https://github.com/mattik-gh/heatit_wifi6), from the community | not yet |
 | [HeishaMon (Panasonic Aquarea)](../integrations/heishamon/README.md) | At home | [heishamon-homeassistant](https://github.com/kamaradclimber/heishamon-homeassistant), from the community | not yet |
 | [Honeywell evohome](../integrations/evohome/README.md) | Internet | [Honeywell Total Connect Comfort (Europe)](https://www.home-assistant.io/integrations/evohome/) | not yet |
@@ -30,6 +32,7 @@
 | [NIBE S series](../integrations/nibe_s_series/README.md) | At home | [Nibe Heat Pump](https://www.home-assistant.io/integrations/nibe_heatpump/) | not yet |
 | [Nobø Energy Control](../integrations/nobo_hub/README.md) | At home | [Nobø Ecohub](https://www.home-assistant.io/integrations/nobo_hub/) | not yet |
 | [Ouman EH-800](../integrations/ouman_eh_800/README.md) | At home | [Ouman EH-800](https://www.home-assistant.io/integrations/ouman_eh_800/) | not yet |
+| [Roth Touchline](../integrations/roth_touchline/README.md) | At home | [Roth Touchline](https://www.home-assistant.io/integrations/touchline/) | not yet |
 | [Stiebel Eltron and Tecalor](../integrations/stiebel_eltron/README.md) | At home | [STIEBEL ELTRON](https://www.home-assistant.io/integrations/stiebel_eltron/) | not yet |
 | [tado](../integrations/tado/README.md) | Internet | [Tado](https://www.home-assistant.io/integrations/tado/) | not yet |
 | [Thermia Genesis](../integrations/thermia_genesis/README.md) | At home | [thermiagenesis](https://github.com/JanJoh/thermiagenesis), from the community | not yet |
@@ -41,7 +44,7 @@
 | [Airzone](../integrations/airzone/README.md) | At home | [Airzone](https://www.home-assistant.io/integrations/airzone/) | not yet |
 | [Dantherm and Pluggit](../integrations/dantherm/README.md) | At home | [dantherm](https://github.com/Tvalley71/dantherm), from the community | not yet |
 | [Duco](../integrations/duco/README.md) | At home | [Duco](https://www.home-assistant.io/integrations/duco/) | not yet |
-| [Flexit](../integrations/flexit/README.md) | At home | [Flexit](https://www.home-assistant.io/integrations/flexit/) | not yet |
+| [Flexit Nordic](../integrations/flexit/README.md) | At home | [Flexit Nordic (BACnet)](https://www.home-assistant.io/integrations/flexit_bacnet/) | not yet |
 | [Gree and brands made by Gree](../integrations/gree/README.md) | At home | [Gree Climate](https://www.home-assistant.io/integrations/gree/) | not yet |
 | [Komfovent](../integrations/komfovent/README.md) | At home | [hass-komfovent](https://github.com/lnagel/hass-komfovent), from the community | not yet |
 | [Nilan](../integrations/nilan/README.md) | At home | [nilan](https://github.com/veista/nilan), from the community | not yet |
@@ -57,6 +60,7 @@
 | [Airthings](../integrations/airthings/README.md) | Internet | [Airthings](https://www.home-assistant.io/integrations/airthings/) | not yet |
 | [Awair](../integrations/awair/README.md) | At home | [Awair](https://www.home-assistant.io/integrations/awair/) | not yet |
 | [Sensibo](../integrations/sensibo/README.md) | Internet | [Sensibo](https://www.home-assistant.io/integrations/sensibo/) | not yet |
+| [Venstar](../integrations/venstar/README.md) | At home | [Venstar](https://www.home-assistant.io/integrations/venstar/) | not yet |
 
 ## Solar and batteries
 
@@ -178,6 +182,7 @@
 | [IAMMETER](../integrations/iammeter/README.md) | At home | [IamMeter](https://www.home-assistant.io/integrations/iammeter/) | not yet |
 | [Inepro PRO380](../integrations/inepro/README.md) | At home | [Modbus](https://www.home-assistant.io/integrations/modbus/) | not yet |
 | [inexogy (Discovergy)](../integrations/discovergy/README.md) | Internet | [inexogy](https://www.home-assistant.io/integrations/discovergy/) | not yet |
+| [IOmeter](../integrations/iometer/README.md) | At home | [IOmeter](https://www.home-assistant.io/integrations/iometer/) | not yet |
 | [IoTaWatt](../integrations/iotawatt/README.md) | At home | [IoTaWatt](https://www.home-assistant.io/integrations/iotawatt/) | not yet |
 | [Iskra](../integrations/iskra/README.md) | At home | [iskra](https://www.home-assistant.io/integrations/iskra/) | not yet |
 | [P1 meter reader](../integrations/p1_meter/README.md) | At home | [DSMR Smart Meter](https://www.home-assistant.io/integrations/dsmr/) | not yet |

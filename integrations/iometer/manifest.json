@@ -1,0 +1,38 @@
+{
+  "id": "iometer",
+  "type": "integration",
+  "name": "IOmeter",
+  "version": "1.0.0",
+  "description": "IOmeter, the reader for German electricity meters: energy bought and sold, power now and for each phase, and the battery of the reading head. Everything at home, without the cloud.",
+  "category": "meter",
+  "countries": [
+    "DE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration iometer",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_iometer._tcp"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the IOmeter bridge",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 10
+    }
+  ]
+}

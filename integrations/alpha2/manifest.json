@@ -1,0 +1,41 @@
+{
+  "id": "alpha2",
+  "type": "integration",
+  "name": "Alpha 2 floor heating",
+  "version": "1.0.0",
+  "description": "Möhlenhoff Alpha 2 floor heating, also sold as Jaga, Hora and others: temperature and set temperature of each room, day, night or automatic, how open the valves are, and cooling.",
+  "category": "heating",
+  "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "NL",
+    "BE",
+    "PL",
+    "CZ",
+    "SE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration moehlenhoff_alpha2",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Alpha 2 base",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

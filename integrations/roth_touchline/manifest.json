@@ -1,0 +1,40 @@
+{
+  "id": "roth_touchline",
+  "type": "integration",
+  "name": "Roth Touchline",
+  "version": "1.0.0",
+  "description": "Roth Touchline floor heating (the older one with a network module): temperature, set temperature and week program of each room.",
+  "category": "heating",
+  "countries": [
+    "DE",
+    "AT",
+    "CH",
+    "SE",
+    "DK",
+    "NO",
+    "FI"
+  ],
+  "license": "Apache-2.0",
+  "source": "abondoe/pytouchline",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Touchline module",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 20,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

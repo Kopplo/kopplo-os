@@ -1,15 +1,20 @@
 {
   "id": "flexit",
   "type": "integration",
-  "name": "Flexit",
+  "name": "Flexit Nordic",
   "version": "1.0.0",
-  "description": "Flexit ventilation units with the CI66 Modbus card: temperatures, fan speed, heat recovery and filter.",
+  "description": "Flexit Nordic and EcoNordic ventilation at home: mode, set temperatures, all air temperatures, fans for each mode, heat recovery, electric heater, fireplace mode and filter.",
   "category": "ventilation",
-  "countries": [],
+  "countries": [
+    "NO",
+    "SE",
+    "FI",
+    "DK"
+  ],
   "license": "Apache-2.0",
-  "source": "Home Assistant's Flexit integration (Apache-2.0)",
-  "api": 4,
-  "memory_kb": 128,
+  "source": "piotrbulinski/flexit_bacnet",
+  "api": 5,
+  "memory_kb": 192,
   "permissions": {
     "lan": true
   },
@@ -21,24 +26,18 @@
       "required": true
     },
     {
-      "key": "unit",
-      "label": "Modbus number of the device",
+      "key": "device",
+      "label": "Device number (BACnet ID)",
       "type": "number",
       "min": 0,
-      "max": 255,
-      "default": 21
-    },
-    {
-      "key": "rtu",
-      "label": "Connected through an RS485 adapter that passes on Modbus RTU",
-      "type": "bool",
-      "default": true
+      "max": 4194302,
+      "default": 2
     },
     {
       "key": "interval",
       "label": "Read every (seconds)",
       "type": "number",
-      "min": 10,
+      "min": 15,
       "max": 3600,
       "default": 30
     }
