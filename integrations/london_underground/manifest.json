@@ -1,0 +1,35 @@
+{
+  "id": "london_underground",
+  "type": "integration",
+  "name": "London Underground",
+  "version": "1.0.0",
+  "description": "The state of the lines in London: Underground, Overground, Elizabeth line and DLR. Good service, or what is wrong.",
+  "category": "travel",
+  "countries": [
+    "GB"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration london_underground",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.tfl.gov.uk"
+    ]
+  },
+  "settings": [
+    {
+      "key": "lines",
+      "label": "Lines, with commas between",
+      "type": "text",
+      "default": "victoria, jubilee"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

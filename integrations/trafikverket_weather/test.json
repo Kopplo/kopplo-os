@@ -1,0 +1,86 @@
+{
+  "settings": {
+    "key": "k",
+    "station": "Arlanda"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.trafikinfo.trafikverket.se/v2/data.json",
+      "method": "POST",
+      "body": {
+        "RESPONSE": {
+          "RESULT": [
+            {
+              "WeatherMeasurepoint": [
+                {
+                  "Id": "SE_STA_VVIS229",
+                  "Name": "Arlanda",
+                  "Observation": {
+                    "Sample": "2026-12-24T07:40:00.000+01:00",
+                    "Air": {
+                      "Temperature": {
+                        "Value": -3.0
+                      },
+                      "Dewpoint": {
+                        "Value": -4.0
+                      },
+                      "RelativeHumidity": {
+                        "Value": 94.1
+                      },
+                      "VisibleDistance": {
+                        "Value": 20000
+                      }
+                    },
+                    "Wind": [
+                      {
+                        "Height": 7,
+                        "Speed": {
+                          "Value": 1.2
+                        },
+                        "Direction": {
+                          "Value": 202
+                        }
+                      }
+                    ],
+                    "Weather": {
+                      "Precipitation": "no"
+                    },
+                    "Aggregated30minutes": {
+                      "Wind": {
+                        "SpeedMax": {
+                          "Value": 5.0
+                        }
+                      },
+                      "Precipitation": {
+                        "TotalWaterEquivalent": {
+                          "Value": 0.0
+                        }
+                      }
+                    },
+                    "Surface": {
+                      "Temperature": {
+                        "Value": -3.4
+                      },
+                      "Ice": true,
+                      "Snow": false,
+                      "Water": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "temperature": -3,
+    "road_temperature": -3.4,
+    "wind": 1.2,
+    "gust": 5,
+    "ice": true,
+    "precipitation": "None"
+  }
+}

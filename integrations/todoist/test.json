@@ -1,0 +1,56 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "token": "t"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.todoist.com/api/v1/tasks/quick",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://api.todoist.com/api/v1/tasks/filter",
+      "body": {
+        "results": [
+          {
+            "id": "1",
+            "content": "Buy a tree",
+            "due": {
+              "date": "2026-12-23",
+              "string": "23 dec"
+            }
+          },
+          {
+            "id": "2",
+            "content": "Feed the cat",
+            "due": {
+              "date": "2026-12-24"
+            }
+          }
+        ],
+        "next_cursor": null
+      }
+    }
+  ],
+  "expect": {
+    "today": 1,
+    "late": 1,
+    "list": "Buy a tree, Feed the cat"
+  },
+  "changes": [
+    {
+      "set": "add",
+      "to": "Change the filter tomorrow",
+      "sends": {
+        "method": "POST",
+        "url": "https://api.todoist.com/api/v1/tasks/quick",
+        "body": {
+          "text": "Change the filter tomorrow"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "sl_stockholm",
+  "type": "integration",
+  "name": "SL (Stockholm)",
+  "version": "1.0.0",
+  "description": "Next departures from a stop in Stockholm: metro, commuter train, tram, bus and boat, with delays.",
+  "category": "travel",
+  "countries": [
+    "SE"
+  ],
+  "license": "Apache-2.0",
+  "source": "hasl-sensor/integration",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "transport.integration.sl.se",
+      "journeyplanner.integration.sl.se"
+    ]
+  },
+  "settings": [
+    {
+      "key": "stop",
+      "label": "Stop (name or number)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lines",
+      "label": "Only these lines, with commas between",
+      "type": "text"
+    },
+    {
+      "key": "towards",
+      "label": "Only towards (a part of the name)",
+      "type": "text"
+    },
+    {
+      "key": "walk",
+      "label": "Minutes to walk to the stop",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

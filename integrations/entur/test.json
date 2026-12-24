@@ -1,0 +1,94 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "stop": "Majorstuen"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://api.entur.io/geocoder/v1/autocomplete",
+      "body": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "properties": {
+              "id": "NSR:StopPlace:58381",
+              "name": "Majorstuen",
+              "label": "Majorstuen, Oslo",
+              "layer": "venue"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.entur.io/journey-planner/v3/graphql",
+      "method": "POST",
+      "body": {
+        "data": {
+          "stopPlace": {
+            "name": "Majorstuen",
+            "estimatedCalls": [
+              {
+                "aimedDepartureTime": "2026-12-24T08:04:00+01:00",
+                "expectedDepartureTime": "2026-12-24T08:06:12+01:00",
+                "cancellation": false,
+                "quay": {
+                  "publicCode": "1"
+                },
+                "destinationDisplay": {
+                  "frontText": "Frognerseteren"
+                },
+                "serviceJourney": {
+                  "line": {
+                    "publicCode": "1"
+                  }
+                }
+              },
+              {
+                "aimedDepartureTime": "2026-12-24T08:05:00+01:00",
+                "expectedDepartureTime": "2026-12-24T08:05:00+01:00",
+                "cancellation": true,
+                "quay": {
+                  "publicCode": "2"
+                },
+                "destinationDisplay": {
+                  "frontText": "Bergkrystallen"
+                },
+                "serviceJourney": {
+                  "line": {
+                    "publicCode": "4"
+                  }
+                }
+              },
+              {
+                "aimedDepartureTime": "2026-12-24T19:00:00+01:00",
+                "expectedDepartureTime": "2026-12-24T19:00:00+01:00",
+                "cancellation": false,
+                "destinationDisplay": {
+                  "frontText": "Frognerseteren"
+                },
+                "serviceJourney": {
+                  "line": {
+                    "publicCode": "1"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "stop": "Majorstuen",
+    "next_in": 5,
+    "next_line": "1",
+    "next_delay": 2,
+    "later_2": "19:00  1  Frognerseteren"
+  }
+}

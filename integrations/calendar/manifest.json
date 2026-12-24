@@ -1,0 +1,39 @@
+{
+  "id": "calendar",
+  "type": "integration",
+  "name": "Calendar and waste collection",
+  "version": "1.0.0",
+  "description": "Any calendar with a link (ICS): Google, iCloud, Outlook, the waste collection of your town, school or club. What is on now, today and tomorrow, and the days until each word you choose.",
+  "category": "calendar",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration remote_calendar",
+  "memory_kb": 1024,
+  "api": 7,
+  "permissions": {
+    "own": [
+      "url"
+    ]
+  },
+  "settings": [
+    {
+      "key": "url",
+      "label": "Link to the calendar (ICS)",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "words",
+      "label": "Count the days until these, with commas between",
+      "type": "text"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 900,
+      "max": 86400,
+      "default": 3600
+    }
+  ]
+}

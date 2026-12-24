@@ -18,6 +18,12 @@ static constexpr int HOOK_EVERY = 1000;                // instructions between t
 Script::Script(Core &core, const Package &pkg, std::map<std::string, Value> settings, uint32_t generation)
     : core_(core), manifest_(pkg.manifest), code_(pkg.code), settings_(std::move(settings)), generation_(generation) {
   usage_.memory_limit = manifest_.memory_kb * 1024;
+  // An address that the owner wrote may be contacted, nothing else on the internet.
+  for (auto &k : manifest_.permissions.own) {
+    auto it = settings_.find(k);
+    const std::string host = it == settings_.end() ? "" : host_of(it->second.text);
+    if (!host.empty()) manifest_.permissions.hosts.push_back(host);
+  }
 }
 
 Script::~Script() {

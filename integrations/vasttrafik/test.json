@@ -1,0 +1,80 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "id": "i",
+    "secret": "s",
+    "stop": "Brunnsparken"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://ext-api.vasttrafik.se/token",
+      "method": "POST",
+      "body": {
+        "access_token": "t",
+        "expires_in": 86400,
+        "token_type": "Bearer"
+      }
+    },
+    {
+      "url": "https://ext-api.vasttrafik.se/pr/v4/locations/by-text",
+      "body": {
+        "results": [
+          {
+            "gid": "9021014001760000",
+            "name": "Brunnsparken, Göteborg",
+            "locationType": "stoparea"
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://ext-api.vasttrafik.se/pr/v4/stop-areas/9021014001760000/departures",
+      "body": {
+        "results": [
+          {
+            "serviceJourney": {
+              "gid": "1",
+              "direction": "Angered",
+              "line": {
+                "shortName": "4",
+                "transportMode": "tram"
+              }
+            },
+            "stopPoint": {
+              "name": "Brunnsparken",
+              "platform": "B"
+            },
+            "plannedTime": "2026-12-24T08:03:00.0000000+01:00",
+            "estimatedTime": "2026-12-24T08:05:00.0000000+01:00",
+            "estimatedOtherwisePlannedTime": "2026-12-24T08:05:00.0000000+01:00",
+            "isCancelled": false
+          },
+          {
+            "serviceJourney": {
+              "direction": "Angered",
+              "line": {
+                "shortName": "4"
+              }
+            },
+            "stopPoint": {
+              "name": "Brunnsparken",
+              "platform": "B"
+            },
+            "plannedTime": "2026-12-24T19:00:00.0000000+01:00",
+            "isCancelled": false
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "stop": "Brunnsparken, Göteborg",
+    "next_in": 4,
+    "next_line": "4",
+    "next_to": "Angered",
+    "next_platform": "B",
+    "next_delay": 2
+  }
+}

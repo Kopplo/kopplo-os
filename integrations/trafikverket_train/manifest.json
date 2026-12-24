@@ -1,0 +1,55 @@
+{
+  "id": "trafikverket_train",
+  "type": "integration",
+  "name": "Trafikverket trains",
+  "version": "1.0.0",
+  "description": "The next trains between two stations in Sweden: departure, delay, track, cancelled or not, and what Trafikverket says about it.",
+  "category": "travel",
+  "countries": [
+    "SE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration trafikverket_train",
+  "memory_kb": 384,
+  "permissions": {
+    "hosts": [
+      "api.trafikinfo.trafikverket.se"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "from",
+      "label": "From station",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "to",
+      "label": "To station",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "walk",
+      "label": "Minutes to get to the station",
+      "type": "number",
+      "min": 0,
+      "max": 180,
+      "default": 0
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 120
+    }
+  ]
+}

@@ -472,6 +472,7 @@ function packageCard(p) {
 async function install(file, extra, done) {
   const p = await api('POST', '/packages/inspect', file), can = [];
   for (const x of p.hosts || []) can.push(t('Contact {0}', x));
+  if (p.own?.length) can.push(t('Contact the address you write yourself'));
   if (p.lan) can.push(t('Talk to devices on your home network'));
   if (p.bluetooth) can.push(t('Listen to Bluetooth sensors nearby'));
   for (const x of p.read || []) can.push(x === '*' ? t('Read all values on the hub') : t('Read {0}', x));
@@ -572,7 +573,7 @@ async function foundCard() {
 // Newer versions, as on Home Assistant's page for updates: one, all, or not this one.
 function right(x) {
   const [kind, what] = [x.split(':')[0], x.slice(x.indexOf(':') + 1)];
-  return kind === 'lan' ? t('Talk to devices on your home network') : kind === 'bluetooth' ? t('Listen to Bluetooth sensors nearby') : kind === 'host' ? t('Contact {0}', what) : kind === 'read' ? (what === '*' ? t('Read all values on the hub') : t('Read {0}', what)) : what === '*' ? t('Control everything on the hub') : t('Control {0}', what);
+  return kind === 'lan' ? t('Talk to devices on your home network') : kind === 'bluetooth' ? t('Listen to Bluetooth sensors nearby') : kind === 'host' ? t('Contact {0}', what) : kind === 'own' ? t('Contact the address you write yourself') : kind === 'read' ? (what === '*' ? t('Read all values on the hub') : t('Read {0}', what)) : what === '*' ? t('Control everything on the hub') : t('Control {0}', what);
 }
 async function updatesCard(box) {
   let d;

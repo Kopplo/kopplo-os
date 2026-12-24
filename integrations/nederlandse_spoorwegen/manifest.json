@@ -1,0 +1,55 @@
+{
+  "id": "nederlandse_spoorwegen",
+  "type": "integration",
+  "name": "NS (Dutch railways)",
+  "version": "1.0.0",
+  "description": "The next trains between two stations in the Netherlands: departure, delay, track, changes, arrival and cancelled or not.",
+  "category": "travel",
+  "countries": [
+    "NL"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration nederlandse_spoorwegen",
+  "memory_kb": 768,
+  "permissions": {
+    "hosts": [
+      "gateway.apiportal.ns.nl"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "from",
+      "label": "From station (code)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "to",
+      "label": "To station (code)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "walk",
+      "label": "Minutes to get to the station",
+      "type": "number",
+      "min": 0,
+      "max": 180,
+      "default": 0
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 120
+    }
+  ]
+}

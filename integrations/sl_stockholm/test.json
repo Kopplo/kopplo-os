@@ -1,0 +1,123 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "stop": "Slussen",
+    "lines": "17, 18",
+    "walk": 5
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://journeyplanner.integration.sl.se/v2/stop-finder",
+      "body": {
+        "locations": [
+          {
+            "id": "9091001000009192",
+            "name": "Stockholm, Slussen",
+            "disassembledName": "Slussen",
+            "type": "stop",
+            "matchQuality": 1000
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://transport.integration.sl.se/v1/sites/9192/departures",
+      "body": {
+        "departures": [
+          {
+            "destination": "Åkeshov",
+            "direction_code": 1,
+            "state": "EXPECTED",
+            "display": "2 min",
+            "scheduled": "2026-12-24T08:02:00",
+            "expected": "2026-12-24T08:02:30",
+            "stop_area": {
+              "id": 1011,
+              "name": "Slussen",
+              "type": "METROSTN"
+            },
+            "stop_point": {
+              "id": 1,
+              "name": "Slussen",
+              "designation": "1"
+            },
+            "line": {
+              "id": 17,
+              "designation": "17",
+              "transport_mode": "METRO"
+            }
+          },
+          {
+            "destination": "Skarpnäck",
+            "state": "EXPECTED",
+            "scheduled": "2026-12-24T08:08:00",
+            "expected": "2026-12-24T08:10:00",
+            "stop_area": {
+              "name": "Slussen"
+            },
+            "stop_point": {
+              "designation": "2"
+            },
+            "line": {
+              "designation": "17",
+              "transport_mode": "METRO"
+            }
+          },
+          {
+            "destination": "Farsta strand",
+            "state": "EXPECTED",
+            "scheduled": "2026-12-24T08:14:00",
+            "expected": "2026-12-24T08:14:00",
+            "stop_area": {
+              "name": "Slussen"
+            },
+            "stop_point": {
+              "designation": "2"
+            },
+            "line": {
+              "designation": "18",
+              "transport_mode": "METRO"
+            }
+          },
+          {
+            "destination": "Ropsten",
+            "state": "EXPECTED",
+            "scheduled": "2026-12-24T08:09:00",
+            "expected": "2026-12-24T08:09:00",
+            "line": {
+              "designation": "13"
+            }
+          },
+          {
+            "destination": "Åkeshov",
+            "state": "EXPECTED",
+            "scheduled": "2026-12-24T19:00:00",
+            "expected": "2026-12-24T19:00:00",
+            "stop_area": {
+              "name": "Slussen"
+            },
+            "stop_point": {
+              "designation": "1"
+            },
+            "line": {
+              "designation": "17"
+            }
+          }
+        ],
+        "stop_deviations": []
+      }
+    }
+  ],
+  "expect": {
+    "next_in": 9,
+    "next_at": "08:10",
+    "next_line": "17",
+    "next_to": "Skarpnäck",
+    "next_delay": 2,
+    "next_platform": "2",
+    "later_2": "08:14  18  Farsta strand",
+    "stop": "Slussen"
+  }
+}

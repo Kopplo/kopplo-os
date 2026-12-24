@@ -32,6 +32,7 @@ struct SettingDef {
 
 struct Permissions {
   std::vector<std::string> hosts;                      // exact names, e.g. "api.open-meteo.com"
+  std::vector<std::string> own;                        // settings whose address the owner writes, e.g. the link to a calendar
   bool lan{false};                                     // may talk to addresses on the home network
   bool bluetooth{false};                               // may listen to Bluetooth sensors nearby
   std::vector<std::string> read, control;              // other packages' entities: "nibe.*", "*", "x.y"
@@ -67,7 +68,10 @@ bool from_hex(const std::string &s, std::string &out);
 int compare_versions(const std::string &a, const std::string &b);
 // "*", "nibe.*" or an exact id
 bool matches(const std::vector<std::string> &patterns, const std::string &id);
-// What `now` allows and `before` did not: "host:x.com", "lan", "read:x.*", "control:x.y"
+// The host in "https://host:port/...", or "".
+std::string host_of(const std::string &url);
+
+// What `now` allows and `before` did not: "host:x.com", "own:setting", "lan", "read:x.*", "control:x.y"
 std::vector<std::string> more_than(const Permissions &now, const Permissions &before);
 void read_permissions(JsonVariantConst p, Permissions &out);
 // Is this package allowed to open this address?

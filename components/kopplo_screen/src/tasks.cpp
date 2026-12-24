@@ -124,6 +124,7 @@ void Screen::install_(const std::string &id) {
         std::string s = std::string(d["description"] | "") + "\n\n" + t_("It will be able to:") + "\n", can;
         auto line = [&can](const std::string &x) { can += "•  " + x + "\n"; };
         for (JsonVariantConst x : d["hosts"].as<JsonArrayConst>()) line(fill(t_("Contact {0}"), x | ""));
+        if (d["own"].size()) line(t_("Contact the address you write yourself"));
         if (d["lan"]) line(t_("Talk to devices on your home network"));
         if (d["bluetooth"]) line(t_("Listen to Bluetooth sensors nearby"));
         for (JsonVariantConst x : d["read"].as<JsonArrayConst>()) line(x == "*" ? t_("Read all values on the hub") : fill(t_("Read {0}"), x | ""));
@@ -149,7 +150,7 @@ void Screen::update_(const std::vector<ScreenUpdate> &list) {
     for (const std::string &x : u.more) {
       size_t at = x.find(':');
       std::string kind = x.substr(0, at), what = at == std::string::npos ? "" : x.substr(at + 1);
-      more += "•  " + (kind == "lan" ? t_("Talk to devices on your home network") : kind == "bluetooth" ? t_("Listen to Bluetooth sensors nearby") : kind == "host" ? fill(t_("Contact {0}"), what)
+      more += "•  " + (kind == "lan" ? t_("Talk to devices on your home network") : kind == "bluetooth" ? t_("Listen to Bluetooth sensors nearby") : kind == "host" ? fill(t_("Contact {0}"), what) : kind == "own" ? t_("Contact the address you write yourself")
             : kind == "read" ? (what == "*" ? t_("Read all values on the hub") : fill(t_("Read {0}"), what)) : what == "*" ? t_("Control everything on the hub") : fill(t_("Control {0}"), what)) + "\n";
     }
   }

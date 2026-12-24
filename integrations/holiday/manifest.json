@@ -1,0 +1,31 @@
+{
+  "id": "holiday",
+  "type": "integration",
+  "name": "Public holidays",
+  "version": "1.0.0",
+  "description": "Is today a holiday? The public holidays of over a hundred countries: today, tomorrow, the next one and the days until it.",
+  "category": "calendar",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration holiday",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "date.nager.at"
+    ]
+  },
+  "settings": [
+    {
+      "key": "country",
+      "label": "Country",
+      "type": "text",
+      "suggest": "country",
+      "required": true
+    },
+    {
+      "key": "region",
+      "label": "Region, such as DE-BY (when it matters)",
+      "type": "text"
+    }
+  ]
+}

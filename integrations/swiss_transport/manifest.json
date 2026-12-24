@@ -1,0 +1,53 @@
+{
+  "id": "swiss_transport",
+  "type": "integration",
+  "name": "Swiss public transport",
+  "version": "1.0.0",
+  "description": "Next departures from any stop or station in Switzerland: train, bus, tram and boat, with delays.",
+  "category": "travel",
+  "countries": [
+    "CH"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration swiss_public_transport",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "transport.opendata.ch"
+    ]
+  },
+  "settings": [
+    {
+      "key": "stop",
+      "label": "Stop",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lines",
+      "label": "Only these lines, with commas between",
+      "type": "text"
+    },
+    {
+      "key": "towards",
+      "label": "Only towards (a part of the name)",
+      "type": "text"
+    },
+    {
+      "key": "walk",
+      "label": "Minutes to walk to the stop",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "rejseplanen",
+  "type": "integration",
+  "name": "Rejseplanen (Denmark)",
+  "version": "1.0.0",
+  "description": "Next departures from any stop or station in Denmark: train, bus, metro, light rail and ferry, with delays.",
+  "category": "travel",
+  "countries": [
+    "DK"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration rejseplanen",
+  "memory_kb": 512,
+  "permissions": {
+    "hosts": [
+      "www.rejseplanen.dk"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "Access ID",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "stop",
+      "label": "Stop (name or number)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lines",
+      "label": "Only these lines, with commas between",
+      "type": "text"
+    },
+    {
+      "key": "towards",
+      "label": "Only towards (a part of the name)",
+      "type": "text"
+    },
+    {
+      "key": "walk",
+      "label": "Minutes to walk to the stop",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

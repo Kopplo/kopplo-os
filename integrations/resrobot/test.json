@@ -1,0 +1,82 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "key": "k",
+    "stop": "Lund Central",
+    "interval": 60
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.resrobot.se/v2.1/location.name",
+      "body": {
+        "stopLocationOrCoordLocation": [
+          {
+            "StopLocation": {
+              "id": "A=1@O=X@",
+              "extId": "740000120",
+              "name": "Lund Centralstation",
+              "weight": 32767
+            }
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.resrobot.se/v2.1/departureBoard?id=740000120",
+      "body": {
+        "Departure": [
+          {
+            "name": "Öresundståg 1040",
+            "type": "ST",
+            "stop": "Lund Centralstation",
+            "time": "08:12:00",
+            "date": "2026-12-24",
+            "rtTime": "08:15:00",
+            "rtDate": "2026-12-24",
+            "rtTrack": "1",
+            "track": "2",
+            "direction": "Helsingør",
+            "ProductAtStop": {
+              "name": "Öresundståg 1040",
+              "num": "1040",
+              "line": "1040",
+              "displayNumber": "1040",
+              "catOut": "JLT"
+            }
+          },
+          {
+            "name": "Buss 4",
+            "time": "08:20:00",
+            "date": "2026-12-24",
+            "direction": "Norra Fäladen",
+            "ProductAtStop": {
+              "num": "4",
+              "line": "4",
+              "displayNumber": "4"
+            }
+          },
+          {
+            "name": "Buss 4",
+            "time": "19:00:00",
+            "date": "2026-12-24",
+            "direction": "Norra Fäladen",
+            "ProductAtStop": {
+              "displayNumber": "4"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "stop": "Lund Centralstation",
+    "next_in": 14,
+    "next_at": "08:15",
+    "next_delay": 3,
+    "next_platform": "1",
+    "next_to": "Helsingør",
+    "later_2": "08:20  4  Norra Fäladen"
+  }
+}

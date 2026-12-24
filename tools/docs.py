@@ -200,6 +200,7 @@ def website(out, all, values):
     for p in all:
         rights, up = p.get("permissions", {}), "../../"
         may = [f"contact {', '.join(rights['hosts'])}"] if rights.get("hosts") else []
+        if rights.get("own"): may.append("contact the address you write yourself")
         if rights.get("lan"): may.append("contact devices on the home network")
         if rights.get("bluetooth"): may.append("listen to Bluetooth sensors nearby")
         if rights.get("read"): may.append("read values of other packages")

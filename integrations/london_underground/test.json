@@ -1,0 +1,43 @@
+{
+  "settings": {
+    "lines": "Victoria, Hammersmith & City"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.tfl.gov.uk/Line/victoria,hammersmith-city/Status",
+      "body": [
+        {
+          "id": "victoria",
+          "name": "Victoria",
+          "modeName": "tube",
+          "lineStatuses": [
+            {
+              "id": 0,
+              "statusSeverity": 10,
+              "statusSeverityDescription": "Good Service"
+            }
+          ]
+        },
+        {
+          "id": "hammersmith-city",
+          "name": "Hammersmith & City",
+          "modeName": "tube",
+          "lineStatuses": [
+            {
+              "id": 0,
+              "statusSeverity": 9,
+              "statusSeverityDescription": "Minor Delays",
+              "reason": "Minor delays due to train cancellations."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "victoria": "Good Service",
+    "hammersmith_city": "Minor Delays",
+    "trouble": true
+  }
+}

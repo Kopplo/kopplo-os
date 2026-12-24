@@ -1,0 +1,33 @@
+{
+  "id": "todoist",
+  "type": "integration",
+  "name": "Todoist",
+  "version": "1.0.0",
+  "description": "Your tasks in Todoist: how many for today and how many too late, the next one, and a way to add a task from an automation.",
+  "category": "calendar",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration todoist",
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.todoist.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "token",
+      "label": "API token",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

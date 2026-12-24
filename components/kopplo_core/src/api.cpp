@@ -493,6 +493,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     auto have = core_.packages().find(p.manifest.id);
     if (have != core_.packages().end()) d["installed"] = have->second.manifest.version;
     for (auto &h : p.manifest.permissions.hosts) d["hosts"].add(h);
+    for (auto &k : p.manifest.permissions.own) d["own"].add(k);
     for (auto &h : p.manifest.permissions.read) d["read"].add(h);
     for (auto &h : p.manifest.permissions.control) d["control"].add(h);
     out.body.clear();

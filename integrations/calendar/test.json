@@ -1,0 +1,27 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "url": "https://calendar.example.com/a.ics",
+    "words": "Paper, Birthday",
+    "interval": 3600
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://calendar.example.com/a.ics",
+      "body": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:1\r\nDTSTART;VALUE=DATE:20261228\r\nDTEND;VALUE=DATE:20261229\r\nSUMMARY:Paper and\r\n  cardboard\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:2\r\nDTSTART;TZID=Europe/Stockholm:20260903T073000\r\nDTEND;TZID=Europe/Stockholm:20260903T090000\r\nRRULE:FREQ=WEEKLY;BYDAY=TH\r\nSUMMARY:Swimming\\, school\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:3\r\nDTSTART:20261225T120000Z\r\nDTEND:20261225T150000Z\r\nSUMMARY:Lunch at grandma's\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:4\r\nDTSTART;VALUE=DATE:20101230\r\nRRULE:FREQ=YEARLY\r\nSUMMARY:Birthday\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    }
+  ],
+  "expect": {
+    "on": true,
+    "now": "Swimming, school",
+    "today": "07:30 Swimming, school",
+    "tomorrow": "13:00 Lunch at grandma's",
+    "next": "Lunch at grandma's",
+    "next_in": 1739,
+    "word_1": 4,
+    "word_2": 6,
+    "word_1_tomorrow": false
+  }
+}

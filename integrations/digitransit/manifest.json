@@ -1,0 +1,70 @@
+{
+  "id": "digitransit",
+  "type": "integration",
+  "name": "Digitransit (Finland, HSL)",
+  "version": "1.0.0",
+  "description": "Next departures from a stop in Helsinki or elsewhere in Finland: bus, tram, metro, train and ferry, with delays.",
+  "category": "travel",
+  "countries": [
+    "FI"
+  ],
+  "license": "Apache-2.0",
+  "source": "",
+  "memory_kb": 384,
+  "permissions": {
+    "hosts": [
+      "api.digitransit.fi"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "area",
+      "label": "Area",
+      "type": "select",
+      "options": [
+        "Helsinki region",
+        "Other cities (Waltti)",
+        "All of Finland"
+      ],
+      "default": "Helsinki region"
+    },
+    {
+      "key": "stop",
+      "label": "Stop (name or code)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lines",
+      "label": "Only these lines, with commas between",
+      "type": "text"
+    },
+    {
+      "key": "towards",
+      "label": "Only towards (a part of the name)",
+      "type": "text"
+    },
+    {
+      "key": "walk",
+      "label": "Minutes to walk to the stop",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

@@ -53,6 +53,7 @@ bool matches(const std::vector<std::string> &patterns, const std::string &id) {
 std::vector<std::string> more_than(const Permissions &now, const Permissions &before) {
   std::vector<std::string> more;
   for (auto &h : now.hosts) if (std::find(before.hosts.begin(), before.hosts.end(), h) == before.hosts.end()) more.push_back("host:" + h);
+  for (auto &k : now.own) if (std::find(before.own.begin(), before.own.end(), k) == before.own.end()) more.push_back("own:" + k);
   if (now.lan && !before.lan) more.push_back("lan");
   if (now.bluetooth && !before.bluetooth) more.push_back("bluetooth");
   for (auto &x : now.read) if (!matches(before.read, x) && !matches(before.control, x)) more.push_back("read:" + x);
@@ -62,10 +63,20 @@ std::vector<std::string> more_than(const Permissions &now, const Permissions &be
 void read_permissions(JsonVariantConst p, Permissions &out) {
   auto list = [](JsonVariantConst from, std::vector<std::string> &to) { for (JsonVariantConst x : from.as<JsonArrayConst>()) if (to.size() < 30) to.push_back(x | ""); };
   list(p["hosts"], out.hosts);
+  list(p["own"], out.own);
   list(p["read"], out.read);
   list(p["control"], out.control);
   out.lan = p["lan"] | false;
   out.bluetooth = p["bluetooth"] | false;
+}
+
+std::string host_of(const std::string &url) {
+  size_t start = url.find("://");
+  if (start == std::string::npos) return "";
+  start += 3;
+  std::string host = url.substr(start, url.find_first_of(":/?#", start) - start);
+  std::transform(host.begin(), host.end(), host.begin(), [](unsigned char c) { return tolower(c); });
+  return host;
 }
 
 // Strict on purpose: anything unusual (user@host, IPv6, escapes, odd characters) is refused, so this
@@ -161,6 +172,7 @@ static bool parse_manifest(JsonObjectConst j, Manifest &m, std::string &err) {
 
   JsonVariantConst p = j["permissions"];
   if (!read_strings(p["hosts"], m.permissions.hosts, 10, "hosts", err)) return false;
+  if (!read_strings(p["own"], m.permissions.own, 3, "own", err)) return false;
   if (!read_strings(p["read"], m.permissions.read, 30, "read", err)) return false;
   if (!read_strings(p["control"], m.permissions.control, 30, "control", err)) return false;
   m.permissions.lan = p["lan"] | false;
@@ -194,6 +206,9 @@ static bool parse_manifest(JsonObjectConst j, Manifest &m, std::string &err) {
     d.fallback = to_value(s["default"]);
     if (d.fallback.available() && !check_setting(d, d.fallback, err)) return false;
     m.settings.push_back(std::move(d));
+  }
+  for (auto &k : m.permissions.own) {
+    if (std::none_of(m.settings.begin(), m.settings.end(), [&](const SettingDef &d) { return d.key == k && (d.type == "text" || d.type == "secret"); })) { err = "own: no text setting '" + k + "'"; return false; }
   }
   return true;
 }

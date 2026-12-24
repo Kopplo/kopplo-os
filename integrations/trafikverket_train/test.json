@@ -1,0 +1,82 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "key": "k",
+    "from": "Lund C",
+    "to": "Malmö C"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.trafikinfo.trafikverket.se/v2/data.json",
+      "method": "POST",
+      "body": {
+        "RESPONSE": {
+          "RESULT": [
+            {
+              "TrainAnnouncement": [
+                {
+                  "AdvertisedTimeAtLocation": "2026-12-24T08:05:00.000+01:00",
+                  "Canceled": true,
+                  "Deviation": [
+                    {
+                      "Code": "ANA027",
+                      "Description": "Inställt"
+                    }
+                  ],
+                  "ProductInformation": [
+                    {
+                      "Code": "PNA054",
+                      "Description": "Pågatågen"
+                    }
+                  ],
+                  "TrackAtLocation": "4",
+                  "AdvertisedTrainIdent": "1711"
+                },
+                {
+                  "AdvertisedTimeAtLocation": "2026-12-24T08:10:00.000+01:00",
+                  "EstimatedTimeAtLocation": "2026-12-24T08:16:00.000+01:00",
+                  "Canceled": false,
+                  "ProductInformation": [
+                    {
+                      "Code": "PNA042",
+                      "Description": "Öresundståg"
+                    }
+                  ],
+                  "TrackAtLocation": "1",
+                  "AdvertisedTrainIdent": "1029"
+                },
+                {
+                  "AdvertisedTimeAtLocation": "2026-12-24T19:00:00.000+01:00",
+                  "Canceled": false,
+                  "ProductInformation": [
+                    {
+                      "Description": "Öresundståg"
+                    }
+                  ],
+                  "TrackAtLocation": "1",
+                  "AdvertisedTrainIdent": "1099"
+                }
+              ],
+              "TrainStation": [
+                {
+                  "AdvertisedLocationName": "Lund C",
+                  "LocationSignature": "Lu"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "next_in": 15,
+    "next_delay": 6,
+    "next_line": "Öresundståg 1029",
+    "next_platform": "1",
+    "cancelled": true,
+    "note": "Inställt"
+  }
+}

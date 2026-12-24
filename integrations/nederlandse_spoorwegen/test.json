@@ -1,0 +1,1053 @@
+{
+  "now": 1757945700,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "key": "k",
+    "from": "ASD",
+    "to": "RTD"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://gateway.apiportal.ns.nl/reisinformatie-api/api/v3/trips?fromStation=ASD&toStation=RTD",
+      "body": {
+        "trips": [
+          {
+            "transfers": 3,
+            "status": "NORMAL",
+            "legs": [
+              {
+                "name": "IC 3059",
+                "cancelled": false,
+                "origin": {
+                  "name": "Amsterdam Centraal",
+                  "lng": 4.90027761459351,
+                  "lat": 52.3788871765137,
+                  "countryCode": "NL",
+                  "uicCode": "8400058",
+                  "uicCdCode": "118400058",
+                  "stationCode": "ASD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T16:24:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T16:25:00+0200",
+                  "plannedTrack": "4b",
+                  "actualTrack": "4b",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "Utrecht Centraal",
+                  "lng": 5.11027765274048,
+                  "lat": 52.0888900756836,
+                  "countryCode": "NL",
+                  "uicCode": "8400621",
+                  "uicCdCode": "118400621",
+                  "stationCode": "UT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T16:51:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T16:51:00+0200",
+                  "plannedTrack": "19",
+                  "actualTrack": "19",
+                  "exitSide": "LEFT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "3059",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Nijmegen",
+                        "shortValue": "richting Nijmegen",
+                        "accessibilityValue": "richting Nijmegen",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "1 tussenstop",
+                        "shortValue": "1 tussenstop",
+                        "accessibilityValue": "1 tussenstop",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              },
+              {
+                "name": "IC 3559",
+                "cancelled": false,
+                "origin": {
+                  "name": "Utrecht Centraal",
+                  "lng": 5.11027765274048,
+                  "lat": 52.0888900756836,
+                  "countryCode": "NL",
+                  "uicCode": "8400621",
+                  "uicCdCode": "118400621",
+                  "stationCode": "UT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T16:54:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T16:54:00+0200",
+                  "plannedTrack": "18",
+                  "actualTrack": "18",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "'s-Hertogenbosch",
+                  "lng": 5.29362,
+                  "lat": 51.69048,
+                  "countryCode": "NL",
+                  "uicCode": "8400319",
+                  "uicCdCode": "118400319",
+                  "stationCode": "HT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T17:22:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T17:22:00+0200",
+                  "plannedTrack": "6",
+                  "actualTrack": "6",
+                  "exitSide": "RIGHT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "3559",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Venlo",
+                        "shortValue": "richting Venlo",
+                        "accessibilityValue": "richting Venlo",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "Geen tussenstops",
+                        "shortValue": "Geen tussenstops",
+                        "accessibilityValue": "Geen tussenstops",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              },
+              {
+                "name": "IC 2760",
+                "cancelled": false,
+                "origin": {
+                  "name": "'s-Hertogenbosch",
+                  "lng": 5.29362,
+                  "lat": 51.69048,
+                  "countryCode": "NL",
+                  "uicCode": "8400319",
+                  "uicCdCode": "118400319",
+                  "stationCode": "HT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T17:30:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T17:30:00+0200",
+                  "plannedTrack": "3",
+                  "actualTrack": "3",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "Utrecht Centraal",
+                  "lng": 5.11027765274048,
+                  "lat": 52.0888900756836,
+                  "countryCode": "NL",
+                  "uicCode": "8400621",
+                  "uicCdCode": "118400621",
+                  "stationCode": "UT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T17:57:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T17:57:00+0200",
+                  "plannedTrack": "7",
+                  "actualTrack": "7",
+                  "exitSide": "RIGHT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "2760",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Alkmaar",
+                        "shortValue": "richting Alkmaar",
+                        "accessibilityValue": "richting Alkmaar",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "Geen tussenstops",
+                        "shortValue": "Geen tussenstops",
+                        "accessibilityValue": "Geen tussenstops",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              },
+              {
+                "name": "IC 2860",
+                "cancelled": false,
+                "origin": {
+                  "name": "Utrecht Centraal",
+                  "lng": 5.11027765274048,
+                  "lat": 52.0888900756836,
+                  "countryCode": "NL",
+                  "uicCode": "8400621",
+                  "uicCdCode": "118400621",
+                  "stationCode": "UT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T18:03:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T18:03:00+0200",
+                  "plannedTrack": "12",
+                  "actualTrack": "12",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "Rotterdam Centraal",
+                  "lng": 4.46888875961304,
+                  "lat": 51.9249992370605,
+                  "countryCode": "NL",
+                  "uicCode": "8400530",
+                  "uicCdCode": "118400530",
+                  "stationCode": "RTD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T18:40:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T18:40:00+0200",
+                  "plannedTrack": "14",
+                  "actualTrack": "14",
+                  "exitSide": "RIGHT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "2860",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Rotterdam Centraal",
+                        "shortValue": "richting Rotterdam Centraal",
+                        "accessibilityValue": "richting Rotterdam Centraal",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "2 tussenstops",
+                        "shortValue": "2 tussenstops",
+                        "accessibilityValue": "2 tussenstops",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "transfers": 2,
+            "status": "NORMAL",
+            "legs": [
+              {
+                "name": "IC 2761",
+                "cancelled": false,
+                "origin": {
+                  "name": "Amsterdam Centraal",
+                  "lng": 4.90027761459351,
+                  "lat": 52.3788871765137,
+                  "countryCode": "NL",
+                  "uicCode": "8400058",
+                  "uicCdCode": "118400058",
+                  "stationCode": "ASD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T16:34:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T16:35:00+0200",
+                  "plannedTrack": "4",
+                  "actualTrack": "4",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "'s-Hertogenbosch",
+                  "lng": 5.29362,
+                  "lat": 51.69048,
+                  "countryCode": "NL",
+                  "uicCode": "8400319",
+                  "uicCdCode": "118400319",
+                  "stationCode": "HT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T17:31:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T17:31:00+0200",
+                  "plannedTrack": "6",
+                  "actualTrack": "6",
+                  "exitSide": "RIGHT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "2761",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Maastricht",
+                        "shortValue": "richting Maastricht",
+                        "accessibilityValue": "richting Maastricht",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "2 tussenstops",
+                        "shortValue": "2 tussenstops",
+                        "accessibilityValue": "2 tussenstops",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              },
+              {
+                "name": "IC 3661",
+                "cancelled": false,
+                "origin": {
+                  "name": "'s-Hertogenbosch",
+                  "lng": 5.29362,
+                  "lat": 51.69048,
+                  "countryCode": "NL",
+                  "uicCode": "8400319",
+                  "uicCdCode": "118400319",
+                  "stationCode": "HT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T17:41:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T17:41:00+0200",
+                  "plannedTrack": "7",
+                  "actualTrack": "7",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "Breda",
+                  "lng": 4.78000020980835,
+                  "lat": 51.5955543518066,
+                  "countryCode": "NL",
+                  "uicCode": "8400131",
+                  "uicCdCode": "118400131",
+                  "stationCode": "BD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T18:10:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T18:10:00+0200",
+                  "plannedTrack": "8",
+                  "actualTrack": "8",
+                  "exitSide": "LEFT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "3661",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Roosendaal",
+                        "shortValue": "richting Roosendaal",
+                        "accessibilityValue": "richting Roosendaal",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "1 tussenstop",
+                        "shortValue": "1 tussenstop",
+                        "accessibilityValue": "1 tussenstop",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              },
+              {
+                "name": "ICD 1871",
+                "cancelled": false,
+                "origin": {
+                  "name": "Breda",
+                  "lng": 4.78000020980835,
+                  "lat": 51.5955543518066,
+                  "countryCode": "NL",
+                  "uicCode": "8400131",
+                  "uicCdCode": "118400131",
+                  "stationCode": "BD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T18:14:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T18:14:00+0200",
+                  "plannedTrack": "7",
+                  "actualTrack": "7",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "Rotterdam Centraal",
+                  "lng": 4.46888875961304,
+                  "lat": 51.9249992370605,
+                  "countryCode": "NL",
+                  "uicCode": "8400530",
+                  "uicCdCode": "118400530",
+                  "stationCode": "RTD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T18:37:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T18:37:00+0200",
+                  "plannedTrack": "12",
+                  "actualTrack": "12",
+                  "exitSide": "LEFT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "1871",
+                  "categoryCode": "ICD",
+                  "shortCategoryName": "ICD",
+                  "longCategoryName": "Intercity direct",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity direct",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity direct",
+                        "shortValue": "NS Intercity direct",
+                        "accessibilityValue": "NS Intercity direct",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Amersfoort Schothorst via Schiphol Airport",
+                        "shortValue": "richting Amersfoort Schothorst via Schiphol Airport",
+                        "accessibilityValue": "richting Amersfoort Schothorst via Schiphol Airport",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "Geen tussenstops",
+                        "shortValue": "Geen tussenstops",
+                        "accessibilityValue": "Geen tussenstops",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "transfers": 2,
+            "status": "NORMAL",
+            "legs": [
+              {
+                "name": "IC 2761",
+                "cancelled": false,
+                "origin": {
+                  "name": "Amsterdam Centraal",
+                  "lng": 4.90027761459351,
+                  "lat": 52.3788871765137,
+                  "countryCode": "NL",
+                  "uicCode": "8400058",
+                  "uicCdCode": "118400058",
+                  "stationCode": "ASD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T16:34:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T16:35:00+0200",
+                  "plannedTrack": "4",
+                  "actualTrack": "4",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "'s-Hertogenbosch",
+                  "lng": 5.29362,
+                  "lat": 51.69048,
+                  "countryCode": "NL",
+                  "uicCode": "8400319",
+                  "uicCdCode": "118400319",
+                  "stationCode": "HT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T17:31:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T17:31:00+0200",
+                  "plannedTrack": "6",
+                  "actualTrack": "6",
+                  "exitSide": "RIGHT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "2761",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Maastricht",
+                        "shortValue": "richting Maastricht",
+                        "accessibilityValue": "richting Maastricht",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "2 tussenstops",
+                        "shortValue": "2 tussenstops",
+                        "accessibilityValue": "2 tussenstops",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              },
+              {
+                "name": "IC 3661",
+                "cancelled": false,
+                "origin": {
+                  "name": "'s-Hertogenbosch",
+                  "lng": 5.29362,
+                  "lat": 51.69048,
+                  "countryCode": "NL",
+                  "uicCode": "8400319",
+                  "uicCdCode": "118400319",
+                  "stationCode": "HT",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T17:41:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T17:41:00+0200",
+                  "plannedTrack": "7",
+                  "actualTrack": "7",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "Breda",
+                  "lng": 4.78000020980835,
+                  "lat": 51.5955543518066,
+                  "countryCode": "NL",
+                  "uicCode": "8400131",
+                  "uicCdCode": "118400131",
+                  "stationCode": "BD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T18:10:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T18:10:00+0200",
+                  "plannedTrack": "8",
+                  "actualTrack": "8",
+                  "exitSide": "LEFT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "3661",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Roosendaal",
+                        "shortValue": "richting Roosendaal",
+                        "accessibilityValue": "richting Roosendaal",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "1 tussenstop",
+                        "shortValue": "1 tussenstop",
+                        "accessibilityValue": "1 tussenstop",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              },
+              {
+                "name": "IC 1162",
+                "cancelled": false,
+                "origin": {
+                  "name": "Breda",
+                  "lng": 4.78000020980835,
+                  "lat": 51.5955543518066,
+                  "countryCode": "NL",
+                  "uicCode": "8400131",
+                  "uicCdCode": "118400131",
+                  "stationCode": "BD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T18:23:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T18:23:00+0200",
+                  "plannedTrack": "7",
+                  "actualTrack": "7",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "destination": {
+                  "name": "Rotterdam Centraal",
+                  "lng": 4.46888875961304,
+                  "lat": 51.9249992370605,
+                  "countryCode": "NL",
+                  "uicCode": "8400530",
+                  "uicCdCode": "118400530",
+                  "stationCode": "RTD",
+                  "type": "STATION",
+                  "plannedTimeZoneOffset": 120,
+                  "plannedDateTime": "2025-09-15T18:45:00+0200",
+                  "actualTimeZoneOffset": 120,
+                  "actualDateTime": "2025-09-15T18:45:00+0200",
+                  "plannedTrack": "13",
+                  "actualTrack": "13",
+                  "exitSide": "RIGHT",
+                  "checkinStatus": "NOTHING",
+                  "notes": []
+                },
+                "product": {
+                  "productType": "Product",
+                  "number": "1162",
+                  "categoryCode": "IC",
+                  "shortCategoryName": "IC",
+                  "longCategoryName": "Intercity",
+                  "operatorCode": "NS",
+                  "operatorName": "NS",
+                  "operatorAdministrativeCode": 100,
+                  "type": "TRAIN",
+                  "displayName": "NS Intercity",
+                  "nameNesProperties": {
+                    "color": "text-body"
+                  },
+                  "iconNesProperties": {
+                    "color": "text-body",
+                    "icon": "train"
+                  },
+                  "notes": [
+                    [
+                      {
+                        "value": "NS Intercity",
+                        "shortValue": "NS Intercity",
+                        "accessibilityValue": "NS Intercity",
+                        "key": "PRODUCT_NAME",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "richting Den Haag Centraal",
+                        "shortValue": "richting Den Haag Centraal",
+                        "accessibilityValue": "richting Den Haag Centraal",
+                        "key": "PRODUCT_DIRECTION",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "value": "Geen tussenstops",
+                        "shortValue": "Geen tussenstops",
+                        "accessibilityValue": "Geen tussenstops",
+                        "key": "PRODUCT_INTERMEDIATE_STOPS",
+                        "noteType": "ATTRIBUTE",
+                        "isPresentationRequired": true,
+                        "nesProperties": {
+                          "color": "text-body"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "stop": "Amsterdam Centraal",
+    "next_at": "16:25",
+    "next_platform": "4b",
+    "changes": 3
+  }
+}

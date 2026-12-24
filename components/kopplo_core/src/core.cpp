@@ -781,6 +781,7 @@ std::string Core::packages_json(const std::string &only, bool owner) const {
     if (owner && p.script && !p.script->hook().empty()) o["webhook"] = "/api/hook/" + m.id + "/" + p.script->hook();
     JsonObject perm = o["permissions"].to<JsonObject>();
     for (auto &h : m.permissions.hosts) perm["hosts"].add(h);
+    for (auto &k : m.permissions.own) perm["own"].add(k);
     perm["lan"] = m.permissions.lan;
     if (m.permissions.bluetooth) perm["bluetooth"] = true;
     for (auto &h : m.permissions.read) perm["read"].add(h);

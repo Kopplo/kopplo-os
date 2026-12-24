@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-178 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+192 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -178,6 +178,7 @@
 | [Ruuvi Gateway](../integrations/ruuvi_gateway/README.md) | At home | [Ruuvi Gateway](https://www.home-assistant.io/integrations/ruuvi_gateway/) | not yet |
 | [Sensor.Community](../integrations/luftdaten/README.md) | Internet | [Sensor.Community](https://www.home-assistant.io/integrations/luftdaten/) | not yet |
 | [SMHI](../integrations/smhi/README.md) | Internet | [SMHI](https://www.home-assistant.io/integrations/smhi/) | not yet |
+| [Trafikverket weather stations](../integrations/trafikverket_weather/README.md) | Internet | [Trafikverket Weather Station](https://www.home-assistant.io/integrations/trafikverket_weatherstation/) | not yet |
 | [Weather warnings, Norway](../integrations/met_alerts/README.md) | Internet | [Meteorologisk institutt (Met.no)](https://www.home-assistant.io/integrations/met/) | not yet |
 | [Weather warnings, USA](../integrations/nws_alerts/README.md) | Internet | [National Weather Service (NWS)](https://www.home-assistant.io/integrations/nws/) | not yet |
 | [WeatherFlow Tempest](../integrations/weatherflow_cloud/README.md) | Internet | [WeatherflowCloud](https://www.home-assistant.io/integrations/weatherflow_cloud/) | not yet |
@@ -254,6 +255,29 @@
 | [Uptime Kuma](../integrations/uptime_kuma/README.md) | At home | [Uptime Kuma](https://www.home-assistant.io/integrations/uptime_kuma/) | not yet |
 | [UptimeRobot](../integrations/uptimerobot/README.md) | Internet | [UptimeRobot](https://www.home-assistant.io/integrations/uptimerobot/) | not yet |
 | [Wake on LAN](../integrations/wake_on_lan/README.md) | At home | [Wake on LAN](https://www.home-assistant.io/integrations/wake_on_lan/) | not yet |
+
+## Calendars and lists
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Calendar and waste collection](../integrations/calendar/README.md) | At home | [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/) | not yet |
+| [Public holidays](../integrations/holiday/README.md) | Internet | [Holiday](https://www.home-assistant.io/integrations/holiday/) | not yet |
+| [Todoist](../integrations/todoist/README.md) | Internet | [Todoist](https://www.home-assistant.io/integrations/todoist/) | not yet |
+
+## Travel
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Digitransit (Finland, HSL)](../integrations/digitransit/README.md) | Internet | no counterpart | not yet |
+| [Entur (Norway)](../integrations/entur/README.md) | Internet | [Entur](https://www.home-assistant.io/integrations/entur_public_transport/) | not yet |
+| [London Underground](../integrations/london_underground/README.md) | Internet | [London Underground](https://www.home-assistant.io/integrations/london_underground/) | not yet |
+| [NS (Dutch railways)](../integrations/nederlandse_spoorwegen/README.md) | Internet | [Nederlandse Spoorwegen (NS)](https://www.home-assistant.io/integrations/nederlandse_spoorwegen/) | not yet |
+| [Rejseplanen (Denmark)](../integrations/rejseplanen/README.md) | Internet | [Rejseplanen](https://www.home-assistant.io/integrations/rejseplanen/) | not yet |
+| [ResRobot (all of Sweden)](../integrations/resrobot/README.md) | Internet | [integration](https://github.com/hasl-sensor/integration), from the community | not yet |
+| [SL (Stockholm)](../integrations/sl_stockholm/README.md) | Internet | [integration](https://github.com/hasl-sensor/integration), from the community | not yet |
+| [Swiss public transport](../integrations/swiss_transport/README.md) | Internet | [Swiss public transport](https://www.home-assistant.io/integrations/swiss_public_transport/) | not yet |
+| [Trafikverket trains](../integrations/trafikverket_train/README.md) | Internet | [Trafikverket Train](https://www.home-assistant.io/integrations/trafikverket_train/) | not yet |
+| [Västtrafik](../integrations/vasttrafik/README.md) | Internet | [Västtrafik](https://www.home-assistant.io/integrations/vasttrafik/) | not yet |
 
 ## Messages
 

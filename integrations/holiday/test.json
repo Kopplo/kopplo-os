@@ -1,0 +1,49 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "country": "SE"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2026/SE",
+      "body": [
+        {
+          "date": "2026-12-25",
+          "localName": "Juldagen",
+          "name": "Christmas Day",
+          "countryCode": "SE",
+          "global": true,
+          "counties": null
+        },
+        {
+          "date": "2026-12-26",
+          "localName": "Annandag jul",
+          "name": "St. Stephen's Day",
+          "global": true,
+          "counties": null
+        }
+      ]
+    },
+    {
+      "url": "https://date.nager.at/api/v3/PublicHolidays/2027/SE",
+      "body": [
+        {
+          "date": "2027-01-01",
+          "localName": "Nyårsdagen",
+          "name": "New Year's Day",
+          "global": true
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "today": false,
+    "tomorrow": true,
+    "workday": true,
+    "workday_tomorrow": false,
+    "next_name": "Juldagen",
+    "next_days": 1
+  }
+}

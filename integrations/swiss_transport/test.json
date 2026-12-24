@@ -1,0 +1,61 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "stop": "Zürich HB",
+    "lines": "S24"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://transport.opendata.ch/v1/stationboard",
+      "body": {
+        "station": {
+          "id": "8503000",
+          "name": "Zürich HB"
+        },
+        "stationboard": [
+          {
+            "stop": {
+              "departure": "2026-12-24T08:09:00+0100",
+              "departureTimestamp": 1798096140,
+              "delay": 3,
+              "platform": "31"
+            },
+            "category": "S",
+            "number": "24",
+            "to": "Zug"
+          },
+          {
+            "stop": {
+              "departureTimestamp": 1798096020,
+              "delay": null,
+              "platform": "4"
+            },
+            "category": "IC",
+            "number": "8",
+            "to": "Brig"
+          },
+          {
+            "stop": {
+              "departureTimestamp": 1798135200,
+              "delay": 0,
+              "platform": "31"
+            },
+            "category": "S",
+            "number": "24",
+            "to": "Zug"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "stop": "Zürich HB",
+    "next_in": 11,
+    "next_line": "S24",
+    "next_to": "Zug",
+    "next_delay": 3,
+    "next_platform": "31"
+  }
+}

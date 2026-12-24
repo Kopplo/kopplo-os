@@ -1,0 +1,62 @@
+{
+  "now": 1798095600,
+  "time_zone": "CET-1CEST,M3.5.0,M10.5.0/3",
+  "settings": {
+    "key": "k",
+    "area": "Helsinki region",
+    "stop": "Kamppi"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}"
+  ],
+  "answers": [
+    {
+      "url": "https://api.digitransit.fi/routing/v2/hsl/gtfs/v1",
+      "method": "POST",
+      "body": {
+        "data": {
+          "stops": [
+            {
+              "name": "Kamppi",
+              "code": "H1249",
+              "platformCode": "51",
+              "stoptimesWithoutPatterns": [
+                {
+                  "scheduledDeparture": 32700,
+                  "realtimeDeparture": 32760,
+                  "serviceDay": 1798063200,
+                  "headsign": "Rautatientori",
+                  "realtimeState": "UPDATED",
+                  "trip": {
+                    "route": {
+                      "shortName": "20"
+                    }
+                  }
+                },
+                {
+                  "scheduledDeparture": 72000,
+                  "realtimeDeparture": 72000,
+                  "serviceDay": 1798063200,
+                  "headsign": "Rautatientori",
+                  "trip": {
+                    "route": {
+                      "shortName": "20"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "stop": "Kamppi",
+    "next_in": 5,
+    "next_line": "20",
+    "next_delay": 1,
+    "next_platform": "51"
+  }
+}

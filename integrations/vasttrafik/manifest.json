@@ -1,0 +1,65 @@
+{
+  "id": "vasttrafik",
+  "type": "integration",
+  "name": "Västtrafik",
+  "version": "1.0.0",
+  "description": "Next departures from a stop in Västra Götaland: tram, bus, train and boat, with delays.",
+  "category": "travel",
+  "countries": [
+    "SE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration vasttrafik",
+  "memory_kb": 384,
+  "permissions": {
+    "hosts": [
+      "ext-api.vasttrafik.se"
+    ]
+  },
+  "settings": [
+    {
+      "key": "id",
+      "label": "Client ID",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Client secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "stop",
+      "label": "Stop (name or number)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "lines",
+      "label": "Only these lines, with commas between",
+      "type": "text"
+    },
+    {
+      "key": "towards",
+      "label": "Only towards (a part of the name)",
+      "type": "text"
+    },
+    {
+      "key": "walk",
+      "label": "Minutes to walk to the stop",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 60
+    }
+  ]
+}

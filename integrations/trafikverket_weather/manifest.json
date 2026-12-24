@@ -1,0 +1,41 @@
+{
+  "id": "trafikverket_weather",
+  "type": "integration",
+  "name": "Trafikverket weather stations",
+  "version": "1.0.0",
+  "description": "Measured weather by the road from one of Trafikverket's 800 stations: air and road temperature, wind, rain and snow, ice and water on the road.",
+  "category": "weather",
+  "countries": [
+    "SE"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration trafikverket_weatherstation",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.trafikinfo.trafikverket.se"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "station",
+      "label": "Name of the station",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}
