@@ -75,6 +75,13 @@ bool Updates::skip(const std::string &id, bool on, std::string &err) {
   err = "Not found";
   return false;
 }
+void Updates::went_back(const std::string &id, const std::string &from) {
+  std::string err;
+  skipped_[id] = from;
+  save_(err);
+  list();
+  core_.touch();
+}
 bool Updates::set_auto(bool on, std::string &err) {
   auto_ = on;
   core_.touch();
@@ -123,7 +130,7 @@ void Updates::next_() {
     if (err.empty() && core_.inspect(file, p, err)) {
       if (p.manifest.id != base_of(id)) err = "Not found";
       else if (!agreed && !more_than(p.manifest.permissions, have->second.manifest.permissions).empty()) err = "It wants to be allowed more than before";
-      else if (alone && !p.is_signed) err = "It is not signed by Kopplo";
+      else if ((alone || have->second.is_signed) && !p.is_signed) err = "It is not signed by Kopplo";
       else core_.install(file, true, err, id);
     }
     if (!err.empty()) { errors_[id] = err; core_.log('W', id, "not updated: " + err); }

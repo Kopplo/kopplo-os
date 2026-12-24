@@ -420,6 +420,9 @@ uint32_t Automations::loop() {
       uint32_t held = now - s.since;
       if (s.since == now || held >= r.for_s * 1000) {
         if (r.for_s && s.since == now) { next = std::min(next, r.for_s * 1000); continue; }
+        bool known;
+        holds_(r, known);
+        if (!known) { s.holds = false; continue; }     // the sensor is gone: when it is back, the time begins again
         s.fired = true;
         fire_(a);
       } else {

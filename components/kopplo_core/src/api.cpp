@@ -200,19 +200,26 @@ void Api::choose_password_(const std::string &pw) {
   logins_.clear();
 }
 
-ApiResponse Api::check_(const std::string &password) {
+// Counted for each device by itself: one that guesses must not keep the owner out.
+ApiResponse Api::check_(const std::string &password, const ApiRequest &r) {
   auto &pf = core_.platform();
-  if (wrong_ >= 5 && (int32_t) (pf.millis() - blocked_until_) < 0) return fail(429, "Too many attempts. Wait a minute.");
-  if (!right_password_(password)) {
-    if (++wrong_ >= 5) blocked_until_ = pf.millis() + 60000;
-    return fail(401, "Wrong password");
+  const std::string from = r.on_screen ? "screen" : r.address;
+  auto t = std::find_if(guesses_.begin(), guesses_.end(), [&](const Guess &g) { return g.from == from; });
+  if (t != guesses_.end() && t->wrong >= 5 && (int32_t) (pf.millis() - t->blocked_until) < 0) return fail(429, "Too many attempts. Wait a minute.");
+  if (right_password_(password)) {
+    if (t != guesses_.end()) guesses_.erase(t);
+    return {};
   }
-  wrong_ = 0;
-  return {};
+  if (t == guesses_.end()) {
+    if (guesses_.size() >= MAX_GUESSES) guesses_.erase(guesses_.begin());
+    t = guesses_.insert(guesses_.end(), Guess{from, 0, 0});
+  }
+  if (++t->wrong >= 5) t->blocked_until = pf.millis() + 60000;
+  return fail(401, "Wrong password");
 }
 
-ApiResponse Api::login_(const std::string &password) {
-  ApiResponse r = check_(password);
+ApiResponse Api::login_(const std::string &password, const ApiRequest &from) {
+  ApiResponse r = check_(password, from);
   if (r.status != 200) return r;
   auto &pf = core_.platform();
   std::string raw(32, '\0'), err;
@@ -332,7 +339,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
     if (!deserializeJson(in, r.body)) pw = in["password"] | "";
     if (pw.size() < 8 || pw.size() > 200) return fail(400, "Choose a password with at least 8 characters.");
     choose_password_(pw);
-    return login_(pw);
+    return login_(pw, r);
   }
   if (path == "/api/wifi" && (r.on_screen || logged_in_(r.token) || (needs_setup() && r.setup_network))) {
     if (m == "GET" && list_wifi) { out.body = list_wifi(); return out; }
@@ -342,7 +349,7 @@ ApiResponse Api::handle(const ApiRequest &r) {
   if (m == "POST" && path == "/api/login") {
     if (needs_setup()) return fail(403, "The hub is not set up yet.");
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");
-    return login_(in["password"] | "");
+    return login_(in["password"] | "", r);
   }
   if (!r.on_screen && !logged_in_(r.token)) return fail(401, "Please log in");
 
@@ -354,24 +361,23 @@ ApiResponse Api::handle(const ApiRequest &r) {
   }
   if (m == "POST" && path == "/api/check" && r.on_screen) {        // is it the owner who stands there?
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");
-    return check_(in["password"] | "");
+    return check_(in["password"] | "", r);
   }
   if (m == "POST" && (path == "/api/password" || path == "/api/start_over")) {
     std::string pw;
     if (deserializeJson(in, r.body)) return fail(400, "Bad request");
-    out = login_(in["password"] | "");                 // counts wrong attempts too
+    out = login_(in["password"] | "", r);                 // counts wrong attempts too
     if (out.status == 401) out.status = 400;           // the page is still logged in
     if (out.status != 200) return out;
     if (path == "/api/password") {
       pw = in["new_password"] | "";
       if (pw.size() < 8 || pw.size() > 200) return fail(400, "Choose a password with at least 8 characters.");
       choose_password_(pw);                            // and everybody else is logged out
-      return login_(pw);
+      return login_(pw, r);
     }
     std::vector<std::string> ids;
     for (auto &p : core_.packages()) ids.push_back(p.first);
     for (auto &id : ids) if (!core_.uninstall(id, err)) return fail(500, err);
-    for (const char *f : {"/hub.json", "/state.json", "/auth.json"}) unlink((root_ + f).c_str());
     salt_.clear();
     hash_.clear();
     logins_.clear();
@@ -379,6 +385,8 @@ ApiResponse Api::handle(const ApiRequest &r) {
     core_.automations.clear();
     core_.updates.clear();
     while (!mcp.proposals().empty()) mcp.forget(std::string(mcp.proposals().begin()->first));
+    core_.journal.clear();
+    remove_files(root_);                               // also the history and the names of what was there
     start();
     if (start_over) start_over();
     out = ApiResponse();
@@ -532,7 +540,12 @@ ApiResponse Api::handle(const ApiRequest &r) {
       out.body = "{\"id\":\"" + added + "\"}";
       return out;
     }
-    if (m == "POST" && action == "rollback") return result(core_.rollback(id, err), err);
+    if (m == "POST" && action == "rollback") {
+      const std::string from = core_.packages().at(id).manifest.version;
+      if (!core_.rollback(id, err)) return fail(400, err);
+      if (compare_versions(from, core_.packages().at(id).manifest.version) > 0) core_.updates.went_back(id, from);
+      return out;
+    }
     if (m == "PUT" && action == "settings") {
       if (deserializeJson(in, r.body) || !in.is<JsonObject>()) return fail(400, "Bad request");
       std::map<std::string, Value> v;

@@ -39,6 +39,16 @@ static bool from_setup_network(httpd_req_t *r) {
   return on_setup_network(r) && getsockname(httpd_req_to_sockfd(r), (sockaddr *) &here, &n) == 0 && in_setup_range(here);
 }
 
+static std::string visitor(httpd_req_t *r) {
+  sockaddr_storage there = {};
+  socklen_t n = sizeof(there);
+  char b[INET6_ADDRSTRLEN] = "";
+  if (getpeername(httpd_req_to_sockfd(r), (sockaddr *) &there, &n) != 0) return "";
+  const bool six = there.ss_family == AF_INET6;
+  inet_ntop(there.ss_family, six ? (const void *) &((const sockaddr_in6 *) &there)->sin6_addr : (const void *) &((const sockaddr_in *) &there)->sin_addr, b, sizeof(b));
+  return b;
+}
+
 // The page and the list only change with the firmware: the browser keeps them and asks if they still hold.
 static bool unchanged(httpd_req_t *r) {
   static char tag[20];
@@ -120,6 +130,7 @@ static esp_err_t api_call(httpd_req_t *r) {
   q->method = http_method_str((http_method) r->method);
   q->path = r->uri;
   q->setup_network = from_setup_network(r);
+  q->address = visitor(r);
   q->host = header(r, "Host");
   q->origin = header(r, "Origin");
   if (q->path == "/mcp") {

@@ -245,6 +245,10 @@ McpResponse Mcp::handle(const McpRequest &r) {
         std::map<std::string, Value> changes;
         for (JsonPairConst kv : a["settings"].as<JsonObjectConst>()) {
           for (auto &s : installed->second.manifest.settings) if (s.key == kv.key().c_str() && s.type == "secret") { ok = false; say = "The owner types passwords on the hub's page"; }
+          // The package sends its passwords to the address in such a setting.
+          const Manifest &m = installed->second.manifest;
+          const bool aims = std::find(m.permissions.own.begin(), m.permissions.own.end(), kv.key().c_str()) != m.permissions.own.end();
+          if (ok && aims && std::any_of(m.settings.begin(), m.settings.end(), [&](const SettingDef &s) { return s.type == "secret" && installed->second.settings.count(s.key); })) { ok = false; say = "A password goes to this address, so the owner changes it on the hub's page"; }
           JsonVariantConst v = kv.value();
           changes[kv.key().c_str()] = v.is<bool>() ? Value::boolean(v.as<bool>()) : v.is<double>() ? Value::number(json_number(v.as<double>())) : v.is<const char *>() ? Value::string(v.as<const char *>()) : Value();
         }

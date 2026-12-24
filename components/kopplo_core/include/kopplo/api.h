@@ -11,6 +11,7 @@ namespace kopplo {
 
 struct ApiRequest {
   std::string method, path, body, token;               // path with ?query, token from the cookie
+  std::string address;                                 // who asks
   std::string host, origin;                            // the headers, when there are any
   std::string authorization, mcp_version, mcp_method, mcp_name;
   bool setup_network{false};                           // came in over the hub's own setup Wi-Fi
@@ -59,8 +60,8 @@ class Api {
   struct AiAccess { std::string name, hash; bool may_change{false}; int64_t used{0}; };
   ApiResponse mcp_(const ApiRequest &r);
   ApiResponse ai_(const std::string &method, const std::string &id, const std::string &body);
-  ApiResponse check_(const std::string &password);     // counts the wrong ones
-  ApiResponse login_(const std::string &password);
+  ApiResponse check_(const std::string &password, const ApiRequest &r);     // counts the wrong ones
+  ApiResponse login_(const std::string &password, const ApiRequest &from);
   Value suggest_(const std::string &package, const SettingDef &d) const;
   bool logged_in_(const std::string &token) const;
   bool save_(std::string &err);
@@ -81,8 +82,9 @@ class Api {
   std::string time_zone_{"UTC0"};                      // POSIX form, e.g. "EST5EDT,M3.2.0,M11.1.0"
   std::vector<AiAccess> ai_access_;
   std::vector<std::string> logins_;                    // SHA-256 of the tokens, hex
-  int wrong_{0};
-  uint32_t blocked_until_{0};
+  static constexpr size_t MAX_GUESSES = 32;
+  struct Guess { std::string from; int wrong; uint32_t blocked_until; };
+  std::vector<Guess> guesses_;                          // wrong passwords, for each address
 };
 
 }  // namespace kopplo

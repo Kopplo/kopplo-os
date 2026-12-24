@@ -28,6 +28,7 @@ class Updates {
   // `agreed`: the owner has seen what they may do more than before.
   bool install(std::vector<std::string> ids, bool agreed, std::string &err) { return begin_(std::move(ids), agreed, false, err); }
   bool skip(const std::string &id, bool on, std::string &err);
+  void went_back(const std::string &id, const std::string &from);      // the owner did not want that version: it is not offered again by itself
   bool set_auto(bool on, std::string &err);
   bool is_auto() const { return auto_; }
   std::string json();

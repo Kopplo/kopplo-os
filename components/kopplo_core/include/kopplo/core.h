@@ -47,6 +47,7 @@ struct Installed {
 };
 
 bool read_file(const std::string &path, std::string &out, size_t max);
+void remove_files(const std::string &dir);            // all of them, also in the folders inside
 // Written beside the old file and then renamed: a power cut leaves the old or the new one.
 bool write_file(const std::string &path, const std::string &data, std::string &err);
 

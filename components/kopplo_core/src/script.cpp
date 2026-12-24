@@ -14,6 +14,8 @@
 namespace kopplo {
 
 static constexpr int HOOK_EVERY = 1000;                // instructions between time checks
+static constexpr size_t MAX_LATE = 32;
+static constexpr const char *CROWDED = "too many requests at once";
 
 Script::Script(Core &core, const Package &pkg, std::map<std::string, Value> settings, uint32_t generation)
     : core_(core), manifest_(pkg.manifest), code_(pkg.code), settings_(std::move(settings)), generation_(generation) {
@@ -469,6 +471,12 @@ int Script::l_time_(lua_State *L) {
 
 void Script::run_due() {
   uint32_t now = core_.platform().millis();
+  for (size_t i = 0; i < late_.size() && !killed_;) {
+    if ((int32_t) (now - late_[i].due) < 0) { i++; continue; }
+    auto tell = std::move(late_[i].tell);              // it may ask again, which adds one
+    late_.erase(late_.begin() + i);
+    tell();
+  }
   std::vector<int> due;
   for (auto &t : timers_) if ((int32_t) (now - t.due) >= 0) due.push_back(t.id);
   for (int id : due) {
@@ -489,7 +497,13 @@ void Script::run_due() {
 uint32_t Script::next_due_ms() const {
   uint32_t now = core_.platform().millis(), best = 60000;
   for (auto &t : timers_) best = std::min<uint32_t>(best, std::max<int32_t>(0, (int32_t) (t.due - now)));
+  for (auto &t : late_) best = std::min<uint32_t>(best, std::max<int32_t>(0, (int32_t) (t.due - now)));
   return best;
+}
+bool Script::refuse_(std::function<void()> tell) {
+  if (late_.size() >= MAX_LATE) return false;
+  late_.push_back({core_.platform().millis() + 1000, std::move(tell)});
+  return true;
 }
 
 // ---------------------------------------------------------------- network
@@ -538,7 +552,22 @@ int Script::l_http_(lua_State *L) {
   const int more = r.urgent ? EXTRA : 0;
   // A device at home may be asked more often than a service on the internet: a speaker needs several questions for one look.
   const bool home = lane_of(r.url).find_first_not_of("0123456789.:") == std::string::npos;
-  if (s->http_open_ >= MAX_HTTP + more || s->http_times_.size() >= (size_t) (HTTP_PER_MINUTE * (home ? 3 : 1) + 5 * more)) return luaL_error(L, "too many requests at once");
+  if (s->http_open_ >= MAX_HTTP + more || s->http_times_.size() >= (size_t) (HTTP_PER_MINUTE * (home ? 3 : 1) + 5 * more)) {
+    lua_settop(L, 2);
+    const int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+    const Wish wish = s->next_wish_();
+    const std::string key = r.method == "GET" ? "" : wish.key;
+    s->http_open_++;                                   // on_http counts it down
+    if (s->refuse_([s, ref, wish, key, now] {
+      HttpResponse none;
+      none.error = CROWDED;
+      s->core_.answered(s->manifest_.id, s->generation_, key, none.error, now);
+      s->on_http(ref, none, wish);
+    })) return 0;
+    s->http_open_--;
+    luaL_unref(L, LUA_REGISTRYINDEX, ref);
+    return luaL_error(L, CROWDED);
+  }
   lua_settop(L, 2);
   int ref = luaL_ref(L, LUA_REGISTRYINDEX);
   s->http_times_.push_back(now);
@@ -724,7 +753,23 @@ int Script::l_modbus_(lua_State *L) {
   if (!url_allowed("http://" + r.host + "/", s->manifest_.permissions, err)) return luaL_error(L, "%s", err.c_str());
   if (r.host.find_first_not_of("0123456789.") != std::string::npos) return luaL_error(L, "the address must be like 192.168.1.20");
   r.urgent = s->wish_.left > 0;
-  if (s->modbus_open_ >= MAX_MODBUS + (r.urgent ? EXTRA : 0)) return luaL_error(L, "too many requests at once");
+  if (s->modbus_open_ >= MAX_MODBUS + (r.urgent ? EXTRA : 0)) {
+    lua_settop(L, 2);
+    const int ref = luaL_ref(L, LUA_REGISTRYINDEX);
+    const Wish wish = s->next_wish_();
+    const std::string key = r.values.empty() ? "" : wish.key;
+    const uint32_t now = s->core_.platform().millis();
+    s->modbus_open_++;
+    if (s->refuse_([s, ref, wish, key, now] {
+      ModbusResponse none;
+      none.error = CROWDED;
+      s->core_.answered(s->manifest_.id, s->generation_, key, none.error, now);
+      s->on_modbus(ref, none, wish);
+    })) return 0;
+    s->modbus_open_--;
+    luaL_unref(L, LUA_REGISTRYINDEX, ref);
+    return luaL_error(L, CROWDED);
+  }
   lua_settop(L, 2);
   int ref = luaL_ref(L, LUA_REGISTRYINDEX);
   s->modbus_open_++;
@@ -806,7 +851,7 @@ int Script::l_connect_(lua_State *L) {
       if (Script *x = core->script(id, gen)) x->on_link(slot, event, type, *shared);
     });
   });
-  if (!link) return luaL_error(L, "too many connections");
+  if (!link && !s->refuse_([s, slot] { s->on_link(slot, LinkEvent::Closed, 0, "too many connections"); })) return luaL_error(L, "too many connections");
   lua_settop(L, 2);
   s->plugs_[slot] = {link, luaL_ref(L, LUA_REGISTRYINDEX), 0};
   s->usage_.http_requests++;

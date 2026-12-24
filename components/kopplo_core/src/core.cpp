@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 namespace kopplo {
 
@@ -40,6 +41,19 @@ bool write_file(const std::string &p, const std::string &data, std::string &err)
   if (ok) ok = rename(tmp.c_str(), p.c_str()) == 0;
   if (!ok) { unlink(tmp.c_str()); err = "could not save (storage full?)"; }
   return ok;
+}
+
+void remove_files(const std::string &dir) {
+  std::vector<std::string> all;
+  if (DIR *d = opendir(dir.c_str())) {
+    while (dirent *e = readdir(d)) if (strcmp(e->d_name, ".") != 0 && strcmp(e->d_name, "..") != 0) all.push_back(dir + "/" + e->d_name);
+    closedir(d);
+  }
+  for (auto &p : all) {
+    struct stat st;
+    if (stat(p.c_str(), &st) != 0) continue;
+    if (S_ISDIR(st.st_mode)) remove_files(p); else unlink(p.c_str());
+  }
 }
 
 static Value json_value(JsonVariantConst v) {

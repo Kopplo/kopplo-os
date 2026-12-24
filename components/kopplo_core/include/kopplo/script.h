@@ -2,6 +2,7 @@
 // Everything here happens on the core's thread.
 #pragma once
 #include <deque>
+#include <functional>
 #include <memory>
 #include <set>
 #include <string>
@@ -109,6 +110,9 @@ class Script {
   static int l_on_change_(lua_State *L);
 
   int add_timer_(lua_State *L, bool repeat);
+  // Too much at once: the package gets an answer that says so, a second later. An error in the middle of its work
+  // would leave it waiting for ever. false: so many of them that the package must be told of its mistake.
+  bool refuse_(std::function<void()> tell);
   Wish next_wish_() const { return wish_.left > 0 ? Wish{wish_.key, wish_.left - 1} : Wish{}; }
   Entity &own_entity_(lua_State *L, int arg);
   bool call_(int nargs, uint32_t limit_ms);            // function and arguments are on the stack
@@ -126,6 +130,8 @@ class Script {
   std::string error_, status_;
   uint32_t keeps_{0}, keeps_from_{0};
   std::vector<Timer> timers_;
+  struct Late { uint32_t due; std::function<void()> tell; };
+  std::vector<Late> late_;
   std::vector<Watch> watches_;
   std::map<std::string, int> setters_;
   struct Plug { int link, ref, from; };                // from: the one that listens, or 0

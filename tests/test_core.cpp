@@ -58,10 +58,12 @@ struct Fake : Platform {
     p += parts + (char) rssi;
     if (radio) radio((const uint8_t *) p.data(), p.size());
   }
+  bool link_full = false;                              // no room for one more
   std::string link_error = "no connection";             // empty: it can be reached
   std::string greeting;                                // what the other side says by itself, in pieces
   std::function<void(int id, int type, const std::string &data)> peer;
   int link_open(LinkRequest r, LinkHandler h) override {
+    if (link_full) return 0;
     if (!link_error.empty()) { ++next_link; h(next_link, LinkEvent::Closed, 0, link_error); return next_link; }
     const bool waits = r.listen;
     links[++next_link] = {std::move(r), h};
@@ -1894,6 +1896,59 @@ static void test_automations() {
   { std::string live = c->live_json(0); CHECK_HAS(live, ".t\""); JsonDocument j; deserializeJson(j, live); live = c->live_json(j["rev"]); CHECK_HAS(live, "\"values\":[]"); warm(11); CHECK_HAS(c->live_json(j["rev"]), ".t\",11"); }
 }
 
+// What a review found, 2026-12-24.
+static void test_review() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
+  // Too many questions, or no room for a connection: an answer that says so, not an error in the middle of the package's work, after which it would ask nothing any more.
+  f.net = [](const HttpRequest &) { HttpResponse r; r.status = 200; r.body = "{\"n\":1}"; return r; };
+  CHECK(c.install(pack(f, body_of(R"({"id":"demo","name":"Demo","version":"1.0.0","permissions":{"hosts":["a.example.com"]}})", with_parts("--@use web\nkopplo.entity{key='n'}\nlocal n, extra = 0, 0\n"
+    "poll{who='It', every=5, url='https://a.example.com/', use=function() n = n + 1 kopplo.update('n', n) end}\n"
+    "kopplo.every(1, function() for _ = 1, 8 do if extra < 200 then extra = extra + 1 kopplo.http({url='https://a.example.com/x'}, function() end) end end end)"))), false, err));
+  run(f, c, 90);
+  { const double before = val(c, "demo.n").num; run(f, c, 30); CHECK(val(c, "demo.n").num >= before + 4); }
+  CHECK(c.uninstall("demo", err));
+  CHECK(c.install(simple(f, "kopplo.entity{key='a'} for i = 1, 6 do kopplo.modbus({host='192.168.1.5'}, function(r) kopplo.update('a', r.error) end) end", R"("permissions":{"lan":true})"), false, err));
+  run(f, c, 3); CHECK(val(c, "demo.a").text == "too many requests at once" && c.packages().at("demo").script->usage().errors == 0); CHECK(c.uninstall("demo", err));
+  f.link_full = true;
+  CHECK(c.install(simple(f, "kopplo.entity{key='a'} kopplo.connect({host='192.168.1.5', port=1}, function(e, why) kopplo.update('a', e .. ' ' .. why) end)", R"("permissions":{"lan":true})"), false, err));
+  run(f, c, 3); CHECK(val(c, "demo.a").text == "closed too many connections"); CHECK(c.uninstall("demo", err)); f.link_full = false;
+  // One who guesses passwords does not lock out the others.
+  auto web = [&](const std::string &who, const char *path, const std::string &body, const std::string &token = "") { ApiRequest r; r.method = "POST"; r.path = path; r.body = body; r.host = "192.168.1.5"; r.address = who; r.token = token; return api.handle(r); };
+  const std::string cookie = web("10.0.0.2", "/api/setup", R"({"password":"correct horse"})").new_token;
+  for (int i = 0; i < 5; i++) CHECK(web("10.0.0.9", "/api/login", R"({"password":"wrong"})").status == 401);
+  CHECK(web("10.0.0.9", "/api/login", R"({"password":"correct horse"})").status == 429 && web("10.0.0.2", "/api/login", R"({"password":"correct horse"})").status == 200);
+  f.skew += 61000; CHECK(web("10.0.0.9", "/api/login", R"({"password":"wrong"})").status == 401 && web("10.0.0.9", "/api/login", R"({"password":"correct horse"})").status == 429);
+  // An AI may not send a password that is there to another address.
+  const std::string own = R"("permissions":{"own":["server"]},"settings":[{"key":"server","label":"Server","type":"text"},{"key":"code","label":"Code","type":"secret"}])";
+  CHECK(c.install(simple(f, "", own), false, err));
+  JsonDocument j; deserializeJson(j, web("10.0.0.2", "/api/ai", R"({"name":"My AI","change":true})", cookie).body);
+  auto aim = [&](const char *to) { ApiRequest r; r.method = "POST"; r.path = "/mcp"; r.host = "192.168.1.5"; r.authorization = std::string("Bearer ") + (j["key"] | ""); r.body = std::string(R"({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"set_settings","arguments":{"package":"demo","settings":{"server":")") + to + "\"}}}}"; return api.handle(r).body; };
+  CHECK_HAS(aim("https://a.example.com"), "Saved");
+  CHECK(c.set_settings("demo", {{"code", Value::string("1234")}}, err));
+  CHECK_HAS(aim("https://evil.example"), "the owner"); CHECK(c.packages().at("demo").settings.at("server").text == "https://a.example.com");
+  // The list on the internet may not put unsigned code in the place of signed code, and what the owner went back from does not come again by itself.
+  std::string file = simple(f, "kopplo.entity{key='a'}", own, "1.1.0"), body = file.substr(file.find('\n') + 1);
+  c.catalog.built_in = [&](const std::string &) { JsonDocument e; e["content"] = file; std::string s; serializeJson(e, s); return R"({"packages":[{"id":"demo","type":"integration","name":"Demo","version":"1.1.0",)" + s.substr(1) + "]}"; };
+  c.set_language("sv");
+  auto update = [&] { CHECK(c.updates.install({"demo"}, true, err)); for (int i = 0; i < 5; i++) c.loop(); return c.packages().at("demo").manifest.version; };
+  file = pack(f, body, false); CHECK(update() == "1.0.0"); CHECK_HAS(c.updates.json(), "not signed");
+  file = pack(f, body); CHECK(update() == "1.1.0" && c.updates.count() == 0);
+  { ApiRequest r; r.method = "POST"; r.path = "/api/packages/demo/rollback"; r.on_screen = true; CHECK(api.handle(r).status == 200); }
+  CHECK(c.packages().at("demo").manifest.version == "1.0.0" && c.updates.list().size() == 1 && c.updates.list()[0].skipped && c.updates.count() == 0);
+  // "For a minute" does not count on while the sensor is gone.
+  CHECK(c.install(simple(f, "kopplo.entity{key='t', type='number', min=-5, max=50, on_set=function(v) if v < 0 then v = nil end kopplo.update('t', v) end} kopplo.entity{key='on', type='switch', on_set=function(v) kopplo.update('on', v) end}", "", "1.0.0", "room"), false, err));
+  JsonDocument rule; deserializeJson(rule, R"({"name":"Hot","when":[{"type":"value","entity":"room.t","op":"above","value":25,"for":60}],"then":[{"type":"set","entity":"room.on","value":true}]})");
+  std::string id; CHECK(c.automations.save(id, rule.as<JsonObjectConst>(), "", err));
+  auto set = [&](double v) { CHECK(c.set_value("room.t", Value::number(v), "test", err)); };
+  set(10); run(f, c, 2); set(30); run(f, c, 30); set(-1); run(f, c, 60); CHECK(!val(c, "room.on").available());
+  set(30); run(f, c, 40); CHECK(!val(c, "room.on").available()); run(f, c, 30); CHECK(val(c, "room.on").num == 1);
+  // Starting over leaves nothing behind.
+  api.start_over = [] {};
+  write_file(d.p + "/home.json", "{}", err); if (system(("mkdir -p " + d.p + "/hist/a && echo x > " + d.p + "/hist/a/1.BIN").c_str())) {}
+  CHECK(web("10.0.0.2", "/api/start_over", R"({"password":"correct horse"})", cookie).status == 200);
+  FILE *left = popen(("find " + d.p + " -type f | grep -v -e hub.json -e auth.json | wc -l").c_str(), "r"); int n = -1; if (fscanf(left, "%d", &n)) {} pclose(left); CHECK(n == 0);
+}
+
 static void test_history() {
   setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1); tzset();
   Fake f; Dir d, sd; std::string err;
@@ -1972,7 +2027,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"a package once again", test_again}, {"version seven", test_seven}, {"names and rooms", test_looks}, {"the home page", test_home}, {"queues", test_lanes}, {"hashes and ciphers", test_crypto}, {"faults", test_journal}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"a package once again", test_again}, {"version seven", test_seven}, {"names and rooms", test_looks}, {"the home page", test_home}, {"queues", test_lanes}, {"hashes and ciphers", test_crypto}, {"faults", test_journal}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"review", test_review}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;
