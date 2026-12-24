@@ -386,69 +386,71 @@ static std::string small_letters(const std::string &s) {
   return o;
 }
 void Screen::pick_(Pick q) {
-  struct Row { lv_obj_t *o, *mark; std::string id, words; size_t head; bool later; };
-  struct State { Pick q; std::vector<Row> rows; std::vector<lv_obj_t *> heads; std::vector<std::string> chosen; lv_obj_t *none, *more, *count; bool all{false}; };
+  // Only the rows that are seen exist on the screen: a list of hundreds costs no more than a short one.
+  static constexpr size_t AT_ONCE = 40;
+  struct Row { std::string id, group, name, text, words; bool later; };
+  struct State { Pick q; std::vector<Row> rows; std::vector<std::pair<std::string, lv_obj_t *>> marks; std::vector<std::string> chosen; lv_obj_t *none, *more, *count; size_t later{0}, most{AT_ONCE}; bool all{false}, over{false}; };
   auto s = std::make_shared<State>();
   s->q = std::move(q);
   s->chosen = s->q.chosen;
   bool many = s->q.most > 1;
   Panel &p = panel_(s->q.title, s->q.instead, many ? "Cancel" : "Close");
   if (!s->q.hint.empty()) words_(p.body, s->q.hint, DIM);
-  lv_obj_t *search = nullptr;
-  if (std::count(s->q.rows.begin(), s->q.rows.end(), '\n') > 9) search = field_(p, "", "", Typing::Text, t_("Search"));
-  s->count = many ? words_(p.body, "", DIM, small_) : nullptr;
-  lv_obj_t *list = box_(p.body, LV_FLEX_FLOW_COLUMN);
-  lv_obj_set_style_pad_gap(list, 10, 0);
-  std::string group;
-  size_t later = 0;
   for (size_t a = 0; a < s->q.rows.size(); ) {
     std::string part[6];
     for (std::string &x : part) { size_t b = s->q.rows.find_first_of("\t\n", a); x = s->q.rows.substr(a, b - a); a = b + 1; }
-    if (s->heads.empty() || part[1] != group) { group = part[1]; s->heads.push_back(words_(list, group, DIM, small_)); }
-    Row r;
-    r.id = part[0];
-    r.later = part[5] == "1";
-    later += r.later;
-    r.head = s->heads.size() - 1;
-    r.words = small_letters(part[1] + " " + part[2] + " " + part[3] + " " + part[4]);
-    r.o = item_(list, part[2], part[3], s->q.sign.empty() ? " " : s->q.sign, nullptr);
-    r.mark = lv_obj_get_child(r.o, -1);
-    lv_obj_add_flag(r.o, (lv_obj_flag_t) (LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_EVENT_BUBBLE));
-    lv_obj_set_user_data(r.o, (void *) s->rows.size());
-    s->rows.push_back(std::move(r));
+    s->later += part[5] == "1";
+    std::string words = small_letters(part[1] + " " + part[2] + " " + part[3] + " " + part[4]);
+    s->rows.push_back({std::move(part[0]), std::move(part[1]), std::move(part[2]), std::move(part[3]), std::move(words), part[5] == "1"});
   }
   s->q.rows.clear();
+  lv_obj_t *search = s->q.search && s->rows.size() > 9 ? field_(p, "", "", Typing::Text, t_("Search")) : nullptr;
+  s->count = many ? words_(p.body, "", DIM, small_) : nullptr;
+  lv_obj_t *list = box_(p.body, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_gap(list, 10, 0);
   s->none = words_(p.body, s->rows.empty() && !s->q.none.empty() ? s->q.none : t_("Nothing found."), DIM);
   s->more = nullptr;
-  auto fill_in = [this, s, search] {
-    std::string text = search ? small_letters(lv_textarea_get_text(search)) : "";
-    std::vector<bool> used(s->heads.size());
-    size_t n = 0;
-    auto flag = [](lv_obj_t *o, bool hide) { if (hide != lv_obj_has_flag(o, LV_OBJ_FLAG_HIDDEN)) { if (hide) lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(o, LV_OBJ_FLAG_HIDDEN); } };
-    for (Row &r : s->rows) {
-      bool here = text.empty() ? s->all || !r.later : r.words.find(text) != std::string::npos;
-      flag(r.o, !here);
-      if (here) { used[r.head] = true; n++; }
-    }
-    for (size_t i = 0; i < used.size(); i++) flag(s->heads[i], !used[i] || !*lv_label_get_text(s->heads[i]));
-    flag(s->none, n);
-    if (s->more) flag(s->more, s->all || !text.empty());
-  };
   auto mark = [this, s] {
-    for (Row &r : s->rows) {
-      bool on = std::find(s->chosen.begin(), s->chosen.end(), r.id) != s->chosen.end();
-      if (s->q.sign.empty()) show_(r.mark, on ? "✓" : " ");
-    }
+    for (auto &m : s->marks) if (s->q.sign.empty()) show_(m.second, std::find(s->chosen.begin(), s->chosen.end(), m.first) != s->chosen.end() ? "✓" : " ");
     if (s->count) show_(s->count, fill(t_("{0} of {1} chosen"), {std::to_string(s->chosen.size()), std::to_string(s->q.most)}));
   };
-  if (later) s->more = button_(p.body, fill(t_("Show {0} more for other countries"), std::to_string(later)), [s, fill_in] { s->all = true; fill_in(); });
-  if (search) on_(search, LV_EVENT_VALUE_CHANGED, [fill_in](lv_event_t *) { fill_in(); });
+  auto fill_in = [this, s, search, list, mark] {
+    std::string text = search ? small_letters(lv_textarea_get_text(search)) : "", group;
+    s->marks.clear();
+    lv_obj_clean(list);
+    size_t n = 0;
+    for (size_t i = 0; i < s->rows.size(); i++) {
+      const Row &r = s->rows[i];
+      if (text.empty() ? r.later && !s->all : r.words.find(text) == std::string::npos) continue;
+      if (++n > s->most) continue;
+      if (n == 1 || r.group != group) { group = r.group; if (!group.empty()) words_(list, group, DIM, small_); }
+      lv_obj_t *o = item_(list, r.name, r.text, s->q.sign.empty() ? " " : s->q.sign, nullptr);
+      s->marks.push_back({r.id, lv_obj_get_child(o, -1)});
+      lv_obj_add_flag(o, (lv_obj_flag_t) (LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_EVENT_BUBBLE));
+      lv_obj_set_user_data(o, (void *) (i + 1));
+    }
+    auto flag = [](lv_obj_t *o, bool hide) { if (hide) lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN); else lv_obj_remove_flag(o, LV_OBJ_FLAG_HIDDEN); };
+    flag(s->none, n);
+    if (s->more) {
+      const size_t over = n > s->most ? n - s->most : 0;
+      s->over = over;
+      const bool others = !over && s->later && !s->all && text.empty();
+      flag(s->more, !over && !others);
+      show_(lv_obj_get_child(s->more, 0), others ? fill(t_("Show {0} more for other countries"), std::to_string(s->later)) : fill(t_("Show {0} more"), std::to_string(over)));
+    }
+    mark();
+  };
+  if (s->later || s->rows.size() > AT_ONCE) s->more = button_(p.body, " ", [s, fill_in] {
+    if (s->over) s->most += AT_ONCE; else s->all = true;
+    fill_in();
+  });
+  if (search) on_(search, LV_EVENT_VALUE_CHANGED, [s, fill_in](lv_event_t *) { s->most = AT_ONCE; fill_in(); });
   uint32_t number = p.number;
   on_(list, LV_EVENT_CLICKED, [this, s, mark, many, number](lv_event_t *e) {
     auto *o = (lv_obj_t *) lv_event_get_target(e);
     size_t i = (size_t) lv_obj_get_user_data(o);
-    if (o == lv_event_get_current_target(e) || i >= s->rows.size() || s->rows[i].o != o) return;
-    std::string id = s->rows[i].id;
+    if (o == lv_event_get_current_target(e) || i < 1 || i > s->rows.size()) return;
+    std::string id = s->rows[i - 1].id;
     if (!many) {
       auto done = s->q.done;
       if (!s->q.stay) leave_(number);

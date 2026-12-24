@@ -35,4 +35,4 @@ void firmware_start(kopplo::Core &core);
 void firmware_check(bool well);                        // a new version is kept only when it does well
 
 void web_start(kopplo::Core &core, kopplo::Api &api);
-std::string shipped_packages();                       // packages.json, as it came with the firmware
+std::string shipped_packages(const std::string &part);      // "index" or a category, as it came with the firmware

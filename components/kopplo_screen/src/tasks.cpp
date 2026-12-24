@@ -26,32 +26,86 @@ static std::string percent(double n) {
 
 // ---------------------------------------------------------------- adding, updating and removing
 std::string Screen::category_(const std::string &c) const {
-  const std::pair<const char *, std::string> all[] = {{"energy_price", tc_("Electricity prices")}, {"weather", tc_("Weather")}, {"heating", tc_("Heating")}, {"ventilation", tc_("Ventilation")}, {"charging", tc_("Car charging")},
-    {"solar_battery", tc_("Solar and battery")}, {"meter", tc_("Meters")}, {"energy", tc_("Energy")}, {"light", tc_("Lights")}, {"home", tc_("Smart home")}, {"climate", tc_("Indoor climate")}, {"notification", tc_("Notifications")}, {"other", tc_("Other")}};
+  const std::pair<const char *, std::string> all[] = {{"heating", tc_("Heating")}, {"ventilation", tc_("Ventilation")}, {"climate", tc_("Indoor climate")}, {"solar_battery", tc_("Solar and battery")}, {"charging", tc_("Car charging")}, {"car", tc_("Cars")},
+    {"energy_price", tc_("Electricity prices")}, {"meter", tc_("Meters")}, {"energy", tc_("Energy")}, {"weather", tc_("Weather")}, {"light", tc_("Lights")}, {"home", tc_("Smart home")},
+    {"appliance", tc_("Appliances")}, {"water", tc_("Water")}, {"garden", tc_("Garden and pool")}, {"security", tc_("Locks and alarms")}, {"media", tc_("Music and TV")}, {"network", tc_("Network and computers")},
+    {"calendar", tc_("Calendar and waste")}, {"travel", tc_("Travel and traffic")}, {"notification", tc_("Notifications")}, {"helper", tc_("Helpers")}, {"other", tc_("Other")}};
   for (auto &x : all) if (c == x.first) return x.second;
   return "";
 }
-void Screen::add_(const std::string &type) {
-  ask_core_([this, type]() -> std::function<void()> {
+// First the kinds, as on the web page, with a way to search in everything.
+void Screen::add_(const std::string &type, const std::string &kind) {
+  ask_core_([this, type, kind]() -> std::function<void()> {
     Pick q;
     std::vector<std::pair<std::string, std::string>> rows;
+    std::map<std::string, size_t> kinds;
     for (auto &kv : core_.catalog.all()) {
       const Catalog::Entry &e = kv.second;
       if (e.type != type || core_.packages().count(kv.first)) continue;
       bool here = e.countries.empty() || api_.country().empty() || std::find(e.countries.begin(), e.countries.end(), api_.country()) != e.countries.end();
+      if (here) kinds[e.category]++;
+      if (kind != "*" && !kind.empty() && kind != e.category) continue;
       std::string words = kv.first;
       for (const std::string &c : e.countries) words += " " + country_name(c);
       std::string group = category_(e.category);
       rows.push_back({group + "\t" + e.name, row_text(kv.first, group, e.name, e.description, words, !here)});
     }
+    const bool first = kind.empty() && rows.size() > 12;
+    if (first) {
+      q.rows = row_text("*", "", tc_("Search everything"), std::to_string(rows.size()), "");
+      rows.clear();
+      for (auto &k : kinds) rows.push_back({category_(k.first), row_text(k.first, "", category_(k.first), std::to_string(k.second), "")});
+    }
     std::sort(rows.begin(), rows.end());
     for (auto &r : rows) q.rows += r.second;
-    q.title = type == "addon" ? tc_("Add add-on") : tc_("Add integration");
+    q.title = type == "addon" ? tc_("Add add-on") : kind.empty() || kind == "*" ? tc_("Add integration") : category_(kind);
     q.none = tc_("Nothing more to install.");
-    q.sign = "+";
+    q.sign = first ? "›" : "+";
     q.stay = true;
-    q.done = [this](const std::vector<std::string> &ids) { install_(ids[0]); };
+    q.search = !first;
+    q.done = [this, type, first](const std::vector<std::string> &ids) { if (first) add_(type, ids[0]); else about_(ids[0]); };
     return [this, q] { pick_(q); };
+  });
+}
+// What it does, in the words of its README, before it is added.
+void Screen::about_(const std::string &id) {
+  Panel &p = panel_(t_("One moment"), false, "Cancel");
+  wait_(p, t_("Getting it"));
+  uint32_t n = p.number;
+  core_.post([this, id, n] {
+    auto &all = core_.catalog.all();
+    auto e = all.find(id);
+    const std::string name = e == all.end() ? id : e->second.name, what = e == all.end() ? "" : e->second.description;
+    core_.catalog.about(id, [this, id, n, name, what](std::string text) {
+      if (text.empty()) { later_(n, [this, id] { install_(id); }); return; }
+      later_(n, [this, id, name, what, text] {
+        Panel &p = panel_(name, true, "Close");
+        words_(p.body, what);
+        // Of the marks only the headings are kept, as another colour.
+        size_t at = 0;
+        std::string block;
+        auto put = [&](bool head) { if (!block.empty()) words_(p.body, block, head ? MAIN : TEXT, small_); block.clear(); };
+        while (at < text.size()) {
+          size_t end = std::min(text.find('\n', at), text.size());
+          std::string line = text.substr(at, end - at), out;
+          at = end + 1;
+          const bool head = line.rfind("## ", 0) == 0;
+          if (head) line.erase(0, 3);
+          if (line.rfind("- ", 0) == 0) line = "•  " + line.substr(2);
+          for (size_t i = 0; i < line.size(); i++) {
+            if (line[i] == '*' || line[i] == '`' || line[i] == '[') continue;
+            if (line[i] == ']' && i + 1 < line.size() && line[i + 1] == '(') { i = std::min(line.find(')', i), line.size()); continue; }
+            out += line[i];
+          }
+          out.erase(out.find_last_not_of(' ') + 1);
+          if (head || out.empty()) put(false);
+          if (!out.empty()) block += (block.empty() ? "" : "\n") + out;
+          if (head) put(true);
+        }
+        put(false);
+        main_(p, t_("Add"), [this, id] { install_(id); });
+      });
+    });
   });
 }
 void Screen::install_(const std::string &id) {

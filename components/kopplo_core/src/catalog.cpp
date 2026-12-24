@@ -66,7 +66,7 @@ const std::map<std::string, Catalog::Entry> &Catalog::all() {
     language_ = core_.language();
     all_.clear();
     read_ = true;
-    if (built_in) add_(built_in(), true);
+    if (built_in) add_(built_in("index"), true);
     add_(net_, false);
   }
   uint32_t now = core_.platform().millis() | 1;
@@ -101,17 +101,36 @@ std::string Catalog::newer(const std::string &id, const std::string &version) {
   return e != list.end() && compare_versions(e->second.version, version) > 0 ? e->second.version : "";
 }
 
+std::string Catalog::inside_(const Entry &e, const char *what) const {
+  std::string text;
+  JsonDocument filter;
+  filter["id"] = filter[what] = true;
+  each(built_in ? built_in(e.category) : "", &filter, [&](JsonObjectConst p) {
+    if (e.id != (p["id"] | "")) return true;
+    text = p[what] | "";
+    return false;
+  });
+  return text;
+}
+void Catalog::about(const std::string &id, std::function<void(std::string)> done) {
+  auto &list = all();
+  auto e = list.find(id);
+  if (e == list.end()) return done("");
+  if (e->second.file.empty()) return done(inside_(e->second, "about"));
+  HttpRequest q;
+  q.url = PLACE + id + ".md";
+  q.max_body = 16384;
+  core_.platform().http(std::move(q), [this, done = std::move(done)](HttpResponse r) {
+    core_.post([done, r = std::move(r)] { done(r.status == 200 ? r.body : ""); });
+  });
+}
+
 void Catalog::file(const std::string &id, std::function<void(std::string, std::string)> done) {
   auto &list = all();
   auto e = list.find(id);
   if (e == list.end()) return done("", "Not found");
   if (e->second.file.empty()) {
-    std::string file;
-    each(built_in ? built_in() : "", nullptr, [&](JsonObjectConst p) {
-      if (id != (p["id"] | "")) return true;
-      file = p["content"] | "";
-      return false;
-    });
+    std::string file = inside_(e->second, "content");
     return done(file, file.empty() ? "Not found" : "");
   }
   HttpRequest q;

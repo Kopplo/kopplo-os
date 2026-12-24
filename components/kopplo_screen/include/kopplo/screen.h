@@ -131,6 +131,7 @@ class Screen {
     std::string title, hint, rows, none, button, sign;   // rows: made with row_text(); sign: instead of a tick
     std::vector<std::string> chosen;
     size_t most{1};                                    // more than one: ticks, and a button when ready
+    bool search{true};                                 // a field to search in, when the list is long
     bool instead{false}, stay{false};                  // instead of the panel that shows; stay open after choosing
     std::function<void(const std::vector<std::string> &)> done;
   };
@@ -186,7 +187,8 @@ class Screen {
   void pick_(Pick p);
 
   // What is done on panels, see tasks.cpp and rules.cpp
-  void add_(const std::string &type);
+  void add_(const std::string &type, const std::string &kind = "");
+  void about_(const std::string &id);
   void install_(const std::string &id);
   void update_(const std::vector<ScreenUpdate> &list);
   void remove_(const std::string &id, const std::string &name);

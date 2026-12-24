@@ -28,6 +28,8 @@ nav button{display:flex;align-items:center;gap:8px;white-space:nowrap;position:r
 nav button[data-new]::after{content:"";position:absolute;top:5px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--main)}@media(min-width:641px){nav button[data-new]::after{left:30px}}
 .stack{display:flex;flex-direction:column;gap:12px}.stack .item{flex-wrap:wrap}.stack .item>.grow{flex:1 1 150px}.spin.small{width:22px;height:22px;margin:0;border-width:3px;flex:none}
 a{color:var(--main)}
+.item .open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;border:0;background:none;padding:0}.item .open .grow{flex:1;min-width:0}.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.kinds button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--bg);min-height:52px;padding:6px 12px}.kinds .grow{flex:1;min-width:0}
+.guide h3{margin-top:18px}.guide p,.guide ul,.guide ol{margin:8px 0}.guide li{margin-top:4px}
 .steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.ok{background:var(--main)}
 .list{display:flex;flex-direction:column;gap:8px}.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .item>.grow{flex:1;min-width:0;overflow-wrap:anywhere}.item b{display:block}.icon{font-size:22px;width:30px;text-align:center;flex:none}
@@ -78,8 +80,8 @@ const languageName = c => new Intl.DisplayNames([c], {type: 'language'}).of(c);
 const countryName = c => new Intl.DisplayNames([document.documentElement.lang], {type: 'region'}).of(c);
 const myLanguage = () => navigator.languages.flatMap(l => [l, l.slice(0, 2)]).find(l => l === 'en' || LANGUAGES[l]) || 'en';
 const myCountry = () => (navigator.languages.map(l => l.match(/-([A-Z]{2})$/)).find(Boolean) || ['', ''])[1];
-const CATEGORIES = {energy_price: 'Electricity prices', weather: 'Weather', heating: 'Heating', ventilation: 'Ventilation', charging: 'Car charging', solar_battery: 'Solar and battery', meter: 'Meters', energy: 'Energy', light: 'Lights', home: 'Smart home', climate: 'Indoor climate', notification: 'Notifications', other: 'Other'};
-const ICONS = {energy_price: '⚡', weather: '⛅', heating: '🔥', ventilation: '💨', charging: '🔌', solar_battery: '☀️', meter: '📟', energy: '🔋', light: '💡', home: '🏠', climate: '🌡️', notification: '🔔', other: '🧩'};
+const CATEGORIES = {heating: 'Heating', ventilation: 'Ventilation', climate: 'Indoor climate', solar_battery: 'Solar and battery', charging: 'Car charging', car: 'Cars', energy_price: 'Electricity prices', meter: 'Meters', energy: 'Energy', weather: 'Weather', light: 'Lights', home: 'Smart home', appliance: 'Appliances', water: 'Water', garden: 'Garden and pool', security: 'Locks and alarms', media: 'Music and TV', network: 'Network and computers', calendar: 'Calendar and waste', travel: 'Travel and traffic', notification: 'Notifications', helper: 'Helpers', other: 'Other'};
+const ICONS = {heating: '🔥', ventilation: '💨', climate: '🌡️', solar_battery: '☀️', charging: '🔌', car: '🚗', energy_price: '⚡', meter: '📟', energy: '🔋', weather: '⛅', light: '💡', home: '🏠', appliance: '🧺', water: '💧', garden: '🌱', security: '🔒', media: '🎵', network: '🖥️', calendar: '📅', travel: '🚆', notification: '🔔', helper: '🧮', other: '🧩'};
 const COUNTRIES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 
 // Builds elements; text is always text, never HTML.
@@ -366,7 +368,7 @@ async function home() {
   const cards = await Promise.all(shown.map(({d, list}) => { const first = !seen.has(d.p); seen.add(d.p); return list.length > 1 ? thermostatCard(list, first) : deviceCard(d, first); }));
   return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, hub.name || t('Home')), all.length > 1 && h('button', {onclick: arrange}, t('Arrange'))),
     hub.proposals > 0 && h('button', {className: 'item', style: 'margin-bottom:12px;background:var(--card)', onclick: aiDialog}, h('span', {className: 'icon'}, '✨'), h('span', {className: 'grow'}, h('b', {}, t('Your AI has made something')), h('span', {className: 'dim'}, t('Look at it and decide'))), '›'),
-    all.length ? h('div', {className: 'grid home'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => picker('integration')}, '+ ' + t('Add integration')))];
+    all.length ? h('div', {className: 'grid home'}, cards) : h('div', {className: 'card'}, h('div', {}, t('Nothing here yet. Add your first integration to get started.')), h('button', {className: 'main', onclick: () => { find = ''; picker('integration'); }}, '+ ' + t('Add integration')))];
 }
 // Drag the cards, or move them with the arrow keys. The hub's own screen gets the same order.
 function arrange() {
@@ -463,6 +465,7 @@ function packageCard(p) {
     h('div', {className: 'dim'}, p.signed ? t('Version {0}', p.version) : t('Version {0}, not signed by Kopplo', p.version)),
     u.memory != null && h('div', {className: 'dim'}, [p.devices?.length && (p.devices.length === 1 ? t('1 device') : t('{0} devices', p.devices.length)), u.entities > 0 && (u.entities === 1 ? t('1 value') : t('{0} values', u.entities)), t('Uses {0} of memory', kb(u.memory))].filter(Boolean).join(' · ')),
     h('div', {className: 'actions'}, update && h('button', {className: 'main', onclick: () => add(update)}, t('Update to {0}', update.version)), p.settings.length > 0 && h('button', {className: p.state === 'needs_setup' ? 'main' : '', onclick: () => settingsForm(p)}, t('Settings')),
+      (catalog || []).some(c => c.id === p.id) && h('button', {onclick: () => aboutPackage(catalog.find(c => c.id === p.id))}, t('About')),
       h('button', {onclick: act(p.state === 'off' ? '/enable' : '/disable')}, p.state === 'off' ? t('Turn on') : t('Turn off')),
       h('button', {className: 'bad', onclick: () => confirmBox(t('Remove {0}?', p.name), t('Its values, settings and passwords are deleted from the hub.'), t('Remove'), () => api('DELETE', '/packages/' + p.id))}, t('Remove'))));
 }
@@ -489,33 +492,66 @@ async function loadCatalog() {
 }
 const say = (c, k) => c.translations?.[hub.language]?.[c[k]] || c[k];
 const here = c => !c.countries.length || !hub.country || c.countries.includes(hub.country);
+// The file and the README of a package: from the firmware, or from the internet when that has a newer one.
+const parts = {};
+async function inside(c) {
+  const get = parts[c.category] ||= fetch(`/packages/${c.category}.json`).then(r => r.ok ? r.json() : Promise.reject()).then(d => Object.fromEntries(d.packages.map(p => [p.id, p])));
+  try { return (await get)[c.id] || {}; } catch (e) { delete parts[c.category]; return {}; }
+}
 async function add(c) {
   try {
-    let file = c.content;
-    if (!file) { const r = await fetch(CATALOG + c.file).catch(() => ({})); if (!r.ok) throw Error(t('Could not download it')); file = await r.text(); }
+    let file = c.file ? '' : (await inside(c)).content;
+    if (!file) { const r = await fetch(CATALOG + (c.file || c.id + '.kpkg')).catch(() => ({})); if (!r.ok) throw Error(t('Could not download it')); file = await r.text(); }
     await install(file);
   } catch (e) { alertBox(e.message); }
 }
-const packageItem = (c, have) => h('button', {type: 'button', className: 'item', disabled: have, onclick: () => add(c)}, h('span', {className: 'icon', 'aria-hidden': 'true'}, ICONS[c.category]),
-  h('span', {className: 'grow'}, h('b', {}, say(c, 'name')), h('span', {className: 'dim'}, say(c, 'description'))), h('span', {className: have ? 'ok' : ''}, have ? '✓ ' + t('Added') : '+'));
-// "Add integration": search and choose, everything in one list.
+// The little Markdown that our READMEs use: headings, lists, bold, code and links. Text only, never HTML.
+function markdown(text) {
+  const words = s => { const out = []; let at = 0; for (const m of s.matchAll(/\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|\[(.+?)\]\((https:.+?)\)/g)) {
+    out.push(s.slice(at, m.index), m[1] ? h('b', {}, words(m[1])) : m[2] ? h('i', {}, m[2]) : m[3] ? h('code', {}, m[3]) : h('a', {href: m[5], target: '_blank', rel: 'noopener'}, m[4])); at = m.index + m[0].length; } return [...out, s.slice(at)]; };
+  return text.trim().split(/\n\s*\n/).map(b => { const l = b.split('\n');
+    return /^#+ /.test(b) ? h('h3', {}, b.replace(/^#+ /, '')) : /^(\d+\.|[-*]) /.test(b) ? h(/^\d/.test(b) ? 'ol' : 'ul', {}, l.map(x => h('li', {}, words(x.replace(/^(\d+\.|[-*]) /, ''))))) : h('p', {}, l.flatMap((x, i) => i ? [h('br'), words(x)] : [words(x)])); });
+}
+// What a package does, before and after it is added.
+async function aboutPackage(c, back) {
+  const p = packages.find(x => x.id === c.id), version = p ? p.version : c.version;
+  dialog(h('div', {className: 'spin'}));
+  let text = c.file ? '' : (await inside(c)).about;
+  if (!text) text = await fetch(CATALOG + c.id + '.md').then(r => r.ok ? r.text() : '').catch(() => '');
+  const far = c.permissions?.hosts?.length;
+  dialog(h('div', {className: 'row'}, h('h2', {}, ICONS[c.category] + ' ' + say(c, 'name')), h('button', {onclick: back || close, 'aria-label': back ? t('Back') : t('Close')}, back ? '‹' : '✕')), h('div', {}, say(c, 'description')),
+    h('div', {className: 'dim'}, [t(CATEGORIES[c.category]), c.permissions?.bluetooth ? t('Bluetooth') : far ? t('Over the internet') : c.type === 'integration' && t('Only at home'), c.countries.length > 0 && c.countries.length < 9 && c.countries.map(countryName).join(', '), t('Version {0}', version)].filter(Boolean).join(' · ')),
+    p ? h('div', {className: 'ok'}, '✓ ' + t('Added')) : h('button', {className: 'main wide', onclick: () => add(c)}, t('Add')), h('div', {className: 'story guide'}, markdown(text || '')),
+    h('a', {href: `https://github.com/Kopplo/kopplo-os/issues/new?template=tried.yml&title=${encodeURIComponent('Tried: ' + c.name)}&package=${encodeURIComponent(c.id + ' ' + version)}`, target: '_blank', rel: 'noopener'}, t('Tell how it works for you')));
+}
+const packageItem = (c, have, back) => h('div', {className: 'item'}, h('button', {type: 'button', className: 'open', onclick: () => aboutPackage(c, back)}, h('span', {className: 'icon', 'aria-hidden': 'true'}, ICONS[c.category]),
+  h('span', {className: 'grow'}, h('b', {}, say(c, 'name')), h('span', {className: 'dim'}, say(c, 'description')))), have ? h('span', {className: 'ok'}, '✓ ' + t('Added')) : h('button', {onclick: () => add(c), 'aria-label': t('Add {0}', say(c, 'name'))}, '+'));
+// "Add integration": search everything, or choose a kind first. Only what is looked at is drawn.
 async function picker(type) {
   dialog(h('div', {className: 'spin'}));
   await loadCatalog();
-  const all = (catalog || []).filter(c => c.type === type && !packages.some(p => p.id === c.id)), box = h('div');
-  const search = h('input', {type: 'search', value: find = '', placeholder: t('Search'), 'aria-label': t('Search'), oninput: ev => { find = ev.target.value; fill(); }});
+  const plain = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), box = h('div');
+  const all = (catalog || []).filter(c => c.type === type && !packages.some(p => p.id === c.id)).sort((a, b) => say(a, 'name').localeCompare(say(b, 'name')))
+    .map(c => ({c, name: plain(say(c, 'name')), text: plain([c.id, c.name, c.description, say(c, 'name'), say(c, 'description'), t(CATEGORIES[c.category]), ...c.countries.map(countryName)].join(' '))}));
+  let kind = '', most = 40;
+  const search = h('input', {type: 'search', value: find, placeholder: t('Search'), 'aria-label': t('Search'), oninput: ev => { find = ev.target.value; kind = ''; most = 40; fill(); }});
   // Packages for other countries are left out until you search or ask for them.
   function fill() {
-    const q = find.trim().toLowerCase();
-    const text = c => [c.id, c.name, c.description, say(c, 'name'), say(c, 'description'), t(CATEGORIES[c.category]), ...c.countries.map(countryName)].join(' ').toLowerCase();
-    const list = all.filter(c => q ? text(c).includes(q) : everywhere || here(c)), more = q || everywhere ? 0 : all.length - list.length;
-    const groups = Object.keys(CATEGORIES).map(k => [k, list.filter(c => c.category === k).sort((a, b) => say(a, 'name').localeCompare(say(b, 'name')))]).filter(g => g[1].length);
-    box.replaceChildren(...groups.flatMap(([k, l]) => [h('div', {className: 'dim', style: 'margin:14px 0 6px'}, t(CATEGORIES[k])), h('div', {className: 'list'}, l.map(c => packageItem(c)))]),
-      ...(list.length ? [] : [h('div', {className: 'dim'}, q ? t('Nothing found.') : t('Nothing more to install.'))]),
-      ...(more ? [h('button', {className: 'link', onclick: () => { everywhere = true; fill(); }}, t('Show {0} more for other countries', more))] : []));
+    const q = plain(find).split(/\s+/).filter(Boolean), near = q.length || everywhere ? all : all.filter(x => here(x.c));
+    const choose = k => () => { kind = k; most = 40; fill(); $('dlg').scrollTop = 0; };
+    if (!q.length && !kind && all.length > 12) {
+      box.replaceChildren(h('div', {className: 'kinds'}, Object.keys(CATEGORIES).map(k => [k, near.filter(x => x.c.category === k).length]).filter(x => x[1]).map(([k, n]) =>
+        h('button', {onclick: choose(k)}, h('span', {className: 'icon', 'aria-hidden': 'true'}, ICONS[k]), h('span', {className: 'grow'}, t(CATEGORIES[k])), h('span', {className: 'dim'}, n)))), h('button', {className: 'link', onclick: choose('*')}, t('Show all {0}', near.length)));
+      return;
+    }
+    const list = near.filter(x => q.length ? q.every(w => x.text.includes(w)) : !kind || kind === '*' || x.c.category === kind), more = q.length || everywhere ? 0 : all.filter(x => !here(x.c) && (!kind || kind === '*' || x.c.category === kind)).length;
+    if (q.length) list.sort((a, b) => b.name.startsWith(q[0]) - a.name.startsWith(q[0]) || b.name.includes(q[0]) - a.name.includes(q[0]));      // a name before a word in the text
+    box.replaceChildren(...(kind ? [h('button', {className: 'link', onclick: choose('')}, '‹ ' + t('All kinds'))] : []), h('div', {className: 'list'}, list.slice(0, most).map(x => packageItem(x.c, false, () => { picker(type); }))),
+      ...(list.length ? [] : [h('div', {className: 'dim'}, q.length ? t('Nothing found.') : t('Nothing more to install.'))]),
+      ...(list.length > most ? [h('button', {className: 'link', onclick: () => { most += 40; fill(); }}, t('Show {0} more', list.length - most))] : more ? [h('button', {className: 'link', onclick: () => { everywhere = true; fill(); }}, t('Show {0} more for other countries', more))] : []));
   }
   fill();
-  dialog(h('div', {className: 'row'}, h('h2', {}, type === 'addon' ? t('Add add-on') : t('Add integration')), h('button', {onclick: close, 'aria-label': t('Close')}, '✕')), search, box,
+  dialog(h('div', {className: 'row'}, h('h2', {}, type === 'addon' ? t('Add add-on') : t('Add integration')), h('button', {onclick: () => { find = ''; close(); }, 'aria-label': t('Close')}, '✕')), search, box,
     h('button', {className: 'link', onclick: () => { close(); $('file').click(); }}, t('Install from a file')));
 }
 // What the hub has seen on the home network and is not set up yet. Adding it needs no typing.
@@ -569,7 +605,7 @@ async function updatesCard(box) {
 }
 const ADDON = () => t('An integration connects to a device or a service. An add-on connects to nothing: it works something out from the values you already have, such as the cheapest hours of the day.');
 async function store(type) {
-  const mine = packages.filter(p => p.type === type), addon = type === 'addon', button = h('button', {className: 'main', onclick: () => picker(type)}, '+ ' + (addon ? t('Add add-on') : t('Add integration')));
+  const mine = packages.filter(p => p.type === type), addon = type === 'addon', button = h('button', {className: 'main', onclick: () => { find = ''; picker(type); }}, '+ ' + (addon ? t('Add add-on') : t('Add integration')));
   loadCatalog();
   return [h('div', {className: 'row', style: 'margin-bottom:12px'}, h('h1', {style: 'margin:0'}, addon ? t('Add-ons') : t('Integrations')), mine.length > 0 && button), addon && mine.length > 0 && h('div', {className: 'dim', style: 'margin-bottom:12px'}, ADDON()), !addon && await foundCard(),
     mine.length ? h('div', {className: 'grid'}, mine.map(packageCard)) : h('div', {className: 'card'}, h('div', {}, addon ? ADDON() : t('Integrations connect the hub to your devices and to services such as weather and electricity prices.')), button)];

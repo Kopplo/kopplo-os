@@ -57,8 +57,10 @@ i.onpointerdown = e => { down = true; touch(e); }; i.onpointermove = e => down &
 class Hub:
     """Talks JSON lines with the C++ program."""
     def __init__(self, data):
-        files, digests = pack.shipped()
-        (pathlib.Path(data).parent / "packages.json").write_bytes(files)
+        parts, digests = pack.shipped()
+        folder = pathlib.Path(data).parent / "packages"
+        folder.mkdir(exist_ok=True)
+        for name, d in parts.items(): (folder / f"{name}.json").write_bytes(d)
         self.p = subprocess.Popen([BUILD / "kopplo_simulator", data, digests, page.screen()], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         self.lock, self.waiting, self.n = threading.Lock(), {}, 0
         threading.Thread(target=self.read, daemon=True).start()
@@ -95,8 +97,8 @@ class Web(http.server.BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length).decode()
         host = self.headers.get("Host") or ""
-        if self.path in ("/api/hello", "/packages.json"):
-            data = b'{"kopplo":true,"home":true}' if self.path == "/api/hello" else pack.shipped()[0]
+        if self.path in ("/api/hello", "/packages.json") or self.path.startswith("/packages/"):
+            data = b'{"kopplo":true,"home":true}' if self.path == "/api/hello" else pack.shipped()[0].get(self.path[10:-5] if self.path.startswith("/packages/") else "index", b"{}")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             if self.path == "/api/hello": self.send_header("Access-Control-Allow-Origin", "*")

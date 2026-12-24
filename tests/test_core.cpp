@@ -1069,7 +1069,7 @@ static void test_catalog() {
   f.net = [&](const HttpRequest &r) { asked.push_back(r.url); return net; };
   std::string got, wrong;
   auto take = [&](const std::string &file, const std::string &e) { got = file; wrong = e; };
-  c.catalog.built_in = [&] { return all("1.0.0", "1.2.0"); };
+  c.catalog.built_in = [&](const std::string &) { return all("1.0.0", "1.2.0"); };
   CHECK(c.catalog.all().size() == 3 && asked.size() == 1 && c.catalog.all().size() == 3 && asked.size() == 1);
   c.loop();
   CHECK(c.catalog.all().at("one").description == "First" && c.catalog.all().at("one").countries == std::vector<std::string>{"SE"});
@@ -1097,7 +1097,7 @@ static void test_catalog() {
 static void test_finder() {
   Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p); api.start(); c.start(err);
   CHECK(Finder::valid("_hue._tcp") && Finder::valid("_http._tcp:shelly") && !Finder::valid("hue._tcp") && !Finder::valid("_hue") && !Finder::valid("_h.x._tcp") && !Finder::valid("_http._tcp:") && !Finder::valid("_._tcp"));
-  c.catalog.built_in = [] { return std::string(R"({"packages":[{"id":"demo","type":"integration","name":"Demo","version":"1.0.0","discover":["_demo._tcp","_http._tcp:DEMO","bad"]},{"id":"one","type":"integration","name":"One","version":"1.0.0","discover":["_one._udp"]},{"id":"none","type":"integration","name":"None","version":"1.0.0"}]})"); };
+  c.catalog.built_in = [](const std::string &) { return std::string(R"({"packages":[{"id":"demo","type":"integration","name":"Demo","version":"1.0.0","discover":["_demo._tcp","_http._tcp:DEMO","bad"]},{"id":"one","type":"integration","name":"One","version":"1.0.0","discover":["_one._udp"]},{"id":"none","type":"integration","name":"None","version":"1.0.0"}]})"); };
   std::vector<std::string> asked; int looks = 0;
   c.finder.look = [&](const std::vector<std::string> &s) { asked = s; looks++; };
   auto call = [&](const char *m, const std::string &body = "") { ApiRequest r; r.method = m; r.path = "/api/found"; r.body = body; r.on_screen = true; return api.handle(r); };
@@ -1272,7 +1272,7 @@ static void test_updates() {
   std::string one = simple(f, code, "", "1.1.0", "one"), two = simple(f, code, R"("permissions":{"lan":true,"control":["x.*"]})", "2.0.0", "two"), all;
   auto entry = [](const std::string &id, const std::string &v, const std::string &more, const std::string &file) { JsonDocument e; e["content"] = file; std::string s; serializeJson(e, s); return R"({"id":")" + id + R"(","type":"integration","name":")" + id + R"(","version":")" + v + "\"," + more + s.substr(1); };
   all = "{\"packages\":[" + entry("one", "1.1.0", "", one) + "," + entry("two", "2.0.0", R"("permissions":{"lan":true,"control":["x.*"]},)", two) + "," + entry("three", "9.0.0", R"("api":99,)", "x") + "]}";
-  c.catalog.built_in = [&] { return all; };
+  c.catalog.built_in = [&](const std::string &) { return all; };
   for (const char *id : {"one", "two", "three"}) CHECK(c.install(simple(f, code, "", "1.0.0", id), true, err));
   CHECK_HAS(call("GET").body, R"({"id":"one","name":"Demo","have":"1.0.0","version":"1.1.0"},{"id":"two","name":"Demo","have":"1.0.0","version":"2.0.0","more":["lan","control:x.*"]}],"busy":false,"auto":false})");
   CHECK(c.updates.count() == 2);
@@ -1324,7 +1324,7 @@ static void test_firmware() {
   CHECK(c.install(simple(f, "", "", "1.0.0", "one"), true, err));
   const std::string one = simple(f, "", "", "1.1.0", "one");
   JsonDocument e; e["packages"][0]["id"] = "one"; e["packages"][0]["version"] = "1.1.0"; e["packages"][0]["content"] = one;
-  std::string all; serializeJson(e, all); c.catalog.built_in = [&] { return all; };
+  std::string all; serializeJson(e, all); c.catalog.built_in = [&](const std::string &) { return all; };
   c.catalog.forget();
   CHECK(call("POST", R"({"install":["kopplo_os","one"]})").status == 200);
   for (int i = 0; i < 4; i++) c.loop();
@@ -1379,7 +1379,7 @@ static void test_sweep() {
   for (auto &t : on) t.join();
   // In the finder: found devices are remembered while other answers come in.
   Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
-  c.catalog.built_in = [] { return std::string(R"({"packages":[{"id":"demo","type":"integration","name":"Demo","version":"1.0.0","discover":["_demo._tcp","GET /shelly mac"]}]})"); };
+  c.catalog.built_in = [](const std::string &) { return std::string(R"({"packages":[{"id":"demo","type":"integration","name":"Demo","version":"1.0.0","discover":["_demo._tcp","GET /shelly mac"]}]})"); };
   std::vector<std::string> asked, looked;
   c.finder.look = [&](const std::vector<std::string> &s) { looked = s; };
   CHECK(!c.finder.search(err));

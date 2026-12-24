@@ -24,19 +24,22 @@ class Catalog {
   };
   struct Finds { std::string name; std::vector<std::string> patterns; };
   explicit Catalog(Core &core) : core_(core) {}
-  // packages.json with everything in it. Large, so it is asked for only when it is needed.
-  std::function<std::string()> built_in;
+  // "index" lists the packages; a category has the files of its packages, and what is told about them. {"packages": [...]}
+  std::function<std::string(const std::string &part)> built_in;
 
   // Everything here on the core's thread.
   const std::map<std::string, Entry> &all();           // at once; asks the internet too, now and then, and then touches the core
   std::string newer(const std::string &id, const std::string &version);          // "" when there is nothing newer
   void file(const std::string &id, std::function<void(std::string file, std::string err)> done);
+  // The README, for the owner to read before adding it. "" when there is none.
+  void about(const std::string &id, std::function<void(std::string text)> done);
   // The packages that recognise devices on the network. Little, so it is kept.
   const std::map<std::string, Finds> &finds();
   uint32_t edition() const { return edition_; }        // another number: the internet had something new
   void forget() { all_.clear(); }                      // frees the memory until it is asked for again
 
  private:
+  std::string inside_(const Entry &e, const char *what) const;
   void add_(const std::string &json, bool inside);
   Core &core_;
   std::map<std::string, Entry> all_;

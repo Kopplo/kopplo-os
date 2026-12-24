@@ -13,8 +13,8 @@ using namespace kopplo;
 
 extern const uint8_t page_start[] asm("_binary_index_html_gz_start");
 extern const uint8_t page_end[] asm("_binary_index_html_gz_end");
-extern const uint8_t packages_start[] asm("_binary_packages_json_gz_start");
-extern const uint8_t packages_end[] asm("_binary_packages_json_gz_end");
+extern const uint8_t packages_start[] asm("_binary_packages_bin_start");
+extern const uint8_t packages_end[] asm("_binary_packages_bin_end");
 static Core *core;
 static Api *api;
 
@@ -51,24 +51,41 @@ static bool unchanged(httpd_req_t *r) {
   return true;
 }
 
+// The packages that came with the firmware, see one_file() in tools/pack.py: "index", and a part for each category.
+struct Part { const uint8_t *at{nullptr}; size_t size{0}, unpacked{0}; };
+static Part part(const std::string &name) {
+  const char *all = (const char *) packages_start, *head = (const char *) memmem(all, packages_end - packages_start, "\n\n", 2);
+  Part p;
+  for (const char *line = all; head && line < head; line = strchr(line, '\n') + 1) {
+    char n[32];
+    unsigned at, size, unpacked;
+    if (sscanf(line, "%31s %u %u %u", n, &at, &size, &unpacked) == 4 && name == n) p = {(const uint8_t *) head + 2 + at, size, unpacked};
+  }
+  return p;
+}
 static esp_err_t packages(httpd_req_t *r) {
+  // /packages.json, or /packages/<category>.json
+  std::string name = r->uri;
+  name = name.rfind("/packages/", 0) == 0 && name.size() > 15 ? name.substr(10, name.size() - 15) : "index";
+  const Part p = part(name);
+  if (!p.at) return httpd_resp_send_404(r);
   if (unchanged(r)) return ESP_OK;
   httpd_resp_set_type(r, "application/json");
   httpd_resp_set_hdr(r, "Content-Encoding", "gzip");
-  return httpd_resp_send(r, (const char *) packages_start, packages_end - packages_start);
+  return httpd_resp_send(r, (const char *) p.at, p.size);
 }
 
 // For the hub's own screen, which has no browser to unpack it. The chip's ROM can do it.
-std::string shipped_packages() {
+std::string shipped_packages(const std::string &name) {
+  const Part p = part(name);
+  if (!p.at) return "";
   // What pack.py writes: ten bytes, the packed text, then a checksum and the text's length.
-  size_t in = packages_end - packages_start - 18, n;
-  uint32_t length;
-  memcpy(&length, packages_start + 10 + in + 4, 4);
-  std::string out(n = length, 0);
+  size_t in = p.size - 18, n = p.unpacked;
+  std::string out(n, 0);
   auto state = std::make_unique<tinfl_decompressor>();
   tinfl_init(state.get());
   auto *to = (uint8_t *) out.data();
-  if (tinfl_decompress(state.get(), packages_start + 10, &in, to, to, &n, TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF) != TINFL_STATUS_DONE) out.clear();
+  if (tinfl_decompress(state.get(), p.at + 10, &in, to, to, &n, TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF) != TINFL_STATUS_DONE) out.clear();
   return out;
 }
 
@@ -157,6 +174,7 @@ void web_start(Core &c, Api &a) {
   };
   get("/api/hello", hello);
   get("/packages.json", packages);
+  get("/packages/*", packages);
   for (httpd_method_t m : {HTTP_GET, HTTP_POST, HTTP_PUT, HTTP_DELETE}) {
     httpd_uri_t u = {};
     u.uri = "/api/*";

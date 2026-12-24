@@ -4,14 +4,14 @@
   pack.py                                          all of integrations/ and addons/, unsigned, to dist/
   pack.py integrations/open_meteo -o dist          one package
   pack.py --key key.pem --key-id 1                 signed (ECDSA P-256, uses openssl)
-  pack.py --bundle folder                          packages.json.gz and digests.txt for the firmware
+  pack.py --bundle folder                          packages.bin and digests.txt for the firmware
   pack.py --check                                  only check
 """
 import argparse, gzip, hashlib, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FOLDERS = {"integrations": "integration", "addons": "addon"}
-CATEGORIES = {"energy_price", "weather", "heating", "ventilation", "charging", "solar_battery", "meter", "energy", "light", "home", "climate", "notification", "other"}
+CATEGORIES = {"heating", "ventilation", "climate", "solar_battery", "charging", "car", "energy_price", "meter", "energy", "weather", "light", "home", "appliance", "water", "garden", "security", "media", "network", "calendar", "travel", "notification", "helper", "other"}
 MANIFEST = {"id", "type", "name", "version", "description", "category", "countries", "maintainers", "license", "source", "api", "memory_kb", "permissions", "settings", "discover"}
 FILES = {"manifest.json", "main.lua", "test.json", "README.md", "translations"}
 
@@ -73,14 +73,32 @@ def entry(m, words):
         if m.get(k): e[k] = m[k]
     return e | ({"translations": texts} if texts else {})
 
+def about(folder):
+    """What the hub shows about a package before it is added: its README without the name."""
+    f = pathlib.Path(folder) / "README.md"
+    return f.read_text("utf-8").split("\n", 1)[1].strip() + "\n" if f.is_file() else ""
+
 def bundle(done):
-    """All packages in one JSON, and the digests by which the hub knows them again."""
-    files = [(m, words, pack(m, code, words, None, 0)) for m, code, words in done]
-    data = {"format": 1, "packages": [entry(m, words) | {"content": d.decode()} for m, words, d in files]}
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(), "".join(hashlib.sha256(d).hexdigest() + "\n" for _, _, d in files)
+    """The packages for the firmware: "index" lists them, and what belongs to a category is read only when somebody opens it."""
+    parts, digests = {"index": []}, ""
+    for m, code, words, info in done:
+        file = pack(m, code, words, None, 0)
+        parts["index"].append(entry(m, words))
+        parts.setdefault(m["category"], []).append({"id": m["id"], "content": file.decode(), "about": info})
+        digests += hashlib.sha256(file).hexdigest() + "\n"
+    return {k: json.dumps({"format": 1, "packages": v}, ensure_ascii=False, separators=(",", ":")).encode() for k, v in parts.items()}, digests
+
+def one_file(parts):
+    """All parts behind each other, packed. In front a line for each: name, where it begins, its size here and unpacked. Then an empty line."""
+    head, body = "", b""
+    for name, data in parts.items():
+        z = gzip.compress(data, 9, mtime=0)
+        head += f"{name} {len(body)} {len(z)} {len(data)}\n"
+        body += z
+    return head.encode() + b"\n" + body
 
 def shipped():
-    return bundle([load(p)[:3] for g in FOLDERS for p in sorted((ROOT / g).iterdir()) if p.is_dir()])
+    return bundle([(*load(p)[:3], about(p)) for g in FOLDERS for p in sorted((ROOT / g).iterdir()) if p.is_dir()])
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -102,22 +120,23 @@ def main():
         seen[m.get("id")] = f
         for w in wrong: print(f"{f}: {w}", file=sys.stderr)
         bad += len(wrong)
-        if not wrong: done.append((m, code, words))
+        if not wrong: done.append((m, code, words, about(f)))
     if bad: sys.exit(1)
     print(f"{len(done)} packages are in order")
     if a.check: return
     if a.bundle:
-        files, digests = bundle(done)
+        parts, digests = bundle(done)
         out = pathlib.Path(a.bundle)
-        (out / "packages.json.gz").write_bytes(gzip.compress(files, 9, mtime=0))
+        (out / "packages.bin").write_bytes(one_file(parts))
         (out / "digests.txt").write_text(digests)
         return
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     index = []
-    for m, code, words in done:
+    for m, code, words, info in done:
         data = pack(m, code, words, a.key, a.key_id)
         (out / f"{m['id']}.kpkg").write_bytes(data)
+        (out / f"{m['id']}.md").write_text(info, "utf-8")
         index.append(entry(m, words) | {"file": f"{m['id']}.kpkg", "size": len(data)})
         print(f"{m['id']} {m['version']}: {len(data)} bytes")
     if not a.folders:

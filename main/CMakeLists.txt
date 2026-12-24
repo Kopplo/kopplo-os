@@ -48,7 +48,7 @@ endif()
 
 # The packages come along, compressed, so the hub can offer them without internet. None is installed.
 file(GLOB_RECURSE package_files CONFIGURE_DEPENDS ${root}/integrations/* ${root}/addons/*)
-set(packages_gz ${CMAKE_CURRENT_BINARY_DIR}/packages.json.gz)
+set(packages_gz ${CMAKE_CURRENT_BINARY_DIR}/packages.bin)
 set(digests ${CMAKE_CURRENT_BINARY_DIR}/digests.txt)
 add_custom_command(OUTPUT ${packages_gz} ${digests} DEPENDS ${root}/tools/pack.py ${package_files} VERBATIM
   COMMAND ${python} ${root}/tools/pack.py --bundle ${CMAKE_CURRENT_BINARY_DIR})

@@ -3,6 +3,7 @@ description: Also when everything worked. This is what helps the most
 title: "Tried: "
 body:
   - type: input
+    id: package
     attributes: { label: Integration and its version, placeholder: thermia_genesis 1.0.0 }
     validations: { required: true }
   - type: input
