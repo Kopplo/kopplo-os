@@ -1,0 +1,42 @@
+{
+  "id": "ai_on_the_edge",
+  "type": "integration",
+  "name": "AI on the edge (meter camera)",
+  "version": "1.0.0",
+  "description": "Reads an old water, gas or electricity meter with a small camera and the open project AI-on-the-edge-device: the reading and how fast it moves.",
+  "category": "water",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "AI-on-the-edge-device, its /json page",
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the camera",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "kind",
+      "label": "The meter is for",
+      "type": "select",
+      "options": [
+        "water",
+        "gas",
+        "electricity"
+      ],
+      "default": "water"
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 30,
+      "max": 3600,
+      "default": 120
+    }
+  ]
+}

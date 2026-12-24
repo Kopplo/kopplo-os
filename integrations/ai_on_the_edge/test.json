@@ -1,0 +1,26 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/json",
+      "body": {
+        "main": {
+          "value": "521.17108",
+          "raw": "00521.17108",
+          "pre": "521.17108",
+          "error": "no error",
+          "rate": "0.023780",
+          "timestamp": "2026-12-23T16:00:42+0100"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "main": 521.17108,
+    "main_rate": 0.02378,
+    "main_well": true
+  }
+}

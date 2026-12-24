@@ -1,0 +1,32 @@
+{
+  "id": "watergate",
+  "type": "integration",
+  "name": "Watergate Sonic",
+  "version": "1.0.0",
+  "description": "Watergate Sonic water shut-off: flow, pressure, temperature and use of water, and closing and opening the water.",
+  "category": "water",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration watergate",
+  "api": 3,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the Sonic",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

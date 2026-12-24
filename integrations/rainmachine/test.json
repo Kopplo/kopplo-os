@@ -1,0 +1,318 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "password": "p"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://192.168.1.50:8080/api/4/program/1/start",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8080/api/4/restrictions/raindelay",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8080/api/4/watering/stopall",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8080/api/4/zone/2/start",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8080/api/4/zone/1/start",
+      "method": "POST",
+      "body": {}
+    },
+    {
+      "url": "https://192.168.1.50:8080/api/4/auth/login",
+      "method": "POST",
+      "body": {
+        "access_token": "t",
+        "expires_in": 157680000,
+        "statusCode": 0
+      }
+    },
+    {
+      "url": "https://192.168.1.50:8080/api/4/zone",
+      "body": {
+        "zones": [
+          {
+            "uid": 1,
+            "name": "Landscaping",
+            "state": 0,
+            "active": true,
+            "userDuration": 0,
+            "machineDuration": 0,
+            "remaining": 0,
+            "cycle": 0,
+            "noOfCycles": 0,
+            "restriction": false,
+            "type": 4,
+            "master": false,
+            "waterSense": false
+          },
+          {
+            "uid": 2,
+            "name": "Flower Box",
+            "state": 0,
+            "active": true,
+            "userDuration": 0,
+            "machineDuration": 0,
+            "remaining": 0,
+            "cycle": 0,
+            "noOfCycles": 0,
+            "restriction": false,
+            "type": 5,
+            "master": false,
+            "waterSense": false
+          },
+          {
+            "uid": 3,
+            "name": "TEST",
+            "state": 0,
+            "active": false,
+            "userDuration": 0,
+            "machineDuration": 0,
+            "remaining": 0,
+            "cycle": 0,
+            "noOfCycles": 0,
+            "restriction": false,
+            "type": 9,
+            "master": false,
+            "waterSense": false
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://192.168.1.50:8080/api/4/restrictions/currently",
+      "body": {
+        "hourly": false,
+        "freeze": false,
+        "month": false,
+        "weekDay": false,
+        "rainDelay": false,
+        "rainDelayCounter": -1,
+        "rainSensor": false
+      }
+    },
+    {
+      "url": "https://192.168.1.50:8080/api/4/program",
+      "body": {
+        "programs": [
+          {
+            "uid": 1,
+            "name": "Morning",
+            "active": true,
+            "startTime": "06:00",
+            "cycles": 0,
+            "soak": 0,
+            "cs_on": false,
+            "delay": 0,
+            "delay_on": false,
+            "status": 0,
+            "startTimeParams": {
+              "offsetSign": 0,
+              "type": 0,
+              "offsetMinutes": 0
+            },
+            "frequency": {
+              "type": 0,
+              "param": "0"
+            },
+            "coef": 0,
+            "ignoreInternetWeather": false,
+            "futureField1": 0,
+            "freq_modified": 0,
+            "useWaterSense": false,
+            "nextRun": "2018-06-04",
+            "startDate": "2018-04-28",
+            "endDate": null,
+            "yearlyRecurring": true,
+            "simulationExpired": false,
+            "wateringTimes": [
+              {
+                "id": 1,
+                "order": -1,
+                "name": "Landscaping",
+                "duration": 0,
+                "active": true,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 2,
+                "order": -1,
+                "name": "Flower Box",
+                "duration": 0,
+                "active": true,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 3,
+                "order": -1,
+                "name": "TEST",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 4,
+                "order": -1,
+                "name": "Zone 4",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 5,
+                "order": -1,
+                "name": "Zone 5",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 6,
+                "order": -1,
+                "name": "Zone 6",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 7,
+                "order": -1,
+                "name": "Zone 7",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 8,
+                "order": -1,
+                "name": "Zone 8",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 9,
+                "order": -1,
+                "name": "Zone 9",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 10,
+                "order": -1,
+                "name": "Zone 10",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 11,
+                "order": -1,
+                "name": "Zone 11",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              },
+              {
+                "id": 12,
+                "order": -1,
+                "name": "Zone 12",
+                "duration": 0,
+                "active": false,
+                "userPercentage": 1,
+                "minRuntimeCoef": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "zone_1": false,
+    "zone_2_left": 0,
+    "rain_delay": false,
+    "hold": 0
+  },
+  "changes": [
+    {
+      "set": "zone_1",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8080/api/4/zone/1/start",
+        "body": {
+          "time": 600
+        }
+      }
+    },
+    {
+      "set": "zone_2",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8080/api/4/zone/2/start",
+        "body": {
+          "time": 600
+        }
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8080/api/4/watering/stopall",
+        "body": {
+          "all": true
+        }
+      }
+    },
+    {
+      "set": "hold",
+      "to": 2,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8080/api/4/restrictions/raindelay",
+        "body": {
+          "rainDelay": 2
+        }
+      }
+    },
+    {
+      "set": "program_1",
+      "to": true,
+      "sends": {
+        "method": "POST",
+        "url": "https://192.168.1.50:8080/api/4/program/1/start",
+        "body": {
+          "pid": 1
+        }
+      }
+    }
+  ]
+}

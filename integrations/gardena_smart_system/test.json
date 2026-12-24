@@ -1,0 +1,236 @@
+{
+  "settings": {
+    "id": "key",
+    "secret": "s"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.smart.gardena.dev/v2/command/cccccccc-1",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.smart.gardena.dev/v2/command/dddddddd-1",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.smart.gardena.dev/v2/command/aaaaaaaa-1:1",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.authentication.husqvarnagroup.dev/v1/oauth2/token",
+      "method": "POST",
+      "body": {
+        "access_token": "t",
+        "expires_in": 86399
+      }
+    },
+    {
+      "url": "https://api.smart.gardena.dev/v2/locations/loc1",
+      "body": {
+        "data": {
+          "id": "loc1",
+          "type": "LOCATION"
+        },
+        "included": [
+          {
+            "id": "aaaaaaaa-1",
+            "type": "COMMON",
+            "relationships": {
+              "device": {
+                "data": {
+                  "id": "aaaaaaaa-1",
+                  "type": "DEVICE"
+                }
+              }
+            },
+            "attributes": {
+              "name": {
+                "value": "Hedge",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "batteryLevel": {
+                "value": 80,
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "rfLinkLevel": {
+                "value": 70,
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "rfLinkState": {
+                "value": "ONLINE",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "modelType": {
+                "value": "GARDENA smart Water Control",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              }
+            }
+          },
+          {
+            "id": "aaaaaaaa-1:1",
+            "type": "VALVE",
+            "relationships": {
+              "device": {
+                "data": {
+                  "id": "aaaaaaaa-1"
+                }
+              }
+            },
+            "attributes": {
+              "name": {
+                "value": "Drip",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "activity": {
+                "value": "CLOSED",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "state": {
+                "value": "OK",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              }
+            }
+          },
+          {
+            "id": "bbbbbbbb-1",
+            "type": "SENSOR",
+            "relationships": {
+              "device": {
+                "data": {
+                  "id": "bbbbbbbb-1"
+                }
+              }
+            },
+            "attributes": {
+              "soilHumidity": {
+                "value": 35,
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "soilTemperature": {
+                "value": 14,
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              }
+            }
+          },
+          {
+            "id": "cccccccc-1",
+            "type": "MOWER",
+            "relationships": {
+              "device": {
+                "data": {
+                  "id": "cccccccc-1"
+                }
+              }
+            },
+            "attributes": {
+              "activity": {
+                "value": "OK_CUTTING",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "operatingHours": {
+                "value": 1200,
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              },
+              "lastErrorCode": {
+                "value": "NO_MESSAGE",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              }
+            }
+          },
+          {
+            "id": "dddddddd-1",
+            "type": "POWER_SOCKET",
+            "relationships": {
+              "device": {
+                "data": {
+                  "id": "dddddddd-1"
+                }
+              }
+            },
+            "attributes": {
+              "activity": {
+                "value": "OFF",
+                "timestamp": "2026-06-01T10:00:00.000+00:00"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.smart.gardena.dev/v2/locations",
+      "body": {
+        "data": [
+          {
+            "id": "loc1",
+            "type": "LOCATION",
+            "attributes": {
+              "name": "Garden"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "aaaaaaaa_1_valve": false,
+    "aaaaaaaa__battery": 80,
+    "bbbbbbbb__soil": 35,
+    "cccccccc__mower": "Mowing",
+    "dddddddd__plug": false
+  },
+  "changes": [
+    {
+      "set": "aaaaaaaa_1_valve",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.smart.gardena.dev/v2/command/aaaaaaaa-1:1"
+      }
+    },
+    {
+      "set": "dddddddd__plug",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.smart.gardena.dev/v2/command/dddddddd-1"
+      }
+    },
+    {
+      "set": "cccccccc__start",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.smart.gardena.dev/v2/command/cccccccc-1"
+      }
+    },
+    {
+      "set": "cccccccc__mow",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.smart.gardena.dev/v2/command/cccccccc-1"
+      }
+    },
+    {
+      "set": "cccccccc__park",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.smart.gardena.dev/v2/command/cccccccc-1"
+      }
+    },
+    {
+      "set": "cccccccc__stay",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.smart.gardena.dev/v2/command/cccccccc-1"
+      }
+    }
+  ]
+}

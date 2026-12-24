@@ -1,0 +1,59 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "input_registers": {
+    "257": [
+      550,
+      720,
+      690,
+      105,
+      0,
+      245
+    ],
+    "273": [
+      124
+    ],
+    "518": [
+      30528,
+      27
+    ],
+    "1041": [
+      1
+    ],
+    "1043": [
+      0
+    ],
+    "1057": [
+      1
+    ]
+  },
+  "expect": {
+    "temperature": 24.5,
+    "ph": 7.2,
+    "redox": 690,
+    "chlorine": 1.05,
+    "conductivity": 0,
+    "electrolysis": 55,
+    "cell_voltage": 12.4,
+    "cell_hours": 500,
+    "mode": "Automatic",
+    "by_hand": false,
+    "filtration": true
+  },
+  "changes": [
+    {
+      "set": "by_hand",
+      "to": true,
+      "writes": {
+        "1043": [
+          1
+        ],
+        "757": [
+          1
+        ]
+      }
+    }
+  ]
+}

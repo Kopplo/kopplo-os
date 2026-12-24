@@ -1,0 +1,45 @@
+{
+  "id": "rachio",
+  "type": "integration",
+  "name": "Rachio",
+  "version": "1.0.0",
+  "description": "Rachio sprinkler controllers: each zone on and off, rain delay and stopping all watering.",
+  "category": "garden",
+  "countries": [
+    "US",
+    "CA"
+  ],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration rachio",
+  "api": 3,
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.rach.io"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "minutes",
+      "label": "Water for (minutes) when a zone is turned on",
+      "type": "number",
+      "min": 1,
+      "max": 180,
+      "default": 10
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 120,
+      "max": 3600,
+      "default": 180
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "husqvarna_automower",
+  "type": "integration",
+  "name": "Husqvarna Automower",
+  "version": "1.0.0",
+  "description": "Husqvarna Automower with Connect: what the mower does, battery, faults, next start and statistics; start, pause, park and cutting height.",
+  "category": "garden",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration husqvarna_automower",
+  "api": 3,
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.authentication.husqvarnagroup.dev",
+      "api.amc.husqvarna.dev"
+    ]
+  },
+  "settings": [
+    {
+      "key": "id",
+      "label": "Application key",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Application secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 300,
+      "max": 3600,
+      "default": 600
+    }
+  ]
+}

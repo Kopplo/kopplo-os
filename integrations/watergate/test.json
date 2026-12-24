@@ -1,0 +1,67 @@
+{
+  "settings": {
+    "address": "192.168.1.50"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/api/sonic/telemetry",
+      "body": {
+        "flow": 2500,
+        "pressure": 3900,
+        "temperature": 12.5,
+        "event": null,
+        "errors": []
+      }
+    },
+    {
+      "url": "http://192.168.1.50/api/sonic/valve",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/api/sonic/",
+      "body": {
+        "valveState": "open",
+        "waterFlowing": true,
+        "mqttConnected": true,
+        "wifiConnected": true,
+        "powerSupply": "external",
+        "firmwareVersion": "2025.2.0",
+        "uptime": 100,
+        "serialNumber": "a1",
+        "waterMeter": {
+          "positive": {
+            "volume": 123456,
+            "duration": 100
+          },
+          "negative": {
+            "volume": 0,
+            "duration": 0
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "valve": true,
+    "state": "Open",
+    "water": 123.456,
+    "flow": 2.5,
+    "pressure": 3.9,
+    "temperature": 12.5
+  },
+  "changes": [
+    {
+      "set": "valve",
+      "to": false,
+      "sends": {
+        "method": "PUT",
+        "url": "http://192.168.1.50/api/sonic/valve",
+        "body": {
+          "state": "closed"
+        }
+      }
+    }
+  ]
+}

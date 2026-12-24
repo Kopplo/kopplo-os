@@ -2,7 +2,7 @@
 
 <!-- Written by tools/docs.py. Change the package's manifest or README instead. -->
 
-158 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
+167 integrations and 1 add-on. Every name leads to what you need before you start and how it compares with Home Assistant. Most have only been tested against a simulated device; the last column says which have been tried on a real one.
 
 ## Heat pumps and heating
 
@@ -201,6 +201,25 @@
 |---|---|---|---|
 | [OctoPrint](../integrations/octoprint/README.md) | At home | [OctoPrint](https://www.home-assistant.io/integrations/octoprint/) | not yet |
 | [PrusaLink](../integrations/prusalink/README.md) | At home | [PrusaLink](https://www.home-assistant.io/integrations/prusalink/) | not yet |
+
+## Water
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [AI on the edge (meter camera)](../integrations/ai_on_the_edge/README.md) | At home | [MQTT](https://www.home-assistant.io/integrations/mqtt/) | not yet |
+| [Watergate Sonic](../integrations/watergate/README.md) | At home | [Watergate](https://www.home-assistant.io/integrations/watergate/) | not yet |
+
+## Garden and pool
+
+| Name | Reached | In Home Assistant | Tried on a real device |
+|---|---|---|---|
+| [Gardena smart system](../integrations/gardena_smart_system/README.md) | Internet | [hass-gardena-smart-system](https://github.com/py-smart-gardena/hass-gardena-smart-system), from the community | not yet |
+| [Husqvarna Automower](../integrations/husqvarna_automower/README.md) | Internet | [Husqvarna Automower](https://www.home-assistant.io/integrations/husqvarna_automower/) | not yet |
+| [Hydrawise (Hunter)](../integrations/hydrawise/README.md) | Internet | [Hunter Hydrawise](https://www.home-assistant.io/integrations/hydrawise/) | not yet |
+| [NeoPool (Hayward, Sugar Valley)](../integrations/neopool/README.md) | At home | [NeoPool](https://www.home-assistant.io/integrations/neopool/) | not yet |
+| [OpenSprinkler](../integrations/opensprinkler/README.md) | At home | [hass-opensprinkler](https://github.com/vinteo/hass-opensprinkler), from the community | not yet |
+| [Rachio](../integrations/rachio/README.md) | Internet | [Rachio](https://www.home-assistant.io/integrations/rachio/) | not yet |
+| [RainMachine](../integrations/rainmachine/README.md) | At home | [RainMachine](https://www.home-assistant.io/integrations/rainmachine/) | not yet |
 
 ## Network and computers
 

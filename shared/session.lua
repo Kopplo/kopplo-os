@@ -1,6 +1,7 @@
 -- A service on the internet that gives a token for a user name and a password.
 -- local cloud = session{sign_in = function() return {url = ..., json = ...} end, use = function(d) return token, seconds end}
 -- cloud(r, done) asks with "Authorization: Bearer <token>" and signs in again when the token is too old. Give it to poll as `ask`.
+-- header, before: another header and what stands before the token; query = "sid" puts the token in the address instead.
 -- refused: which answers mean a wrong password (400, 401 and 403). It is then tried again after 15 minutes, so that no account gets locked.
 --@use web
 local function session(s)
@@ -30,7 +31,9 @@ local function session(s)
       if not t then return done(nil, res) end
       local copy = {}
       for k, v in pairs(r) do copy[k] = v end
-      copy.headers = {[s.header or "Authorization"] = (s.before or "Bearer ") .. t}
+      copy.headers = {}
+      if s.query then copy.url = r.url .. (r.url:find("?", 1, true) and "&" or "?") .. s.query .. "=" .. t
+      else copy.headers[s.header or "Authorization"] = (s.before or "Bearer ") .. t end
       for k, v in pairs(s.headers or {}) do copy.headers[k] = v end
       for k, v in pairs(r.headers or {}) do copy.headers[k] = v end
       request(copy, function(d, x)

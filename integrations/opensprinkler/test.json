@@ -1,0 +1,179 @@
+{
+  "settings": {
+    "address": "192.168.1.50",
+    "password": "opendoor"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "http://192.168.1.50/mp?pid=0&uwt=0&pw=",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cv?rsn=1&pw=",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/co?wl=80&pw=",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cv?rd=24&pw=",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cv?en=0&pw=",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cm?sid=1&en=0&pw=a6d82bced638de3def1e9bbb4983225c",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/cm?sid=0&en=1&t=600&pw=a6d82bced638de3def1e9bbb4983225c",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "http://192.168.1.50/ja",
+      "body": {
+        "settings": {
+          "devt": 1798027200,
+          "nbrd": 1,
+          "en": 1,
+          "sn1": 0,
+          "rd": 0,
+          "rdst": 0,
+          "mas": 0
+        },
+        "programs": {
+          "nprogs": 1,
+          "pd": [
+            [
+              1,
+              127,
+              0,
+              [
+                360,
+                0,
+                0,
+                0
+              ],
+              [
+                600,
+                0
+              ],
+              "Lawn"
+            ]
+          ]
+        },
+        "options": {
+          "fwv": 221,
+          "wl": 100,
+          "sn1t": 1
+        },
+        "status": {
+          "sn": [
+            0,
+            1,
+            0
+          ],
+          "nstations": 3
+        },
+        "stations": {
+          "stn_dis": [
+            4
+          ],
+          "snames": [
+            "Front lawn",
+            "Hedge",
+            "S03"
+          ]
+        }
+      }
+    },
+    {
+      "url": "http://192.168.1.50/c",
+      "body": {
+        "result": 1
+      }
+    },
+    {
+      "url": "http://192.168.1.50/mp",
+      "body": {
+        "result": 1
+      }
+    }
+  ],
+  "expect": {
+    "station_1": false,
+    "station_2": true,
+    "level": 100,
+    "delay": 0,
+    "rain": false
+  },
+  "changes": [
+    {
+      "set": "station_1",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cm?sid=0&en=1&t=600&pw=a6d82bced638de3def1e9bbb4983225c"
+      }
+    },
+    {
+      "set": "station_2",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cm?sid=1&en=0&pw=a6d82bced638de3def1e9bbb4983225c"
+      }
+    },
+    {
+      "set": "enabled",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cv?en=0&pw="
+      }
+    },
+    {
+      "set": "delay",
+      "to": 24,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cv?rd=24&pw="
+      }
+    },
+    {
+      "set": "level",
+      "to": 80,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/co?wl=80&pw="
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/cv?rsn=1&pw="
+      }
+    },
+    {
+      "set": "program_1",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "http://192.168.1.50/mp?pid=0&uwt=0&pw="
+      }
+    }
+  ]
+}

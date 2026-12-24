@@ -1,0 +1,51 @@
+{
+  "id": "opensprinkler",
+  "type": "integration",
+  "name": "OpenSprinkler",
+  "version": "1.0.0",
+  "description": "OpenSprinkler: every station with watering on and off, the programs, rain delay, water level and rain sensor.",
+  "category": "garden",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "vinteo/hass-opensprinkler",
+  "api": 6,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "discover": [
+    "_http._tcp:opensprinkler",
+    "_http._tcp:OS-"
+  ],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of OpenSprinkler",
+      "type": "text",
+      "required": true,
+      "suggest": "address"
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "minutes",
+      "label": "Water for (minutes) when a station is turned on",
+      "type": "number",
+      "min": 1,
+      "max": 240,
+      "default": 10
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

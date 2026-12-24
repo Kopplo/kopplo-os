@@ -1,0 +1,46 @@
+{
+  "id": "neopool",
+  "type": "integration",
+  "name": "NeoPool (Hayward, Sugar Valley)",
+  "version": "1.0.0",
+  "description": "Pool controls with NeoPool electronics, sold as Hidrolife, Aquascenic, Oxilife, Bionet, Hidroniser, UVScenic, Station, Brilix, Bayrol and Hayward: pH, redox, chlorine, temperature, salt electrolysis and filtration.",
+  "category": "garden",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Register list as documented in Tasmota's NeoPool driver (only the numbers are used)",
+  "api": 4,
+  "memory_kb": 128,
+  "permissions": {
+    "lan": true
+  },
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address of the pool control",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "unit",
+      "label": "Modbus number of the device",
+      "type": "number",
+      "min": 0,
+      "max": 255,
+      "default": 1
+    },
+    {
+      "key": "rtu",
+      "label": "Connected through an RS485 adapter that passes on Modbus RTU",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 30
+    }
+  ]
+}

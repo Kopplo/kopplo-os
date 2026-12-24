@@ -1,0 +1,105 @@
+{
+  "settings": {
+    "key": "k"
+  },
+  "seconds": 60,
+  "fine": [
+    "{}",
+    "[]"
+  ],
+  "answers": [
+    {
+      "url": "https://api.rach.io/1/public/device/rain_delay",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.rach.io/1/public/device/stop_water",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.rach.io/1/public/zone/start",
+      "method": "PUT",
+      "body": {}
+    },
+    {
+      "url": "https://api.rach.io/1/public/person/info",
+      "body": {
+        "id": "p1"
+      }
+    },
+    {
+      "url": "https://api.rach.io/1/public/person/p1",
+      "body": {
+        "id": "p1",
+        "devices": [
+          {
+            "id": "abcd1234-aaaa",
+            "name": "Garden",
+            "model": "GENERATION3_8ZONE",
+            "status": "ONLINE",
+            "on": true,
+            "zones": [
+              {
+                "id": "z1",
+                "zoneNumber": 1,
+                "name": "Lawn",
+                "enabled": true
+              },
+              {
+                "id": "z2",
+                "zoneNumber": 2,
+                "name": "Zone 2",
+                "enabled": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.rach.io/1/public/device/abcd1234-aaaa/current_schedule",
+      "body": {}
+    }
+  ],
+  "expect": {
+    "abcd1234_zone_1": false
+  },
+  "changes": [
+    {
+      "set": "abcd1234_zone_1",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.rach.io/1/public/zone/start",
+        "body": {
+          "id": "z1",
+          "duration": 600
+        }
+      }
+    },
+    {
+      "set": "abcd1234_stop",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.rach.io/1/public/device/stop_water",
+        "body": {
+          "id": "abcd1234-aaaa"
+        }
+      }
+    },
+    {
+      "set": "abcd1234_delay",
+      "to": true,
+      "sends": {
+        "method": "PUT",
+        "url": "https://api.rach.io/1/public/device/rain_delay",
+        "body": {
+          "duration": 86400
+        }
+      }
+    }
+  ]
+}

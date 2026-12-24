@@ -1,0 +1,41 @@
+{
+  "id": "hydrawise",
+  "type": "integration",
+  "name": "Hydrawise (Hunter)",
+  "version": "1.0.0",
+  "description": "Hunter Hydrawise watering controllers: each zone on and off, the next watering and the rain sensor.",
+  "category": "garden",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "Home Assistant's integration hydrawise",
+  "memory_kb": 128,
+  "permissions": {
+    "hosts": [
+      "api.hydrawise.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "key",
+      "label": "API key",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "minutes",
+      "label": "Water for (minutes) when a zone is turned on",
+      "type": "number",
+      "min": 1,
+      "max": 240,
+      "default": 10
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 60,
+      "max": 3600,
+      "default": 300
+    }
+  ]
+}

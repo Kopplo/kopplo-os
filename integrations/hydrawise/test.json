@@ -1,0 +1,110 @@
+{
+  "settings": {
+    "key": "K1"
+  },
+  "seconds": 60,
+  "answers": [
+    {
+      "url": "https://api.hydrawise.com/api/v1/setzone.php?api_key=K1&action=stopall",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://api.hydrawise.com/api/v1/setzone.php?api_key=K1&action=run&period_id=999&custom=600&relay_id=5965396",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://api.hydrawise.com/api/v1/setzone.php?api_key=K1&action=stop&relay_id=5965395",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://api.hydrawise.com/api/v1/setzone.php?api_key=K1&action=run&period_id=999&custom=600&relay_id=5965394",
+      "method": "GET",
+      "body": {}
+    },
+    {
+      "url": "https://api.hydrawise.com/api/v1/statusschedule.php",
+      "body": {
+        "time": 1798027200,
+        "nextpoll": 60,
+        "message": "",
+        "relays": [
+          {
+            "relay_id": 5965394,
+            "relay": 1,
+            "name": "Lawn",
+            "period": 259200,
+            "time": 5400,
+            "run": 1800,
+            "timestr": "05:00"
+          },
+          {
+            "relay_id": 5965395,
+            "relay": 2,
+            "name": "Hedge",
+            "time": 1,
+            "run": 300,
+            "timestr": "Now"
+          },
+          {
+            "relay_id": 5965396,
+            "relay": 3,
+            "name": "Pots",
+            "time": 1576800000,
+            "run": 0,
+            "timestr": ""
+          }
+        ]
+      }
+    },
+    {
+      "url": "https://api.hydrawise.com/api/v1/setzone.php",
+      "body": {
+        "message": "ok",
+        "message_type": "info"
+      }
+    }
+  ],
+  "expect": {
+    "zone_1": false,
+    "zone_1_next": 1.5,
+    "zone_2": true,
+    "zone_3_next": 0
+  },
+  "changes": [
+    {
+      "set": "zone_1",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://api.hydrawise.com/api/v1/setzone.php?api_key=K1&action=run&period_id=999&custom=600&relay_id=5965394"
+      }
+    },
+    {
+      "set": "zone_2",
+      "to": false,
+      "sends": {
+        "method": "GET",
+        "url": "https://api.hydrawise.com/api/v1/setzone.php?api_key=K1&action=stop&relay_id=5965395"
+      }
+    },
+    {
+      "set": "zone_3",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://api.hydrawise.com/api/v1/setzone.php?api_key=K1&action=run&period_id=999&custom=600&relay_id=5965396"
+      }
+    },
+    {
+      "set": "stop",
+      "to": true,
+      "sends": {
+        "method": "GET",
+        "url": "https://api.hydrawise.com/api/v1/setzone.php?api_key=K1&action=stopall"
+      }
+    }
+  ]
+}

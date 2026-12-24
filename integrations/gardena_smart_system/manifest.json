@@ -1,0 +1,49 @@
+{
+  "id": "gardena_smart_system",
+  "type": "integration",
+  "name": "Gardena smart system",
+  "version": "1.0.0",
+  "description": "Gardena smart system: watering computers and controls, smart pump, power plugs, soil sensors and Sileno mowers.",
+  "category": "garden",
+  "countries": [],
+  "license": "Apache-2.0",
+  "source": "py-smart-gardena/hass-gardena-smart-system",
+  "api": 3,
+  "memory_kb": 256,
+  "permissions": {
+    "hosts": [
+      "api.authentication.husqvarnagroup.dev",
+      "api.smart.gardena.dev"
+    ]
+  },
+  "settings": [
+    {
+      "key": "id",
+      "label": "Application key",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "secret",
+      "label": "Application secret",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "key": "minutes",
+      "label": "Water for (minutes) when a valve is turned on",
+      "type": "number",
+      "min": 1,
+      "max": 240,
+      "default": 10
+    },
+    {
+      "key": "interval",
+      "label": "Read every (seconds)",
+      "type": "number",
+      "min": 600,
+      "max": 3600,
+      "default": 900
+    }
+  ]
+}
