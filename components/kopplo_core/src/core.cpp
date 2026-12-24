@@ -94,7 +94,7 @@ bool Core::start(std::string &err) {
     while (dirent *e = readdir(d)) {
       std::string n = e->d_name;
       size_t dot = n.find('.');
-      if (dot == std::string::npos || !valid_id(n.substr(0, dot))) continue;
+      if (dot == std::string::npos || !valid_id(base_of(n.substr(0, dot)))) continue;
       std::string id = n.substr(0, dot), ext = n.substr(dot);
       if (ext == ".new" || (ext.size() > 4 && ext.compare(ext.size() - 4, 4, ".tmp") == 0)) { unlink(path_("pkg", n).c_str()); continue; }
       if (ext == ".kpkg" || ext == ".prev") ids.push_back(id);
@@ -296,12 +296,22 @@ std::string Core::full_name(const Entity &e) const {
   return (e.device.empty() ? "" : device_name(e.package, e.device) + ", ") + value_name(e);
 }
 
+// "Sonos 2", in the owner's language too.
+static void name_copy(Package &p, const std::string &id) {
+  auto word = p.words.find(p.manifest.name);
+  const std::string more = std::string(" ") + id.back(), said = word == p.words.end() ? "" : word->second + more;
+  p.manifest.id = id;
+  p.manifest.name += more;
+  if (!said.empty()) p.words[p.manifest.name] = said;
+}
+
 bool Core::load_package_(const std::string &id, std::string &err) {
   std::string file, s;
   Package pkg;
   if (!read_file(path_("pkg", id + ".kpkg"), file, MAX_PACKAGE_BYTES)) { err = "the file cannot be read"; return false; }
   if (!parse_package(file, platform_, pkg, err, language_)) return false;
-  if (pkg.manifest.id != id) { err = "the file name and the package id differ"; return false; }
+  if (pkg.manifest.id != base_of(id)) { err = "the file name and the package id differ"; return false; }
+  if (pkg.manifest.id != id) name_copy(pkg, id);
   Installed &p = packages_[id];
   p.manifest = std::move(pkg.manifest);
   p.is_signed = pkg.is_signed;
@@ -354,6 +364,7 @@ void Core::start_package_(const std::string &id) {
     fail_(p, err.empty() ? "the file cannot be read" : err);
     return;
   }
+  pkg.manifest.id = id;
   file.clear();
   file.shrink_to_fit();
   p.script = std::make_unique<Script>(*this, pkg, p.settings, ++generation_);
@@ -384,10 +395,11 @@ bool Core::swap_in_(const std::string &id, const std::string &file, std::string 
   return true;
 }
 
-bool Core::install(const std::string &file, bool allow_own, std::string &err) {
+bool Core::install(const std::string &file, bool allow_own, std::string &err, const std::string &as) {
   Package pkg;
   if (!parse_package(file, platform_, pkg, err)) return false;
-  const std::string id = pkg.manifest.id;
+  const std::string id = as.empty() ? pkg.manifest.id : as;
+  if (base_of(id) != pkg.manifest.id) { err = "the file is for another package"; return false; }
   auto it = packages_.find(id);
   bool update = it != packages_.end();
   if (!pkg.is_signed && !allow_own) { err = "this package is not signed by Kopplo"; return false; }
@@ -415,6 +427,17 @@ bool Core::install(const std::string &file, bool allow_own, std::string &err) {
     uninstall(id, e);
   }
   err = "the package did not start: " + why;
+  return false;
+}
+
+bool Core::add_again(const std::string &id, std::string &added, std::string &err) {
+  std::string file;
+  if (!package_file(id, file)) { err = "not installed"; return false; }
+  for (char n = '2'; n <= '9'; n++) {
+    added = base_of(id) + "-" + n;
+    if (!packages_.count(added)) return install(file, true, err, added);
+  }
+  err = "a package can be added at most nine times";
   return false;
 }
 
@@ -533,7 +556,10 @@ void Core::set_language(const std::string &code) {
   for (auto &kv : packages_) {
     std::string file, err;
     Package pkg;
-    if (read_file(path_("pkg", kv.first + ".kpkg"), file, MAX_PACKAGE_BYTES) && parse_package(file, platform_, pkg, err, language_)) kv.second.words = std::move(pkg.words);
+    if (read_file(path_("pkg", kv.first + ".kpkg"), file, MAX_PACKAGE_BYTES) && parse_package(file, platform_, pkg, err, language_)) {
+      if (pkg.manifest.id != kv.first) name_copy(pkg, kv.first);
+      kv.second.words = std::move(pkg.words);
+    }
   }
 }
 

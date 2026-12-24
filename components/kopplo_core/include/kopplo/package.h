@@ -27,7 +27,8 @@ struct SettingDef {
   std::vector<std::string> options;
   Value fallback;
   std::string suggest;                                 // what the page fills in: latitude, longitude or country
-  std::string entity_class;                            // entity: only values of this kind are offered
+  std::string entity_class;                            // entity: only values of this kind are offered, or of this type, such as "switch"
+  bool fits(const Entity &e) const { return entity_class.empty() || e.device_class == entity_class || e.type == entity_class; }
 };
 
 struct Permissions {
@@ -59,6 +60,8 @@ struct Package {
 
 bool parse_package(const std::string &file, Platform &platform, Package &out, std::string &err, const std::string &language = "en");
 bool valid_id(const std::string &id);
+// The same package added again is "sonos-2" to "sonos-9": the same file, with its own settings and values.
+std::string base_of(const std::string &id);
 bool valid_language(const std::string &code);          // "sv", "pt-BR"
 bool valid_key(const std::string &key);                // like an id, but one letter is enough
 // ArduinoJson keeps short numbers as 32-bit floats: turn 3.4000001 back into 3.4

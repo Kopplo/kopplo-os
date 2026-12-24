@@ -468,6 +468,16 @@ void Screen::card_of_(lv_obj_t *parent, const ScreenItem &i) {
     if (!i.update.empty()) button_(b, fill(t_("Update to {0}"), i.update), [this, id] { install_(id); }, true);
     if (i.settings) button_(b, t_("Settings"), [this, id] { package_settings_(id, false); }, i.needs_settings);
     button_(b, i.on ? t_("Turn off") : t_("Turn on"), [this, id, on = i.on] { act_("POST", "/api/packages/" + id + (on ? "/disable" : "/enable")); });
+    if (i.settings && !i.needs_settings) button_(b, t_("Add another"), [this, id] {
+      owner_([this, id] {
+        call_("POST", "/api/packages/" + id + "/again", "", [this](int status, JsonDocument &d) {
+          asked_ = 0;
+          if (status != 200) return tell_(t_("That did not work"), t_(d["error"] | ""));
+          leave_all_();
+          package_settings_(d["id"] | "", true);
+        });
+      });
+    });
     remove([this, id, name] { remove_(id, name); });
     return;
   }

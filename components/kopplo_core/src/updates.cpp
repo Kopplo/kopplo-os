@@ -53,7 +53,7 @@ const std::vector<Updates::Update> &Updates::list() {
   auto &all = core_.catalog.all();
   for (auto &kv : core_.packages()) {
     const Manifest &m = kv.second.manifest;
-    auto e = m.type == "script" ? all.end() : all.find(kv.first);
+    auto e = m.type == "script" ? all.end() : all.find(base_of(kv.first));
     if (e == all.end() || e->second.api > CORE_API || compare_versions(e->second.version, m.version) <= 0) continue;
     auto s = skipped_.find(kv.first);
     Update u{kv.first, core_.translate(kv.first, m.name), m.version, e->second.version, more_than(e->second.permissions, m.permissions), s != skipped_.end() && s->second == e->second.version};
@@ -115,16 +115,16 @@ void Updates::next_() {
   todo_.pop_back();
   std::string id = now_;
   bool agreed = agreed_, alone = by_itself_;
-  core_.catalog.file(id, [this, id, agreed, alone](std::string file, std::string err) {
+  core_.catalog.file(base_of(id), [this, id, agreed, alone](std::string file, std::string err) {
     Package p;
     auto have = core_.packages().find(id);
     if (err.empty() && have == core_.packages().end()) err = "Not installed";
     // What counts is what is in the file itself, not what the list said about it.
     if (err.empty() && core_.inspect(file, p, err)) {
-      if (p.manifest.id != id) err = "Not found";
+      if (p.manifest.id != base_of(id)) err = "Not found";
       else if (!agreed && !more_than(p.manifest.permissions, have->second.manifest.permissions).empty()) err = "It wants to be allowed more than before";
       else if (alone && !p.is_signed) err = "It is not signed by Kopplo";
-      else core_.install(file, true, err);
+      else core_.install(file, true, err, id);
     }
     if (!err.empty()) { errors_[id] = err; core_.log('W', id, "not updated: " + err); }
     core_.touch();

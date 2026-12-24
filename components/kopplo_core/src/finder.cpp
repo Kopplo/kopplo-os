@@ -43,12 +43,13 @@ const std::vector<Finder::Match> &Finder::matches() {
     for (const Neighbour &n : all_) {
       if (!fits_(m.id, n) || std::any_of(m.devices.begin(), m.devices.end(), [&](const Neighbour &x) { return x.address == n.address; })) continue;
       bool known = false;
-      if (m.installed) {
-        for (const SettingDef &d : p->second.manifest.settings) {
-          auto v = p->second.settings.find(d.key);
-          if (v == p->second.settings.end() || v->second.type != ValueType::Text) continue;
-          // One address that is set is enough; in a list this one must be there.
-          known |= d.suggest == "address" || (d.suggest == "addresses" && (", " + v->second.text + ",").find(" " + n.address + ",") != std::string::npos);
+      for (auto &kv : core_.packages()) if (base_of(kv.first) == m.id) {
+        for (const SettingDef &d : kv.second.manifest.settings) {
+          auto v = kv.second.settings.find(d.key);
+          if (v == kv.second.settings.end() || v->second.type != ValueType::Text) continue;
+          // A name instead of an address can be any device, so nothing more is offered then.
+          known |= d.suggest == "address" ? v->second.text == n.address || v->second.text.find_first_not_of("0123456789.") != std::string::npos
+                                          : d.suggest == "addresses" && (", " + v->second.text + ",").find(" " + n.address + ",") != std::string::npos;
         }
       }
       if (!known) m.devices.push_back(n);
@@ -109,6 +110,10 @@ bool Finder::add(const std::string &id, std::string &err) {
       if (d.suggest != "address" && d.suggest != "addresses") continue;
       auto v = p->second.settings.find(d.key);
       std::string text = v == p->second.settings.end() ? "" : v->second.text;
+      if (d.suggest == "address" && !text.empty()) {   // one more of the same kind: the package once again
+        std::string added;
+        return core_.add_again(id, added, err) && core_.set_settings(added, {{d.key, Value::string(m.devices.front().address)}}, err);
+      }
       for (const Neighbour &n : m.devices) if (text.empty() || d.suggest == "addresses") text += (text.empty() ? "" : ", ") + n.address;
       return core_.set_settings(id, {{d.key, Value::string(text)}}, err);
     }

@@ -87,7 +87,10 @@ class Core {
   // --- packages (on the core's thread)
   bool inspect(const std::string &file, Package &out, std::string &err) { return parse_package(file, platform_, out, err, language_); }
   // allow_own: the owner has looked at an unsigned package and accepted it.
-  bool install(const std::string &file, bool allow_own, std::string &err);
+  // as: "sonos-2", when the file is for a package that was added again.
+  bool install(const std::string &file, bool allow_own, std::string &err, const std::string &as = "");
+  // Adds a package once more, for a second device or account. Gives the new id.
+  bool add_again(const std::string &id, std::string &added, std::string &err);
   bool uninstall(const std::string &id, std::string &err);
   bool rollback(const std::string &id, std::string &err);
   bool set_enabled(const std::string &id, bool on, std::string &err);

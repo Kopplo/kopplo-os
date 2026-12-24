@@ -204,7 +204,7 @@ void Screen::package_settings_(const std::string &id, bool first) {
     JsonDocument known;
     for (JsonObjectConst s : (*d)["settings"].as<JsonArrayConst>()) {
       std::string type = s["type"] | "", kind = s["class"] | "";
-      if (type == "entity") (*rows)[s["key"] | ""] = value_rows_([&](const Entity &e) { return kind.empty() || e.device_class == kind; });
+      if (type == "entity") (*rows)[s["key"] | ""] = value_rows_([&](const Entity &e) { return kind.empty() || e.device_class == kind || e.type == kind; });
       if (!s["suggested"].isNull()) known[s["key"].as<std::string>()] = s["suggested"];
       bool filled = !s["value"].isNull() || !s["suggested"].isNull() || (s["set"] | false);
       asks |= (s["required"] | false) && !filled;

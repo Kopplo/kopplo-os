@@ -22,6 +22,10 @@ bool valid_language(const std::string &c) {
   return is(0, islower) && is(1, islower) && (c.size() == 2 || (c[2] == '-' && is(3, isupper) && is(4, isupper)));
 }
 
+std::string base_of(const std::string &id) {
+  const size_t n = id.size();
+  return n > 3 && id[n - 2] == '-' && id[n - 1] >= '2' && id[n - 1] <= '9' ? id.substr(0, n - 2) : id;
+}
 bool valid_id(const std::string &id) { return id.size() >= 2 && valid_key(id); }
 bool valid_key(const std::string &id) {
   if (id.empty() || id.size() > 32 || !islower((unsigned char) id[0])) return false;

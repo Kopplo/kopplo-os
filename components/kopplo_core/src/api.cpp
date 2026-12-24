@@ -241,10 +241,10 @@ Value Api::suggest_(const std::string &package, const SettingDef &d) const {
     }
     return found ? Value::string(*found) : Value();
   }
-  if (d.type == "entity") {
+  if (d.type == "entity" && d.required) {
     const std::string *found = nullptr;
     for (auto &e : core_.entities().all()) {
-      if (!d.entity_class.empty() && e.second.device_class != d.entity_class) continue;
+      if (!d.fits(e.second)) continue;
       if (found) return {};
       found = &e.first;
     }
@@ -476,7 +476,10 @@ ApiResponse Api::handle(const ApiRequest &r) {
   if (path == "/api/ai" || path.compare(0, 8, "/api/ai/") == 0) return ai_(m, path.size() > 8 ? path.substr(8) : "", r.body);
   if (path.compare(0, 15, "/api/proposals/") == 0 && m == "DELETE") { mcp.forget(path.substr(15)); return out; }
   if (path == "/api/packages" && m == "GET") { out.body = core_.packages_json(); return out; }
-  if (path == "/api/packages" && m == "POST") return result(core_.install(r.body, query == "own=1", err), err);
+  if (path == "/api/packages" && m == "POST") {   // ?own=1 allows one that is not signed, &as=sonos-2 is for a backup
+    size_t as = query.find("as=");
+    return result(core_.install(r.body, query.find("own=1") != std::string::npos, err, as == std::string::npos ? "" : query.substr(as + 3, query.find('&', as) - as - 3)), err);
+  }
   if (path == "/api/packages/inspect" && m == "POST") {
     Package p;
     if (!core_.inspect(r.body, p, err)) return fail(400, err);
@@ -523,6 +526,12 @@ ApiResponse Api::handle(const ApiRequest &r) {
     if (m == "POST" && action == "enable") return result(core_.set_enabled(id, true, err), err);
     if (m == "POST" && action == "disable") return result(core_.set_enabled(id, false, err), err);
     if (m == "POST" && (action == "details" || action == "no_details")) return result(core_.set_detailed(id, action == "details"), "Not installed");
+    if (m == "POST" && action == "again") {
+      std::string added;
+      if (!core_.add_again(id, added, err)) return fail(400, err);
+      out.body = "{\"id\":\"" + added + "\"}";
+      return out;
+    }
     if (m == "POST" && action == "rollback") return result(core_.rollback(id, err), err);
     if (m == "PUT" && action == "settings") {
       if (deserializeJson(in, r.body) || !in.is<JsonObject>()) return fail(400, "Bad request");

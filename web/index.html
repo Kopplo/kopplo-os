@@ -413,7 +413,7 @@ function arrange() {
 
 const states = {running: ['Running', 'ok'], off: ['Off', 'dim'], needs_setup: ['Needs settings', 'warn'], error: ['Error', 'bad']};
 const inCountry = o => hub.country && o.split('-').some(x => x.startsWith(hub.country));
-const choices = s => entities.filter(e => !s.class || e.class === s.class);
+const choices = s => entities.filter(e => !s.class || e.class === s.class || e.type === s.class);
 function settingsForm(p) {
   const inputs = p.settings.map(s => {
     const now = s.value ?? s.suggested ?? '', option = o => h('option', {value: o, selected: o === now}, o);
@@ -455,8 +455,13 @@ async function firstSettings(id) {
   }
   await refresh();
 }
+// A package that was added again is sonos-2, sonos-3 and so on.
+const baseOf = id => id.replace(/-[2-9]$/, '');
 function packageCard(p) {
   const act = (path, method = 'POST') => async () => { try { await api(method, `/packages/${p.id}${path}`); } catch (e) { alertBox(e.message); } refresh(); };
+  const again = async () => {
+    try { const {id} = await api('POST', `/packages/${p.id}/again`); await refresh(); settingsForm(packages.find(x => x.id === id)); } catch (e) { alertBox(e.message); }
+  };
   const u = p.usage, update = (catalog || []).find(c => c.id === p.id && newer(c.version, p.version));
   return h('div', {className: 'card'},
     h('div', {className: 'row'}, h('h2', {}, p.name), h('span', {className: states[p.state][1]}, t(states[p.state][0]))),
@@ -465,7 +470,8 @@ function packageCard(p) {
     h('div', {className: 'dim'}, p.signed ? t('Version {0}', p.version) : t('Version {0}, not signed by Kopplo', p.version)),
     u.memory != null && h('div', {className: 'dim'}, [p.devices?.length && (p.devices.length === 1 ? t('1 device') : t('{0} devices', p.devices.length)), u.entities > 0 && (u.entities === 1 ? t('1 value') : t('{0} values', u.entities)), t('Uses {0} of memory', kb(u.memory))].filter(Boolean).join(' · ')),
     h('div', {className: 'actions'}, update && h('button', {className: 'main', onclick: () => add(update)}, t('Update to {0}', update.version)), p.settings.length > 0 && h('button', {className: p.state === 'needs_setup' ? 'main' : '', onclick: () => settingsForm(p)}, t('Settings')),
-      (catalog || []).some(c => c.id === p.id) && h('button', {onclick: () => aboutPackage(catalog.find(c => c.id === p.id))}, t('About')),
+      (catalog || []).some(c => c.id === baseOf(p.id)) && h('button', {onclick: () => aboutPackage(catalog.find(c => c.id === baseOf(p.id)))}, t('About')),
+      p.settings.length > 0 && p.state !== 'needs_setup' && h('button', {title: t('For one more device or account of the same kind'), onclick: again}, t('Add another')),
       h('button', {onclick: act(p.state === 'off' ? '/enable' : '/disable')}, p.state === 'off' ? t('Turn on') : t('Turn off')),
       h('button', {className: 'bad', onclick: () => confirmBox(t('Remove {0}?', p.name), t('Its values, settings and passwords are deleted from the hub.'), t('Remove'), () => api('DELETE', '/packages/' + p.id))}, t('Remove'))));
 }
@@ -956,7 +962,7 @@ $('restore').onchange = async ev => {
   confirmBox(t('Restore this backup?'), h('div', {}, t('From {0}. It adds or replaces these and keeps everything else:', new Date(b.made).toLocaleString(region())), h('ul', {}, b.packages.map(p => h('li', {}, p.id))), h('div', {className: 'warn'}, t('Only use a backup you have made yourself.'))), t('Restore'), async () => {
     { const {cards, ...rest} = b.home; await api('PUT', '/hub', rest); }
     for (const p of b.packages) {
-      await api('POST', '/packages?own=1', p.file);
+      await api('POST', `/packages?own=1&as=${p.id}`, p.file);
       await api('PUT', `/packages/${p.id}/settings`, p.settings);
       if (p.looks) await api('PUT', '/looks/' + p.id, p.looks);
       if (!p.on) await api('POST', `/packages/${p.id}/disable`);

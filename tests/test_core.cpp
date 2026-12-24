@@ -660,7 +660,32 @@ static void test_every_package() {
         return x;
       };
       Core c(f, d.p); c.start(err);
+      std::map<std::string, std::string> fakes;                       // with "type": from a package that really runs and can be changed
+      for (JsonPair o : t["others"].as<JsonObject>()) if (o.value()["type"].is<const char *>()) {
+        const std::string oid = o.key().c_str(), key = oid.substr(oid.find('.') + 1);
+        std::string v; serializeJson(o.value()["value"], v);
+        fakes[oid.substr(0, oid.find('.'))] += "kopplo.entity{key = '" + key + "', name = '" + key + "', type = '" + o.value()["type"].as<std::string>() + "', on_set = function(v) kopplo.update('" + key + "', v) end}\nkopplo.update('" + key + "', " + v + ")\n";
+      }
+      for (auto &x : fakes) if (!c.install(pack(f, body_of("{\"id\":\"" + x.first + "\",\"name\":\"Other\",\"version\":\"1.0.0\"}", x.second)), false, err)) wrong(err);
+      auto become = [&](JsonObjectConst list) {                       // {"other.temperature": 21.5, "other.gone": null}
+        for (JsonPairConst x : list) {
+          Entity *e = c.entities().find(x.key().c_str());
+          if (!e) { wrong("no other value " + std::string(x.key().c_str())); continue; }
+          auto v = x.value();
+          c.entities().update(*e, v.isNull() ? Value() : v.is<bool>() ? Value::boolean(v.as<bool>()) : v.is<double>() ? Value::number(v.as<double>()) : Value::string(v.as<const char *>()), f.epoch);
+        }
+      };
+      auto same = [&](JsonObjectConst list, const std::string &before) {
+        for (JsonPairConst x : list) {
+          Value v = val(c, before + x.key().c_str());
+          auto w = x.value();
+          bool ok = w.isNull() ? !v.available() : w.is<bool>() ? v.type == ValueType::Bool && (v.num != 0) == w.as<bool>() : w.is<double>() ? v.type == ValueType::Number && std::abs(v.num - w.as<double>()) <= std::max(1e-4, std::abs(v.num) * 1e-6) : v.type == ValueType::Text && v.text == w.as<const char *>();
+          checks++;
+          if (!ok) wrong("later, the value of " + std::string(x.key().c_str()) + " is " + (v.type == ValueType::Text ? v.text : std::to_string(v.num)));
+        }
+      };
       for (JsonPair o : t["others"].as<JsonObject>()) {               // values that other packages would have
+        if (o.value()["type"].is<const char *>()) continue;
         Entity e;
         e.id = o.key().c_str(); e.package = e.id.substr(0, e.id.find('.')); e.key = e.id.substr(e.package.size() + 1); e.name = e.key; e.type = "sensor";
         std::string oid = e.id;
@@ -732,6 +757,14 @@ static void test_every_package() {
       std::set<std::string> tried;
       changing = true;
       for (JsonObject x : t["changes"].as<JsonArray>()) {
+        // For an add-on: other values change, some time passes, and what is shown or set then.
+        if (x["others"].is<JsonObject>() || x["wait"].is<int>()) {
+          become(x["others"]);
+          run(f, c, x["wait"] | 5);
+          same(x["expect"], id + ".");
+          same(x["expect_others"], "");
+          continue;
+        }
         std::string key = x["set"] | "";
         JsonVariantConst to = x["to"];
         checks++;
@@ -740,6 +773,8 @@ static void test_every_package() {
         Value v = to.is<bool>() ? Value::boolean(to.as<bool>()) : to.is<double>() ? Value::number(to.as<double>()) : Value::string(to.as<const char *>());
         if (!c.set_value(id + "." + key, v, "test", err)) { wrong("setting " + key + ": " + err); continue; }
         run(f, c, x["seconds"] | 6);
+        same(x["expect"], id + ".");
+        same(x["expect_others"], "");
         if (JsonObjectConst want = x["sends"]) {
           bool found = false;
           std::string seen;
@@ -1141,6 +1176,62 @@ static void test_finder() {
   CHECK_HAS(call("GET").body, R"("found":[])");
   Core c2(f, d.p); Api api2(c2, d.p); api2.start();
   CHECK(c2.finder.ignored.count("one") == 1);
+}
+
+// The same package once again for a second device, as sonos-2, with its own settings, values, memory and updates.
+static void test_again() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); Api api(c, d.p);
+  c.catalog.built_in = [](const std::string &) { return std::string(R"({"packages":[{"id":"demo","type":"integration","name":"Demo","version":"1.2.0","discover":["_demo._tcp"]}]})"); };
+  api.start(); c.start(err);
+  auto call = [&](const char *m, const std::string &path, const std::string &body = "") { ApiRequest r; r.method = m; r.path = path; r.body = body; r.on_screen = true; return api.handle(r); };
+  const std::string code = "kopplo.entity{key='at', name='At'} kopplo.update('at', kopplo.setting('at')) if not kopplo.kept('k') then kopplo.keep('k', kopplo.setting('at')) end kopplo.entity{key='k', name='K'} kopplo.update('k', kopplo.kept('k'))";
+  const std::string at = R"("settings":[{"key":"at","label":"at","type":"text","required":true,"suggest":"address"}])";
+  CHECK(c.install(simple(f, code, at), true, err) && c.set_settings("demo", {{"at", Value::string("192.168.1.5")}}, err));
+  CHECK(call("POST", "/api/packages/demo/again").body == R"({"id":"demo-2"})" && call("POST", "/api/packages/none/again").status == 404);
+  CHECK(c.packages().at("demo-2").state == PackageState::NeedsSetup && c.packages().at("demo-2").manifest.name == "Demo 2");
+  CHECK(call("PUT", "/api/packages/demo-2/settings", R"({"at":"192.168.1.6"})").status == 200);
+  run(f, c, 2);
+  CHECK(val(c, "demo.k").text == "192.168.1.5" && val(c, "demo-2.k").text == "192.168.1.6" && val(c, "demo-2.at").text == "192.168.1.6");
+  // An update of one leaves the other; a file for another package does not fit.
+  CHECK(c.install(simple(f, code, at, "1.1.0"), true, err, "demo-2") && c.packages().at("demo-2").manifest.version == "1.1.0" && c.packages().at("demo").manifest.version == "1.0.0");
+  CHECK(!c.install(simple(f, code, at, "1.1.0", "other"), true, err, "demo-3") && call("POST", "/api/packages?own=1&as=demo-3", simple(f, code, at)).status == 200 && c.packages().count("demo-3"));
+  CHECK(call("DELETE", "/api/packages/demo-3").status == 200);
+  // A new device of the same kind is offered, and gets a package of its own.
+  c.finder.look = [](const std::vector<std::string> &) {};
+  call("GET", "/api/found");
+  c.finder.heard({{"_demo._tcp", "A", "192.168.1.5"}, {"_demo._tcp", "B", "192.168.1.6"}, {"_demo._tcp", "C", "192.168.1.7"}});
+  CHECK_HAS(call("GET", "/api/found").body, R"("devices":[{"name":"C","address":"192.168.1.7"}])");
+  CHECK(call("POST", "/api/found", R"({"id":"demo"})").status == 200 && c.packages().at("demo-3").settings.at("at").text == "192.168.1.7");
+  CHECK_HAS(call("GET", "/api/found").body, R"("found":[])");
+  CHECK(c.updates.list().size() == 3 && c.updates.list()[1].id == "demo-2");
+  // All are there after a restart, each with its own.
+  Core c2(f, d.p); c2.start(err); run(f, c2, 2);
+  CHECK(c2.packages().size() == 3 && val(c2, "demo-2.k").text == "192.168.1.6" && c2.packages().at("demo-3").manifest.name == "Demo 3");
+  CHECK(c2.uninstall("demo", err) && val(c2, "demo-2.k").text == "192.168.1.6" && base_of("a-b-2") == "a-b" && base_of("sonos_2") == "sonos_2" && base_of("x-1") == "x-1");
+}
+
+// What an integration may do since version 7 of the interface.
+static void test_seven() {
+  Fake f; Dir d; std::string err; Core c(f, d.p); c.start(err);
+  std::vector<std::string> asked;
+  f.net = [&](const HttpRequest &r) { if (r.url.find("github") == std::string::npos) asked.push_back(r.url); HttpResponse x; x.status = 200; x.body = "{}"; return x; };
+  const std::string own = R"("permissions":{"own":["url"]},"settings":[{"key":"url","label":"u","type":"text","required":true}])";
+  CHECK(c.install(simple(f, "kopplo.entity{key='a', name='A'} kopplo.update('a', kopplo.hash('md5', 'abc', nil, 'hex') .. kopplo.base64(kopplo.base64('hi'), true) .. tostring(kopplo.base64('%%', true)))\n"
+    "kopplo.http({url = kopplo.setting('url') .. '/x'}, function() end) kopplo.after(1, function() kopplo.http({url = 'https://other.example.org/'}, function() end) end)", own), true, err));
+  CHECK(c.set_settings("demo", {{"url", Value::string("https://mine.example.org:8443/a")}}, err));
+  run(f, c, 3);
+  CHECK(val(c, "demo.a").text == "900150983cd24fb0d6963f7d28e17f72hinil" || c.packages().at("demo").state == PackageState::Error);
+  CHECK(asked == std::vector<std::string>{"https://mine.example.org:8443/a/x"} && c.packages().at("demo").script->usage().errors > 0);
+  CHECK(!c.install(simple(f, "", R"("permissions":{"own":["nothing"]})", "1.0.0", "bad"), true, err));
+  // A service on the internet may be asked 60 times a minute, a device at home 180 times.
+  for (const char *host : {"192.168.1.5", "mine.example.org"}) {
+    asked.clear();
+    CHECK(c.install(simple(f, "local function ask() kopplo.http({url = kopplo.setting('url')}, ask) end ask()", std::string(R"("settings":[{"key":"url","label":"u","type":"text","required":true}],"permissions":{"own":["url"],"lan":true})"), "1.0.0", "many"), true, err));
+    CHECK(c.set_settings("many", {{"url", Value::string(std::string("http") + (host[0] == 'm' ? "s" : "") + "://" + host + "/")}}, err));
+    for (int i = 0; i < 280; i++) { f.skew += 200; for (int j = 0; j < 3; j++) c.loop(); }
+    CHECK(host[0] == 'm' ? asked.size() == 60 : asked.size() == 180);
+    CHECK(c.uninstall("many", err));
+  }
 }
 
 // Devices of a package, and the owner's own names, rooms and what is not shown.
@@ -1876,7 +1967,7 @@ int main(int argc, char **argv) {   // argument: run only the tests whose name c
   struct { const char *name; void (*fn)(); } tests[] = {
     {"install, update, roll back, uninstall", test_life}, {"signatures and manifests", test_signatures}, {"network addresses", test_addresses},
     {"limits", test_limits}, {"settings", test_settings}, {"control between packages", test_control}, {"late and large answers", test_network},
-    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"names and rooms", test_looks}, {"the home page", test_home}, {"queues", test_lanes}, {"hashes and ciphers", test_crypto}, {"faults", test_journal}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
+    {"safe mode", test_safe_mode}, {"power cut during an update", test_power_cut}, {"the real packages", test_real_packages}, {"web interface and login", test_api}, {"the hub's own screen", test_screen_api}, {"list of packages", test_catalog}, {"devices on the network", test_finder}, {"a package once again", test_again}, {"version seven", test_seven}, {"names and rooms", test_looks}, {"the home page", test_home}, {"queues", test_lanes}, {"hashes and ciphers", test_crypto}, {"faults", test_journal}, {"updates", test_updates}, {"the hub's own software", test_firmware}, {"search of the network", test_sweep}, {"conflicts", test_clash}, {"modbus", test_modbus}, {"connections that stay open", test_links}, {"devices that call the hub", test_hook}, {"bluetooth", test_ble}, {"AI access", test_mcp}, {"automations", test_automations}, {"history", test_history}, {"every package, by its own test.json", test_every_package}, {"languages", test_languages}, {"200 installs and uninstalls", test_repeat}};
   for (auto &t : tests) { if (argc > 1 && !strstr(t.name, argv[1])) continue; printf("%s\n", t.name); fflush(stdout); t.fn(); }
   printf("%d checks, %d failed\n", checks, failures);
   return failures != 0;
