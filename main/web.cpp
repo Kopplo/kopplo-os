@@ -2,6 +2,7 @@
 #include <cstring>
 #include <memory>
 #include "app.h"
+#include "esp_timer.h"
 #include "esp_app_desc.h"
 #include "esp_http_server.h"
 #include "freertos/FreeRTOS.h"
@@ -150,7 +151,13 @@ static esp_err_t api_call(httpd_req_t *r) {
   }
   struct Wait { ApiResponse res; SemaphoreHandle_t done = xSemaphoreCreateBinary(); ~Wait() { vSemaphoreDelete(done); } };
   auto w = std::make_shared<Wait>();
-  core->post([q, w]() { w->res = api->handle(*q); xSemaphoreGive(w->done); });
+  core->post([q, w]() {
+    const int64_t from = esp_timer_get_time();
+    w->res = api->handle(*q);
+    xSemaphoreGive(w->done);
+    // Everything else waits meanwhile, so it is worth knowing. Only which kind of question: the rest of an address may be private.
+    if (const int ms = (int) ((esp_timer_get_time() - from) / 1000); ms > 300) core->log('I', "hub", q->method + " " + (q->path.compare(0, 5, "/api/") == 0 ? q->path.substr(0, q->path.find_first_of("/?", 5)) : "a question") + " took " + std::to_string(ms) + " ms");
+  });
   if (xSemaphoreTake(w->done, pdMS_TO_TICKS(15000)) != pdTRUE) return httpd_resp_send_err(r, HTTPD_500_INTERNAL_SERVER_ERROR, "busy");
 
   const ApiResponse &a = w->res;

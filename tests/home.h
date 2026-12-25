@@ -286,7 +286,7 @@ static void test_whole_home() {
     Api api(*c, d.p); api.start();
     std::vector<std::string> paths{"hub", "packages", "entities", "automations", "energy", "live?4294967295", "resources", "history?day&back=0&ids=huawei_solar.grid_power"};
     for (const char *span : {"day", "week", "month", "year"}) for (int b = 0; b < 3; b++) paths.push_back(std::string("energy?") + span + "&back=" + std::to_string(b));
-    for (auto &p : paths) { ApiRequest q; q.method = "GET"; q.path = "/api/" + p; q.on_screen = true; std::string file = std::string(to) + "/" + p + ".json"; if (FILE *o = fopen(file.c_str(), "w")) { fputs(api.handle(q).body.c_str(), o); fclose(o); } }
+    for (auto &p : paths) { ApiRequest q; q.method = "GET"; q.path = "/api/" + p; q.on_screen = true; std::string file = std::string(to) + "/" + p + ".json"; if (FILE *o = fopen(file.c_str(), "w")) { const double from = Fake::real(); fputs(api.handle(q).body.c_str(), o); fclose(o); printf("  %6.1f ms %s\n", (Fake::real() - from) / 1000, p.c_str()); } }
   }
   int questions = 0; for (auto &x : h.asked) questions += x.second;
   printf("  %d days in a home: %d packages use %d KB, %d KB at most in the first three; a day takes %.1f s on this computer and %d questions to devices\n", days, (int) c->packages().size(), (int) (last / 1024), (int) (first / 1024), took, questions / days);

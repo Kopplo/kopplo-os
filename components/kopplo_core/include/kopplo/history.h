@@ -140,6 +140,7 @@ class History {
   std::unique_ptr<HistoryFiles> on_card_;
   bool loaded_{false}, stopped_{false};
   uint32_t card_at_{0};
+  int bad_tries_{0};                                  // cards that did not work, since somebody asked
 };
 
 }  // namespace kopplo

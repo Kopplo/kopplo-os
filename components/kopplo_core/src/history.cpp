@@ -585,7 +585,7 @@ void History::try_card_() {
     if (r != HistoryCard::None) core_.platform().log('W', "card", "cannot be used: " + err);
   }
   unlink((root_ + "/card_try").c_str());
-  card_at_ = core_.platform().millis() + (r == HistoryCard::None ? 30000 : 600000);      // somebody may put another one in
+  card_at_ = core_.platform().millis() + (r == HistoryCard::None ? 30000 : r == HistoryCard::Ok || ++bad_tries_ < 3 ? 600000 : 6 * 3600000);      // somebody may put another one in, but one that never works is not asked all day
 }
 
 uint32_t History::work() {
@@ -618,7 +618,7 @@ uint32_t History::work() {
     stopped_ = false;
     if (!ok) { tell_("broken", err); card_at_ = core_.platform().millis() + 600000; return 1000; }
   }
-  if (!asked.empty()) { stopped_ = false; if (!on_card_) try_card_(); return 100; }
+  if (!asked.empty()) { stopped_ = false; bad_tries_ = 0; if (!on_card_) try_card_(); return 100; }
   if (!on_card_) {
     if (!stopped_ && (int32_t) (core_.platform().millis() - card_at_) >= 0) try_card_();
     return 1000;
